@@ -1,0 +1,32 @@
+@startmindmap
+' Layout
+bottom to right direction
+
+' Clean, print-friendly styling
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam roundCorner 12
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+
+* Team Principal
+** Drivers
+*** 1st Driver
+*** 2nd Driver
+*** Reserve Drivers
+*** Development Drivers
+** Sporting
+*** Sporting Director
+**** Strategist
+** Technical
+*** Technical Director
+**** Race Engineers
+**** Head of Design
+**** Head of Aerodynamics
+**** Head of Vehicle Performance
+**** Head of PU Integration
+** Commercial
+*** Commercial Director
+** Communications
+*** Head of Communications
+@endmindmap
