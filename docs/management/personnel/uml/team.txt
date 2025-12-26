@@ -1,0 +1,30 @@
+@startuml
+class Country {
+    - name: String
+    - code: String
+    - flagImageUrl: String
+}
+
+enum Gender {
+    Male,
+    Female
+}
+
+class Person {
+    - firstName: String
+    - lastName: String
+    - dateOfBirth: Date
+}
+Person --> Country : nationality
+Person --> Gender : gender
+
+class Driver {
+    - driverNumber: Integer
+}
+Person <|-- Driver
+
+class Team {
+    - name: String
+}
+Team "1" -- "0..*" Person : employs
+@enduml

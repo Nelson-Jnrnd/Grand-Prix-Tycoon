@@ -1,0 +1,115 @@
+@startuml
+
+class Person {
+    - firstName: String
+    - lastName: String
+    - dateOfBirth: Date
+}
+
+class Sponsor {
+    - name: String
+}
+
+enum Party {
+    Team
+    Employee
+    Sponsor
+    Either
+}
+
+abstract class Condition
+
+enum ComparisonOperator {
+    GreaterThanOrEqual
+    Equal
+    LessThanOrEqual
+}
+
+enum PerformanceMetric {
+    Points
+    Position
+    Finish
+}
+
+enum SessionType {
+    Qualifying
+    Race
+    Any
+}
+
+enum AggregationType {
+    Single
+    Average
+    Sum
+    Count
+}
+
+abstract class PerformanceCondition {
+    - metric: PerformanceMetric
+    - operator: ComparisonOperator
+    - sessionType: SessionType
+    - aggregation: AggregationType
+    - value: Int
+}
+Condition <|-- PerformanceCondition
+
+class WeekendPerformanceCondition
+PerformanceCondition <|-- WeekendPerformanceCondition
+
+class SeasonPerformanceCondition
+PerformanceCondition <|-- SeasonPerformanceCondition
+
+class LastNWeekendPerformanceCondition {
+    - numberOfWeekends: Int
+}
+PerformanceCondition <|-- LastNWeekendPerformanceCondition
+
+abstract class ContractTerms {
+    - name: String
+    - invokedBy: Party
+}
+ContractTerms "1" *-- "1" Condition : condition
+
+class ExitClause {
+    - noticePeriodMonths: Int
+}
+ContractTerms <|-- ExitClause
+
+enum OptionType {
+    Unilateral
+    Mutual
+}
+
+class ExtensionClause {
+    - endDate: Date
+    - optionType: OptionType
+}
+ContractTerms <|-- ExtensionClause
+
+class BonusClause {
+    - amount: Decimal
+}
+ContractTerms <|-- BonusClause
+
+class Contract {
+    - startDate: Date
+    - endDate: Date
+    - salaryPerYear: Decimal
+}
+
+Contract "1" *-- "0..*" BonusClause : includes
+Contract "1" *-- "0..*" ExitClause : includes
+Contract "1" *-- "0..1" ExtensionClause : includes
+
+
+class PersonnelCondition
+Condition <|-- PersonnelCondition
+Person "1" -- "0..*" PersonnelCondition : concerns
+
+class SponsorCondition {
+}
+Condition <|-- SponsorCondition
+Sponsor "1" -- "0..*" SponsorCondition : concerns
+
+
+@enduml
