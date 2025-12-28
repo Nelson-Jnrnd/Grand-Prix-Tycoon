@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/Éléments de solution/">
+    <File Path=".gitignore" />
+  </Folder>
   <Project Path="GPT-Core/GPT-Core.csproj" />
   <Project Path="Grand-prix-tycoon/Grand-prix-tycoon.csproj">
     <Deploy Solution="Debug|*" />
