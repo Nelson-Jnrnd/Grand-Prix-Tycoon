@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="GPT-Core/GPT-Core.csproj" />
+  <Project Path="Grand-prix-tycoon/Grand-prix-tycoon.csproj">
+    <Deploy Solution="Debug|*" />
+  </Project>
+</Solution>
