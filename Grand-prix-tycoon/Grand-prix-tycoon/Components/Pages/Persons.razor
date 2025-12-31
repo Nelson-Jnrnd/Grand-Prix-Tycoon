@@ -27,7 +27,7 @@
                     <MudTableSortLabel SortBy="new Func<Person, object>(p => p.FirstName)">First name</MudTableSortLabel>
                 </MudTh>
                 <MudTh>
-                    <MudTableSortLabel SortBy="new Func<Person, object>(p => p.DateOfBirth)">Date of birth</MudTableSortLabel>
+                    <MudTableSortLabel SortBy="new Func<Person, object>(p => p.Age)">Age</MudTableSortLabel>
                 </MudTh>
                 <MudTh>
                     <MudTableSortLabel SortBy="new Func<Person, object>(p => p.Nationality)">Nationality</MudTableSortLabel>
@@ -40,7 +40,7 @@
             <RowTemplate>
                 <MudTd DataLabel="Last name">@context.LastName</MudTd>
                 <MudTd DataLabel="First name">@context.FirstName</MudTd>
-                <MudTd DataLabel="Date of birth">@context.DateOfBirth.ToString("yyyy-MM-dd")</MudTd>
+                <MudTd DataLabel="Age">@context.Age</MudTd>
                 <MudTd DataLabel="Nationality">@context.Nationality</MudTd>
                 <MudTd DataLabel="Gender">@context.Gender</MudTd>
             </RowTemplate>

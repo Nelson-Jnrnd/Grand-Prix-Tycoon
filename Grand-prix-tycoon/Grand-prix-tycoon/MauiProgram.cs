@@ -1,4 +1,6 @@
-﻿using Microsoft.Extensions.Logging;
+﻿using GPT_Core.management.personnel.countries;
+using Grand_prix_tycoon.Loader;
+using Microsoft.Extensions.Logging;
 using MudBlazor.Services;
 
 namespace Grand_prix_tycoon
@@ -21,6 +23,11 @@ namespace Grand_prix_tycoon
             builder.Services.AddBlazorWebViewDeveloperTools();
     		builder.Logging.AddDebug();
 #endif
+
+            builder.Services.AddSingleton<CountryRegistry>();
+            builder.Services.AddSingleton<IStartupTask, CountryRegistryStartupTask>();
+            builder.Services.AddSingleton<IImageResolver, WwwRootImageResolver>();
+            builder.Services.AddSingleton<AppInitializer>();
 
             return builder.Build();
         }
