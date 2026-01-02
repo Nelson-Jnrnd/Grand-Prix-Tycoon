@@ -1,0 +1,84 @@
+﻿@page "/countries"
+@using GrandPrixTycoon.Application.Countries
+@using GrandPrixTycoon.Domain.Management.Countries
+@inject ICountryCatalog CountryCatalog
+
+@if(_countries is null || !_countries.Any())
+{
+    <MudProgressCircular Indeterminate="true" Color="Color.Primary" Size="Size.Large" Class="ma-4" />
+    <MudText Class="ma-4">Loading countries...</MudText>
+} else
+{
+    <MudPaper Class="pa-4">
+        <MudStack Spacing="2">
+            <MudText Typo="Typo.h5">Countries</MudText>
+
+            <MudTextField T="string"
+                          @bind-Value="_search"
+                          Placeholder="Search by ISO2, name, or region..."
+                          Variant="Variant.Outlined"
+                          Adornment="Adornment.Start"
+                          AdornmentIcon="@Icons.Material.Filled.Search"
+                          Immediate="true"
+                          Class="mb-2" />
+
+            <MudTable Items="_filteredCountries"
+                      Dense="true"
+                      Hover="true"
+                      Bordered="true"
+                      Striped>
+
+                <HeaderContent>
+                    <MudTh>
+                        <MudTableSortLabel SortBy="new Func<Country, object>(c => c.Iso2)">ISO2</MudTableSortLabel>
+                    </MudTh>
+                    <MudTh>
+                        <MudTableSortLabel SortBy="new Func<Country, object>(c => c.Name)">Name</MudTableSortLabel>
+                    </MudTh>
+                    <MudTh>
+                        <MudTableSortLabel SortBy="new Func<Country, object>(c => c.Region)">Region</MudTableSortLabel>
+                    </MudTh>
+                    <MudTh>Flag</MudTh>
+                </HeaderContent>
+
+                <RowTemplate>
+                    <MudTd DataLabel="ISO2">@context.Iso2</MudTd>
+                    <MudTd DataLabel="Name">@context.Name</MudTd>
+                    <MudTd DataLabel="Region">@context.Region</MudTd>
+                    <MudTd DataLabel="Flag">
+                        <img src="@($"/_content/GrandPrixTycoon.UI/assets/flags/{context.FlagAsset}")"
+                                alt="@($"{context.FlagAsset} flag")"
+                                style="height:18px; width:auto; vertical-align:middle;" />
+                    </MudTd>
+                </RowTemplate>
+
+                <NoRecordsContent>
+                    <MudText>No countries found.</MudText>
+                </NoRecordsContent>
+            </MudTable>
+        </MudStack>
+    </MudPaper>
+}
+
+
+@code {
+    private string _search = string.Empty;
+    private IReadOnlyCollection<Country> _countries = Array.Empty<Country>();
+
+    private IEnumerable<Country> _filteredCountries =>
+        string.IsNullOrWhiteSpace(_search)
+            ? _countries
+            : _countries.Where(c =>
+                ContainsIgnoreCase(c.Iso2, _search) ||
+                ContainsIgnoreCase(c.Name, _search) ||
+                ContainsIgnoreCase(c.Region.ToString(), _search));
+
+    protected override async Task OnInitializedAsync()
+    {
+        _countries = await CountryCatalog.GetAllAsync();
+    }
+
+    private static bool ContainsIgnoreCase(string? haystack, string needle)
+        => !string.IsNullOrWhiteSpace(haystack) &&
+           haystack.Contains(needle, StringComparison.OrdinalIgnoreCase);
+}
