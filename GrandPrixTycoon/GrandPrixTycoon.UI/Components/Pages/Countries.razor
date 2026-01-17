@@ -1,13 +1,15 @@
 ﻿@page "/countries"
 @using GrandPrixTycoon.Application.Countries
 @using GrandPrixTycoon.Domain.Management.Countries
+@implements IDisposable
 @inject ICountryCatalog CountryCatalog
 
-@if(_countries is null || !_countries.Any())
+@if (_isLoading)
 {
     <MudProgressCircular Indeterminate="true" Color="Color.Primary" Size="Size.Large" Class="ma-4" />
     <MudText Class="ma-4">Loading countries...</MudText>
-} else
+}
+else
 {
     <MudPaper Class="pa-4">
         <MudStack Spacing="2">
@@ -46,9 +48,16 @@
                     <MudTd DataLabel="Name">@context.Name</MudTd>
                     <MudTd DataLabel="Region">@context.Region</MudTd>
                     <MudTd DataLabel="Flag">
-                        <img src="@($"/_content/GrandPrixTycoon.UI/assets/flags/{context.FlagAsset}")"
-                                alt="@($"{context.FlagAsset} flag")"
-                                style="height:18px; width:auto; vertical-align:middle;" />
+                        @if (TryGetFlagSrc(context, out var src, out var alt))
+                        {
+                            <MudTooltip Text="@context.Name">
+                                <MudImage Src="@src" Alt="@alt" Class="flag-img" />
+                            </MudTooltip>
+                        }
+                        else
+                        {
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">-</MudText>
+                        }
                     </MudTd>
                 </RowTemplate>
 
@@ -60,8 +69,19 @@
     </MudPaper>
 }
 
+<style>
+    .flag-img {
+        height: 18px;
+        width: auto;
+        vertical-align: middle;
+        display: inline-block;
+    }
+</style>
 
 @code {
+    private readonly CancellationTokenSource _cts = new();
+
+    private bool _isLoading = true;
     private string _search = string.Empty;
     private IReadOnlyCollection<Country> _countries = Array.Empty<Country>();
 
@@ -69,16 +89,45 @@
         string.IsNullOrWhiteSpace(_search)
             ? _countries
             : _countries.Where(c =>
-                ContainsIgnoreCase(c.Iso2, _search) ||
+                ContainsIgnoreCase(c.Iso2.Value, _search) ||
                 ContainsIgnoreCase(c.Name, _search) ||
                 ContainsIgnoreCase(c.Region.ToString(), _search));
 
     protected override async Task OnInitializedAsync()
     {
-        _countries = await CountryCatalog.GetAllAsync();
+        try
+        {
+            _isLoading = true;
+            _countries = await CountryCatalog.GetAllAsync();
+        }
+        finally
+        {
+            if (!_cts.IsCancellationRequested)
+                _isLoading = false;
+        }
     }
 
     private static bool ContainsIgnoreCase(string? haystack, string needle)
         => !string.IsNullOrWhiteSpace(haystack) &&
            haystack.Contains(needle, StringComparison.OrdinalIgnoreCase);
+
+    private static bool TryGetFlagSrc(Country country, out string src, out string alt)
+    {
+        if (!string.IsNullOrWhiteSpace(country.FlagAsset))
+        {
+            src = $"/_content/GrandPrixTycoon.UI/assets/flags/{country.FlagAsset}";
+            alt = $"{country.Name} flag";
+            return true;
+        }
+
+        src = string.Empty;
+        alt = string.Empty;
+        return false;
+    }
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
+    }
 }

@@ -1,0 +1,82 @@
+[
+  {
+    "id": "5e29cea5-8e4c-47c5-a9c2-2265ae5fca1c",
+    "firstName": "Lewis",
+    "lastName": "Hamilton",
+    "dateOfBirth": "1985-01-07",
+    "nationalityIso2": "GB",
+    "gender": "Male"
+  },
+  {
+    "id": "851932b9-0c57-48cb-bc24-b892bd6db374",
+    "firstName": "Sebastian",
+    "lastName": "Vettel",
+    "dateOfBirth": "1987-07-03",
+    "nationalityIso2": "DE",
+    "gender": "Male"
+  },
+  {
+    "id": "8bdf4226-3c06-45f5-8ec5-8b4ebb14548e",
+    "firstName": "Charles",
+    "lastName": "Leclerc",
+    "dateOfBirth": "1997-10-16",
+    "nationalityIso2": "MC",
+    "gender": "Male"
+  },
+  {
+    "id": "f1b23ce4-6eaf-4a34-b88a-9a6af32185ac",
+    "firstName": "Lando",
+    "lastName": "Norris",
+    "dateOfBirth": "1999-11-13",
+    "nationalityIso2": "GB",
+    "gender": "Male"
+  },
+  {
+    "id": "4ab9356a-8021-42bf-ad55-532d3a1dd8b7",
+    "firstName": "Max",
+    "lastName": "Verstappen",
+    "dateOfBirth": "1997-09-30",
+    "nationalityIso2": "NL",
+    "gender": "Male"
+  },
+  {
+    "id": "fcfe3e52-cb9c-49c1-8333-92b5bb393e6f",
+    "firstName": "George",
+    "lastName": "Russell",
+    "dateOfBirth": "1998-02-15",
+    "nationalityIso2": "GB",
+    "gender": "Male"
+  },
+  {
+    "id": "8a52ef3d-1194-40f2-8ca8-c566b5138b55",
+    "firstName": "Carlos",
+    "lastName": "Sainz",
+    "dateOfBirth": "1994-09-01",
+    "nationalityIso2": "ES",
+    "gender": "Male"
+  },
+  {
+    "id": "d2788ffa-c3fd-4501-ad96-30a1f5f369fd",
+    "firstName": "Fernando",
+    "lastName": "Alonso",
+    "dateOfBirth": "1981-07-29",
+    "nationalityIso2": "ES",
+    "gender": "Male"
+  },
+  {
+    "id": "a4869981-f103-4953-ba8f-6a513d646c8c",
+    "firstName": "Esteban",
+    "lastName": "Ocon",
+    "dateOfBirth": "1996-09-17",
+    "nationalityIso2": "FR",
+    "gender": "Male"
+  },
+  {
+    "id": "fe02714a-e8d4-4f21-949d-a6d227dd4a8b",
+    "firstName": "Valtteri",
+    "lastName": "Bottas",
+    "dateOfBirth": "1989-08-28",
+    "nationalityIso2": "FI",
+    "gender": "Male"
+  }
+]

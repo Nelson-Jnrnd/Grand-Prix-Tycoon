@@ -1,0 +1,188 @@
+﻿@page "/personnel"
+@using GrandPrixTycoon.Application.Personnel
+@using GrandPrixTycoon.Application.Countries
+@using GrandPrixTycoon.Domain.Management.Personnel
+@using GrandPrixTycoon.Domain.Management.Countries
+@implements IDisposable
+@inject IPersonnelCatalog PersonCatalog
+@inject ICountryCatalog CountryCatalog
+
+@if (_isLoading)
+{
+    <MudProgressCircular Indeterminate="true" Color="Color.Primary" Size="Size.Large" Class="ma-4" />
+    <MudText Class="ma-4">Loading persons...</MudText>
+}
+else
+{
+    <MudPaper Class="pa-4">
+        <MudStack Spacing="2">
+            <MudText Typo="Typo.h5">Persons</MudText>
+
+            <MudTextField T="string"
+                          @bind-Value="_search"
+                          Placeholder="Search by first name, last name, nationality, or gender..."
+                          Variant="Variant.Outlined"
+                          Adornment="Adornment.Start"
+                          AdornmentIcon="@Icons.Material.Filled.Search"
+                          Immediate="true"
+                          Class="mb-2" />
+
+            <MudTable Items="_filteredPersons"
+                      Dense="true"
+                      Hover="true"
+                      Bordered="true"
+                      Striped>
+
+                <HeaderContent>
+                    <MudTh>
+                        <MudTableSortLabel SortBy="new Func<Person, object>(p => p.LastName)">Last name</MudTableSortLabel>
+                    </MudTh>
+                    <MudTh>
+                        <MudTableSortLabel SortBy="new Func<Person, object>(p => p.FirstName)">First name</MudTableSortLabel>
+                    </MudTh>
+                    <MudTh>
+                        <MudTableSortLabel SortBy="new Func<Person, object>(p => p.DateOfBirth)">Date of birth</MudTableSortLabel>
+                    </MudTh>
+                    <MudTh>
+                        <MudTableSortLabel SortBy="new Func<Person, object>(p => p.Nationality.Value)">Nationality</MudTableSortLabel>
+                    </MudTh>
+                    <MudTh>
+                        <MudTableSortLabel SortBy="new Func<Person, object>(p => p.Gender)">Gender</MudTableSortLabel>
+                    </MudTh>
+                    <MudTh>Flag</MudTh>
+                </HeaderContent>
+
+                <RowTemplate>
+                    <MudTd DataLabel="Last name">@context.LastName</MudTd>
+                    <MudTd DataLabel="First name">@context.FirstName</MudTd>
+                    <MudTd DataLabel="Date of birth">@context.DateOfBirth.ToString("yyyy-MM-dd")</MudTd>
+                    <MudTd DataLabel="Nationality">@context.Nationality.Value</MudTd>
+                    <MudTd DataLabel="Gender">@context.Gender</MudTd>
+
+                    <MudTd DataLabel="Flag">
+                        @if (TryGetCountry(context.Nationality.Value, out var country))
+                        {
+                            <MudTooltip Text="@country.Name">
+                                <MudImage Src="@GetFlagSrc(country.FlagAsset)"
+                                          Alt="@($"{country.Name} flag")"
+                                          Class="flag-img" />
+                            </MudTooltip>
+                        }
+                        else if (_countriesLoaded)
+                        {
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">-</MudText>
+                        }
+                        else
+                        {
+                            <MudSkeleton Width="28px" Height="18px" Animation="Animation.Wave" />
+                        }
+                    </MudTd>
+                </RowTemplate>
+
+                <NoRecordsContent>
+                    <MudText>No persons found.</MudText>
+                </NoRecordsContent>
+            </MudTable>
+        </MudStack>
+    </MudPaper>
+}
+
+<style>
+    .flag-img {
+        height: 18px;
+        width: auto;
+        vertical-align: middle;
+        display: inline-block;
+    }
+</style>
+
+@code {
+    private readonly CancellationTokenSource _cts = new();
+    private bool _isLoading = true;
+    private bool _countriesLoaded;
+
+    private string _search = string.Empty;
+    private IReadOnlyCollection<Person> _persons = Array.Empty<Person>();
+
+    // Cache keyed by ISO2 (Nationality.Value)
+    private readonly Dictionary<string, CountryVm> _countryByIso2 =
+        new(StringComparer.OrdinalIgnoreCase);
+
+    private IEnumerable<Person> _filteredPersons =>
+        string.IsNullOrWhiteSpace(_search)
+            ? _persons
+            : _persons.Where(p =>
+                ContainsIgnoreCase(p.FirstName, _search) ||
+                ContainsIgnoreCase(p.LastName, _search) ||
+                ContainsIgnoreCase(p.Nationality.Value, _search) ||
+                ContainsIgnoreCase(p.Gender.ToString(), _search));
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _isLoading = true;
+
+            // Load persons first
+            _persons = await PersonCatalog.GetAllAsync();
+
+            // Preload country data only for nationalities that appear
+            await PreloadCountriesAsync(_persons);
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private async Task PreloadCountriesAsync(IEnumerable<Person> persons)
+    {
+        _countriesLoaded = false;
+
+        var iso2List = persons
+            .Select(p => p.Nationality.Value)
+            .Where(v => !string.IsNullOrWhiteSpace(v))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+
+        var tasks = iso2List.Select(async iso2 =>
+        {
+            // If the component is disposed, just skip work.
+            if (_cts.IsCancellationRequested)
+                return;
+
+            var country = await CountryCatalog.FindByIso2Async(iso2);
+            if (country is null)
+                return;
+
+            _countryByIso2[iso2] = new CountryVm(country.Name, country.FlagAsset);
+        });
+
+        await Task.WhenAll(tasks);
+
+        _countriesLoaded = true;
+
+        if (!_cts.IsCancellationRequested)
+            await InvokeAsync(StateHasChanged);
+    }
+
+    private bool TryGetCountry(string iso2, out CountryVm country)
+        => _countryByIso2.TryGetValue(iso2, out country);
+
+    private static bool ContainsIgnoreCase(string? haystack, string needle)
+        => !string.IsNullOrWhiteSpace(haystack) &&
+           haystack.Contains(needle, StringComparison.OrdinalIgnoreCase);
+
+    private static string GetFlagSrc(string? flagAsset)
+        => string.IsNullOrWhiteSpace(flagAsset)
+            ? string.Empty
+            : $"/_content/GrandPrixTycoon.UI/assets/flags/{flagAsset}";
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
+    }
+
+    private sealed record CountryVm(string Name, string FlagAsset);
+}

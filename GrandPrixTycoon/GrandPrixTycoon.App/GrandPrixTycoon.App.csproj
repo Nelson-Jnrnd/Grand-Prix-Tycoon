@@ -58,6 +58,10 @@
     </ItemGroup>
 
     <ItemGroup>
+      <Content Remove="Resources\Raw\data\personnel.json" />
+    </ItemGroup>
+
+    <ItemGroup>
         <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
         <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui" Version="$(MauiVersion)" />
         <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.0" />
@@ -67,6 +71,10 @@
       <ProjectReference Include="..\GrandPrixTycoon.Application\GrandPrixTycoon.Application.csproj" />
       <ProjectReference Include="..\GrandPrixTycoon.Infrastructure\GrandPrixTycoon.Infrastructure.csproj" />
       <ProjectReference Include="..\GrandPrixTycoon.UI\GrandPrixTycoon.UI.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Service Include="{508349b6-6b84-4df5-91f0-309beebad82d}" />
     </ItemGroup>
 
 </Project>

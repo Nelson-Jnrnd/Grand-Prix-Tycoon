@@ -11,12 +11,12 @@ namespace GrandPrixTycoon.Infrastructure.Countries
     {
         private readonly ICountryJsonSource _source;
 
-        private readonly Lazy<Task<ImmutableDictionary<string, Country>>> _cache;
+        private readonly Lazy<Task<ImmutableDictionary<Iso2, Country>>> _cache;
 
         public JsonCountryCatalog(ICountryJsonSource source)
         {
             _source = source ?? throw new ArgumentNullException(nameof(source));
-            _cache = new Lazy<Task<ImmutableDictionary<string, Country>>>(LoadAsync);
+            _cache = new Lazy<Task<ImmutableDictionary<Iso2, Country>>>(LoadAsync);
         }
 
         public async Task<IReadOnlyList<Country>> GetAllAsync(CancellationToken ct = default)
@@ -30,12 +30,13 @@ namespace GrandPrixTycoon.Infrastructure.Countries
             if (string.IsNullOrWhiteSpace(iso2))
                 return null;
 
+            Iso2 iso2Key = new Iso2(iso2);
             var dict = await _cache.Value.ConfigureAwait(false);
-            dict.TryGetValue(iso2.Trim().ToUpperInvariant(), out var country);
+            dict.TryGetValue(iso2Key, out var country);
             return country;
         }
 
-        private async Task<ImmutableDictionary<string, Country>> LoadAsync()
+        private async Task<ImmutableDictionary<Iso2, Country>> LoadAsync()
         {
             await using var stream = await _source.OpenAsync().ConfigureAwait(false);
 
@@ -43,7 +44,7 @@ namespace GrandPrixTycoon.Infrastructure.Countries
             var items = await JsonSerializer.DeserializeAsync<List<CountryJson>>(stream, options).ConfigureAwait(false)
                         ?? new List<CountryJson>();
 
-            var builder = ImmutableDictionary.CreateBuilder<string, Country>(StringComparer.OrdinalIgnoreCase);
+            var builder = ImmutableDictionary.CreateBuilder<Iso2, Country>();
 
             foreach (var item in items)
             {
@@ -55,7 +56,7 @@ namespace GrandPrixTycoon.Infrastructure.Countries
                     continue;
 
                 var country = new Country(
-                    iso2,
+                    new Iso2(iso2),
                     (item.Name ?? iso2).Trim(),
                     ParseRegion(item.Region),
                     (item.FlagAsset ?? string.Empty).Trim()

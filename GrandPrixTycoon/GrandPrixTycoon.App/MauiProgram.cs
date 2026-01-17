@@ -1,6 +1,8 @@
 ﻿using GrandPrixTycoon.App.Infrastructure;
 using GrandPrixTycoon.Application.Countries;
+using GrandPrixTycoon.Application.Personnel;
 using GrandPrixTycoon.Infrastructure.Countries;
+using GrandPrixTycoon.Infrastructure.Personnel;
 using Microsoft.Extensions.Logging;
 using MudBlazor.Services;
 
@@ -31,6 +33,10 @@ namespace GrandPrixTycoon.App
 
             builder.Services.AddSingleton<ICountryCatalog, JsonCountryCatalog>();
 
+            builder.Services.AddSingleton<IPersonnelJsonSource>(_ =>
+                new MauiRawPersonnelJsonSource("data/personnel.json"));
+
+            builder.Services.AddSingleton<IPersonnelCatalog, JsonPersonnelCatalog>();
             return builder.Build();
         }
     }
