@@ -1,11 +1,13 @@
 ﻿@page "/personnel"
-@using GrandPrixTycoon.Application.Personnel
 @using GrandPrixTycoon.Application.Countries
+@using GrandPrixTycoon.Application.Personnel
 @using GrandPrixTycoon.Domain.Management.Personnel
 @using GrandPrixTycoon.Domain.Management.Countries
+@using System.Threading.Tasks
 @implements IDisposable
 @inject IPersonnelCatalog PersonCatalog
 @inject ICountryCatalog CountryCatalog
+@inject NavigationManager Nav
 
 @if (_isLoading)
 {
@@ -50,6 +52,7 @@ else
                         <MudTableSortLabel SortBy="new Func<Person, object>(p => p.Gender)">Gender</MudTableSortLabel>
                     </MudTh>
                     <MudTh>Flag</MudTh>
+                    <MudTh></MudTh>
                 </HeaderContent>
 
                 <RowTemplate>
@@ -77,6 +80,15 @@ else
                             <MudSkeleton Width="28px" Height="18px" Animation="Animation.Wave" />
                         }
                     </MudTd>
+
+                    <MudTd DataLabel="Details">
+                        <MudButton Variant="Variant.Text"
+                                   Size="Size.Small"
+                                   StartIcon="@Icons.Material.Filled.ChevronRight"
+                                   OnClick="@(() => NavigateToDetails(context))">
+                            Details
+                        </MudButton>
+                    </MudTd>
                 </RowTemplate>
 
                 <NoRecordsContent>
@@ -98,13 +110,13 @@ else
 
 @code {
     private readonly CancellationTokenSource _cts = new();
+
     private bool _isLoading = true;
     private bool _countriesLoaded;
 
     private string _search = string.Empty;
     private IReadOnlyCollection<Person> _persons = Array.Empty<Person>();
 
-    // Cache keyed by ISO2 (Nationality.Value)
     private readonly Dictionary<string, CountryVm> _countryByIso2 =
         new(StringComparer.OrdinalIgnoreCase);
 
@@ -123,16 +135,20 @@ else
         {
             _isLoading = true;
 
-            // Load persons first
             _persons = await PersonCatalog.GetAllAsync();
-
-            // Preload country data only for nationalities that appear
             await PreloadCountriesAsync(_persons);
         }
         finally
         {
-            _isLoading = false;
+            if (!_cts.IsCancellationRequested)
+                _isLoading = false;
         }
+    }
+
+    private void NavigateToDetails(Person person)
+    {
+        // Assumes Person has an Id (Guid) used by /personnel/{PersonId:guid}
+        Nav.NavigateTo($"/personnel/{person.Id}");
     }
 
     private async Task PreloadCountriesAsync(IEnumerable<Person> persons)
@@ -147,7 +163,6 @@ else
 
         var tasks = iso2List.Select(async iso2 =>
         {
-            // If the component is disposed, just skip work.
             if (_cts.IsCancellationRequested)
                 return;
 
@@ -169,14 +184,14 @@ else
     private bool TryGetCountry(string iso2, out CountryVm country)
         => _countryByIso2.TryGetValue(iso2, out country);
 
-    private static bool ContainsIgnoreCase(string? haystack, string needle)
-        => !string.IsNullOrWhiteSpace(haystack) &&
-           haystack.Contains(needle, StringComparison.OrdinalIgnoreCase);
-
     private static string GetFlagSrc(string? flagAsset)
         => string.IsNullOrWhiteSpace(flagAsset)
             ? string.Empty
             : $"/_content/GrandPrixTycoon.UI/assets/flags/{flagAsset}";
+
+    private static bool ContainsIgnoreCase(string? haystack, string needle)
+        => !string.IsNullOrWhiteSpace(haystack) &&
+           haystack.Contains(needle, StringComparison.OrdinalIgnoreCase);
 
     public void Dispose()
     {
