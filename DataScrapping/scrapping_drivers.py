@@ -2,29 +2,22 @@
 """
 fia_wiki_drivers.py
 
-Wikipedia (MediaWiki API) → SQLite ETL for racing drivers.
-This version focuses ONLY on drivers (no series/results tables).
+Wikipedia (MediaWiki API) → SQLite ETL for racing drivers + racing career summary.
+
+Scope
+- Discover pages from seed categories + subcategories.
+- Pre-filter pages using pageprops + categories.
+- Parse driver pages to extract:
+  - basic profile fields (drivers table)
+  - racing career summary rows (driver_season_results table; esports ignored)
+- Store results in SQLite, supporting incremental resumes via last_revid.
 
 Requirements (Python 3.11+):
   pip install requests beautifulsoup4 python-dateutil
 
-Run:
+Examples:
   python fia_wiki_drivers.py --db-path fia_drivers.sqlite --max-pages 5000 --max-depth 1 --rate-limit 2.0 --resume
   python fia_wiki_drivers.py --max-pages 50 --dry-run --log-level DEBUG
-
-Discovery:
-- Traverses Wikipedia categories (seed categories + subcategories up to --max-depth).
-- Tracks the "source category" where each page was first discovered.
-- Uses MediaWiki API (action=query, action=parse).
-- Filters pages with heuristics (driver-related categories, avoids disambiguation).
-
-Incremental runs:
-- Stores last_revid and last_fetched_at.
-- With --resume, skips pages when the latest revid matches the stored last_revid.
-
-Schema:
-- drivers (basic info + car_number + first_name/last_name + source_category)
-- fetch_log (per page fetch status/errors)
 """
 
 from __future__ import annotations
@@ -32,6 +25,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import datetime as dt
+import hashlib
 import logging
 import re
 import sqlite3
@@ -41,6 +35,13 @@ from collections import deque
 from dataclasses import dataclass
 from typing import Any, Iterable, Optional
 from urllib.parse import unquote, urlparse
+import contextlib
+import logging
+import re
+from typing import Dict, List, Optional, Tuple
+
+from bs4 import BeautifulSoup
+from bs4.element import Tag
 
 import requests
 from bs4 import BeautifulSoup, Tag
@@ -65,33 +66,26 @@ DEFAULT_SEED_CATEGORIES = [
     "https://en.wikipedia.org/wiki/Category:Formula_3_Euro_Series_drivers",
     "https://en.wikipedia.org/wiki/Category:GP2_Series_drivers",
     "https://en.wikipedia.org/wiki/Category:GP3_Series_drivers",
-
     # FIA-affiliated / international single-seater championships
     "https://en.wikipedia.org/wiki/Category:Euroformula_Open_Championship_drivers",
     "https://en.wikipedia.org/wiki/Category:F3_Asian_Championship_drivers",
     "https://en.wikipedia.org/wiki/Category:Toyota_Racing_Series_drivers",
-
     # Formula E (FIA World Championship)
     "https://en.wikipedia.org/wiki/Category:Formula_E_drivers",
-
     # Endurance (FIA World Endurance Championship)
     "https://en.wikipedia.org/wiki/Category:FIA_World_Endurance_Championship_drivers",
-
-    # Major non-FIA single-seater feeder / regional series (useful overlap)
+    # Major non-FIA series (useful overlap)
     "https://en.wikipedia.org/wiki/Category:IndyCar_Series_drivers",
     "https://en.wikipedia.org/wiki/Category:Indy_Lights_drivers",
     "https://en.wikipedia.org/wiki/Category:Super_Formula_drivers",
     "https://en.wikipedia.org/wiki/Category:USF_Pro_2000_Championship_drivers",
-
     # UK single-seater development series
     "https://en.wikipedia.org/wiki/Category:GB4_Championship_drivers",
     "https://en.wikipedia.org/wiki/Category:BRDC_British_Formula_3_Championship_drivers",
     "https://en.wikipedia.org/wiki/Category:British_Formula_Three_Championship_drivers",
-
-    # F1 Academy (women-focused single-seater series)
+    # F1 Academy
     "https://en.wikipedia.org/wiki/Category:F1_Academy_drivers",
-
-    # Formula 4 national/regional championships
+    # Formula 4
     "https://en.wikipedia.org/wiki/Category:ADAC_Formula_4_drivers",
     "https://en.wikipedia.org/wiki/Category:British_F4_Championship_drivers",
     "https://en.wikipedia.org/wiki/Category:Italian_F4_Championship_drivers",
@@ -152,9 +146,35 @@ DEMONYM_TO_COUNTRY = {
 }
 
 LASTNAME_PARTICLES = {
-    "da", "de", "del", "della", "der", "den", "di", "do", "dos", "das", "du",
-    "la", "le", "lo", "van", "von", "vel", "ter", "ten", "al", "el",
-    "bin", "binti", "ibn", "st", "st.", "mac", "mc", "o'",
+    "da",
+    "de",
+    "del",
+    "della",
+    "der",
+    "den",
+    "di",
+    "do",
+    "dos",
+    "das",
+    "du",
+    "la",
+    "le",
+    "lo",
+    "van",
+    "von",
+    "vel",
+    "ter",
+    "ten",
+    "al",
+    "el",
+    "bin",
+    "binti",
+    "ibn",
+    "st",
+    "st.",
+    "mac",
+    "mc",
+    "o'",
 }
 NAME_SUFFIXES = {"jr", "jr.", "sr", "sr.", "ii", "iii", "iv", "v"}
 
@@ -184,6 +204,24 @@ class DriverBasic:
     photo_url: Optional[str]
     last_revid: int
     last_fetched_at: str
+
+
+@dataclass(frozen=True)
+class CareerRow:
+    source_section: str  # always "Racing career summary" in this phase
+    season_year: int
+    series: str
+    series_norm: str
+    team_name: Optional[str]
+    team_norm: str
+    races: Optional[str]
+    wins: Optional[str]
+    poles: Optional[str]
+    fastest_laps: Optional[str]
+    podiums: Optional[str]
+    points: Optional[str]
+    position: Optional[str]
+    row_hash: str
 
 
 class RateLimiter:
@@ -216,20 +254,34 @@ class WikiClient:
                 r = self.sess.get(WIKI_API, params=params, timeout=timeout)
                 if r.status_code in (429, 503, 502, 504):
                     retry_after = r.headers.get("Retry-After")
-                    backoff = float(retry_after) if (retry_after and retry_after.isdigit()) else float(2 ** attempt)
-                    self.log.warning("HTTP %s for %s; backing off %.1fs", r.status_code, params.get("action"), backoff)
+                    backoff = float(retry_after) if (retry_after and retry_after.isdigit()) else float(2**attempt)
+                    self.log.warning(
+                        "HTTP %s for action=%s; backing off %.1fs",
+                        r.status_code,
+                        params.get("action"),
+                        backoff,
+                    )
                     time.sleep(backoff)
                     continue
+
                 r.raise_for_status()
                 data = r.json()
                 if "error" in data:
                     raise RuntimeError(f"MediaWiki API error: {data['error']}")
                 return data
+
             except Exception as e:
                 last_err = e
-                backoff = min(60.0, float(2 ** attempt))
-                self.log.warning("Request failed (attempt %d/%d): %s; backoff %.1fs", attempt + 1, retries, e, backoff)
+                backoff = min(60.0, float(2**attempt))
+                self.log.warning(
+                    "Request failed (attempt %d/%d): %s; backoff %.1fs",
+                    attempt + 1,
+                    retries,
+                    e,
+                    backoff,
+                )
                 time.sleep(backoff)
+
         raise RuntimeError(f"Request failed after {retries} attempts: {last_err}")
 
     def category_members(self, category_title: str, cmtype: str, cmlimit: int = 500) -> Iterable[dict[str, Any]]:
@@ -245,9 +297,11 @@ class WikiClient:
             }
             if cont:
                 params["cmcontinue"] = cont
+
             data = self._request(params)
             for m in data.get("query", {}).get("categorymembers", []) or []:
                 yield m
+
             cont = data.get("continue", {}).get("cmcontinue")
             if not cont:
                 break
@@ -274,6 +328,12 @@ class WikiClient:
         return out
 
     def get_pageprops_and_categories(self, pageids: list[int]) -> dict[int, dict[str, Any]]:
+        """
+        Fetch pageprops + categories for pageids.
+
+        Important: categories often require continuation when querying many pages at once.
+        This method follows MediaWiki 'continue' tokens and merges categories per page.
+        """
         out: dict[int, dict[str, Any]] = {}
 
         for chunk in chunked(pageids, 50):
@@ -288,69 +348,35 @@ class WikiClient:
             }
 
             cont: Optional[dict[str, Any]] = None
-            round_idx = 0
-
             while True:
-                round_idx += 1
                 params = dict(base_params)
                 if cont:
-                    # MediaWiki continuation: feed all returned continue keys back in
                     params.update(cont)
-                    self.log.info(
-                        "Categories continuation: round=%d chunk_size=%d continue_keys=%s",
-                        round_idx, len(chunk), sorted(cont.keys())
-                    )
 
                 data = self._request(params)
-
                 pages = data.get("query", {}).get("pages", []) or []
-                self.log.info(
-                    "Categories fetch: round=%d pages_returned=%d has_continue=%s",
-                    round_idx, len(pages), "continue" in data
-                )
-
                 for p in pages:
                     if "missing" in p:
-                        self.log.info("No page found for pageid=%d; skipping", p["pageid"])
                         continue
 
                     pageid = int(p["pageid"])
                     entry = out.setdefault(
                         pageid,
-                        {
-                            "title": p.get("title"),
-                            "pageprops": p.get("pageprops") or {},
-                            "categories": [],
-                        },
+                        {"title": p.get("title"), "pageprops": p.get("pageprops") or {}, "categories": []},
                     )
 
-                    # Title/pageprops should be stable; update if newly seen
-                    if not entry.get("title") and p.get("title"):
+                    if p.get("title") and not entry.get("title"):
                         entry["title"] = p.get("title")
                     if p.get("pageprops"):
                         entry["pageprops"] = p.get("pageprops") or entry.get("pageprops") or {}
 
-                    new_cats = [
-                        c.get("title", "")
-                        for c in (p.get("categories") or [])
-                        if c.get("title")
-                    ]
+                    new_cats = [c["title"] for c in (p.get("categories") or []) if c.get("title")]
                     if new_cats:
-                        # De-dup while preserving order
                         existing = set(entry["categories"])
-                        added = 0
                         for c in new_cats:
                             if c not in existing:
                                 entry["categories"].append(c)
                                 existing.add(c)
-                                added += 1
-                        self.log.info(
-                            "Categories merge: pageid=%d added=%d total=%d",
-                            pageid, added, len(entry["categories"])
-                        )
-                    else:
-                        # This can happen on intermediate rounds due to continuation.
-                        self.log.info("No categories in this round: pageid=%d round=%d", pageid, round_idx)
 
                 cont = data.get("continue")
                 if not cont:
@@ -414,10 +440,49 @@ class Database:
               fetched_at TEXT NOT NULL
             );
 
+            CREATE TABLE IF NOT EXISTS teams (
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              name TEXT NOT NULL,
+              name_norm TEXT NOT NULL UNIQUE,
+              created_at TEXT NOT NULL,
+              updated_at TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS driver_season_results (
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              driver_id INTEGER NOT NULL,
+              driver_pageid INTEGER NOT NULL,
+              driver_last_revid INTEGER NOT NULL,
+              source_section TEXT NOT NULL,
+              season_year INTEGER NOT NULL,
+              series TEXT NOT NULL,
+              series_norm TEXT NOT NULL,
+              team_name TEXT,
+              team_norm TEXT NOT NULL,
+              team_id INTEGER,
+              races TEXT,
+              wins TEXT,
+              poles TEXT,
+              fastest_laps TEXT,
+              podiums TEXT,
+              points TEXT,
+              position TEXT,
+              source_row_hash TEXT NOT NULL UNIQUE,
+              extracted_at TEXT NOT NULL,
+              FOREIGN KEY(driver_id) REFERENCES drivers(id) ON DELETE CASCADE,
+              FOREIGN KEY(team_id) REFERENCES teams(id) ON DELETE SET NULL
+            );
+
             CREATE INDEX IF NOT EXISTS idx_drivers_pageid ON drivers(pageid);
             CREATE INDEX IF NOT EXISTS idx_drivers_qid ON drivers(qid);
             CREATE INDEX IF NOT EXISTS idx_drivers_last_name ON drivers(last_name);
             CREATE INDEX IF NOT EXISTS idx_drivers_source_category ON drivers(source_category);
+
+            CREATE INDEX IF NOT EXISTS idx_teams_name_norm ON teams(name_norm);
+            CREATE INDEX IF NOT EXISTS idx_driver_season_driver_id ON driver_season_results(driver_id);
+            CREATE INDEX IF NOT EXISTS idx_driver_season_season_year ON driver_season_results(season_year);
+            CREATE INDEX IF NOT EXISTS idx_driver_season_series_norm ON driver_season_results(series_norm);
+            CREATE INDEX IF NOT EXISTS idx_driver_season_team_id ON driver_season_results(team_id);
             """
         )
         self.conn.commit()
@@ -469,7 +534,6 @@ class Database:
                 d.last_fetched_at,
             ),
         )
-        self.conn.commit()
         row = self.conn.execute("SELECT id FROM drivers WHERE pageid = ?", (d.pageid,)).fetchone()
         assert row is not None
         return int(row["id"])
@@ -479,7 +543,85 @@ class Database:
             "INSERT INTO fetch_log(pageid, status, error_message, fetched_at) VALUES (?, ?, ?, ?)",
             (pageid, status, error_message, now_iso()),
         )
-        self.conn.commit()
+
+    def upsert_team(self, team_name: str) -> int:
+        name = normalize_display_text(team_name)
+        name_norm = normalize_team_key(name)
+        now = now_iso()
+        self.conn.execute(
+            """
+            INSERT INTO teams(name, name_norm, created_at, updated_at)
+            VALUES (?, ?, ?, ?)
+            ON CONFLICT(name_norm) DO UPDATE SET
+              updated_at=excluded.updated_at
+            """,
+            (name, name_norm, now, now),
+        )
+        row = self.conn.execute("SELECT id FROM teams WHERE name_norm = ?", (name_norm,)).fetchone()
+        assert row is not None
+        team_id = int(row["id"])
+        return team_id
+
+    def delete_driver_career_rows(self, driver_id: int, source_section: str) -> None:
+        self.conn.execute(
+            "DELETE FROM driver_season_results WHERE driver_id = ? AND source_section = ?",
+            (driver_id, source_section),
+        )
+
+    def upsert_driver_season_row(
+        self,
+        *,
+        driver_id: int,
+        driver_pageid: int,
+        driver_last_revid: int,
+        row: CareerRow,
+        team_id: Optional[int],
+    ) -> None:
+        self.conn.execute(
+            """
+            INSERT INTO driver_season_results(
+              driver_id, driver_pageid, driver_last_revid, source_section,
+              season_year, series, series_norm, team_name, team_norm, team_id,
+              races, wins, poles, fastest_laps, podiums, points, position,
+              source_row_hash, extracted_at
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(source_row_hash) DO UPDATE SET
+              driver_last_revid=excluded.driver_last_revid,
+              team_name=excluded.team_name,
+              team_norm=excluded.team_norm,
+              team_id=excluded.team_id,
+              races=excluded.races,
+              wins=excluded.wins,
+              poles=excluded.poles,
+              fastest_laps=excluded.fastest_laps,
+              podiums=excluded.podiums,
+              points=excluded.points,
+              position=excluded.position,
+              extracted_at=excluded.extracted_at
+            """,
+            (
+                driver_id,
+                driver_pageid,
+                driver_last_revid,
+                row.source_section,
+                row.season_year,
+                row.series,
+                row.series_norm,
+                row.team_name,
+                row.team_norm,
+                team_id,
+                row.races,
+                row.wins,
+                row.poles,
+                row.fastest_laps,
+                row.podiums,
+                row.points,
+                row.position,
+                row.row_hash,
+                now_iso(),
+            ),
+        )
 
     def quality_report(self) -> dict[str, Any]:
         c = self.conn.cursor()
@@ -498,12 +640,16 @@ class Database:
         missing_carno = int(
             c.execute("SELECT COUNT(*) AS n FROM drivers WHERE car_number IS NULL OR car_number = ''").fetchone()["n"]
         )
+        teams_total = int(c.execute("SELECT COUNT(*) AS n FROM teams").fetchone()["n"])
+        career_rows_total = int(c.execute("SELECT COUNT(*) AS n FROM driver_season_results").fetchone()["n"])
         return {
             "drivers_total": total,
             "drivers_missing_birth_date": missing_dob,
             "drivers_missing_full_name": missing_name,
             "drivers_missing_first_or_last": missing_first_last,
             "drivers_missing_car_number": missing_carno,
+            "teams_total": teams_total,
+            "career_rows_total": career_rows_total,
         }
 
 
@@ -557,12 +703,11 @@ def parse_iso_date(text: str) -> Optional[str]:
     m = re.search(r"\b(\d{4})-(\d{2})-(\d{2})\b", t)
     if m:
         return f"{m.group(1)}-{m.group(2)}-{m.group(3)}"
-    try:
-        for fmt in ("%d %B %Y", "%B %d, %Y", "%d %b %Y", "%b %d, %Y"):
-            with contextlib.suppress(ValueError):
-                return dt.datetime.strptime(t, fmt).date().isoformat()
-    except Exception:
-        pass
+
+    for fmt in ("%d %B %Y", "%B %d, %Y", "%d %b %Y", "%b %d, %Y"):
+        with contextlib.suppress(ValueError):
+            return dt.datetime.strptime(t, fmt).date().isoformat()
+
     if dateutil_parser is not None:
         with contextlib.suppress(Exception):
             d = dateutil_parser.parse(t, fuzzy=True, dayfirst=False).date()
@@ -572,11 +717,44 @@ def parse_iso_date(text: str) -> Optional[str]:
 
 
 def clean_cell_text(cell: Tag) -> str:
+    # Remove reference superscripts
     for sup in cell.find_all("sup", class_=re.compile(r"reference")):
         sup.decompose()
+    # Unwrap nowrap spans (keep text)
     for span in cell.find_all("span", class_=re.compile(r"nowrap")):
         span.unwrap()
     return re.sub(r"\s+", " ", cell.get_text(" ", strip=True)).strip()
+
+
+def normalize_display_text(s: str) -> str:
+    """
+    Remove common footnote markers and normalize whitespace.
+    Keeps punctuation in display text (raw human-readable value).
+    """
+    t = s.replace("\xa0", " ")
+    t = re.sub(r"\[[0-9]+\]", "", t)  # [1], [2], ...
+    t = t.replace("†", "").replace("‡", "")
+    t = re.sub(r"\s+", " ", t).strip()
+    return t
+
+
+def normalize_key(s: str) -> str:
+    """
+    Normalize to a stable lookup key: lowercase, alnum+space only.
+    Intended for grouping / dedup, not for display.
+    """
+    t = normalize_display_text(s).lower()
+    t = re.sub(r"[^a-z0-9 ]+", " ", t)
+    t = re.sub(r"\s+", " ", t).strip()
+    return t
+
+
+def normalize_team_key(team: str) -> str:
+    return normalize_key(team)
+
+
+def normalize_series_key(series: str) -> str:
+    return normalize_key(series)
 
 
 def title_to_full_name(title: str) -> str:
@@ -588,9 +766,11 @@ def title_to_full_name(title: str) -> str:
 def split_first_last(full_name: str) -> tuple[Optional[str], Optional[str]]:
     if not full_name:
         return None, None
+
     name = re.sub(r"\s+", " ", full_name).strip()
     if not name:
         return None, None
+
     tokens = name.split(" ")
     if len(tokens) == 1:
         return tokens[0], None
@@ -628,17 +808,17 @@ def split_first_last(full_name: str) -> tuple[Optional[str], Optional[str]]:
 
 def likely_driver_page(title: str, categories: list[str], pageprops: dict[str, Any], logger: logging.Logger) -> bool:
     if pageprops.get("disambiguation") is not None:
-        logger.info("Excluding disambiguation page: %s", title)
+        logger.debug("Filtered disambiguation via pageprops: %s", title)
         return False
     if any(c == DISAMBIGUATION_CATEGORY for c in categories):
-        logger.info("Excluding disambiguation page via category: %s", title)
+        logger.debug("Filtered disambiguation via categories: %s", title)
         return False
 
     t = title.lower()
     if "(racing driver)" in t or "(rally driver)" in t or "(formula one)" in t:
         return True
+
     cat_text = " ".join(c.lower() for c in categories)
-    logger.info("Category text for %s: %s", title, cat_text)
     return ("drivers" in cat_text) and any(
         k in cat_text for k in ("racing", "formula", "rally", "endurance", "gt", "motorsport", "world championship")
     )
@@ -656,8 +836,12 @@ def discover_pages(
     out: list[PageRef] = []
 
     q: deque[tuple[str, int]] = deque((cat, 0) for cat in seed_categories)
-
-    logger.info("Discovery start: seed_categories=%d max_depth=%d max_pages=%d", len(seed_categories), max_depth, max_pages)
+    logger.info(
+        "Discovery start: seed_categories=%d max_depth=%d max_pages=%d",
+        len(seed_categories),
+        max_depth,
+        max_pages,
+    )
 
     while q and len(out) < max_pages:
         cat_title, depth = q.popleft()
@@ -677,13 +861,15 @@ def discover_pages(
                     break
                 if m.get("ns") != 0:
                     continue
+
                 pageid = int(m["pageid"])
                 title = str(m["title"])
                 if pageid in seen_pageids:
                     continue
+
                 seen_pageids.add(pageid)
-                # record the first category we saw it in (source category)
                 out.append(PageRef(pageid=pageid, title=title, source_category=cat_title))
+
         except Exception as e:
             logger.warning("Discovery error for %s: %s", cat_title, e)
 
@@ -691,8 +877,6 @@ def discover_pages(
             logger.info("Discovery progress: visited_cats=%d candidate_pages=%d", len(visited_cats), len(out))
 
     logger.info("Discovery done: visited_cats=%d candidate_pages=%d", len(visited_cats), len(out))
-    # TODO remove excessive logging
-    logger.info("Discovered pages: %s", ", ".join(f"{p.title}({p.pageid})" for p in out))
     return out
 
 
@@ -728,18 +912,15 @@ def extract_car_number_from_text(soup: BeautifulSoup) -> Optional[str]:
     return None
 
 
-def extract_driver_basics(
-    parsed: dict[str, Any],
+def extract_driver_basics_from_soup(
+    *,
+    soup: BeautifulSoup,
     title: str,
     pageid: int,
     source_category: str,
     qid: Optional[str],
     latest_revid: int,
 ) -> DriverBasic:
-    parse_obj = parsed.get("parse", {}) or {}
-    html = parse_obj.get("text", "") or ""
-    soup = BeautifulSoup(html, "html.parser")
-
     url = WIKI_PAGE_BASE + title.replace(" ", "_")
 
     full_name = title_to_full_name(title)
@@ -764,15 +945,15 @@ def extract_driver_basics(
             td = row.find("td")
             if not th or not td:
                 continue
+
             key = clean_cell_text(th).lower()
             val_text = clean_cell_text(td)
             if not val_text:
                 continue
 
-            if key in {"name", "full name"}:
-                if len(val_text) >= 3:
-                    full_name = val_text
-                    first_name, last_name = split_first_last(full_name)
+            if key in {"name", "full name"} and len(val_text) >= 3:
+                full_name = val_text
+                first_name, last_name = split_first_last(full_name)
 
             elif key.startswith("nationality"):
                 nationality = normalize_nationality(val_text)
@@ -828,12 +1009,609 @@ def extract_driver_basics(
     )
 
 
+def parse_year(text: str) -> Optional[int]:
+    t = normalize_display_text(text)
+    m = re.search(r"\b(\d{4})\b", t)
+    if not m:
+        return None
+    y = int(m.group(1))
+    if 1900 <= y <= 2100:
+        return y
+    return None
+
+
+def find_heading_text(tag: Tag) -> str:
+    return re.sub(r"\s+", " ", tag.get_text(" ", strip=True)).strip()
+
+
+def iter_tables_after_heading(heading: Tag) -> Iterable[Tag]:
+    """
+    Yield tables after a heading until the next heading (h2/h3/h4) is reached.
+    """
+    for sib in heading.find_all_next():
+        if isinstance(sib, Tag) and sib.name in {"h2", "h3", "h4"}:
+            break
+        if isinstance(sib, Tag) and sib.name == "table":
+            yield sib
+
+
+def normalize_header(text: str) -> str:
+    t = normalize_display_text(text).lower()
+    t = re.sub(r"[^a-z0-9/ ]+", " ", t)
+    t = re.sub(r"\s+", " ", t).strip()
+    return t
+
+
+def build_column_map(header_cells: list[Tag]) -> dict[str, int]:
+    """
+    Map canonical column keys to indexes using header text.
+    Keys returned:
+      season, series, team, races, wins, poles, fastest_laps, podiums, points, position
+    """
+    col_map: dict[str, int] = {}
+    for idx, th in enumerate(header_cells):
+        h = normalize_header(clean_cell_text(th))
+
+        if h in {"season", "year"}:
+            col_map["season"] = idx
+        elif h in {"series", "championship", "category"}:
+            col_map["series"] = idx
+        elif h in {"team", "constructor", "entrant"}:
+            col_map["team"] = idx
+        elif h == "races":
+            col_map["races"] = idx
+        elif h == "wins":
+            col_map["wins"] = idx
+        elif h == "poles":
+            col_map["poles"] = idx
+        elif h in {"f/laps", "f laps", "fastest laps", "fastest lap", "fast laps"}:
+            col_map["fastest_laps"] = idx
+        elif h == "podiums":
+            col_map["podiums"] = idx
+        elif h == "points":
+            col_map["points"] = idx
+        elif h in {"position", "pos"}:
+            col_map["position"] = idx
+
+    return col_map
+
+
+def safe_cell_text(cells: list[Tag], idx: Optional[int]) -> str:
+    if idx is None:
+        return ""
+    if idx < 0 or idx >= len(cells):
+        return ""
+    return normalize_display_text(clean_cell_text(cells[idx]))
+
+
+def compute_row_hash(
+    *,
+    driver_pageid: int,
+    source_section: str,
+    season_year: int,
+    series_norm: str,
+    team_norm: str,
+    races: str,
+    wins: str,
+    poles: str,
+    fastest_laps: str,
+    podiums: str,
+    points: str,
+    position: str,
+) -> str:
+    s = "|".join(
+        [
+            str(driver_pageid),
+            normalize_key(source_section),
+            str(season_year),
+            series_norm,
+            team_norm,
+            races,
+            wins,
+            poles,
+            fastest_laps,
+            podiums,
+            points,
+            position,
+        ]
+    )
+    return hashlib.sha1(s.encode("utf-8")).hexdigest()
+
+
+def _span_int(cell: Tag, attr: str) -> int:
+    try:
+        v = cell.get(attr)
+        if not v:
+            return 1
+        n = int(str(v).strip())
+        return n if n > 0 else 1
+    except Exception:
+        return 1
+
+
+def _is_header_like_row(row: Tag, header_texts_norm: List[str]) -> bool:
+    if row.find("th", attrs={"scope": "col"}) is not None:
+        return True
+    if row.find(attrs={"role": "columnheader"}) is not None:
+        return True
+
+    cells = row.find_all(["th", "td"], recursive=False)
+    if not cells:
+        return True
+
+    texts = []
+    for c in cells:
+        t = c.get_text(" ", strip=True)
+        t = re.sub(r"\s+", " ", t).strip().lower()
+        texts.append(t)
+
+    return bool(texts) and texts == header_texts_norm
+
+
+def _expand_row_to_virtual(
+    row: Tag,
+    expected_cols: int,
+    span_state: Dict[int, Tuple[Tag, str, int]],
+    clean_text_fn,
+) -> Tuple[List[str], List[Optional[Tag]], Dict[int, Tuple[Tag, str, int]]]:
+    """
+    Expand a <tr> into a fixed-width virtual row.
+
+    Returns:
+      - virtual_text: List[str] length expected_cols
+      - virtual_cell:  List[Optional[Tag]] length expected_cols (original cell Tag reference)
+      - next_span_state: updated span carry-forward state
+
+    span_state maps col_index -> (cell_tag, text, remaining_rows_to_carry)
+    """
+    next_span_state: Dict[int, Tuple[Tag, str, int]] = {}
+
+    physical_cells = row.find_all(["td", "th"], recursive=False)
+    phys_idx = 0
+
+    virtual_text: List[str] = []
+    virtual_cell: List[Optional[Tag]] = []
+    col = 0
+
+    while col < expected_cols:
+        # 1) Carry-forward rowspans from prior rows
+        if col in span_state:
+            cell_tag, text, remaining = span_state[col]
+            virtual_text.append(text)
+            virtual_cell.append(cell_tag)
+
+            if remaining > 1:
+                next_span_state[col] = (cell_tag, text, remaining - 1)
+
+            col += 1
+            continue
+
+        # 2) Consume next physical cell
+        if phys_idx < len(physical_cells):
+            cell = physical_cells[phys_idx]
+            phys_idx += 1
+
+            text = clean_text_fn(cell)
+            colspan = _span_int(cell, "colspan")
+            rowspan = _span_int(cell, "rowspan")
+
+            for _ in range(colspan):
+                if col >= expected_cols:
+                    break
+
+                virtual_text.append(text)
+                virtual_cell.append(cell)
+
+                if rowspan > 1:
+                    next_span_state[col] = (cell, text, rowspan - 1)
+
+                col += 1
+
+            continue
+
+        # 3) Pad remaining columns
+        virtual_text.append("")
+        virtual_cell.append(None)
+        col += 1
+
+    return virtual_text, virtual_cell, next_span_state
+
+def _wiki_page_key_from_href(href: str) -> Optional[str]:
+    """
+    Convert Wikipedia href like '/wiki/Williams_Racing' into a stable key 'Williams_Racing'.
+    Returns None if href does not look like a /wiki/ link.
+    """
+    if not href:
+        return None
+    href = href.strip()
+
+    # Ignore non-article links
+    if not href.startswith("/wiki/"):
+        return None
+
+    # Drop fragment and query
+    href = href.split("#", 1)[0]
+    href = href.split("?", 1)[0]
+
+    key = href[len("/wiki/") :].strip()
+    if not key:
+        return None
+
+    # Ignore special namespaces that are not actual articles
+    # (feel free to expand this list)
+    if ":" in key:
+        ns = key.split(":", 1)[0]
+        if ns in {"File", "Help", "Special", "Category", "Template", "Wikipedia", "Portal", "Talk"}:
+            return None
+
+    return key
+
+
+def _extract_wiki_targets(cell: Optional[Tag]) -> List[str]:
+    """
+    Extract unique /wiki/ article targets from a table cell.
+    Returns a list of page keys like ['Williams_Racing'].
+    """
+    if cell is None:
+        return []
+
+    keys: List[str] = []
+    for a in cell.find_all("a", href=True):
+        k = _wiki_page_key_from_href(a.get("href", ""))
+        if k:
+            keys.append(k)
+
+    # Preserve order while de-duplicating
+    seen = set()
+    out: List[str] = []
+    for k in keys:
+        if k not in seen:
+            seen.add(k)
+            out.append(k)
+    return out
+
+
+def normalize_team_key_from_cell(cell: Optional[Tag], fallback_text: str) -> str:
+    """
+    Preferred normalization: use canonical Wikipedia link target(s).
+    Fallback: use existing normalize_team_key(text) on display text.
+    """
+    targets = _extract_wiki_targets(cell)
+    if targets:
+        # For a single linked team (e.g., Williams Racing), this yields stable identity.
+        # For multiple links (e.g., AlphaTauri + AF Corse), join deterministically.
+        joined = "|".join(targets)
+        return normalize_team_key(joined)
+
+    return normalize_team_key(fallback_text or "")
+
+
+def extract_racing_career_summary_rows(soup: BeautifulSoup, driver_pageid: int, logger: logging.Logger) -> list[CareerRow]:
+    """
+    Extract rows from the "Racing career summary" table only.
+    Esports tables are ignored by construction.
+
+    Returns a list of CareerRow. Values are stored as strings (phase 1),
+    with season_year as int when available.
+
+    Fixes rowspan/colspan by building a virtual row with stable column positions.
+    Also normalizes team identity using Wikipedia link targets (href) to avoid
+    duplicates like "Williams Racing" vs "Atlassian Williams Racing".
+    """
+    log = logger  # alias for readability
+
+    # Helper to keep logs compact and safe
+    def _preview(s: str, n: int = 120) -> str:
+        s = re.sub(r"\s+", " ", s or "").strip()
+        return s if len(s) <= n else (s[: n - 3] + "...")
+
+    log.info("Career summary extraction: start driver_pageid=%d", driver_pageid)
+
+    # 1) Find heading
+    target_heading: Optional[Tag] = None
+    headings = soup.find_all(["h2", "h3", "h4"])
+    log.info("Career summary: headings_found=%d driver_pageid=%d", len(headings), driver_pageid)
+
+    for i, h in enumerate(headings, start=1):
+        raw_txt = find_heading_text(h)
+        txt = raw_txt.lower()
+        log.debug(  # TODO remove: verbose heading scan
+            "Career summary: heading[%d/%d] tag=%s text=%r",
+            i, len(headings), h.name, _preview(raw_txt, 200)
+        )
+        if "racing career summary" in txt:
+            target_heading = h
+            log.info(
+                "Career summary: matched_heading tag=%s text=%r driver_pageid=%d",
+                h.name, _preview(raw_txt, 200), driver_pageid
+            )
+            break
+
+    if not target_heading:
+        log.info("Career summary: no matching heading found driver_pageid=%d", driver_pageid)
+        return []
+
+    # 2) Find first wikitable after heading
+    career_table: Optional[Tag] = None
+    tables_seen = 0
+    for t in iter_tables_after_heading(target_heading):
+        tables_seen += 1
+        cls_list = t.get("class") or []
+        cls = " ".join(cls_list)
+        caption = ""
+        with contextlib.suppress(Exception):
+            cap = t.find("caption")
+            if cap:
+                caption = normalize_display_text(cap.get_text(" ", strip=True))
+        log.debug(  # TODO remove: verbose table candidate scan
+            "Career summary: table_candidate[%d] classes=%r caption=%r",
+            tables_seen, cls_list, _preview(caption, 200)
+        )
+        if "wikitable" in cls or "sortable" in cls:
+            career_table = t
+            log.info(
+                "Career summary: selected_table classes=%r caption=%r driver_pageid=%d",
+                cls_list, _preview(caption, 200), driver_pageid
+            )
+            break
+
+    if not career_table:
+        log.info(
+            "Career summary: no wikitable found after heading driver_pageid=%d tables_scanned=%d",
+            driver_pageid, tables_seen
+        )
+        return []
+
+    # 3) Collect rows
+    rows = career_table.find_all("tr")
+    log.info("Career summary: table_rows=%d driver_pageid=%d", len(rows), driver_pageid)
+    if not rows:
+        return []
+
+    # 4) Identify header row
+    header_row: Optional[Tag] = None
+    header_row_idx: Optional[int] = None
+    for idx, r in enumerate(rows):
+        if r.find("th"):
+            header_row = r
+            header_row_idx = idx
+            break
+
+    if header_row is None or header_row_idx is None:
+        log.info("Career summary: no header row (no <th>) driver_pageid=%d", driver_pageid)
+        return []
+
+    header_cells = header_row.find_all(["th", "td"], recursive=False)
+
+    # Expand header texts for colspan so we get the correct expected column count.
+    expanded_header_texts: List[str] = []
+    for c in header_cells:
+        text = normalize_display_text(clean_cell_text(c))
+        colspan = _span_int(c, "colspan")
+        for _ in range(colspan):
+            expanded_header_texts.append(text)
+
+    expected_cols = len(expanded_header_texts)
+    header_texts_norm = [re.sub(r"\s+", " ", (t or "")).strip().lower() for t in expanded_header_texts]
+
+    log.info(
+        "Career summary: header_row_index=%s header_cells=%d expected_cols=%d headers=%r driver_pageid=%d",
+        header_row_idx, len(header_cells), expected_cols, expanded_header_texts, driver_pageid
+    )
+
+    col_map = build_column_map(header_cells)
+    log.info("Career summary: col_map=%s driver_pageid=%d", dict(sorted(col_map.items())), driver_pageid)
+
+    required = {"season", "series"}
+    if not required.issubset(col_map.keys()):
+        log.warning(
+            "Career summary: missing required columns driver_pageid=%d required=%s have=%s headers=%r",
+            driver_pageid, sorted(required), sorted(col_map.keys()), expanded_header_texts
+        )
+        return []
+
+    out: list[CareerRow] = []
+
+    last_season: Optional[int] = None
+    last_series: str = ""
+    last_team: str = ""
+
+    # 5) Iterate rows (AFTER header row), expanding rowspan/colspan to a stable virtual row
+    data_rows_seen = 0
+    data_rows_skipped = 0
+
+    log.info(rows)  # TODO remove: dumps full bs4 row list (very noisy)
+
+    # span_state now carries cell tag + text to preserve link targets across rowspans
+    span_state: Dict[int, Tuple[Tag, str, int]] = {}
+
+    for ridx0 in range(header_row_idx + 1, len(rows)):
+        r = rows[ridx0]
+        ridx = ridx0 + 1  # keep your 1-based ridx for logs
+
+        raw_cells = r.find_all(["td", "th"], recursive=False)
+        if not raw_cells:
+            log.info("Career summary: skip empty row ridx=%d driver_pageid=%d", ridx, driver_pageid)
+            continue
+
+        if _is_header_like_row(r, header_texts_norm):
+            log.debug(  # TODO remove: verbose header-like row skip
+                "Career summary: skip header-like row ridx=%d driver_pageid=%d",
+                ridx, driver_pageid
+            )
+            continue
+
+        data_rows_seen += 1
+
+        virtual_row, virtual_cells, span_state = _expand_row_to_virtual(
+            r,
+            expected_cols=expected_cols,
+            span_state=span_state,
+            clean_text_fn=lambda cell: normalize_display_text(clean_cell_text(cell)),
+        )
+
+        def vget_text(key: str) -> str:
+            idx = col_map.get(key)
+            if idx is None or idx < 0 or idx >= len(virtual_row):
+                return ""
+            return virtual_row[idx] or ""
+
+        def vget_cell(key: str) -> Optional[Tag]:
+            idx = col_map.get(key)
+            if idx is None or idx < 0 or idx >= len(virtual_cells):
+                return None
+            return virtual_cells[idx]
+
+        season_text = vget_text("season")
+        series_text = vget_text("series")
+        team_text = vget_text("team")
+
+        # Show raw row preview (virtual) to diagnose column alignment issues
+        row_preview = [_preview(x, 80) for x in virtual_row[:min(12, len(virtual_row))]]
+        log.info(
+            "Career summary: row ridx=%d virtual_cols=%d season_raw=%r series_raw=%r team_raw=%r row_cells_preview=%r",
+            ridx, len(virtual_row), season_text, series_text, team_text, row_preview
+        )
+
+        season_year = parse_year(season_text) if season_text else None
+        used_prev_season = False
+        if season_year is None:
+            season_year = last_season
+            used_prev_season = True
+
+        if season_year is None:
+            data_rows_skipped += 1
+            log.info(
+                "Career summary: skip row ridx=%d reason=no_season season_text=%r last_season=%r driver_pageid=%d",
+                ridx, season_text, last_season, driver_pageid
+            )
+            continue
+
+        used_prev_series = False
+        if series_text:
+            last_series = series_text
+        else:
+            series_text = last_series
+            used_prev_series = True
+
+        used_prev_team = False
+        if team_text:
+            last_team = team_text
+        else:
+            team_text = last_team
+            used_prev_team = True
+
+        series_text = normalize_display_text(series_text)
+        if not series_text:
+            data_rows_skipped += 1
+            log.info(
+                "Career summary: skip row ridx=%d reason=empty_series season_year=%d driver_pageid=%d",
+                ridx, season_year, driver_pageid
+            )
+            last_season = season_year
+            continue
+
+        series_norm = normalize_series_key(series_text)
+
+        team_name: Optional[str] = normalize_display_text(team_text) if team_text else None
+
+        # IMPORTANT: stable team identity from Wikipedia link target(s)
+        team_cell = vget_cell("team")
+        team_norm = normalize_team_key_from_cell(team_cell, team_name or "")
+
+        races = vget_text("races")
+        wins = vget_text("wins")
+        poles = vget_text("poles")
+        fastest_laps = vget_text("fastest_laps")
+        podiums = vget_text("podiums")
+        points = vget_text("points")
+        position = vget_text("position")
+
+        log.info(
+            "Career summary: normalized ridx=%d season_year=%d(series_prev=%s) series=%r series_norm=%r "
+            "team=%r team_norm=%r (team_prev=%s) races=%r wins=%r poles=%r fl=%r podiums=%r points=%r position=%r "
+            "used_prev_season=%s used_prev_series=%s used_prev_team=%s",
+            ridx,
+            season_year,
+            used_prev_series,
+            series_text,
+            series_norm,
+            team_name,
+            team_norm,
+            used_prev_team,
+            races,
+            wins,
+            poles,
+            fastest_laps,
+            podiums,
+            points,
+            position,
+            used_prev_season,
+            used_prev_series,
+            used_prev_team,
+        )
+
+        source_section = "Racing career summary"
+        row_hash = compute_row_hash(
+            driver_pageid=driver_pageid,
+            source_section=source_section,
+            season_year=season_year,
+            series_norm=series_norm,
+            team_norm=team_norm,
+            races=races,
+            wins=wins,
+            poles=poles,
+            fastest_laps=fastest_laps,
+            podiums=podiums,
+            points=points,
+            position=position,
+        )
+
+        out.append(
+            CareerRow(
+                source_section=source_section,
+                season_year=season_year,
+                series=series_text,
+                series_norm=series_norm,
+                team_name=team_name,
+                team_norm=team_norm,
+                races=races or None,
+                wins=wins or None,
+                poles=poles or None,
+                fastest_laps=fastest_laps or None,
+                podiums=podiums or None,
+                points=points or None,
+                position=position or None,
+                row_hash=row_hash,
+            )
+        )
+
+        last_season = season_year
+
+    log.info(
+        "Career summary extraction: done driver_pageid=%d rows_out=%d data_rows_seen=%d data_rows_skipped=%d",
+        driver_pageid, len(out), data_rows_seen, data_rows_skipped
+    )
+
+    # Optional: show a short sample at INFO to confirm correctness without flooding logs
+    if out:
+        sample = out[: min(5, len(out))]
+        log.info(
+            "Career summary sample driver_pageid=%d: %s",
+            driver_pageid,
+            "; ".join(
+                f"{r.season_year} | {r.series} | {r.team_name or ''} | pos={r.position or ''} pts={r.points or ''}"
+                for r in sample
+            ),
+        )
+
+    return out
+
 def build_arg_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         description=(
             "Collect racing driver data from Wikipedia categories (MediaWiki API) and store it in SQLite.\n\n"
-            "This version extracts only driver basics (no results/series).\n"
-            "Includes drivers.source_category to record where each driver was first discovered.\n"
+            "Extracts driver basics and 'Racing career summary' rows (esports ignored)."
         ),
         formatter_class=argparse.RawTextHelpFormatter,
     )
@@ -858,27 +1636,153 @@ def build_arg_parser() -> argparse.ArgumentParser:
     return p
 
 
-def main(argv: list[str]) -> int:
-    args = build_arg_parser().parse_args(argv)
-
+def configure_logging(level: str) -> logging.Logger:
     logging.basicConfig(
-        level=getattr(logging, args.log_level.upper(), logging.INFO),
+        level=getattr(logging, level.upper(), logging.INFO),
         format="%(asctime)s %(levelname)s %(message)s",
     )
-    log = logging.getLogger("fia_wiki_drivers")
+    return logging.getLogger("fia_wiki_drivers")
 
-    seed_raw = args.seed_categories if args.seed_categories else DEFAULT_SEED_CATEGORIES
+
+def normalize_seed_categories(args: argparse.Namespace, log: logging.Logger) -> list[str]:
+    raw = args.seed_categories if args.seed_categories else DEFAULT_SEED_CATEGORIES
     seed_categories: list[str] = []
-    for s in seed_raw:
-        with contextlib.suppress(Exception):
+    for s in raw:
+        try:
             seed_categories.append(normalize_category_input(s))
+        except Exception:
+            log.debug("Invalid seed category ignored: %r", s)
+    return seed_categories
 
+
+def filter_likely_driver_pages(
+    candidates: list[PageRef],
+    meta: dict[int, dict[str, Any]],
+    log: logging.Logger,
+) -> list[PageRef]:
+    likely: list[PageRef] = []
+    for c in candidates:
+        m = meta.get(c.pageid)
+        if not m:
+            continue
+        if likely_driver_page(c.title, m.get("categories", []), m.get("pageprops", {}), log):
+            likely.append(c)
+    return likely
+
+
+def process_driver_pages(
+    wc: WikiClient,
+    db: Database,
+    likely: list[PageRef],
+    meta: dict[int, dict[str, Any]],
+    latest_revids: dict[int, int],
+    *,
+    resume: bool,
+    dry_run: bool,
+    max_pages: int,
+    log: logging.Logger,
+) -> tuple[int, int, int, int]:
+    processed = 0
+    skipped = 0
+    failures = 0
+    career_rows_written = 0
+
+    total = min(len(likely), int(max_pages))
+    for idx, pref in enumerate(likely[:total], start=1):
+        latest_revid = latest_revids.get(pref.pageid)
+        if not latest_revid:
+            skipped += 1
+            continue
+
+        existing = db.get_driver_by_pageid(pref.pageid)
+        if resume and existing is not None and int(existing["last_revid"]) == int(latest_revid):
+            skipped += 1
+            if idx % 200 == 0:
+                log.info(
+                    "Progress: %d/%d processed=%d skipped=%d failures=%d career_rows=%d",
+                    idx,
+                    total,
+                    processed,
+                    skipped,
+                    failures,
+                    career_rows_written,
+                )
+            continue
+
+        qid = None
+        with contextlib.suppress(Exception):
+            qid = (meta.get(pref.pageid, {}).get("pageprops", {}) or {}).get("wikibase_item")
+
+        try:
+            parsed = wc.parse_page_html(pref.pageid)
+            parse_obj = parsed.get("parse", {}) or {}
+            html = parse_obj.get("text", "") or ""
+            soup = BeautifulSoup(html, "html.parser")
+
+            basics = extract_driver_basics_from_soup(
+                soup=soup,
+                title=pref.title,
+                pageid=pref.pageid,
+                source_category=pref.source_category,
+                qid=qid,
+                latest_revid=int(latest_revid),
+            )
+
+            career_rows = extract_racing_career_summary_rows(soup, driver_pageid=pref.pageid, logger=log)
+
+            if not dry_run:
+                driver_id = db.upsert_driver(basics)
+
+                # Replace career rows for this driver/section when page changes.
+                # This keeps the table consistent without requiring complex diffing.
+                db.delete_driver_career_rows(driver_id, source_section="Racing career summary")
+
+                for row in career_rows:
+                    team_id = db.upsert_team(row.team_norm) if row.team_norm else None
+                    db.upsert_driver_season_row(
+                        driver_id=driver_id,
+                        driver_pageid=pref.pageid,
+                        driver_last_revid=int(latest_revid),
+                        row=row,
+                        team_id=team_id,
+                    )
+                    career_rows_written += 1
+
+                db.log_fetch(pref.pageid, "ok", None)
+
+            processed += 1
+
+        except Exception as e:
+            failures += 1
+            log.warning("Failed page %s (pageid=%d): %s", pref.title, pref.pageid, e)
+            if not dry_run:
+                db.log_fetch(pref.pageid, "error", str(e))
+
+        if idx % 50 == 0:
+            log.info(
+                "Progress: %d/%d processed=%d skipped=%d failures=%d career_rows=%d",
+                idx,
+                total,
+                processed,
+                skipped,
+                failures,
+                career_rows_written,
+            )
+
+    return processed, skipped, failures, career_rows_written
+
+
+def main(argv: list[str]) -> int:
+    args = build_arg_parser().parse_args(argv)
+    log = configure_logging(args.log_level)
+
+    seed_categories = normalize_seed_categories(args, log)
     if not seed_categories:
         log.error("No valid seed categories. Provide --seed-categories or use defaults.")
         return 2
 
     sess = requests.Session()
-    sess.headers.update({"User-Agent": "fia_wiki_drivers/1.0 (MediaWiki API; requests)", "Accept": "application/json"})
+    sess.headers.update({"User-Agent": "fia_wiki_drivers/2.0 (MediaWiki API; requests)", "Accept": "application/json"})
     wc = WikiClient(sess, RateLimiter(args.rate_limit), log)
 
     db = Database(args.db_path, log)
@@ -890,87 +1794,49 @@ def main(argv: list[str]) -> int:
             log.error("No candidate pages discovered. Adjust seeds/depth.")
             return 2
 
-        log.info("Pre-filtering %d candidate pages using categories/pageprops heuristics", len(candidates))
-        pageids = [c.pageid for c in candidates]
-        meta = wc.get_pageprops_and_categories(pageids)
+        log.info("Fetched %d candidate pages. Fetching metadata to pre-filter.", len(candidates))
+        meta = wc.get_pageprops_and_categories([c.pageid for c in candidates])
 
-        likely: list[PageRef] = []
-        for c in candidates:
-            m = meta.get(c.pageid)
-            log.info("Metadata for pageid=%d: %s", c.pageid, m)
-            if not m:
-                # TODO remove excessive logging
-                log.info("No metadata for pageid=%d; skipping", c.pageid)
-                continue
-            if likely_driver_page(c.title, m.get("categories", []), m.get("pageprops", {}), log):
-                likely.append(c)
-                # TODO remove excessive logging
-            else:
-                log.info("Filtered out unlikely driver page: %s (pageid=%d)", c.title, c.pageid)
-
+        likely = filter_likely_driver_pages(candidates, meta, log)
         if not likely:
             log.error("All candidates filtered out as unlikely driver pages.")
             return 2
 
         log.info("Likely driver pages after filter: %d", len(likely))
-
         latest_revids = wc.get_latest_revids([p.pageid for p in likely])
 
         if args.dry_run:
             db.conn.execute("SAVEPOINT dryrun;")
+        else:
+            db.conn.execute("BEGIN;")
 
-        processed = 0
-        skipped = 0
-        failures = 0
-        total = min(len(likely), int(args.max_pages))
+        try:
+            processed, skipped, failures, career_rows_written = process_driver_pages(
+                wc,
+                db,
+                likely,
+                meta,
+                latest_revids,
+                resume=args.resume,
+                dry_run=args.dry_run,
+                max_pages=args.max_pages,
+                log=log,
+            )
 
-        for idx, pref in enumerate(likely[:total], start=1):
-            latest_revid = latest_revids.get(pref.pageid)
-            if not latest_revid:
-                skipped += 1
-                continue
+            if args.dry_run:
+                db.conn.execute("ROLLBACK TO SAVEPOINT dryrun;")
+                db.conn.execute("RELEASE SAVEPOINT dryrun;")
+                log.info("Dry-run complete: no database changes committed.")
+            else:
+                db.conn.commit()
 
-            existing = db.get_driver_by_pageid(pref.pageid)
-            if args.resume and existing is not None and int(existing["last_revid"]) == int(latest_revid):
-                skipped += 1
-                if idx % 200 == 0:
-                    log.info("Progress: %d/%d processed=%d skipped=%d failures=%d", idx, total, processed, skipped, failures)
-                continue
-
-            qid = None
-            with contextlib.suppress(Exception):
-                qid = (meta.get(pref.pageid, {}).get("pageprops", {}) or {}).get("wikibase_item")
-
-            try:
-                parsed = wc.parse_page_html(pref.pageid)
-                basics = extract_driver_basics(
-                    parsed=parsed,
-                    title=pref.title,
-                    pageid=pref.pageid,
-                    source_category=pref.source_category,
-                    qid=qid,
-                    latest_revid=int(latest_revid),
-                )
-
-                if not args.dry_run:
-                    db.upsert_driver(basics)
-                    db.log_fetch(pref.pageid, "ok", None)
-
-                processed += 1
-
-            except Exception as e:
-                failures += 1
-                log.warning("Failed page %s (pageid=%d): %s", pref.title, pref.pageid, e)
-                if not args.dry_run:
-                    db.log_fetch(pref.pageid, "error", str(e))
-
-            if idx % 50 == 0:
-                log.info("Progress: %d/%d processed=%d skipped=%d failures=%d", idx, total, processed, skipped, failures)
-
-        if args.dry_run:
-            db.conn.execute("ROLLBACK TO SAVEPOINT dryrun;")
-            db.conn.execute("RELEASE SAVEPOINT dryrun;")
-            log.info("Dry-run complete: no database changes committed.")
+        except Exception:
+            if args.dry_run:
+                db.conn.execute("ROLLBACK TO SAVEPOINT dryrun;")
+                db.conn.execute("RELEASE SAVEPOINT dryrun;")
+            else:
+                db.conn.rollback()
+            raise
 
         if not args.dry_run:
             report = db.quality_report()
@@ -980,8 +1846,17 @@ def main(argv: list[str]) -> int:
             log.info("  drivers_missing_full_name=%d", report["drivers_missing_full_name"])
             log.info("  drivers_missing_first_or_last=%d", report["drivers_missing_first_or_last"])
             log.info("  drivers_missing_car_number=%d", report["drivers_missing_car_number"])
+            log.info("  teams_total=%d", report["teams_total"])
+            log.info("  career_rows_total=%d", report["career_rows_total"])
 
-        log.info("Done. processed=%d skipped=%d failures=%d db=%s", processed, skipped, failures, args.db_path)
+        log.info(
+            "Done. processed=%d skipped=%d failures=%d career_rows=%d db=%s",
+            processed,
+            skipped,
+            failures,
+            career_rows_written,
+            args.db_path,
+        )
         return 0
 
     finally:
