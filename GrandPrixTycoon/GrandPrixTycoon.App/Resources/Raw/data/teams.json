@@ -1,0 +1,27 @@
+[
+  {
+    "code": "MER",
+    "name": "Mercedes-AMG Petronas F1 Team",
+    "flag_asset": "de.svg"
+  },
+  {
+    "code": "FER",
+    "name": "Scuderia Ferrari",
+    "flag_asset": "it.svg"
+  },
+  {
+    "code": "RBR",
+    "name": "Oracle Red Bull Racing",
+    "flag_asset": "at.svg"
+  },
+  {
+    "code": "MCL",
+    "name": "McLaren Formula 1 Team",
+    "flag_asset": "gb.svg"
+  },
+  {
+    "code": "AST",
+    "name": "Aston Martin Aramco F1 Team",
+    "flag_asset": "gb.svg"
+  }
+]

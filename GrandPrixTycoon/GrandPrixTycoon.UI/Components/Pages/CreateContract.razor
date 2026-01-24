@@ -1,0 +1,84 @@
+@page "/contracts/create"
+@using GrandPrixTycoon.Application.Contracts
+@using GrandPrixTycoon.Domain.Management.Contracts
+@inject ContractService ContractService
+@inject NavigationManager NavManager
+
+<MudPaper Class="pa-4">
+    <MudStack Spacing="2">
+        <MudText Typo="Typo.h5">Create contract</MudText>
+
+        <MudDatePicker Label="Start date" @bind-Date="_startDate" Required="true" />
+        <MudDatePicker Label="End date" @bind-Date="_endDate" Required="true" />
+
+        <MudNumericField T="decimal" @bind-Value="_salaryPerYear" Label="Salary per year" Min="0.01m" Required="true" />
+
+        <MudSelect T="Party" @bind-Value="_partyA" Label="Party A" Required="true">
+            <MudSelectItem Value="Party.Team">Team</MudSelectItem>
+            <MudSelectItem Value="Party.Employee">Employee</MudSelectItem>
+        </MudSelect>
+
+        <MudSelect T="Party" @bind-Value="_partyB" Label="Party B" Required="true">
+            <MudSelectItem Value="Party.Team">Team</MudSelectItem>
+            <MudSelectItem Value="Party.Employee">Employee</MudSelectItem>
+        </MudSelect>
+
+        <MudStack Row="true" Spacing="1">
+            <MudButton Color="Color.Primary" Variant="Variant.Filled" Disabled="_isSaving" OnClick="Create">
+                Create
+            </MudButton>
+            <MudButton Variant="Variant.Outlined" Disabled="_isSaving" OnClick="@GoBack">
+                Cancel
+            </MudButton>
+        </MudStack>
+        @if (!string.IsNullOrWhiteSpace(_error))
+        {
+            <MudAlert Severity="Severity.Error">@_error</MudAlert>
+        }
+    </MudStack>
+</MudPaper>
+
+@code {
+    private DateTime? _startDate = DateTime.Today;
+    private DateTime? _endDate = DateTime.Today.AddMonths(12);
+    private decimal _salaryPerYear = 1_000_000m;
+    private Party _partyA = Party.Team;
+    private Party _partyB = Party.Employee;
+    private bool _isSaving;
+    private string _error = string.Empty;
+
+    private async Task Create()
+    {
+        _error = string.Empty;
+        if (!_startDate.HasValue || !_endDate.HasValue)
+        {
+            _error = "Start and end dates are required.";
+            return;
+        }
+
+        _isSaving = true;
+        try
+        {
+            var dto = await ContractService.CreateContractAsync(
+                new CreateContractRequest(
+                    DateOnly.FromDateTime(_startDate.Value),
+                    DateOnly.FromDateTime(_endDate.Value),
+                    _salaryPerYear,
+                    _partyA,
+                    _partyB));
+
+            NavManager.NavigateTo($"/contracts/{dto.Id}");
+        }
+        catch (Exception ex)
+        {
+            _error = ex.Message;
+        }
+        finally
+        {
+            _isSaving = false;
+        }
+    }
+
+    private void GoBack()
+        => NavManager.NavigateTo("/contracts");
+}

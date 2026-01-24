@@ -1,0 +1,128 @@
+@page "/teams"
+@using GrandPrixTycoon.Application.Teams
+@using GrandPrixTycoon.Domain.Management.Teams
+@implements IDisposable
+@inject ITeamCatalog TeamCatalog
+
+@if (_isLoading)
+{
+    <MudProgressCircular Indeterminate="true" Color="Color.Primary" Size="Size.Large" Class="ma-4" />
+    <MudText Class="ma-4">Loading teams...</MudText>
+}
+else
+{
+    <MudPaper Class="pa-4">
+        <MudStack Spacing="2">
+            <MudText Typo="Typo.h5">Teams</MudText>
+
+            <MudTextField T="string"
+                          @bind-Value="_search"
+                          Placeholder="Search by code or name..."
+                          Variant="Variant.Outlined"
+                          Adornment="Adornment.Start"
+                          AdornmentIcon="@Icons.Material.Filled.Search"
+                          Immediate="true"
+                          Class="mb-2" />
+
+            <MudTable Items="_filteredTeams"
+                      Dense="true"
+                      Hover="true"
+                      Bordered="true"
+                      Striped>
+
+                <HeaderContent>
+                    <MudTh>
+                        <MudTableSortLabel SortBy="new Func<Team, object>(t => t.Code.Value)">Code</MudTableSortLabel>
+                    </MudTh>
+                    <MudTh>
+                        <MudTableSortLabel SortBy="new Func<Team, object>(t => t.Name)">Name</MudTableSortLabel>
+                    </MudTh>
+                    <MudTh>Flag</MudTh>
+                </HeaderContent>
+
+                <RowTemplate>
+                    <MudTd DataLabel="Code">@context.Code.Value</MudTd>
+                    <MudTd DataLabel="Name">@context.Name</MudTd>
+                    <MudTd DataLabel="Flag">
+                        @if (TryGetFlagSrc(context, out var src, out var alt))
+                        {
+                            <MudTooltip Text="@context.Name">
+                                <MudImage Src="@src" Alt="@alt" Class="flag-img" />
+                            </MudTooltip>
+                        }
+                        else
+                        {
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">-</MudText>
+                        }
+                    </MudTd>
+                </RowTemplate>
+
+                <NoRecordsContent>
+                    <MudText>No teams found.</MudText>
+                </NoRecordsContent>
+            </MudTable>
+        </MudStack>
+    </MudPaper>
+}
+
+<style>
+    .flag-img {
+        height: 18px;
+        width: auto;
+        vertical-align: middle;
+        display: inline-block;
+    }
+</style>
+
+@code {
+    private readonly CancellationTokenSource _cts = new();
+
+    private bool _isLoading = true;
+    private string _search = string.Empty;
+    private IReadOnlyCollection<Team> _teams = Array.Empty<Team>();
+
+    private IEnumerable<Team> _filteredTeams =>
+        string.IsNullOrWhiteSpace(_search)
+            ? _teams
+            : _teams.Where(t =>
+                ContainsIgnoreCase(t.Code.Value, _search) ||
+                ContainsIgnoreCase(t.Name, _search));
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _isLoading = true;
+            _teams = await TeamCatalog.GetAllAsync();
+        }
+        finally
+        {
+            if (!_cts.IsCancellationRequested)
+                _isLoading = false;
+        }
+    }
+
+    private static bool ContainsIgnoreCase(string? haystack, string needle)
+        => !string.IsNullOrWhiteSpace(haystack) &&
+           haystack.Contains(needle, StringComparison.OrdinalIgnoreCase);
+
+    private static bool TryGetFlagSrc(Team team, out string src, out string alt)
+    {
+        if (!string.IsNullOrWhiteSpace(team.FlagAsset))
+        {
+            src = $"/_content/GrandPrixTycoon.UI/assets/flags/{team.FlagAsset}";
+            alt = $"{team.Name} flag";
+            return true;
+        }
+
+        src = string.Empty;
+        alt = string.Empty;
+        return false;
+    }
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
+    }
+}
