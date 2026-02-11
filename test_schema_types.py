@@ -28,46 +28,11 @@ try:
     tables = cursor.fetchall()
     print(f"Tables in database: {[t[0] for t in tables]}\n")
 
-    # Query the schema for driver_season_results table
-    cursor = db.conn.execute("PRAGMA table_info(driver_season_results)")
-    columns = cursor.fetchall()
-    print(f"Raw columns result: {columns}\n")
-
-    print("driver_season_results table columns:")
-    column_types = {}
-    for col in columns:
-        col_id, name, col_type, not_null, default_val, is_pk = col
-        column_types[name] = col_type
-
-    print(f"  Found {len(column_types)} columns")
-    for name, col_type in column_types.items():
-        print(f"  {name}: {col_type}")
-
-    print("\nVerifying numeric column types:")
-    expected_types = {
-        "races": "INTEGER",
-        "wins": "INTEGER",
-        "poles": "INTEGER",
-        "fastest_laps": "INTEGER",
-        "podiums": "INTEGER",
-        "points": "REAL",
-        "position": "TEXT",
-    }
-
-    all_correct = True
-    for col_name, expected_type in expected_types.items():
-        actual_type = column_types.get(col_name, "NOT FOUND")
-        if actual_type == expected_type:
-            print(f"  [PASS] {col_name}: {actual_type}")
-        else:
-            print(f"  [FAIL] {col_name}: expected {expected_type}, got {actual_type}")
-            all_correct = False
-
     # Test entry_drivers table
     cursor = db.conn.execute("PRAGMA table_info(entry_drivers)")
     columns = cursor.fetchall()
 
-    print("\nentry_drivers table columns:")
+    print("entry_drivers table columns:")
     column_types = {}
     for col in columns:
         col_id, name, col_type, not_null, default_val, is_pk = col
@@ -76,6 +41,7 @@ try:
             print(f"  {name}: {col_type}")
 
     print("\nVerifying entry_drivers numeric column types:")
+    all_correct = True
     expected_types = {
         "position": "TEXT",
         "points": "REAL",

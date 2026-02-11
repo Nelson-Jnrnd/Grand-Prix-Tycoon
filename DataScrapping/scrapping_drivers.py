@@ -26,6 +26,7 @@ import argparse
 import contextlib
 import datetime as dt
 import logging
+import os
 import re
 import sqlite3
 import sys
@@ -60,7 +61,14 @@ DEFAULT_SEED_CATEGORIES = [
     "https://en.wikipedia.org/wiki/Category:Formula_One_seasons",
     "https://en.wikipedia.org/wiki/Category:Formula_Two_seasons",
     "https://en.wikipedia.org/wiki/Category:Formula_Three_seasons",
+    "https://en.wikipedia.org/wiki/Category:Formula_Renault_seasons",
+    "https://en.wikipedia.org/wiki/Category:Formula_4_seasons",
+    "https://en.wikipedia.org/wiki/Category:IndyCar_Series_seasons",
+    "https://en.wikipedia.org/wiki/Category:Indy_NXT_seasons",
+    "https://en.wikipedia.org/wiki/Category:Indy_Lights_seasons",
+
     # Formula E (FIA World Championship)
+    "https://en.wikipedia.org/wiki/Category:Formula_E_seasons",
     # Endurance (FIA World Endurance Championship)
     # Major non-FIA series (useful overlap)
     # UK single-seater development series
@@ -69,48 +77,96 @@ DEFAULT_SEED_CATEGORIES = [
 ]
 
 DEMONYM_TO_COUNTRY = {
+    # United Kingdom variants
     "British": "United Kingdom",
     "English": "United Kingdom",
     "Scottish": "United Kingdom",
     "Welsh": "United Kingdom",
+    # Europe
     "Irish": "Ireland",
-    "American": "United States",
-    "Argentine": "Argentina",
-    "Australian": "Australia",
     "Austrian": "Austria",
     "Belgian": "Belgium",
-    "Brazilian": "Brazil",
-    "Canadian": "Canada",
-    "Chinese": "China",
-    "Colombian": "Colombia",
+    "Bulgarian": "Bulgaria",
+    "Croatian": "Croatia",
     "Czech": "Czech Republic",
     "Danish": "Denmark",
     "Dutch": "Netherlands",
+    "Estonian": "Estonia",
     "Finnish": "Finland",
     "French": "France",
     "German": "Germany",
+    "Greek": "Greece",
     "Hungarian": "Hungary",
-    "Indian": "India",
-    "Indonesian": "Indonesia",
-    "Israeli": "Israel",
+    "Icelandic": "Iceland",
     "Italian": "Italy",
-    "Japanese": "Japan",
-    "Mexican": "Mexico",
+    "Latvian": "Latvia",
+    "Lithuanian": "Lithuania",
+    "Luxembourgish": "Luxembourg",
+    "Maltese": "Malta",
     "Monégasque": "Monaco",
-    "New Zealander": "New Zealand",
     "Norwegian": "Norway",
     "Polish": "Poland",
     "Portuguese": "Portugal",
+    "Romanian": "Romania",
     "Russian": "Russia",
-    "Saudi": "Saudi Arabia",
-    "Singaporean": "Singapore",
-    "South African": "South Africa",
+    "Serbian": "Serbia",
+    "Slovak": "Slovakia",
+    "Slovenian": "Slovenia",
     "Spanish": "Spain",
     "Swedish": "Sweden",
     "Swiss": "Switzerland",
-    "Thai": "Thailand",
-    "Turkish": "Turkey",
     "Ukrainian": "Ukraine",
+    # Americas
+    "American": "United States",
+    "Argentine": "Argentina",
+    "Argentinian": "Argentina",
+    "Brazilian": "Brazil",
+    "Canadian": "Canada",
+    "Chilean": "Chile",
+    "Colombian": "Colombia",
+    "Mexican": "Mexico",
+    "Peruvian": "Peru",
+    "Venezuelan": "Venezuela",
+    "Uruguayan": "Uruguay",
+    # Asia
+    "Chinese": "China",
+    "Indian": "India",
+    "Indonesian": "Indonesia",
+    "Israeli": "Israel",
+    "Japanese": "Japan",
+    "Malaysian": "Malaysia",
+    "Pakistani": "Pakistan",
+    "Saudi": "Saudi Arabia",
+    "Singaporean": "Singapore",
+    "South Korean": "South Korea",
+    "Korean": "South Korea",
+    "Thai": "Thailand",
+    "Vietnamese": "Vietnam",
+    "Filipino": "Philippines",
+    "Emirati": "United Arab Emirates",
+    # Oceania
+    "Australian": "Australia",
+    "New Zealander": "New Zealand",
+    # Africa
+    "South African": "South Africa",
+    "Egyptian": "Egypt",
+    "Moroccan": "Morocco",
+    "Algerian": "Algeria",
+    "Tunisian": "Tunisia",
+    "Kenyan": "Kenya",
+    "Nigerian": "Nigerian",
+    "Zimbabwean": "Zimbabwe",
+    # Middle East
+    "Turkish": "Turkey",
+    "Lebanese": "Lebanon",
+    "Jordanian": "Jordan",
+    "Qatari": "Qatar",
+    "Kuwaiti": "Kuwait",
+    "Bahraini": "Bahrain",
+    # Other
+    "Liechtensteiner": "Liechtenstein",
+    "Andorran": "Andorra",
+    "San Marinese": "San Marino",
 }
 
 LASTNAME_PARTICLES = {
@@ -147,6 +203,58 @@ LASTNAME_PARTICLES = {
 NAME_SUFFIXES = {"jr", "jr.", "sr", "sr.", "ii", "iii", "iv", "v"}
 
 
+# Global cache for country names loaded from file
+_COUNTRIES_CACHE: Optional[list[str]] = None
+_COUNTRIES_MULTIWORD_CACHE: Optional[list[str]] = None
+
+
+def load_countries() -> tuple[list[str], list[str]]:
+    """
+    Load country names from countries.txt file.
+    Returns a tuple of (all_countries, multiword_countries).
+
+    Multi-word countries are returned separately for proper matching
+    (check these first to avoid partial matches like "United" matching "United Kingdom").
+
+    Results are cached globally to avoid repeated file reads.
+    """
+    global _COUNTRIES_CACHE, _COUNTRIES_MULTIWORD_CACHE
+
+    # Return cached values if available
+    if _COUNTRIES_CACHE is not None and _COUNTRIES_MULTIWORD_CACHE is not None:
+        return _COUNTRIES_CACHE, _COUNTRIES_MULTIWORD_CACHE
+
+    countries_file = os.path.join(os.path.dirname(__file__), "countries.txt")
+    all_countries = []
+
+    try:
+        with open(countries_file, "r", encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                # Skip empty lines and comments
+                if not line or line.startswith("#"):
+                    continue
+                all_countries.append(line)
+    except FileNotFoundError:
+        # Fallback to basic list if file not found
+        all_countries = [
+            "United States", "United Kingdom", "France", "Germany", "Italy",
+            "Spain", "Brazil", "Argentina", "Australia", "Canada", "Japan",
+            "China", "India", "Russia", "Mexico", "Netherlands", "Belgium",
+            "Switzerland", "Austria", "Sweden", "Norway", "Denmark", "Finland",
+            "Poland", "Portugal", "Ireland", "Monaco", "New Zealand",
+        ]
+
+    # Separate multi-word countries (for matching priority)
+    multiword_countries = [c for c in all_countries if " " in c]
+
+    # Cache the results
+    _COUNTRIES_CACHE = all_countries
+    _COUNTRIES_MULTIWORD_CACHE = multiword_countries
+
+    return all_countries, multiword_countries
+
+
 @dataclass(frozen=True)
 class PageRef:
     pageid: int
@@ -165,9 +273,7 @@ class DriverBasic:
     first_name: Optional[str]
     last_name: Optional[str]
     birth_date: Optional[str]
-    birth_place: Optional[str]
     nationality: Optional[str]
-    active_status: Optional[str]
     car_number: Optional[str]
     photo_url: Optional[str]
     last_revid: int
@@ -462,9 +568,7 @@ class Database:
               first_name TEXT,
               last_name TEXT,
               birth_date TEXT,
-              birth_place TEXT,
               nationality TEXT,
-              active_status TEXT,
               car_number TEXT,
               photo_url TEXT,
               last_revid INTEGER NOT NULL,
@@ -483,6 +587,10 @@ class Database:
               id INTEGER PRIMARY KEY AUTOINCREMENT,
               name TEXT NOT NULL,
               name_norm TEXT NOT NULL UNIQUE,
+              url TEXT,
+              country TEXT,
+              base TEXT,
+              photo_url TEXT,
               created_at TEXT NOT NULL,
               updated_at TEXT NOT NULL
             );
@@ -493,6 +601,20 @@ class Database:
             CREATE INDEX IF NOT EXISTS idx_drivers_source_kind ON drivers(source_kind);
 
             CREATE INDEX IF NOT EXISTS idx_teams_name_norm ON teams(name_norm);
+
+            CREATE TABLE IF NOT EXISTS tracks (
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              full_name TEXT NOT NULL,
+              full_name_norm TEXT NOT NULL UNIQUE,
+              country TEXT,
+              locality TEXT,
+              url TEXT,
+              photo_url TEXT,
+              created_at TEXT NOT NULL,
+              updated_at TEXT NOT NULL
+            );
+
+            CREATE INDEX IF NOT EXISTS idx_tracks_full_name_norm ON tracks(full_name_norm);
 
             CREATE TABLE IF NOT EXISTS series (
               id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -555,12 +677,14 @@ class Database:
             CREATE TABLE IF NOT EXISTS races (
               id INTEGER PRIMARY KEY AUTOINCREMENT,
               season_id INTEGER NOT NULL,
+              name TEXT,
               race_name TEXT NOT NULL,
               race_order INTEGER NOT NULL,
-              track_name TEXT,
+              track_id INTEGER,
               created_at TEXT NOT NULL,
               updated_at TEXT NOT NULL,
               FOREIGN KEY(season_id) REFERENCES seasons(id) ON DELETE CASCADE,
+              FOREIGN KEY(track_id) REFERENCES tracks(id) ON DELETE SET NULL,
               UNIQUE(season_id, race_order)
             );
 
@@ -599,9 +723,9 @@ class Database:
             """
             INSERT INTO drivers
               (pageid, title, url, source_kind, qid, full_name, first_name, last_name,
-               birth_date, birth_place, nationality, active_status,
+               birth_date, nationality,
                car_number, photo_url, last_revid, last_fetched_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(pageid) DO UPDATE SET
               title=excluded.title,
               url=excluded.url,
@@ -611,9 +735,7 @@ class Database:
               first_name=excluded.first_name,
               last_name=excluded.last_name,
               birth_date=excluded.birth_date,
-              birth_place=excluded.birth_place,
               nationality=excluded.nationality,
-              active_status=excluded.active_status,
               car_number=excluded.car_number,
               photo_url=excluded.photo_url,
               last_revid=excluded.last_revid,
@@ -629,9 +751,7 @@ class Database:
                 d.first_name,
                 d.last_name,
                 d.birth_date,
-                d.birth_place,
                 d.nationality,
-                d.active_status,
                 d.car_number,
                 d.photo_url,
                 d.last_revid,
@@ -648,23 +768,149 @@ class Database:
             (pageid, status, error_message, now_iso()),
         )
 
-    def upsert_team(self, team_name: str) -> int:
+    def upsert_team(
+        self,
+        team_name: str,
+        url: Optional[str] = None,
+        country: Optional[str] = None,
+        base: Optional[str] = None,
+        photo_url: Optional[str] = None,
+    ) -> int:
         name = normalize_display_text(team_name)
         name_norm = normalize_team_key(name)
         now = now_iso()
         self.conn.execute(
             """
-            INSERT INTO teams(name, name_norm, created_at, updated_at)
-            VALUES (?, ?, ?, ?)
+            INSERT INTO teams(name, name_norm, url, country, base, photo_url, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(name_norm) DO UPDATE SET
+              name=excluded.name,
+              url=COALESCE(excluded.url, url),
+              country=COALESCE(excluded.country, country),
+              base=COALESCE(excluded.base, base),
+              photo_url=COALESCE(excluded.photo_url, photo_url),
               updated_at=excluded.updated_at
             """,
-            (name, name_norm, now, now),
+            (name, name_norm, url, country, base, photo_url, now, now),
         )
         row = self.conn.execute("SELECT id FROM teams WHERE name_norm = ?", (name_norm,)).fetchone()
         assert row is not None
         team_id = int(row["id"])
         return team_id
+
+    def team_needs_enrichment(self, team_name: str) -> bool:
+        """Check if a team needs Wikipedia enrichment (missing url, country, base, or photo_url)"""
+        name_norm = normalize_team_key(normalize_display_text(team_name))
+        row = self.conn.execute(
+            "SELECT url, country, base, photo_url FROM teams WHERE name_norm = ?",
+            (name_norm,)
+        ).fetchone()
+
+        if not row:
+            # Team doesn't exist yet, needs enrichment
+            return True
+
+        # Needs enrichment if any of the fields are NULL
+        return not (row["url"] or row["country"] or row["base"] or row["photo_url"])
+
+    def upsert_track(
+        self,
+        full_name: str,
+        url: Optional[str] = None,
+        country: Optional[str] = None,
+        locality: Optional[str] = None,
+        photo_url: Optional[str] = None,
+    ) -> int:
+        """
+        Upsert a track by its full Wikipedia title.
+
+        Args:
+            full_name: Wikipedia canonical title of the track (e.g., "Silverstone Circuit")
+            url: Wikipedia URL
+            country: Country name
+            locality: Locality description
+            photo_url: Photo URL
+
+        Returns:
+            Track ID
+        """
+        full_name_norm = normalize_team_key(full_name)
+        now = now_iso()
+        self.conn.execute(
+            """
+            INSERT INTO tracks(full_name, full_name_norm, url, country, locality, photo_url, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(full_name_norm) DO UPDATE SET
+              full_name=excluded.full_name,
+              url=COALESCE(excluded.url, url),
+              country=COALESCE(excluded.country, country),
+              locality=COALESCE(excluded.locality, locality),
+              photo_url=COALESCE(excluded.photo_url, photo_url),
+              updated_at=excluded.updated_at
+            """,
+            (full_name, full_name_norm, url, country, locality, photo_url, now, now),
+        )
+        row = self.conn.execute("SELECT id FROM tracks WHERE full_name_norm = ?", (full_name_norm,)).fetchone()
+        assert row is not None
+        track_id = int(row["id"])
+        return track_id
+
+    def track_needs_enrichment(self, track_full_name: str) -> bool:
+        """Check if a track needs Wikipedia enrichment (missing url, country, locality, or photo_url)"""
+        full_name_norm = normalize_team_key(track_full_name)
+        row = self.conn.execute(
+            "SELECT url, country, locality, photo_url FROM tracks WHERE full_name_norm = ?",
+            (full_name_norm,)
+        ).fetchone()
+
+        if not row:
+            # Track doesn't exist yet, needs enrichment
+            return True
+
+        # Needs enrichment if any of the fields are NULL
+        return not (row["url"] or row["country"] or row["locality"] or row["photo_url"])
+
+    def get_track_id(self, track_full_name: str) -> Optional[int]:
+        """Get track ID by full Wikipedia title, returns None if track not found"""
+        full_name_norm = normalize_team_key(track_full_name)
+        row = self.conn.execute(
+            "SELECT id FROM tracks WHERE full_name_norm = ?",
+            (full_name_norm,)
+        ).fetchone()
+
+        if row:
+            return int(row["id"])
+        return None
+
+    def get_track_id_by_url(self, track_url: str) -> Optional[int]:
+        """Get track ID by Wikipedia URL, returns None if track not found"""
+        if not track_url:
+            return None
+
+        # Normalize the URL to just get the page title
+        # URLs are like: https://en.wikipedia.org/wiki/Silverstone_Circuit
+        if "/wiki/" in track_url:
+            track_title = track_url.split("/wiki/")[-1].replace("_", " ")
+            track_title_norm = normalize_team_key(track_title)
+
+            row = self.conn.execute(
+                "SELECT id FROM tracks WHERE full_name_norm = ?",
+                (track_title_norm,)
+            ).fetchone()
+
+            if row:
+                return int(row["id"])
+
+        # If not found by title from URL, try exact URL match
+        row = self.conn.execute(
+            "SELECT id FROM tracks WHERE url = ?",
+            (track_url,)
+        ).fetchone()
+
+        if row:
+            return int(row["id"])
+
+        return None
 
     def quality_report(self) -> dict[str, Any]:
         c = self.conn.cursor()
@@ -804,19 +1050,34 @@ class Database:
         season_id: int,
         race_name: str,
         race_order: int,
-        track_name: Optional[str] = None,
+        track_id: Optional[int] = None,
+        name: Optional[str] = None,
     ) -> int:
+        """
+        Upsert a race.
+
+        Args:
+            season_id: Season ID
+            race_name: Display name of the race (e.g., "British Grand Prix")
+            race_order: Order of the race in the season
+            track_id: Track ID (foreign key to tracks table)
+            name: Wikipedia title of the race (e.g., "2019 British Grand Prix")
+
+        Returns:
+            Race ID
+        """
         now = now_iso()
         self.conn.execute(
             """
-            INSERT INTO races(season_id, race_name, race_order, track_name, created_at, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?)
+            INSERT INTO races(season_id, name, race_name, race_order, track_id, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(season_id, race_order) DO UPDATE SET
+              name=excluded.name,
               race_name=excluded.race_name,
-              track_name=excluded.track_name,
+              track_id=excluded.track_id,
               updated_at=excluded.updated_at
             """,
-            (season_id, race_name, race_order, track_name, now, now),
+            (season_id, name, race_name, race_order, track_id, now, now),
         )
         row = self.conn.execute(
             "SELECT id FROM races WHERE season_id=? AND race_order=?",
@@ -893,7 +1154,7 @@ def chunked(items: list[int], n: int) -> Iterable[list[int]]:
 
 
 def now_iso() -> str:
-    return dt.datetime.utcnow().replace(microsecond=0).isoformat() + "Z"
+    return dt.datetime.now().replace(microsecond=0).isoformat() + "Z"
 
 
 def normalize_category_input(s: str) -> str:
@@ -913,6 +1174,233 @@ def normalize_category_input(s: str) -> str:
 
     s = re.sub(r"\s+", " ", s).strip()
     return s
+
+
+def extract_country_from_wiki_link(link_href: str, link_text: str) -> Optional[str]:
+    """
+    Extract country name from a Wikipedia link.
+    Returns None if the link doesn't appear to be a country/location.
+    """
+    if not link_text:
+        return None
+
+    # Normalize the link text
+    text = link_text.strip()
+
+    # Check if it's directly in DEMONYM_TO_COUNTRY
+    if text in DEMONYM_TO_COUNTRY:
+        return DEMONYM_TO_COUNTRY[text]
+
+    # Load country patterns from centralized file
+    all_countries, _ = load_countries()
+
+    for country in all_countries:
+        if country.lower() in text.lower():
+            return country
+
+    return None
+
+
+def extract_country_from_flag_icon(cell: Tag) -> Optional[str]:
+    """
+    Extract country name from flag icons in a table cell.
+    Wikipedia often uses <span class="flagicon"> or flag images.
+    """
+    countries = []
+
+    # Look for flagicon spans
+    for span in cell.find_all("span", class_=re.compile(r"flagicon")):
+        # Check for links within the flagicon
+        for link in span.find_all("a", href=True):
+            href = link.get("href", "")
+            text = link.get_text(strip=True)
+            country = extract_country_from_wiki_link(href, text)
+            if country and country not in countries:
+                countries.append(country)
+
+    # Look for flag images with alt text
+    for img in cell.find_all("img"):
+        alt = img.get("alt", "").strip()
+        if "flag" in alt.lower():
+            # Extract country from alt text like "Flag of France"
+            country_match = re.search(r"flag\s+of\s+(.+?)(?:\s+icon)?$", alt, re.IGNORECASE)
+            if country_match:
+                country_text = country_match.group(1).strip()
+                # Check if it's a known country
+                country = extract_country_from_wiki_link("", country_text)
+                if country and country not in countries:
+                    countries.append(country)
+
+    return ", ".join(countries) if countries else None
+
+
+def extract_country_from_birth_place(
+    cell: Tag,
+    wc: Optional["WikiClient"] = None,
+    log: Optional[logging.Logger] = None
+) -> Optional[str]:
+    """
+    Extract country from birth place by parsing Wikipedia links.
+    Birth places often have format: "City, Country" with links to both.
+
+    If a WikiClient is provided and no country is found in the cell text,
+    this function will navigate to the first linked page (e.g., city page)
+    and extract the country from its infobox.
+    """
+    countries = []
+
+    # First, try to extract from flag icons (common in Wikipedia infoboxes)
+    flag_country = extract_country_from_flag_icon(cell)
+    if flag_country:
+        return flag_country
+
+    # Look for Wikipedia links in the cell
+    links = cell.find_all("a", href=True)
+    first_city_link = None  # Track the first non-country link (likely a city)
+
+    for link in links:
+        href = link.get("href", "")
+        text = link.get_text(strip=True)
+
+        # Skip non-wiki links
+        if not href.startswith("/wiki/"):
+            continue
+
+        # Skip file/category/flag links
+        if any(x in href.lower() for x in ["file:", "category:", "flag"]):
+            continue
+
+        # Track first link as potential city link
+        if not first_city_link:
+            first_city_link = link
+
+        country = extract_country_from_wiki_link(href, text)
+        if country and country not in countries:
+            countries.append(country)
+
+    # If we found countries from links, return the last one (usually the country is last)
+    if countries:
+        return countries[-1]
+
+    # Fallback: parse text for common country names
+    cell_text = cell.get_text(" ", strip=True)
+
+    # If we have WikiClient and a city link, fetch the city page and extract country from its infobox
+    if wc and log and first_city_link:
+        city_title = first_city_link.get("title", "")
+        if not city_title:
+            # Extract title from href
+            href = first_city_link.get("href", "")
+            if "/wiki/" in href:
+                city_title = href.split("/wiki/")[-1].replace("_", " ")
+
+        if city_title:
+            if log:
+                log.debug(f"No country found in cell text, checking city page '{city_title}' for country")
+
+            try:
+                # Fetch the city page
+                city_title_map = wc.resolve_titles_to_pageids([city_title])
+                if city_title in city_title_map:
+                    city_pageid = city_title_map[city_title]
+                    city_parsed = wc.parse_page_html(city_pageid)
+                    city_html = city_parsed.get("parse", {}).get("text", "")
+
+                    if city_html:
+                        city_soup = BeautifulSoup(city_html, "html.parser")
+                        city_infobox = city_soup.find("table", class_=re.compile(r"\binfobox\b"))
+
+                        if city_infobox:
+                            # Look for Country field in city infobox
+                            for city_row in city_infobox.find_all("tr"):
+                                city_th = city_row.find("th")
+                                city_td = city_row.find("td")
+
+                                if not city_th or not city_td:
+                                    continue
+
+                                city_key = clean_cell_text(city_th).lower()
+
+                                if "country" in city_key or "nation" in city_key:
+                                    # Try to extract country from this field
+                                    city_country = extract_country_from_flag_icon(city_td)
+                                    if not city_country:
+                                        # Try extracting from links/text in the country field
+                                        # (but don't recurse with wc to avoid infinite loops)
+                                        city_country = extract_country_from_birth_place(city_td)
+
+                                    if city_country:
+                                        if log:
+                                            log.debug(f"Extracted country '{city_country}' from city page '{city_title}'")
+                                        return city_country
+            except Exception as e:
+                if log:
+                    log.debug(f"Error fetching country from city page '{city_title}': {e}")
+
+
+        # Common patterns: "City, Country" or "City, State, Country"
+    # Look for country names at the end of the text
+    all_countries, multiword_countries = load_countries()
+
+    # Check multi-word countries first (to avoid partial matches)
+    for country_name in multiword_countries:
+        if cell_text.endswith(country_name) or f", {country_name}" in cell_text:
+            return country_name
+
+    # Then check single-word countries
+    for country_name in all_countries:
+        if " " not in country_name:  # Skip multi-word (already checked)
+            if cell_text.endswith(country_name) or f", {country_name}" in cell_text:
+                return country_name
+    return None
+
+
+def parse_location_field(location_text: str) -> tuple[Optional[str], Optional[str]]:
+    """
+    Parse a location string like "Irungattukottai, Chennai, India" into (locality, country).
+
+    Returns:
+        (locality, country) tuple where:
+        - locality: the parts before the country (e.g., "Chennai, India" or "Irungattukottai, Chennai")
+        - country: the recognized country name
+
+    Examples:
+        "Chennai, India" -> ("Chennai", "India")
+        "Irungattukottai, Chennai, India" -> ("Irungattukottai, Chennai", "India")
+        "Silverstone, England, United Kingdom" -> ("Silverstone, England", "United Kingdom")
+    """
+    if not location_text or location_text.strip() in {"—", "-", "–", ""}:
+        return None, None
+
+    # Clean the text
+    text = location_text.strip()
+
+    # Load countries from centralized file
+    country_patterns, _ = load_countries()
+
+    # Split by comma
+    parts = [p.strip() for p in text.split(",")]
+
+    if len(parts) == 1:
+        # No commas, check if the whole thing is a country
+        for country in country_patterns:
+            if parts[0].lower() == country.lower():
+                return None, country
+        # Not a recognized country, treat as locality
+        return parts[0], None
+
+    # Check if the last part is a recognized country
+    last_part = parts[-1]
+    for country in country_patterns:
+        if last_part.lower() == country.lower():
+            # Last part is a country
+            locality_parts = parts[:-1]
+            locality = ", ".join(locality_parts) if locality_parts else None
+            return locality, country
+
+    # Country not recognized in last part
+    # Return everything as locality, no country
+    return text, None
 
 
 def normalize_nationality(raw: Optional[str]) -> Optional[str]:
@@ -1042,6 +1530,9 @@ def split_first_last(full_name: str) -> tuple[Optional[str], Optional[str]]:
 
 def likely_season_series_page(title: str, logger: logging.Logger) -> bool:
     t = title.lower()
+    # Debug check only 2024 season pages TODO remove
+    if not re.search(r"\b(2024)\b", t):
+        return False
     # check that title include a year (considering only 2000 and after)
     if not re.search(r"\b(20)\d{2}\b", t):
         return False
@@ -1106,13 +1597,42 @@ def discover_pages(
     return out
 
 
-def infer_active_status(soup: BeautifulSoup) -> Optional[str]:
-    lead_p = soup.find("p")
-    lead_text = lead_p.get_text(" ", strip=True).lower() if lead_p else ""
-    if re.search(r"\bis an?\b.*\b(racing|rally|formula)\s+driver\b", lead_text):
-        return "active"
-    if re.search(r"\bwas an?\b.*\b(racing|rally|formula)\s+driver\b", lead_text):
-        return "retired"
+def normalize_car_number(raw: Optional[str]) -> Optional[str]:
+    """
+    Normalize and validate car number.
+    - Returns None for "TBA" or similar placeholders
+    - Extracts only the first number if multiple numbers present (e.g., "4 (2017) 1 (2018)")
+    - Returns None if no valid number found
+    """
+    if not raw:
+        return None
+
+    # Normalize whitespace
+    s = re.sub(r"\s+", " ", raw).strip()
+
+    # Check for TBA or similar placeholders
+    if s.upper() in {"TBA", "TBD", "N/A", "NONE", "–", "—", "-"}:
+        return None
+
+    # Extract the first number from the string
+    # Pattern matches numbers, including those followed by year ranges in parentheses
+    # Example: "4 (2017) 1 (2018 - present)" -> extract "4"
+    # Example: "1 (2018 - present)" -> extract "1"
+    match = re.search(r"^(\d{1,3})", s)
+    if match:
+        return match.group(1)
+
+    # If we have multiple numbers with year annotations, take the first one
+    # Pattern: "number (year) number (year)"
+    match = re.search(r"(\d{1,3})\s*\(\d{4}", s)
+    if match:
+        return match.group(1)
+
+    # Fallback: try to find any number
+    match = re.search(r"\b(\d{1,3})\b", s)
+    if match:
+        return match.group(1)
+
     return None
 
 
@@ -1125,17 +1645,458 @@ def extract_car_number_from_infobox(infobox: Tag) -> Optional[str]:
         key = clean_cell_text(th).lower()
         if "car number" in key or key in {"number", "race number", "racing number"}:
             val = clean_cell_text(td)
-            if val and val not in {"—", "-", "–"}:
-                return val[:50]
+            if val:
+                return normalize_car_number(val)
     return None
 
 
 def extract_car_number_from_text(soup: BeautifulSoup) -> Optional[str]:
     text = re.sub(r"\s+", " ", soup.get_text(" ", strip=True))
-    m = re.search(r"\bcar number\b\s*(?:is|:)?\s*(\d{1,3})\b", text, flags=re.IGNORECASE)
+    # Look for patterns like "car number is 44" or "car number: 44"
+    m = re.search(r"\bcar number\b\s*(?:is|:)?\s*([^\.\n]+?)(?:\.|$)", text, flags=re.IGNORECASE)
     if m:
-        return m.group(1)
+        return normalize_car_number(m.group(1))
     return None
+
+
+def extract_team_base_from_infobox(
+    infobox: Tag,
+    wc: Optional["WikiClient"] = None,
+    log: Optional[logging.Logger] = None
+) -> Optional[str]:
+    """
+    Extract team base/headquarters location from Wikipedia infobox.
+    Looks for fields like: base, headquarters, hq, location, based in
+    """
+    for row in infobox.find_all("tr"):
+        th = row.find("th")
+        td = row.find("td")
+        if not th or not td:
+            continue
+
+        key = clean_cell_text(th).lower()
+
+        # Check for various base-related field names
+        if any(x in key for x in ["base", "headquarters", "hq", "location", "based in", "based at"]):
+            # Try to extract country from the cell
+            country = extract_country_from_birth_place(td, wc, log)
+            if country:
+                return country
+
+            # Fallback to text extraction
+            val_text = clean_cell_text(td)
+            if val_text and val_text not in {"—", "-", "–"}:
+                return val_text[:100]
+
+    return None
+
+
+def extract_team_details_from_wiki(
+    team_name: str,
+    wc: "WikiClient",
+    log: logging.Logger,
+    team_wiki_title: Optional[str] = None,
+    team_country: Optional[str] = None,
+) -> dict[str, Any]:
+    """
+    Fetch and extract team details from Wikipedia.
+    Returns dict with: name, name_norm, url, country, base, photo_url
+
+    Args:
+        team_name: Display name of the team
+        wc: WikiClient instance
+        log: Logger instance
+        team_wiki_title: Optional Wikipedia page title extracted from season page links.
+                        If provided, this is used directly instead of searching by team_name.
+        team_country: Optional country extracted from flag icon in season page.
+                     If not provided, will attempt to extract from infobox or base field.
+
+    Handles redirects properly by using resolve_titles_to_pageids which follows
+    normalization and redirects to get the canonical pageid, then parse_page_html
+    returns the canonical title.
+    """
+    try:
+        # Use team_wiki_title if provided (from season page link), otherwise use team_name
+        lookup_title = team_wiki_title if team_wiki_title else team_name
+
+        # Resolve team name to pageid (handles redirects and normalization)
+        title_to_pageid = wc.resolve_titles_to_pageids([lookup_title])
+
+        if not title_to_pageid or lookup_title not in title_to_pageid:
+            log.debug(f"No Wikipedia page found for team: {team_name} (lookup: {lookup_title})")
+            return {
+                "name": team_name,
+                "name_norm": normalize_team_key(team_name),
+                "url": None,
+                "country": team_country,
+                "base": None,
+                "photo_url": None,
+            }
+
+        pageid = title_to_pageid[lookup_title]
+
+        # Fetch the page HTML using parse_page_html (also handles redirects)
+        parsed = wc.parse_page_html(pageid)
+        parse_obj = parsed.get("parse", {}) or {}
+        html = parse_obj.get("text", "") or ""
+
+        # Get canonical title from parse result (this is the redirected/normalized title)
+        canonical_title = parse_obj.get("title", team_name)
+
+        # Use canonical title for URL
+        url = WIKI_PAGE_BASE + canonical_title.replace(" ", "_")
+
+        if not html:
+            log.debug(f"Could not fetch HTML for team: {team_name}")
+            return {
+                "name": canonical_title,
+                "name_norm": normalize_team_key(canonical_title),
+                "url": url,
+                "country": team_country,
+                "base": None,
+                "photo_url": None,
+            }
+
+        soup = BeautifulSoup(html, "html.parser")
+
+        # Extract details from infobox
+        base = None
+        photo_url = None
+        country = team_country  # Use provided country from season page
+
+        infobox = soup.find("table", class_=re.compile(r"\binfobox\b"))
+        if infobox:
+            # Extract photo
+            img = infobox.find("img")
+            if img and img.get("src"):
+                photo_url = "https:" + img.get("src")
+
+            # Extract base
+            base = extract_team_base_from_infobox(infobox, wc, log)
+
+            # Extract country if not provided (fallback to infobox or base)
+            if not country:
+                # Try to find country in infobox rows
+                for row in infobox.find_all("tr"):
+                    th = row.find("th")
+                    td = row.find("td")
+                    if not th or not td:
+                        continue
+                    key = clean_cell_text(th).lower()
+                    # Look for country-related fields
+                    if any(x in key for x in ["country", "nation"]):
+                        country = extract_country_from_flag_icon(td)
+                        if not country:
+                            country = extract_country_from_birth_place(td, wc, log)
+                        if country:
+                            break
+
+            # Fallback: extract country from base if still not found
+            if not country and base:
+                # Try to parse country from base field
+                country = extract_country_from_wiki_link("", base)
+
+        return {
+            "name": canonical_title,  # Use Wikipedia canonical title (after redirects)
+            "name_norm": normalize_team_key(canonical_title),
+            "url": url,  # URL based on canonical title
+            "country": country,
+            "base": base,
+            "photo_url": photo_url,
+        }
+
+    except Exception as e:
+        log.warning(f"Error extracting team details for {team_name}: {e}")
+        return {
+            "name": team_name,
+            "name_norm": normalize_team_key(team_name),
+            "url": None,
+            "country": team_country,
+            "base": None,
+            "photo_url": None,
+        }
+
+
+def resolve_track_wiki_title_from_race_article(
+    race_wiki_title: str,
+    wc: "WikiClient",
+    log: logging.Logger,
+) -> Optional[str]:
+    """
+    If the wiki title appears to be a race/GP article (contains a year),
+    extract the actual track wiki title from the Location field.
+
+    Args:
+        race_wiki_title: Wikipedia title that might be a race article
+        wc: WikiClient instance
+        log: Logger instance
+
+    Returns:
+        The resolved track wiki title, or None if unable to resolve
+    """
+    import re
+
+    # Check if the title contains a year (19xx or 20xx)
+    if not re.search(r'\b(19|20)\d{2}\b', race_wiki_title):
+        return None
+    # Hardcode Indianapolis 500
+    if re.search(r'\bIndianapolis\s?500\b', race_wiki_title, re.IGNORECASE):
+        return "Indianapolis Motor Speedway"
+    log.debug(f"Track wiki title '{race_wiki_title}' appears to be a race article, resolving to actual track...")
+
+    try:
+        # Resolve the race article title to pageid
+        title_to_pageid = wc.resolve_titles_to_pageids([race_wiki_title])
+
+        if not title_to_pageid or race_wiki_title not in title_to_pageid:
+            log.warning(f"Could not resolve race article '{race_wiki_title}'")
+            return None
+
+        pageid = title_to_pageid[race_wiki_title]
+
+        # Fetch the race page HTML
+        parsed = wc.parse_page_html(pageid)
+        parse_obj = parsed.get("parse", {}) or {}
+        html = parse_obj.get("text", "") or ""
+
+        if not html:
+            log.warning(f"Could not fetch HTML for race article '{race_wiki_title}'")
+            return None
+
+        soup = BeautifulSoup(html, "html.parser")
+
+        # Find the infobox
+        infobox = soup.find("table", class_=re.compile(r"\binfobox\b"))
+        if not infobox:
+            log.warning(f"No infobox found in race article '{race_wiki_title}'")
+            return None
+
+        # Look for Location field in the infobox
+        rows = infobox.find_all("tr")
+        for row in rows:
+            th = row.find("th")
+            td = row.find("td")
+
+            if not th or not td:
+                continue
+
+            key = clean_cell_text(th).lower()
+
+            # Check if this is the Location field
+            if key in ["location", "locality"] or key.startswith("location "):
+                # Clone the cell and remove flag icons
+                tmp = BeautifulSoup(str(td), "html.parser")
+                for span in tmp.select("span.flagicon, span.flag, span.flagicon-image, span.mw-image-border"):
+                    span.decompose()
+
+                # Find the first wiki link (should be the track)
+                first_link = tmp.find("a", href=True)
+                if first_link and first_link.get("href", "").startswith("/wiki/"):
+                    resolved_title = first_link.get("title", "")
+                    if resolved_title:
+                        log.debug(f"Resolved track wiki title from '{race_wiki_title}' to '{resolved_title}'")
+                        return resolved_title
+
+        log.warning(f"Could not find track link in Location field of '{race_wiki_title}'")
+        return None
+
+    except Exception as e:
+        log.warning(f"Error resolving track wiki title from race article '{race_wiki_title}': {e}")
+        return None
+
+
+def extract_track_details_from_wiki(
+    track_name: str,
+    wc: "WikiClient",
+    log: logging.Logger,
+    track_wiki_title: Optional[str] = None,
+    track_country: Optional[str] = None,
+) -> dict[str, Any]:
+    """
+    Fetch and extract track details from Wikipedia.
+    Returns dict with: name, name_norm, full_name, url, country, locality, photo_url
+
+    Args:
+        track_name: Display name of the track
+        wc: WikiClient instance
+        log: Logger instance
+        track_wiki_title: Optional Wikipedia page title extracted from season page links.
+        track_country: Optional country extracted from flag icon in season page.
+
+    Handles redirects properly via WikiClient methods.
+    """
+    try:
+        # Use track_wiki_title if provided, otherwise use track_name
+        lookup_title = track_wiki_title if track_wiki_title else track_name
+
+        # If lookup_title appears to be a race article (contains a year), resolve it to the actual track
+        if lookup_title:
+            resolved_title = resolve_track_wiki_title_from_race_article(lookup_title, wc, log)
+            if resolved_title:
+                lookup_title = resolved_title
+
+        # Resolve track name to pageid (handles redirects and normalization)
+        title_to_pageid = wc.resolve_titles_to_pageids([lookup_title])
+
+        if not title_to_pageid or lookup_title not in title_to_pageid:
+            log.debug(f"No Wikipedia page found for track: {track_name} (lookup: {lookup_title})")
+            return {
+                "name": track_name,
+                "name_norm": normalize_team_key(track_name),
+                "full_name": None,
+                "url": None,
+                "country": track_country,
+                "locality": None,
+                "photo_url": None,
+            }
+
+        pageid = title_to_pageid[lookup_title]
+
+        # Fetch the page HTML
+        parsed = wc.parse_page_html(pageid)
+        parse_obj = parsed.get("parse", {}) or {}
+        html = parse_obj.get("text", "") or ""
+
+        # Get canonical title from parse result
+        canonical_title = parse_obj.get("title", track_name)
+        url = WIKI_PAGE_BASE + canonical_title.replace(" ", "_")
+
+        if not html:
+            log.debug(f"Could not fetch HTML for track: {track_name}")
+            return {
+                "name": canonical_title,
+                "name_norm": normalize_team_key(canonical_title),
+                "full_name": canonical_title,
+                "url": url,
+                "country": track_country,
+                "locality": None,
+                "photo_url": None,
+            }
+
+        soup = BeautifulSoup(html, "html.parser")
+
+        # Extract details from infobox
+        country = track_country  # Use provided country from season page
+        locality = None
+        photo_url = None
+
+        infobox = soup.find("table", class_=re.compile(r"\binfobox\b"))
+        if infobox:
+            # Extract photo
+            img = infobox.find("img")
+            if img and img.get("src"):
+                photo_url = "https:" + img.get("src")
+
+            # Extract location details from infobox
+            for row in infobox.find_all("tr"):
+                th = row.find("th")
+                td = row.find("td")
+                if not th or not td:
+                    continue
+                key = clean_cell_text(th).lower()
+
+                # Extract locality and country from Location field
+                # Use exact/prefix matching to avoid false matches (e.g., "capacity" contains "city")
+                if key in ["location", "locality"] or key.startswith("location "):
+                    # First try to extract country from flag icon (before removing flags)
+                    flag_country = extract_country_from_flag_icon(td)
+
+                    # Clone the cell and remove flag icons to get clean text
+                    tmp = BeautifulSoup(str(td), "html.parser")
+                    for span in tmp.select("span.flagicon, span.flag, span.flagicon-image, span.mw-image-border"):
+                        span.decompose()
+                    for img in tmp.select("img"):
+                        alt = (img.get("alt") or "").lower()
+                        if "flag" in alt:
+                            img.decompose()
+
+                    # Get the text content (without flag text)
+                    location_text = clean_cell_text(tmp)
+                    log.debug(f"Extracted location text for track '{track_name}': {location_text}")
+
+                    # Parse the location text
+                    parsed_locality, parsed_country = parse_location_field(location_text)
+
+                    # Set locality from parsed result
+                    if parsed_locality:
+                        locality = parsed_locality[:100]
+
+                    # Set country: prefer flag country, then parsed country, then existing country
+                    if not country:
+                        if flag_country:
+                            country = flag_country
+                        elif parsed_country:
+                            country = parsed_country
+                        else:
+                            # If still no country, try to extract from locality link
+                            first_link = tmp.find("a", href=True)
+                            if first_link and first_link.get("href", "").startswith("/wiki/"):
+                                locality_title = first_link.get("title", "")
+                                if locality_title:
+                                    log.debug(f"No country found in location text, checking locality page '{locality_title}'")
+                                    try:
+                                        # Fetch the locality page
+                                        locality_title_map = wc.resolve_titles_to_pageids([locality_title])
+                                        if locality_title in locality_title_map:
+                                            locality_pageid = locality_title_map[locality_title]
+                                            locality_parsed = wc.parse_page_html(locality_pageid)
+                                            locality_html = locality_parsed.get("parse", {}).get("text", "")
+
+                                            if locality_html:
+                                                locality_soup = BeautifulSoup(locality_html, "html.parser")
+                                                locality_infobox = locality_soup.find("table", class_=re.compile(r"\binfobox\b"))
+
+                                                if locality_infobox:
+                                                    # Look for Country field in locality infobox
+                                                    for loc_row in locality_infobox.find_all("tr"):
+                                                        loc_th = loc_row.find("th")
+                                                        loc_td = loc_row.find("td")
+
+                                                        if not loc_th or not loc_td:
+                                                            continue
+
+                                                        loc_key = clean_cell_text(loc_th).lower()
+
+                                                        if "country" in loc_key or "nation" in loc_key:
+                                                            # Try to extract country from this field
+                                                            loc_country = extract_country_from_flag_icon(loc_td)
+                                                            if not loc_country:
+                                                                loc_country = extract_country_from_birth_place(loc_td)
+
+                                                            if loc_country:
+                                                                country = loc_country
+                                                                log.debug(f"Extracted country '{country}' from locality page '{locality_title}'")
+                                                                break
+                                    except Exception as e:
+                                        log.debug(f"Error fetching country from locality page '{locality_title}': {e}")
+
+                # Extract country from dedicated country field if not provided
+                if not country and any(x in key for x in ["country", "nation"]):
+                    country = extract_country_from_flag_icon(td)
+                    if not country:
+                        country = extract_country_from_birth_place(td, wc, log)
+
+        return {
+            "name": canonical_title,
+            "name_norm": normalize_team_key(canonical_title),
+            "full_name": canonical_title,
+            "url": url,
+            "country": country,
+            "locality": locality,
+            "photo_url": photo_url,
+        }
+
+    except Exception as e:
+        log.warning(f"Error extracting track details for {track_name}: {e}")
+        return {
+            "name": track_name,
+            "name_norm": normalize_team_key(track_name),
+            "full_name": None,
+            "url": None,
+            "country": track_country,
+            "locality": None,
+            "photo_url": None,
+        }
 
 
 def extract_driver_basics_from_soup(
@@ -1146,6 +2107,8 @@ def extract_driver_basics_from_soup(
     source_kind: str,
     qid: Optional[str],
     latest_revid: int,
+    wc: Optional["WikiClient"] = None,
+    log: Optional[logging.Logger] = None,
 ) -> DriverBasic:
     url = WIKI_PAGE_BASE + title.replace(" ", "_")
 
@@ -1153,7 +2116,6 @@ def extract_driver_basics_from_soup(
     first_name, last_name = split_first_last(full_name)
 
     birth_date: Optional[str] = None
-    birth_place: Optional[str] = None
     nationality: Optional[str] = None
     photo_url: Optional[str] = None
     car_number: Optional[str] = None
@@ -1182,9 +2144,16 @@ def extract_driver_basics_from_soup(
                 first_name, last_name = split_first_last(full_name)
 
             elif key.startswith("nationality"):
-                nationality = normalize_nationality(val_text)
+                # Try to extract from flag icons first
+                flag_country = extract_country_from_flag_icon(td)
+                if flag_country:
+                    nationality = flag_country
+                else:
+                    # Fallback to text normalization
+                    nationality = normalize_nationality(val_text)
 
             elif key.startswith("born"):
+                # Extract birth date
                 bday = td.find("span", class_="bday")
                 if bday and bday.get_text(strip=True):
                     birth_date = parse_iso_date(bday.get_text(strip=True))
@@ -1195,14 +2164,13 @@ def extract_driver_basics_from_soup(
                     if not birth_date:
                         birth_date = parse_iso_date(val_text)
 
-                place_guess = re.sub(r"\(.*?\)", "", val_text).strip()
-                if birth_date:
-                    place_guess = place_guess.replace(birth_date, "").strip()
-                place_guess = re.sub(r"^\s*\d{1,2}\s+[A-Za-z]+\s+\d{4}\s*", "", place_guess).strip()
-                place_guess = re.sub(r"^\s*[A-Za-z]+\s+\d{1,2},\s+\d{4}\s*", "", place_guess).strip()
-                if place_guess:
-                    birth_place = place_guess
+                # Extract nationality from birth place if we don't have it yet
+                if not nationality:
+                    birth_place_country = extract_country_from_birth_place(td, wc, log)
+                    if birth_place_country:
+                        nationality = birth_place_country
 
+    # Fallback: extract nationality from lead paragraph
     if not nationality:
         lead_p = soup.find("p")
         lead_text = lead_p.get_text(" ", strip=True).lower() if lead_p else ""
@@ -1212,8 +2180,6 @@ def extract_driver_basics_from_soup(
 
     if not car_number:
         car_number = extract_car_number_from_text(soup)
-
-    active_status = infer_active_status(soup)
 
     return DriverBasic(
         pageid=pageid,
@@ -1225,9 +2191,7 @@ def extract_driver_basics_from_soup(
         first_name=first_name,
         last_name=last_name,
         birth_date=birth_date,
-        birth_place=birth_place,
         nationality=nationality,
-        active_status=active_status,
         car_number=car_number,
         photo_url=photo_url,
         last_revid=int(latest_revid),
@@ -1551,8 +2515,10 @@ def find_first_entries_table(soup: BeautifulSoup) -> Optional[Tag]:
 def extract_entries_from_season_page(soup: BeautifulSoup, log: logging.Logger) -> list[dict[str, Any]]:
     """
     Returns list of dict:
-      {car_number, team_name, team_norm, driver_titles:[...]}
-    driver_titles are Wikipedia article titles (not display text) when available.
+      {car_number, team_name, team_norm, team_wiki_title, team_country, driver_titles:[...]}
+    - team_wiki_title: Wikipedia page title extracted from team link (e.g., "Trident Racing" for display name "Trident")
+    - team_country: Country extracted from flag icon in team cell
+    - driver_titles: Wikipedia article titles (not display text) when available.
     Handles rowspans/colspans in the entries table.
     """
 
@@ -1594,9 +2560,9 @@ def extract_entries_from_season_page(soup: BeautifulSoup, log: logging.Logger) -
     expected_cols = len(expanded_headers)
     norm_headers = [normalize_header(h) for h in expanded_headers]
 
-    log.info("Entries: raw_headers=%r", expanded_headers)
-    log.info("Entries: norm_headers=%r", norm_headers)
-    log.info("Entries: expected_cols=%d header_row_index=%d", expected_cols, header_row_idx)
+    log.debug("Entries: raw_headers=%r", expanded_headers)
+    log.debug("Entries: norm_headers=%r", norm_headers)
+    log.debug("Entries: expected_cols=%d header_row_index=%d", expected_cols, header_row_idx)
 
     def idx_of(*cands: str) -> Optional[int]:
         # exact
@@ -1626,7 +2592,7 @@ def extract_entries_from_season_page(soup: BeautifulSoup, log: logging.Logger) -
     span_state: Dict[int, Tuple[Tag, str, int]] = {}
 
     data_rows = rows[header_row_idx + 1 :]
-    log.info("Entries: data_rows=%d", len(data_rows))
+    log.debug("Entries: data_rows=%d", len(data_rows))
 
     for ridx, r in enumerate(data_rows, start=1):
         # Expand to virtual row
@@ -1639,7 +2605,7 @@ def extract_entries_from_season_page(soup: BeautifulSoup, log: logging.Logger) -
 
         # Small preview for early rows to validate alignment
         if ridx <= 8:
-            log.info(
+            log.debug(
                 "Entries: row_preview[%d] vcols=%d vtexts=%r",
                 ridx,
                 len(virtual_text),
@@ -1650,13 +2616,41 @@ def extract_entries_from_season_page(soup: BeautifulSoup, log: logging.Logger) -
         no_text = virtual_text[idx_no]
         drivers_cell = virtual_cells[idx_drivers]
 
-        team_name = normalize_display_text(virtual_text[idx_team]) if virtual_text[idx_team] else None
-        if team_name in {"—", "-", "–"}:
-            team_name = None
-
         car_number = normalize_display_text(no_text) if no_text else None
         if car_number in {"—", "-", "–"}:
             car_number = None
+
+        # Extract team country from flag icon (before removing flags)
+        team_country: Optional[str] = None
+        if team_cell is not None:
+            team_country = extract_country_from_flag_icon(team_cell)
+
+        # Extract team name and Wikipedia link (exclude flag icon links)
+        team_name: Optional[str] = None
+        team_wiki_title: Optional[str] = None
+        if team_cell is not None:
+            # Work on a shallow clone to avoid mutating soup
+            tmp = BeautifulSoup(str(team_cell), "html.parser")
+
+            # Remove common flag/icon constructs
+            for span in tmp.select("span.flagicon, span.flag, span.flagicon-image, span.mw-image-border"):
+                span.decompose()
+            for img in tmp.select("img"):
+                alt = (img.get("alt") or "").lower()
+                if "flag" in alt:
+                    img.decompose()
+
+            # Extract team name from remaining text (after removing flags)
+            team_name = normalize_display_text(tmp.get_text(separator=" ", strip=True))
+            if team_name in {"—", "-", "–", ""}:
+                team_name = None
+
+            # Extract first valid wiki link (for team_wiki_title)
+            for a in tmp.find_all("a", href=True):
+                k = _wiki_page_key_from_href(a.get("href", ""))
+                if k:
+                    team_wiki_title = k.replace("_", " ")
+                    break  # Take first valid wiki link
 
         team_norm = normalize_team_key_from_cell(team_cell, team_name or "") if team_cell else None
 
@@ -1690,17 +2684,6 @@ def extract_entries_from_season_page(soup: BeautifulSoup, log: logging.Logger) -
             if not re.fullmatch(r"(all|\d+\s*[–-]\s*\d+(?:\s*,\s*\d+\s*[–-]\s*\d+)*)", d.strip().lower())
         ]
 
-        if ridx <= 30 or ridx % 50 == 0:
-            log.info(
-                "Entries: row[%d] car=%r team=%r team_norm=%r drivers=%d drivers_preview=%r",
-                ridx,
-                car_number,
-                team_name,
-                team_norm,
-                len(driver_titles),
-                driver_titles[:6],
-            )
-
         
         if not team_name and not driver_titles and not car_number:
             continue
@@ -1713,6 +2696,8 @@ def extract_entries_from_season_page(soup: BeautifulSoup, log: logging.Logger) -
                 "car_number": (car_number[:20] if car_number else None),
                 "team_name": team_name,
                 "team_norm": (normalize_team_key(team_norm) if team_norm else None),
+                "team_wiki_title": team_wiki_title,
+                "team_country": team_country,
                 "driver_titles": driver_titles,
             }
         )
@@ -1725,6 +2710,7 @@ def find_championship_table(soup: BeautifulSoup) -> Optional[Tag]:
     """
     Find the drivers' championship table in the season page.
     Looks for headings like "Drivers' Championship" or "Drivers' standings".
+    Validates that the table has both a position column and a driver column.
     """
     heading_keywords = [
         "drivers' championship",
@@ -1741,7 +2727,25 @@ def find_championship_table(soup: BeautifulSoup) -> Optional[Tag]:
                 for t in iter_tables_after_heading(h):
                     cls = " ".join(t.get("class") or [])
                     if "wikitable" in cls:
-                        return t
+                        # Validate that this table has Pos and Driver columns
+                        header_row = t.find("tr")
+                        if header_row:
+                            headers = header_row.find_all(["th", "td"])
+                            header_texts = [clean_cell_text(h).lower() for h in headers]
+
+                            has_position = any(
+                                text in ["pos.", "pos", "position"]
+                                for text in header_texts
+                            )
+                            has_driver = any(
+                                "driver" in text
+                                for text in header_texts
+                            )
+
+                            # Only return this table if it has both required columns
+                            if has_position and has_driver:
+                                return t
+                            # Otherwise continue looking for other tables
     return None
 
 
@@ -1753,7 +2757,7 @@ def extract_race_results_from_championship_table(
 
     Returns:
         dict with:
-          - races: list of {race_name, race_order, track_name}
+          - races: list of {race_name, race_order, track_name, track_wiki_title, track_country}
           - results: list of {driver_title, race_name, position, is_pole, is_fastest_lap, status}
           - standings: list of {driver_title, position, points}
     """
@@ -1793,24 +2797,55 @@ def extract_race_results_from_championship_table(
             if text_lower == abbr:
                 return (text, status)
 
-        # If it's a number, it's a position
-        if re.fullmatch(r"\d+[†‡]*", text):
-            return (re.sub(r"[†‡]", "", text), None)
+        # Extract numeric position (with optional dagger symbols)
+        # This handles cases like "15", "15†", "15 L", "P15", etc.
+        match = re.search(r"\d+[†‡]*", text)
+        if match:
+            position = re.sub(r"[†‡]", "", match.group())
+            return (position, None)
 
         return (text, None)
-    
-    def _get_track_name_from_cell(cell: Tag) -> Optional[str]:
-        # Try to extract track name from links
-        links = cell.find_all("a", href=True)
+        
+    def _get_track_data_from_cell(cell: Tag) -> dict[str, Optional[str]]:
+        """Extract track data from race header cell: display name, Wiki title, country"""
+        # Extract country from flag icon
+        track_country = extract_country_from_flag_icon(cell)
+
+        # Extract track Wikipedia link (excluding flag links)
+        track_wiki_title: Optional[str] = None
+        track_name: Optional[str] = None
+
+        # Clone cell and remove flags to get track link
+        tmp = BeautifulSoup(str(cell), "html.parser")
+        for span in tmp.select("span.flagicon, span.flag, span.flagicon-image, span.mw-image-border"):
+            span.decompose()
+        for img in tmp.select("img"):
+            alt = (img.get("alt") or "").lower()
+            if "flag" in alt:
+                img.decompose()
+
+        # Extract track name from remaining text
+        track_name_text = tmp.get_text(strip=True)
+        if track_name_text and track_name_text not in {"—", "-", "–"}:
+            track_name = track_name_text
+
+        # Extract first valid wiki link for track_wiki_title
+        links = tmp.find_all("a", href=True)
         for link in links:
             href = link.get("href", "")
-            if "/wiki/" in href and "flag" not in href.lower():
-                track_name = _wiki_page_key_from_href(href)
-                if track_name:
-                    track_name = track_name.replace("_", " ")
-                    return track_name
-        log.info("Championship: no track name found in cell %r", clean_cell_text(cell))
-        return None
+            k = _wiki_page_key_from_href(href)
+            if k:
+                track_wiki_title = k.replace("_", " ")
+                break
+
+        if not track_name and not track_wiki_title:
+            log.info("Championship: no track name found in cell %r", clean_cell_text(cell))
+
+        return {
+            "track_name": track_name,
+            "track_wiki_title": track_wiki_title,
+            "track_country": track_country,
+        }
 
     t = find_championship_table(soup)
     if not t:
@@ -1822,13 +2857,45 @@ def extract_race_results_from_championship_table(
         return {"races": [], "results": [], "standings": []}
 
     # Find header rows (there might be two header rows for race names and race numbers)
+    # Header rows typically have mostly <th> elements and no driver links
     header_rows = []
     header_row_indices = []
+    last_header_idx = -1
     for i, r in enumerate(rows):
+        cells = r.find_all(["th", "td"], recursive=False)
         ths = r.find_all("th", recursive=False)
-        if ths:
+
+        if not cells:
+            continue
+
+        # A header row should have mostly <th> elements (not just position column)
+        # Data rows have only 1-2 <th> elements (position and possibly points)
+        th_ratio = len(ths) / len(cells) if cells else 0
+
+        # Check if this looks like a data row (has a driver link in second cell)
+        is_data_row = False
+        if len(cells) >= 2:
+            # Remove flags and check for driver links
+            tmp = BeautifulSoup(str(cells[1]), "html.parser")
+            for span in tmp.select("span.flagicon, span.flag, span.flagicon-image, span.mw-image-border"):
+                span.decompose()
+            for img in tmp.select("img"):
+                if "flag" in (img.get("alt") or "").lower():
+                    img.decompose()
+
+            # If second cell has a wiki link (likely a driver), it's a data row
+            for a in tmp.find_all("a", href=True):
+                href = a.get("href", "")
+                if "/wiki/" in href and not any(x in href.lower() for x in ["flag", "file:", "category:"]):
+                    is_data_row = True
+                    break
+
+        # Header rows have high ratio of <th> elements and no driver links
+        # Also, we expect header rows to be contiguous at the top of the table (no data rows in between)
+        if ths and th_ratio > 0.5 and not is_data_row and (last_header_idx == -1 or i == last_header_idx + 1):
             header_rows.append(r)
             header_row_indices.append(i)
+            last_header_idx = i
             # Usually the first 2 rows are headers
             if len(header_rows) >= 2:
                 break
@@ -1866,15 +2933,15 @@ def extract_race_results_from_championship_table(
         elif text_lower == "driver":
             col_idx += colspan
             continue
+        elif text_lower == "":
+            log.debug("Championship: skipping empty header cell at col_idx=%d (not incrementing to avoid shifting subsequent columns)", col_idx)
+            continue
 
         # If this cell has colspan > 1, it likely represents a race with multiple rounds
         if colspan >= 2:
-            # Extract race name and track if available
+            # Extract race name and track data
             race_name = text
-            track_name = None
-
-            # Try to extract track name from links
-            track_name = _get_track_name_from_cell(cell)
+            track_data = _get_track_data_from_cell(cell)
 
             # For each race round (R1, R2, R3, etc.)
             for round_num in range(1, colspan + 1):
@@ -1882,18 +2949,22 @@ def extract_race_results_from_championship_table(
                 races.append({
                     "race_name": f"{race_name} R{round_num}" if colspan > 1 else race_name,
                     "race_order": len(races) + 1,
-                    "track_name": track_name,
+                    "track_name": track_data.get("track_name"),
+                    "track_wiki_title": track_data.get("track_wiki_title"),
+                    "track_country": track_data.get("track_country"),
                 })
         else: # Single column stands for a 1 race weekend
             race_col_indices.append(col_idx)
 
-            # Try to extract track name from links
-            track_name = _get_track_name_from_cell(cell)
+            # Extract track data
+            track_data = _get_track_data_from_cell(cell)
 
             races.append({
                 "race_name": text,
                 "race_order": len(races) + 1,
-                "track_name": track_name,
+                "track_name": track_data.get("track_name"),
+                "track_wiki_title": track_data.get("track_wiki_title"),
+                "track_country": track_data.get("track_country"),
             })
 
         col_idx += colspan
@@ -1906,7 +2977,6 @@ def extract_race_results_from_championship_table(
 
     # Find where data rows start (after all header rows)
     data_start_idx = max(header_row_indices) + 1 if header_row_indices else 0
-
     for ridx, row in enumerate(rows[data_start_idx:], start=1):
         cells = row.find_all(["th", "td"], recursive=False)
         if not cells:
@@ -1938,6 +3008,18 @@ def extract_race_results_from_championship_table(
                     break
 
         if not driver_title:
+            continue
+
+        # Filter out obvious track/circuit names
+        track_keywords = [
+            "circuit", "international", "autodrome", "autodromo", "autódromo",
+            "speedway", "raceway", "ring", "park", "track", "arena"
+        ]
+        driver_title_lower = driver_title.lower()
+        is_likely_track = any(keyword in driver_title_lower for keyword in track_keywords)
+
+        if is_likely_track:
+            log.debug("Championship: skipping likely track name: %s", driver_title)
             continue
 
         # Extract championship position and points
@@ -1993,8 +3075,14 @@ def extract_race_results_from_championship_table(
                     "status": status,
                 })
 
-    log.info("Championship: extracted %d results for %d drivers", len(results), len(set(r["driver_title"] for r in results)))
+    # Log unique drivers extracted
+    unique_drivers = sorted(set(r["driver_title"] for r in results))
+    log.info("Championship: extracted %d results for %d drivers", len(results), len(unique_drivers))
     log.info("Championship: extracted standings for %d drivers", len(standings))
+    if log.isEnabledFor(logging.DEBUG):
+        log.debug("Championship: drivers extracted: %s", ", ".join(unique_drivers[:20]))
+        if len(unique_drivers) > 20:
+            log.debug("Championship: ... and %d more", len(unique_drivers) - 20)
 
     return {"races": races, "results": results, "standings": standings}
 
@@ -2089,10 +3177,25 @@ def process_season_pages(
                         all_driver_titles.append(t)
 
             # Add driver titles from race results
+            # Filter out obvious track/circuit names
+            track_keywords = [
+                "circuit", "international", "autodrome", "autodromo", "autódromo",
+                "speedway", "raceway", "ring", "park", "track", "arena"
+            ]
             for r in race_results:
                 t = r.get("driver_title", "").strip()
-                if t and t not in all_driver_titles:
-                    all_driver_titles.append(t)
+                if not t or t in all_driver_titles:
+                    continue
+
+                # Filter out names that look like tracks/circuits
+                t_lower = t.lower()
+                is_likely_track = any(keyword in t_lower for keyword in track_keywords)
+
+                if is_likely_track:
+                    log.warning("       Filtering out potential track name from drivers: %s", t)
+                    continue
+
+                all_driver_titles.append(t)
 
             log.info("       -> Found %d unique drivers to enrich", len(all_driver_titles))
 
@@ -2141,6 +3244,8 @@ def process_season_pages(
                         source_kind=pref.source_kind,  # season discovery provenance
                         qid=qid,
                         latest_revid=int(d_latest),
+                        wc=wc,
+                        log=log,
                     )
 
                     if not dry_run:
@@ -2155,6 +3260,101 @@ def process_season_pages(
                         db.log_fetch(pageid, "error", str(e))
 
             log.info("       -> Enriched: %d, Skipped (up-to-date): %d", drivers_enriched, drivers_skipped)
+
+            # --- Enrich teams from Wikipedia ---
+            log.info("  [4.5/5] Enriching team data...")
+            # Map team_name -> (team_wiki_title, team_country) from season page
+            team_name_to_data: dict[str, tuple[Optional[str], Optional[str]]] = {}
+            for e in entries:
+                team_name = e.get("team_name")
+                if team_name:
+                    # Prefer first occurrence data
+                    if team_name not in team_name_to_data:
+                        team_name_to_data[team_name] = (e.get("team_wiki_title"), e.get("team_country"))
+
+            teams_to_enrich: list[str] = []
+            for team_name in team_name_to_data.keys():
+                if db.team_needs_enrichment(team_name):
+                    teams_to_enrich.append(team_name)
+
+            log.info("       -> Found %d teams, %d need enrichment", len(team_name_to_data), len(teams_to_enrich))
+
+            team_details_cache: dict[str, dict[str, Any]] = {}
+            teams_enriched = 0
+            teams_failed = 0
+
+            for team_name in teams_to_enrich:
+                team_wiki_title, team_country = team_name_to_data.get(team_name, (None, None))
+                log.debug("       Enriching team: %s (wiki: %s, country: %s)", team_name, team_wiki_title or "search by name", team_country or "extract")
+                team_details = extract_team_details_from_wiki(team_name, wc, log, team_wiki_title=team_wiki_title, team_country=team_country)
+                team_details_cache[team_name] = team_details
+
+                # Check if enrichment was successful (has at least one non-None field)
+                has_data = any([
+                    team_details.get("url"),
+                    team_details.get("country"),
+                    team_details.get("base"),
+                    team_details.get("photo_url")
+                ])
+
+                if has_data:
+                    teams_enriched += 1
+                else:
+                    teams_failed += 1
+
+            log.info("       -> Enriched: %d, Failed: %d", teams_enriched, teams_failed)
+
+            # --- Enrich tracks from Wikipedia ---
+            log.info("  [4.6/5] Enriching track data...")
+            # Map track_name -> (track_wiki_title, track_country) from championship data
+            # We'll use track_name as a temporary key, but will resolve to full Wikipedia title
+            track_name_to_data: dict[str, tuple[Optional[str], Optional[str]]] = {}
+            for race in championship_data.get("races", []):
+                track_name = race.get("track_name")
+                if track_name:
+                    # Prefer first occurrence data
+                    if track_name not in track_name_to_data:
+                        track_name_to_data[track_name] = (race.get("track_wiki_title"), race.get("track_country"))
+
+            # Resolve track names to canonical Wikipedia titles and check which need enrichment
+            track_name_to_full_name: dict[str, str] = {}  # track_name -> full_name (canonical title)
+            tracks_to_enrich: list[tuple[str, str, Optional[str]]] = []  # (track_name, track_wiki_title, track_country)
+
+            for track_name, (track_wiki_title, track_country) in track_name_to_data.items():
+                # Get the canonical title by enriching (which resolves race articles)
+                track_details = extract_track_details_from_wiki(track_name, wc, log, track_wiki_title=track_wiki_title, track_country=track_country)
+                full_name = track_details.get("full_name") or track_name
+                track_name_to_full_name[track_name] = full_name
+
+                # Check if this track needs enrichment by its canonical title
+                if db.track_needs_enrichment(full_name):
+                    tracks_to_enrich.append((track_name, track_wiki_title, track_country))
+
+            log.info("       -> Found %d tracks, %d need enrichment", len(track_name_to_data), len(tracks_to_enrich))
+
+            track_details_cache: dict[str, dict[str, Any]] = {}  # track_name -> track_details
+            tracks_enriched = 0
+            tracks_failed = 0
+
+            for track_name, track_wiki_title, track_country in tracks_to_enrich:
+                log.info("       Enriching track: %s (wiki: %s, country: %s)", track_name, track_wiki_title or "search by name", track_country or "extract")
+                track_details = extract_track_details_from_wiki(track_name, wc, log, track_wiki_title=track_wiki_title, track_country=track_country)
+                track_details_cache[track_name] = track_details
+
+                # Check if enrichment was successful (has at least one non-None field)
+                has_data = any([
+                    track_details.get("url"),
+                    track_details.get("country"),
+                    track_details.get("locality"),
+                    track_details.get("photo_url")
+                ])
+
+                if has_data:
+                    tracks_enriched += 1
+                else:
+                    tracks_failed += 1
+
+            log.info("       -> Enriched: %d, Failed: %d", tracks_enriched, tracks_failed)
 
             if not dry_run:
                 log.info("  [5/5] Writing to database...")
@@ -2180,7 +3380,22 @@ def process_season_pages(
 
                 for e in entries:
                     team_name = e.get("team_name")
-                    team_id = db.upsert_team(team_name) if team_name else None
+                    team_id = None
+                    if team_name:
+                        # Use cached team details if available
+                        team_details = team_details_cache.get(team_name)
+                        if team_details:
+                            team_id = db.upsert_team(
+                                team_name=team_details["name"],
+                                url=team_details.get("url"),
+                                country=team_details.get("country"),
+                                base=team_details.get("base"),
+                                photo_url=team_details.get("photo_url"),
+                            )
+                        else:
+                            # Team didn't need enrichment, check if we have country from season page
+                            team_country = e.get("team_country")
+                            team_id = db.upsert_team(team_name, country=team_country)
 
                     entry_id = db.upsert_entry(
                         season_id=season_id,
@@ -2213,6 +3428,26 @@ def process_season_pages(
                             points=points,
                         )
 
+                # --- Upsert tracks ---
+                log.debug("       Upserting tracks")
+                for track_name in track_name_to_data.keys():
+                    full_name = track_name_to_full_name.get(track_name, track_name)
+                    track_details = track_details_cache.get(track_name)
+
+                    if track_details:
+                        # Upsert track by its canonical Wikipedia title
+                        db.upsert_track(
+                            full_name=track_details.get("full_name") or full_name,
+                            url=track_details.get("url"),
+                            country=track_details.get("country"),
+                            locality=track_details.get("locality"),
+                            photo_url=track_details.get("photo_url"),
+                        )
+                    else:
+                        # Track didn't need enrichment, use basic info
+                        track_wiki_title, track_country = track_name_to_data.get(track_name, (None, None))
+                        db.upsert_track(full_name=full_name, country=track_country)
+
                 # --- Upsert races and results ---
                 # Clear existing races + results for this season
                 db.conn.execute(
@@ -2224,11 +3459,41 @@ def process_season_pages(
                 # Insert races
                 race_id_map: dict[int, int] = {}  # race_order -> race_id
                 for race in races:
+                    # Look up track_id by canonical full_name
+                    track_id: Optional[int] = None
+                    track_name = race.get("track_name")
+
+                    if track_name:
+                        # Get the canonical full_name for this track
+                        full_name = track_name_to_full_name.get(track_name)
+
+                        if full_name:
+                            # Look up track by its canonical Wikipedia title
+                            track_id = db.get_track_id(full_name)
+                            if track_id:
+                                log.debug("       Found track by full_name: %s -> track_id=%d", full_name, track_id)
+
+                        if not track_id:
+                            # Fall back to URL lookup if available
+                            if track_name in track_details_cache:
+                                track_url = track_details_cache[track_name].get("url")
+                                if track_url:
+                                    track_id = db.get_track_id_by_url(track_url)
+                                    if track_id:
+                                        log.debug("       Found track by URL: %s -> track_id=%d", track_url, track_id)
+
+                        if not track_id:
+                            log.warning("       Could not find track_id for track: %s (full_name: %s)", track_name, full_name)
+
+                    # Get race Wikipedia title (if available)
+                    race_wiki_title = race.get("track_wiki_title")  # This might be the race article title
+
                     race_id = db.upsert_race(
                         season_id=season_id,
                         race_name=race.get("race_name", ""),
                         race_order=race.get("race_order", 0),
-                        track_name=race.get("track_name"),
+                        track_id=track_id,
+                        name=race_wiki_title,
                     )
                     race_id_map[race.get("race_order", 0)] = race_id
 

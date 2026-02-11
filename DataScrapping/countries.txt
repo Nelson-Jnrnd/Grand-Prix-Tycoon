@@ -1,0 +1,261 @@
+# Comprehensive list of country names and territories
+# Used for extracting country information from Wikipedia data
+#
+# Format: One country name per line
+# Lines starting with # are comments
+# Multi-word countries are listed first for proper matching (avoid partial matches)
+#
+# Note: Includes sovereign states, dependencies, and constituent countries
+
+# MULTI-WORD COUNTRIES (check these first to avoid partial matches)
+United States of America
+United States
+United Kingdom
+Great Britain
+New Zealand
+South Africa
+South Korea
+North Korea
+Czech Republic
+Saudi Arabia
+United Arab Emirates
+Dominican Republic
+Costa Rica
+Puerto Rico
+El Salvador
+Sri Lanka
+Papua New Guinea
+East Timor
+Timor-Leste
+North Macedonia
+Bosnia and Herzegovina
+Trinidad and Tobago
+Saint Lucia
+Saint Kitts and Nevis
+Saint Vincent and the Grenadines
+Cape Verde
+Equatorial Guinea
+Sierra Leone
+Burkina Faso
+Ivory Coast
+Central African Republic
+Republic of the Congo
+Democratic Republic of the Congo
+Marshall Islands
+Solomon Islands
+Cayman Islands
+Virgin Islands
+Faroe Islands
+Cook Islands
+Western Sahara
+Saudi Arabia
+San Marino
+Vatican City
+Hong Kong
+New Caledonia
+French Polynesia
+
+# CONSTITUENT COUNTRIES (UK, etc.)
+England
+Scotland
+Wales
+Northern Ireland
+
+# SINGLE-WORD COUNTRIES (Europe)
+France
+Germany
+Italy
+Spain
+Portugal
+Belgium
+Netherlands
+Switzerland
+Austria
+Poland
+Sweden
+Norway
+Denmark
+Finland
+Russia
+Ukraine
+Greece
+Turkey
+Ireland
+Iceland
+Monaco
+Luxembourg
+Croatia
+Serbia
+Bulgaria
+Romania
+Hungary
+Slovenia
+Slovakia
+Estonia
+Latvia
+Lithuania
+Malta
+Cyprus
+Albania
+Macedonia
+Montenegro
+Bosnia
+Herzegovina
+Kosovo
+Moldova
+Belarus
+Liechtenstein
+Andorra
+
+# SINGLE-WORD COUNTRIES (Americas)
+Canada
+Mexico
+Brazil
+Argentina
+Chile
+Peru
+Colombia
+Venezuela
+Uruguay
+Paraguay
+Bolivia
+Ecuador
+Cuba
+Jamaica
+Haiti
+Honduras
+Nicaragua
+Panama
+Guatemala
+Belize
+Bahamas
+Barbados
+Grenada
+Dominica
+Guyana
+Suriname
+
+# SINGLE-WORD COUNTRIES (Asia)
+China
+Japan
+India
+Indonesia
+Malaysia
+Singapore
+Thailand
+Vietnam
+Philippines
+Cambodia
+Laos
+Myanmar
+Mongolia
+Kazakhstan
+Uzbekistan
+Afghanistan
+Pakistan
+Bangladesh
+Nepal
+Bhutan
+Iran
+Iraq
+Israel
+Palestine
+Lebanon
+Jordan
+Syria
+Yemen
+Oman
+Qatar
+Kuwait
+Bahrain
+Azerbaijan
+Armenia
+Georgia
+Kyrgyzstan
+Tajikistan
+Turkmenistan
+Maldives
+Brunei
+
+# SINGLE-WORD COUNTRIES (Africa)
+Egypt
+Morocco
+Algeria
+Tunisia
+Libya
+Sudan
+Ethiopia
+Kenya
+Nigeria
+Ghana
+Senegal
+Tanzania
+Uganda
+Zimbabwe
+Zambia
+Botswana
+Namibia
+Angola
+Mozambique
+Madagascar
+Mauritius
+Seychelles
+Somalia
+Eritrea
+Djibouti
+Rwanda
+Burundi
+Malawi
+Cameroon
+Chad
+Niger
+Mali
+Guinea
+Benin
+Togo
+Liberia
+Gabon
+Mauritania
+Lesotho
+Eswatini
+Swaziland
+Gambia
+Comoros
+
+# SINGLE-WORD COUNTRIES (Oceania)
+Australia
+Fiji
+Tonga
+Samoa
+Vanuatu
+Kiribati
+Tuvalu
+Nauru
+Palau
+Micronesia
+
+# HISTORICAL COUNTRIES (for old data)
+Czechoslovakia
+Yugoslavia
+USSR
+Rhodesia
+Siam
+Burma
+Persia
+Ceylon
+Zaire
+
+# TERRITORIES AND DEPENDENCIES
+Greenland
+Bermuda
+Gibraltar
+Guam
+Aruba
+Curacao
+Macau
+Tahiti
+Martinique
+Guadeloupe
+Reunion
+Jersey
+Guernsey
