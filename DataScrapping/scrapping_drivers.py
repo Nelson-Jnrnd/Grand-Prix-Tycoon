@@ -1180,6 +1180,14 @@ def extract_country_from_wiki_link(link_href: str, link_text: str) -> Optional[s
     """
     Extract country name from a Wikipedia link.
     Returns None if the link doesn't appear to be a country/location.
+
+    Priority:
+    1. Check if href links directly to a country page (exact match)
+    2. Check if link text exactly matches a country name
+
+    Note: Only exact matches are used to avoid false positives like:
+    - "Indiana" matching "India"
+    - "New England" matching "England"
     """
     if not link_text:
         return None
@@ -1194,8 +1202,21 @@ def extract_country_from_wiki_link(link_href: str, link_text: str) -> Optional[s
     # Load country patterns from centralized file
     all_countries, _ = load_countries()
 
+    # PRIORITY 1: Check if the href links to a country page
+    # Extract the page title from the href (e.g., "/wiki/India" -> "India")
+    if link_href and "/wiki/" in link_href:
+        page_title = link_href.split("/wiki/")[-1]
+        page_title = page_title.split("#")[0]  # Remove anchor
+        page_title = unquote(page_title).replace("_", " ")
+
+        # Check if page title exactly matches a country
+        for country in all_countries:
+            if page_title.lower() == country.lower():
+                return country
+
+    # PRIORITY 2: Check if the link text exactly matches a country
     for country in all_countries:
-        if country.lower() in text.lower():
+        if text.lower() == country.lower():
             return country
 
     return None
@@ -1344,13 +1365,17 @@ def extract_country_from_birth_place(
 
     # Check multi-word countries first (to avoid partial matches)
     for country_name in multiword_countries:
-        if cell_text.endswith(country_name) or f", {country_name}" in cell_text:
+        # Use word boundaries to avoid partial matches (e.g., "India" in "Indiana")
+        pattern = r'\b' + re.escape(country_name) + r'\b'
+        if re.search(pattern, cell_text, re.IGNORECASE):
             return country_name
 
     # Then check single-word countries
     for country_name in all_countries:
         if " " not in country_name:  # Skip multi-word (already checked)
-            if cell_text.endswith(country_name) or f", {country_name}" in cell_text:
+            # Use word boundaries to avoid partial matches
+            pattern = r'\b' + re.escape(country_name) + r'\b'
+            if re.search(pattern, cell_text, re.IGNORECASE):
                 return country_name
     return None
 
@@ -1530,9 +1555,6 @@ def split_first_last(full_name: str) -> tuple[Optional[str], Optional[str]]:
 
 def likely_season_series_page(title: str, logger: logging.Logger) -> bool:
     t = title.lower()
-    # Debug check only 2024 season pages TODO remove
-    if not re.search(r"\b(2024)\b", t):
-        return False
     # check that title include a year (considering only 2000 and after)
     if not re.search(r"\b(20)\d{2}\b", t):
         return False
