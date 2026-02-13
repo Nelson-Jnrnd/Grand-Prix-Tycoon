@@ -1,0 +1,325 @@
+@page "/series/{SeriesId:int}"
+@using GrandPrixTycoon.Application.Series
+@using GrandPrixTycoon.Domain.Racing
+@implements IDisposable
+@inject ISeriesCatalog SeriesCatalog
+@inject ISeriesOverviewService OverviewService
+@inject NavigationManager Navigation
+
+@if (_isLoading)
+{
+    <MudPaper Class="pa-4">
+        <MudStack Spacing="2">
+            <MudSkeleton Height="24px" Width="200px" Animation="Animation.Wave" />
+            <MudSkeleton Height="32px" Width="300px" Animation="Animation.Wave" />
+            <MudGrid Spacing="3">
+                <MudItem xs="12" md="8">
+                    <MudSkeleton Height="400px" Animation="Animation.Wave" />
+                </MudItem>
+                <MudItem xs="12" md="4">
+                    <MudSkeleton Height="400px" Animation="Animation.Wave" />
+                </MudItem>
+            </MudGrid>
+        </MudStack>
+    </MudPaper>
+}
+else if (_series is null)
+{
+    <MudPaper Class="pa-4">
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined">
+            Series not found.
+        </MudAlert>
+        <MudButton Variant="Variant.Outlined" Class="mt-3" OnClick="@(() => Navigation.NavigateTo("/series"))">
+            Back to Series
+        </MudButton>
+    </MudPaper>
+}
+else
+{
+    <MudPaper Class="pa-4">
+        <MudStack Spacing="3">
+            <!-- Breadcrumb -->
+            <MudBreadcrumbs Items="_breadcrumbs" />
+
+            <!-- Title -->
+            <MudText Typo="Typo.h5">@_series.Name</MudText>
+
+            <!-- Two-column layout -->
+            <MudGrid Spacing="3">
+                <!-- Left column: Seasons list -->
+                <MudItem xs="12" md="8">
+                    <MudPaper Class="pa-3" Elevation="1">
+                        <MudStack Spacing="2">
+                            <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+                                <MudText Typo="Typo.h6">Seasons</MudText>
+
+                                <MudSelect T="SeasonSortOption"
+                                           @bind-Value="_seasonSort"
+                                           Label="Sort by"
+                                           Variant="Variant.Outlined"
+                                           Dense="true"
+                                           Style="max-width: 180px;">
+                                    <MudSelectItem Value="SeasonSortOption.YearDescending">Year (newest)</MudSelectItem>
+                                    <MudSelectItem Value="SeasonSortOption.YearAscending">Year (oldest)</MudSelectItem>
+                                </MudSelect>
+                            </MudStack>
+
+                            @if (!_seasons.Any())
+                            {
+                                <MudText Class="mt-4" Align="Align.Center" Color="Color.Secondary">
+                                    No seasons found for this series.
+                                </MudText>
+                            }
+                            else
+                            {
+                                <MudSimpleTable Dense="true" Hover="true" Bordered="true" Striped="true">
+                                    <thead>
+                                        <tr>
+                                            <th>Year</th>
+                                            <th style="width: 220px;">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var season in SortedSeasons)
+                                        {
+                                            <tr>
+                                                <td>
+                                                    <MudText Typo="Typo.body1" Style="font-weight: 600;">@season.Year</MudText>
+                                                </td>
+                                                <td>
+                                                    <MudStack Row="true" Spacing="1">
+                                                        <MudButton Variant="Variant.Outlined"
+                                                                   Size="Size.Small"
+                                                                   OnClick="@(() => NavigateToSeason(season.Id))">
+                                                            View season
+                                                        </MudButton>
+                                                        @if (season.LatestRaceId.HasValue)
+                                                        {
+                                                            <MudButton Variant="Variant.Outlined"
+                                                                       Size="Size.Small"
+                                                                       Color="Color.Secondary"
+                                                                       OnClick="@(() => NavigateToRace(season.Id, season.LatestRaceId.Value))">
+                                                                Open latest race
+                                                            </MudButton>
+                                                        }
+                                                        else
+                                                        {
+                                                            <MudTooltip Text="No races in this season">
+                                                                <MudButton Variant="Variant.Outlined"
+                                                                           Size="Size.Small"
+                                                                           Disabled="true">
+                                                                    Open latest race
+                                                                </MudButton>
+                                                            </MudTooltip>
+                                                        }
+                                                    </MudStack>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </MudSimpleTable>
+                            }
+                        </MudStack>
+                    </MudPaper>
+                </MudItem>
+
+                <!-- Right column: Series information panel -->
+                <MudItem xs="12" md="4">
+                    <MudPaper Class="pa-3" Elevation="1">
+                        <MudStack Spacing="2">
+                            <MudText Typo="Typo.h6">Series Information</MudText>
+                            <MudDivider />
+
+                            <!-- Active range -->
+                            <MudStack Spacing="0">
+                                <MudText Typo="Typo.caption" Color="Color.Secondary">Active Range</MudText>
+                                <MudText Typo="Typo.body1">@FormatActiveRange()</MudText>
+                            </MudStack>
+
+                            <!-- Region (placeholder) -->
+                            <MudStack Spacing="0">
+                                <MudText Typo="Typo.caption" Color="Color.Secondary">Region</MudText>
+                                <MudText Typo="Typo.body1" Color="Color.Tertiary">TBD</MudText>
+                            </MudStack>
+
+                            <!-- Tier (placeholder) -->
+                            <MudStack Spacing="0">
+                                <MudText Typo="Typo.caption" Color="Color.Secondary">Tier</MudText>
+                                <MudText Typo="Typo.body1" Color="Color.Tertiary">TBD</MudText>
+                            </MudStack>
+
+                            <MudDivider />
+
+                            @if (_stats?.LatestSeasonId.HasValue == true)
+                            {
+                                <MudText Typo="Typo.subtitle2">@_stats.LatestYear Season</MudText>
+
+                                <!-- Latest season participation counts -->
+                                <MudStack Row="true" Spacing="3">
+                                    <MudStack Spacing="0">
+                                        <MudText Typo="Typo.caption" Color="Color.Secondary">Teams</MudText>
+                                        <MudText Typo="Typo.body1">@_stats.TeamCount</MudText>
+                                    </MudStack>
+                                    <MudStack Spacing="0">
+                                        <MudText Typo="Typo.caption" Color="Color.Secondary">Drivers</MudText>
+                                        <MudText Typo="Typo.body1">@_stats.DriverCount</MudText>
+                                    </MudStack>
+                                </MudStack>
+
+                                <MudDivider />
+
+                                <!-- Champions -->
+                                <MudText Typo="Typo.subtitle2">Champions (@_stats.LatestYear)</MudText>
+
+                                <!-- Drivers' Champion -->
+                                <MudStack Spacing="0">
+                                    <MudText Typo="Typo.caption" Color="Color.Secondary">Drivers' Champion</MudText>
+                                    @if (_stats.DriversChampion is not null)
+                                    {
+                                        @if (_stats.DriversChampion.DriverId.HasValue)
+                                        {
+                                            <MudLink Href="@($"/drivers/{_stats.DriversChampion.DriverId}")">
+                                                @_stats.DriversChampion.Name
+                                            </MudLink>
+                                        }
+                                        else
+                                        {
+                                            <MudText Typo="Typo.body1">@_stats.DriversChampion.Name</MudText>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <MudText Typo="Typo.body1">&mdash;</MudText>
+                                    }
+                                </MudStack>
+
+                                <!-- Teams' Champion -->
+                                <MudStack Spacing="0">
+                                    <MudText Typo="Typo.caption" Color="Color.Secondary">Teams' Champion</MudText>
+                                    @if (_stats.TeamsChampion is not null)
+                                    {
+                                        @if (_stats.TeamsChampion.TeamId.HasValue)
+                                        {
+                                            <MudLink Href="@($"/teams/{_stats.TeamsChampion.TeamId}")">
+                                                @_stats.TeamsChampion.Name
+                                            </MudLink>
+                                        }
+                                        else
+                                        {
+                                            <MudText Typo="Typo.body1">@_stats.TeamsChampion.Name</MudText>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <MudText Typo="Typo.body1">&mdash;</MudText>
+                                    }
+                                </MudStack>
+                            }
+                            else
+                            {
+                                <MudText Typo="Typo.body2" Color="Color.Secondary">
+                                    No season data available.
+                                </MudText>
+                            }
+                        </MudStack>
+                    </MudPaper>
+                </MudItem>
+            </MudGrid>
+        </MudStack>
+    </MudPaper>
+}
+
+@code {
+    [Parameter] public int SeriesId { get; set; }
+
+    private readonly CancellationTokenSource _cts = new();
+
+    private bool _isLoading = true;
+    private Domain.Racing.Series? _series;
+    private IReadOnlyList<SeasonListItem> _seasons = Array.Empty<SeasonListItem>();
+    private LatestSeasonStats? _stats;
+    private SeasonSortOption _seasonSort = SeasonSortOption.YearDescending;
+
+    private List<BreadcrumbItem> _breadcrumbs = new();
+
+    private IEnumerable<SeasonListItem> SortedSeasons => _seasonSort switch
+    {
+        SeasonSortOption.YearAscending => _seasons.OrderBy(s => s.Year),
+        SeasonSortOption.YearDescending => _seasons.OrderByDescending(s => s.Year),
+        _ => _seasons
+    };
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _isLoading = true;
+        _series = null;
+        _seasons = Array.Empty<SeasonListItem>();
+        _stats = null;
+
+        try
+        {
+            _series = await SeriesCatalog.FindByIdAsync(SeriesId, _cts.Token);
+
+            if (_series is not null)
+            {
+                _breadcrumbs = new List<BreadcrumbItem>
+                {
+                    new("Series", "/series", false),
+                    new(_series.Name, null, true)
+                };
+
+                var seasonsTask = OverviewService.GetSeasonsForSeriesAsync(SeriesId, _cts.Token);
+                var statsTask = OverviewService.GetLatestSeasonStatsAsync(SeriesId, _cts.Token);
+
+                await Task.WhenAll(seasonsTask, statsTask);
+
+                _seasons = await seasonsTask;
+                _stats = await statsTask;
+            }
+        }
+        finally
+        {
+            if (!_cts.IsCancellationRequested)
+                _isLoading = false;
+        }
+    }
+
+    private string FormatActiveRange()
+    {
+        if (_stats is null || !_stats.LatestSeasonId.HasValue)
+            return "\u2014";
+
+        var firstYear = _seasons.Any() ? _seasons.Min(s => s.Year) : (int?)null;
+        var lastYear = _stats.LatestYear;
+
+        if (firstYear is null || lastYear is null)
+            return "\u2014";
+
+        if (firstYear == lastYear)
+            return firstYear.Value.ToString();
+
+        return $"{firstYear}\u2013{lastYear}";
+    }
+
+    private void NavigateToSeason(int seasonId)
+    {
+        Navigation.NavigateTo($"/seasons/{seasonId}");
+    }
+
+    private void NavigateToRace(int seasonId, int raceId)
+    {
+        Navigation.NavigateTo($"/seasons/{seasonId}/races/{raceId}");
+    }
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
+    }
+
+    private enum SeasonSortOption
+    {
+        YearDescending,
+        YearAscending
+    }
+}

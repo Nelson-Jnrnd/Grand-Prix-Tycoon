@@ -3,20 +3,28 @@
   "WorkspaceRootPath": "C:\\Users\\nelson.jeanrena\\source\\private\\Grand-Prix-Tycoon\\GrandPrixTycoon\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{0F804B98-5670-D058-9294-351E0F7D6611}|GrandPrixTycoon.UI\\GrandPrixTycoon.UI.csproj|c:\\users\\nelson.jeanrena\\source\\private\\grand-prix-tycoon\\grandprixtycoon\\grandprixtycoon.ui\\components\\pages\\contracts.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{0F804B98-5670-D058-9294-351E0F7D6611}|GrandPrixTycoon.UI\\GrandPrixTycoon.UI.csproj|solutionrelative:grandprixtycoon.ui\\components\\pages\\contracts.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+      "AbsoluteMoniker": "D:0:0:{A38014D7-BB30-6542-E230-D1B0FB205D2D}|GrandPrixTycoon.App\\GrandPrixTycoon.App.csproj|c:\\users\\nelson.jeanrena\\source\\private\\grand-prix-tycoon\\grandprixtycoon\\grandprixtycoon.app\\mauiprogram.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A38014D7-BB30-6542-E230-D1B0FB205D2D}|GrandPrixTycoon.App\\GrandPrixTycoon.App.csproj|solutionrelative:grandprixtycoon.app\\mauiprogram.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A38014D7-BB30-6542-E230-D1B0FB205D2D}|GrandPrixTycoon.App\\GrandPrixTycoon.App.csproj|c:\\users\\nelson.jeanrena\\source\\private\\grand-prix-tycoon\\grandprixtycoon\\grandprixtycoon.app\\resources\\raw\\data\\countries.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{A38014D7-BB30-6542-E230-D1B0FB205D2D}|GrandPrixTycoon.App\\GrandPrixTycoon.App.csproj|solutionrelative:grandprixtycoon.app\\resources\\raw\\data\\countries.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{0F804B98-5670-D058-9294-351E0F7D6611}|GrandPrixTycoon.UI\\GrandPrixTycoon.UI.csproj|c:\\users\\nelson.jeanrena\\source\\private\\grand-prix-tycoon\\grandprixtycoon\\grandprixtycoon.ui\\components\\pages\\persondetails.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{0F804B98-5670-D058-9294-351E0F7D6611}|GrandPrixTycoon.UI\\GrandPrixTycoon.UI.csproj|solutionrelative:grandprixtycoon.ui\\components\\pages\\persondetails.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{55193E51-2108-9337-956F-1088FD332EEC}|GrandPrixTycoon.Infrastructure\\GrandPrixTycoon.Infrastructure.csproj|c:\\users\\nelson.jeanrena\\source\\private\\grand-prix-tycoon\\grandprixtycoon\\grandprixtycoon.infrastructure\\contracts\\jsoncontractrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{55193E51-2108-9337-956F-1088FD332EEC}|GrandPrixTycoon.Infrastructure\\GrandPrixTycoon.Infrastructure.csproj|solutionrelative:grandprixtycoon.infrastructure\\contracts\\jsoncontractrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{A38014D7-BB30-6542-E230-D1B0FB205D2D}|GrandPrixTycoon.App\\GrandPrixTycoon.App.csproj|c:\\users\\nelson.jeanrena\\source\\private\\grand-prix-tycoon\\grandprixtycoon\\grandprixtycoon.app\\mauiprogram.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{A38014D7-BB30-6542-E230-D1B0FB205D2D}|GrandPrixTycoon.App\\GrandPrixTycoon.App.csproj|solutionrelative:grandprixtycoon.app\\mauiprogram.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{013AD249-6D03-FFD6-F74D-EBE9F9D60D4E}|GrandPrixTycoon.Application\\GrandPrixTycoon.Application.csproj|c:\\users\\nelson.jeanrena\\source\\private\\grand-prix-tycoon\\grandprixtycoon\\grandprixtycoon.application\\teams\\iteamcatalog.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{013AD249-6D03-FFD6-F74D-EBE9F9D60D4E}|GrandPrixTycoon.Application\\GrandPrixTycoon.Application.csproj|solutionrelative:grandprixtycoon.application\\teams\\iteamcatalog.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{0F804B98-5670-D058-9294-351E0F7D6611}|GrandPrixTycoon.UI\\GrandPrixTycoon.UI.csproj|c:\\users\\nelson.jeanrena\\source\\private\\grand-prix-tycoon\\grandprixtycoon\\grandprixtycoon.ui\\components\\pages\\persondetails.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{0F804B98-5670-D058-9294-351E0F7D6611}|GrandPrixTycoon.UI\\GrandPrixTycoon.UI.csproj|solutionrelative:grandprixtycoon.ui\\components\\pages\\persondetails.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+      "AbsoluteMoniker": "D:0:0:{0F804B98-5670-D058-9294-351E0F7D6611}|GrandPrixTycoon.UI\\GrandPrixTycoon.UI.csproj|c:\\users\\nelson.jeanrena\\source\\private\\grand-prix-tycoon\\grandprixtycoon\\grandprixtycoon.ui\\components\\pages\\contracts.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{0F804B98-5670-D058-9294-351E0F7D6611}|GrandPrixTycoon.UI\\GrandPrixTycoon.UI.csproj|solutionrelative:grandprixtycoon.ui\\components\\pages\\contracts.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{0F804B98-5670-D058-9294-351E0F7D6611}|GrandPrixTycoon.UI\\GrandPrixTycoon.UI.csproj|c:\\users\\nelson.jeanrena\\source\\private\\grand-prix-tycoon\\grandprixtycoon\\grandprixtycoon.ui\\components\\pages\\countries.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
@@ -33,10 +41,6 @@
     {
       "AbsoluteMoniker": "D:0:0:{0F804B98-5670-D058-9294-351E0F7D6611}|GrandPrixTycoon.UI\\GrandPrixTycoon.UI.csproj|c:\\users\\nelson.jeanrena\\source\\private\\grand-prix-tycoon\\grandprixtycoon\\grandprixtycoon.ui\\components\\layout\\navmenu.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
       "RelativeMoniker": "D:0:0:{0F804B98-5670-D058-9294-351E0F7D6611}|GrandPrixTycoon.UI\\GrandPrixTycoon.UI.csproj|solutionrelative:grandprixtycoon.ui\\components\\layout\\navmenu.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{A38014D7-BB30-6542-E230-D1B0FB205D2D}|GrandPrixTycoon.App\\GrandPrixTycoon.App.csproj|c:\\users\\nelson.jeanrena\\source\\private\\grand-prix-tycoon\\grandprixtycoon\\grandprixtycoon.app\\resources\\raw\\data\\countries.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
-      "RelativeMoniker": "D:0:0:{A38014D7-BB30-6542-E230-D1B0FB205D2D}|GrandPrixTycoon.App\\GrandPrixTycoon.App.csproj|solutionrelative:grandprixtycoon.app\\resources\\raw\\data\\countries.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{0F804B98-5670-D058-9294-351E0F7D6611}|GrandPrixTycoon.UI\\GrandPrixTycoon.UI.csproj|c:\\users\\nelson.jeanrena\\source\\private\\grand-prix-tycoon\\grandprixtycoon\\grandprixtycoon.ui\\components\\layout\\mainlayout.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
@@ -160,24 +164,11 @@
         },
         {
           "DockedWidth": 315,
-          "SelectedChildIndex": 1,
+          "SelectedChildIndex": 3,
           "Children": [
             {
               "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "Contracts.razor",
-              "DocumentMoniker": "C:\\Users\\nelson.jeanrena\\source\\private\\Grand-Prix-Tycoon\\GrandPrixTycoon\\GrandPrixTycoon.UI\\Components\\Pages\\Contracts.razor",
-              "RelativeDocumentMoniker": "GrandPrixTycoon.UI\\Components\\Pages\\Contracts.razor",
-              "ToolTip": "C:\\Users\\nelson.jeanrena\\source\\private\\Grand-Prix-Tycoon\\GrandPrixTycoon\\GrandPrixTycoon.UI\\Components\\Pages\\Contracts.razor",
-              "RelativeToolTip": "GrandPrixTycoon.UI\\Components\\Pages\\Contracts.razor",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABAAAAApAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-01-17T08:35:57.669Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 3,
               "Title": "JsonContractRepository.cs",
               "DocumentMoniker": "C:\\Users\\nelson.jeanrena\\source\\private\\Grand-Prix-Tycoon\\GrandPrixTycoon\\GrandPrixTycoon.Infrastructure\\Contracts\\JsonContractRepository.cs",
               "RelativeDocumentMoniker": "GrandPrixTycoon.Infrastructure\\Contracts\\JsonContractRepository.cs",
@@ -185,12 +176,11 @@
               "RelativeToolTip": "GrandPrixTycoon.Infrastructure\\Contracts\\JsonContractRepository.cs",
               "ViewState": "AgIAAIMAAAAAAAAAAAAjwJQAAAASAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-01-17T08:34:48.162Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-01-17T08:34:48.162Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 3,
+              "DocumentIndex": 2,
               "Title": "PersonDetails.razor",
               "DocumentMoniker": "C:\\Users\\nelson.jeanrena\\source\\private\\Grand-Prix-Tycoon\\GrandPrixTycoon\\GrandPrixTycoon.UI\\Components\\Pages\\PersonDetails.razor",
               "RelativeDocumentMoniker": "GrandPrixTycoon.UI\\Components\\Pages\\PersonDetails.razor",
@@ -198,12 +188,11 @@
               "RelativeToolTip": "GrandPrixTycoon.UI\\Components\\Pages\\PersonDetails.razor",
               "ViewState": "AgIAALoAAAAAAAAAAAAAAMcAAABEAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-01-17T07:37:52.461Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-01-17T07:37:52.461Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 8,
+              "DocumentIndex": 1,
               "Title": "countries.json",
               "DocumentMoniker": "C:\\Users\\nelson.jeanrena\\source\\private\\Grand-Prix-Tycoon\\GrandPrixTycoon\\GrandPrixTycoon.App\\Resources\\Raw\\data\\countries.json",
               "RelativeDocumentMoniker": "GrandPrixTycoon.App\\Resources\\Raw\\data\\countries.json",
@@ -211,25 +200,48 @@
               "RelativeToolTip": "GrandPrixTycoon.App\\Resources\\Raw\\data\\countries.json",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAABAAAAAbAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
-              "WhenOpened": "2026-01-02T16:58:56.928Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-01-02T16:58:56.928Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 0,
               "Title": "MauiProgram.cs",
               "DocumentMoniker": "C:\\Users\\nelson.jeanrena\\source\\private\\Grand-Prix-Tycoon\\GrandPrixTycoon\\GrandPrixTycoon.App\\MauiProgram.cs",
               "RelativeDocumentMoniker": "GrandPrixTycoon.App\\MauiProgram.cs",
               "ToolTip": "C:\\Users\\nelson.jeanrena\\source\\private\\Grand-Prix-Tycoon\\GrandPrixTycoon\\GrandPrixTycoon.App\\MauiProgram.cs",
               "RelativeToolTip": "GrandPrixTycoon.App\\MauiProgram.cs",
-              "ViewState": "AgIAACEAAAAAAAAAAAAAAAMAAAAnAAAAAAAAAA==",
+              "ViewState": "AgIAADkAAAAAAAAAAAAAAEMAAAANAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-01-02T15:30:44.182Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 7,
+              "DocumentIndex": 4,
+              "Title": "ITeamCatalog.cs",
+              "DocumentMoniker": "C:\\Users\\nelson.jeanrena\\source\\private\\Grand-Prix-Tycoon\\GrandPrixTycoon\\GrandPrixTycoon.Application\\Teams\\ITeamCatalog.cs",
+              "RelativeDocumentMoniker": "GrandPrixTycoon.Application\\Teams\\ITeamCatalog.cs",
+              "ToolTip": "C:\\Users\\nelson.jeanrena\\source\\private\\Grand-Prix-Tycoon\\GrandPrixTycoon\\GrandPrixTycoon.Application\\Teams\\ITeamCatalog.cs",
+              "RelativeToolTip": "GrandPrixTycoon.Application\\Teams\\ITeamCatalog.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-02-12T12:42:44.034Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "Contracts.razor",
+              "DocumentMoniker": "C:\\Users\\nelson.jeanrena\\source\\private\\Grand-Prix-Tycoon\\GrandPrixTycoon\\GrandPrixTycoon.UI\\Components\\Pages\\Contracts.razor",
+              "RelativeDocumentMoniker": "GrandPrixTycoon.UI\\Components\\Pages\\Contracts.razor",
+              "ToolTip": "C:\\Users\\nelson.jeanrena\\source\\private\\Grand-Prix-Tycoon\\GrandPrixTycoon\\GrandPrixTycoon.UI\\Components\\Pages\\Contracts.razor",
+              "RelativeToolTip": "GrandPrixTycoon.UI\\Components\\Pages\\Contracts.razor",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABAAAAApAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-01-17T08:35:57.669Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
               "Title": "NavMenu.razor",
               "DocumentMoniker": "C:\\Users\\nelson.jeanrena\\source\\private\\Grand-Prix-Tycoon\\GrandPrixTycoon\\GrandPrixTycoon.UI\\Components\\Layout\\NavMenu.razor",
               "RelativeDocumentMoniker": "GrandPrixTycoon.UI\\Components\\Layout\\NavMenu.razor",
@@ -237,12 +249,11 @@
               "RelativeToolTip": "GrandPrixTycoon.UI\\Components\\Layout\\NavMenu.razor",
               "ViewState": "AgIAAAIAAAAAAAAAAAAQwB8AAAAsAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-01-02T16:08:46.532Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-01-02T16:08:46.532Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 11,
+              "DocumentIndex": 12,
               "Title": "MauiRawPersonnelJsonSource.cs",
               "DocumentMoniker": "C:\\Users\\nelson.jeanrena\\source\\private\\Grand-Prix-Tycoon\\GrandPrixTycoon\\GrandPrixTycoon.App\\Infrastructure\\MauiRawPersonnelJsonSource.cs",
               "RelativeDocumentMoniker": "GrandPrixTycoon.App\\Infrastructure\\MauiRawPersonnelJsonSource.cs",
@@ -254,7 +265,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 4,
+              "DocumentIndex": 6,
               "Title": "Countries.razor",
               "DocumentMoniker": "C:\\Users\\nelson.jeanrena\\source\\private\\Grand-Prix-Tycoon\\GrandPrixTycoon\\GrandPrixTycoon.UI\\Components\\Pages\\Countries.razor",
               "RelativeDocumentMoniker": "GrandPrixTycoon.UI\\Components\\Pages\\Countries.razor",
@@ -262,12 +273,11 @@
               "RelativeToolTip": "GrandPrixTycoon.UI\\Components\\Pages\\Countries.razor",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAABQAAAA0AAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-01-02T16:01:25.574Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-01-02T16:01:25.574Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 5,
+              "DocumentIndex": 7,
               "Title": "JsonPersonnelCatalog.cs",
               "DocumentMoniker": "C:\\Users\\nelson.jeanrena\\source\\private\\Grand-Prix-Tycoon\\GrandPrixTycoon\\GrandPrixTycoon.Infrastructure\\Personnel\\JsonPersonnelCatalog.cs",
               "RelativeDocumentMoniker": "GrandPrixTycoon.Infrastructure\\Personnel\\JsonPersonnelCatalog.cs",
@@ -275,12 +285,11 @@
               "RelativeToolTip": "GrandPrixTycoon.Infrastructure\\Personnel\\JsonPersonnelCatalog.cs",
               "ViewState": "AgIAABgAAAAAAAAAAAAkwB0AAABAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-01-17T07:04:53.01Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-01-17T07:04:53.01Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 6,
+              "DocumentIndex": 8,
               "Title": "Gender.cs",
               "DocumentMoniker": "C:\\Users\\nelson.jeanrena\\source\\private\\Grand-Prix-Tycoon\\GrandPrixTycoon\\GrandPrixTycoon.Domain\\Management\\Personnel\\Gender.cs",
               "RelativeDocumentMoniker": "GrandPrixTycoon.Domain\\Management\\Personnel\\Gender.cs",
@@ -288,12 +297,11 @@
               "RelativeToolTip": "GrandPrixTycoon.Domain\\Management\\Personnel\\Gender.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2025-12-31T10:55:54.491Z",
-              "EditorCaption": ""
+              "WhenOpened": "2025-12-31T10:55:54.491Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 10,
+              "DocumentIndex": 11,
               "Title": "Home.razor",
               "DocumentMoniker": "C:\\Users\\nelson.jeanrena\\source\\private\\Grand-Prix-Tycoon\\GrandPrixTycoon\\GrandPrixTycoon.UI\\Components\\Pages\\Home.razor",
               "RelativeDocumentMoniker": "GrandPrixTycoon.UI\\Components\\Pages\\Home.razor",
@@ -305,7 +313,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 9,
+              "DocumentIndex": 10,
               "Title": "MainLayout.razor",
               "DocumentMoniker": "C:\\Users\\nelson.jeanrena\\source\\private\\Grand-Prix-Tycoon\\GrandPrixTycoon\\GrandPrixTycoon.UI\\Components\\Layout\\MainLayout.razor",
               "RelativeDocumentMoniker": "GrandPrixTycoon.UI\\Components\\Layout\\MainLayout.razor",
@@ -317,7 +325,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 12,
+              "DocumentIndex": 13,
               "Title": "ICountryCatalog.cs",
               "DocumentMoniker": "C:\\Users\\nelson.jeanrena\\source\\private\\Grand-Prix-Tycoon\\GrandPrixTycoon\\GrandPrixTycoon.Application\\Countries\\ICountryCatalog.cs",
               "RelativeDocumentMoniker": "GrandPrixTycoon.Application\\Countries\\ICountryCatalog.cs",
@@ -329,7 +337,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 13,
+              "DocumentIndex": 14,
               "Title": "Iso2.cs",
               "DocumentMoniker": "C:\\Users\\nelson.jeanrena\\source\\private\\Grand-Prix-Tycoon\\GrandPrixTycoon\\GrandPrixTycoon.Domain\\Management\\Countries\\Iso2.cs",
               "RelativeDocumentMoniker": "GrandPrixTycoon.Domain\\Management\\Countries\\Iso2.cs",
@@ -341,7 +349,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 14,
+              "DocumentIndex": 15,
               "Title": "Country.cs",
               "DocumentMoniker": "C:\\Users\\nelson.jeanrena\\source\\private\\Grand-Prix-Tycoon\\GrandPrixTycoon\\GrandPrixTycoon.Domain\\Management\\Countries\\Country.cs",
               "RelativeDocumentMoniker": "GrandPrixTycoon.Domain\\Management\\Countries\\Country.cs",
@@ -353,7 +361,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 15,
+              "DocumentIndex": 16,
               "Title": "CountryJson.cs",
               "DocumentMoniker": "C:\\Users\\nelson.jeanrena\\source\\private\\Grand-Prix-Tycoon\\GrandPrixTycoon\\GrandPrixTycoon.Infrastructure\\Countries\\Json\\CountryJson.cs",
               "RelativeDocumentMoniker": "GrandPrixTycoon.Infrastructure\\Countries\\Json\\CountryJson.cs",
@@ -365,7 +373,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 20,
+              "DocumentIndex": 21,
               "Title": "Routes.razor",
               "DocumentMoniker": "C:\\Users\\nelson.jeanrena\\source\\private\\Grand-Prix-Tycoon\\GrandPrixTycoon\\GrandPrixTycoon.UI\\Components\\Routes.razor",
               "RelativeDocumentMoniker": "GrandPrixTycoon.UI\\Components\\Routes.razor",
@@ -377,7 +385,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 19,
+              "DocumentIndex": 20,
               "Title": "MainPage.xaml",
               "DocumentMoniker": "C:\\Users\\nelson.jeanrena\\source\\private\\Grand-Prix-Tycoon\\GrandPrixTycoon\\GrandPrixTycoon.App\\MainPage.xaml",
               "RelativeDocumentMoniker": "GrandPrixTycoon.App\\MainPage.xaml",
@@ -389,7 +397,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 18,
+              "DocumentIndex": 19,
               "Title": "NotFound.razor",
               "DocumentMoniker": "C:\\Users\\nelson.jeanrena\\source\\private\\Grand-Prix-Tycoon\\GrandPrixTycoon\\GrandPrixTycoon.UI\\Components\\Pages\\NotFound.razor",
               "RelativeDocumentMoniker": "GrandPrixTycoon.UI\\Components\\Pages\\NotFound.razor",
@@ -401,7 +409,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 17,
+              "DocumentIndex": 18,
               "Title": "App.xaml",
               "DocumentMoniker": "C:\\Users\\nelson.jeanrena\\source\\private\\Grand-Prix-Tycoon\\GrandPrixTycoon\\GrandPrixTycoon.App\\App.xaml",
               "RelativeDocumentMoniker": "GrandPrixTycoon.App\\App.xaml",
@@ -413,7 +421,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 16,
+              "DocumentIndex": 17,
               "Title": "index.html",
               "DocumentMoniker": "C:\\Users\\nelson.jeanrena\\source\\private\\Grand-Prix-Tycoon\\GrandPrixTycoon\\GrandPrixTycoon.App\\wwwroot\\index.html",
               "RelativeDocumentMoniker": "GrandPrixTycoon.App\\wwwroot\\index.html",
@@ -425,7 +433,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 21,
+              "DocumentIndex": 22,
               "Title": "EmbeddedResourceCountryJsonSource.cs",
               "DocumentMoniker": "C:\\Users\\nelson.jeanrena\\source\\private\\Grand-Prix-Tycoon\\GrandPrixTycoon\\GrandPrixTycoon.Infrastructure\\Countries\\EmbeddedResourceCountryJsonSource.cs",
               "RelativeDocumentMoniker": "GrandPrixTycoon.Infrastructure\\Countries\\EmbeddedResourceCountryJsonSource.cs",
@@ -437,7 +445,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 22,
+              "DocumentIndex": 23,
               "Title": "_Imports.razor",
               "DocumentMoniker": "C:\\Users\\nelson.jeanrena\\source\\private\\Grand-Prix-Tycoon\\GrandPrixTycoon\\GrandPrixTycoon.UI\\Components\\_Imports.razor",
               "RelativeDocumentMoniker": "GrandPrixTycoon.UI\\Components\\_Imports.razor",
@@ -449,7 +457,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 23,
+              "DocumentIndex": 24,
               "Title": "App.xaml.cs",
               "DocumentMoniker": "C:\\Users\\nelson.jeanrena\\source\\private\\Grand-Prix-Tycoon\\GrandPrixTycoon\\GrandPrixTycoon.App\\App.xaml.cs",
               "RelativeDocumentMoniker": "GrandPrixTycoon.App\\App.xaml.cs",
@@ -461,7 +469,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 24,
+              "DocumentIndex": 25,
               "Title": "_Imports.razor",
               "DocumentMoniker": "C:\\Users\\nelson.jeanrena\\source\\private\\Grand-Prix-Tycoon\\GrandPrixTycoon\\GrandPrixTycoon.UI\\_Imports.razor",
               "RelativeDocumentMoniker": "GrandPrixTycoon.UI\\_Imports.razor",
@@ -473,7 +481,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 25,
+              "DocumentIndex": 26,
               "Title": "GrandPrixTycoon.App.csproj",
               "DocumentMoniker": "C:\\Users\\nelson.jeanrena\\source\\private\\Grand-Prix-Tycoon\\GrandPrixTycoon\\GrandPrixTycoon.App\\GrandPrixTycoon.App.csproj",
               "RelativeDocumentMoniker": "GrandPrixTycoon.App\\GrandPrixTycoon.App.csproj",
@@ -485,7 +493,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 26,
+              "DocumentIndex": 27,
               "Title": "MainPage.xaml.cs",
               "DocumentMoniker": "C:\\Users\\nelson.jeanrena\\source\\private\\Grand-Prix-Tycoon\\GrandPrixTycoon\\GrandPrixTycoon.App\\MainPage.xaml.cs",
               "RelativeDocumentMoniker": "GrandPrixTycoon.App\\MainPage.xaml.cs",
@@ -497,7 +505,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 27,
+              "DocumentIndex": 28,
               "Title": "TalentRegion.cs",
               "DocumentMoniker": "C:\\Users\\nelson.jeanrena\\source\\private\\Grand-Prix-Tycoon\\GrandPrixTycoon\\GrandPrixTycoon.Domain\\Management\\Countries\\TalentRegion.cs",
               "RelativeDocumentMoniker": "GrandPrixTycoon.Domain\\Management\\Countries\\TalentRegion.cs",

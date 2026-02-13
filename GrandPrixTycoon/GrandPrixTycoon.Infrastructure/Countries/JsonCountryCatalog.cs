@@ -11,18 +11,18 @@ namespace GrandPrixTycoon.Infrastructure.Countries
     {
         private readonly ICountryJsonSource _source;
 
-        private readonly Lazy<Task<ImmutableDictionary<Iso2, Country>>> _cache;
+        private readonly Lazy<Task<(ImmutableDictionary<Iso2, Country> ByIso2, ImmutableDictionary<string, Country> ByName)>> _cache;
 
         public JsonCountryCatalog(ICountryJsonSource source)
         {
             _source = source ?? throw new ArgumentNullException(nameof(source));
-            _cache = new Lazy<Task<ImmutableDictionary<Iso2, Country>>>(LoadAsync);
+            _cache = new Lazy<Task<(ImmutableDictionary<Iso2, Country>, ImmutableDictionary<string, Country>)>>(LoadAsync);
         }
 
         public async Task<IReadOnlyList<Country>> GetAllAsync(CancellationToken ct = default)
         {
-            var dict = await _cache.Value.ConfigureAwait(false);
-            return dict.Values.OrderBy(c => c.Name).ToList();
+            var (byIso2, _) = await _cache.Value.ConfigureAwait(false);
+            return byIso2.Values.OrderBy(c => c.Name).ToList();
         }
 
         public async Task<Country?> FindByIso2Async(string iso2, CancellationToken ct = default)
@@ -31,12 +31,25 @@ namespace GrandPrixTycoon.Infrastructure.Countries
                 return null;
 
             Iso2 iso2Key = new Iso2(iso2);
-            var dict = await _cache.Value.ConfigureAwait(false);
-            dict.TryGetValue(iso2Key, out var country);
+            var (byIso2, _) = await _cache.Value.ConfigureAwait(false);
+            byIso2.TryGetValue(iso2Key, out var country);
             return country;
         }
 
-        private async Task<ImmutableDictionary<Iso2, Country>> LoadAsync()
+        public async Task<Country?> FindByNameAsync(string name, CancellationToken ct = default)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+                return null;
+
+            var (_, byName) = await _cache.Value.ConfigureAwait(false);
+            byName.TryGetValue(NormalizeName(name), out var country);
+            return country;
+        }
+
+        private static string NormalizeName(string name) =>
+            name.Trim().ToUpperInvariant();
+
+        private async Task<(ImmutableDictionary<Iso2, Country>, ImmutableDictionary<string, Country>)> LoadAsync()
         {
             await using var stream = await _source.OpenAsync().ConfigureAwait(false);
 
@@ -44,7 +57,8 @@ namespace GrandPrixTycoon.Infrastructure.Countries
             var items = await JsonSerializer.DeserializeAsync<List<CountryJson>>(stream, options).ConfigureAwait(false)
                         ?? new List<CountryJson>();
 
-            var builder = ImmutableDictionary.CreateBuilder<Iso2, Country>();
+            var byIso2Builder = ImmutableDictionary.CreateBuilder<Iso2, Country>();
+            var byNameBuilder = ImmutableDictionary.CreateBuilder<string, Country>(StringComparer.OrdinalIgnoreCase);
 
             foreach (var item in items)
             {
@@ -55,17 +69,19 @@ namespace GrandPrixTycoon.Infrastructure.Countries
                 if (iso2.Length != 2)
                     continue;
 
+                var countryName = (item.Name ?? iso2).Trim();
                 var country = new Country(
                     new Iso2(iso2),
-                    (item.Name ?? iso2).Trim(),
+                    countryName,
                     ParseRegion(item.Region),
                     (item.FlagAsset ?? string.Empty).Trim()
                 );
 
-                builder[country.Iso2] = country;
+                byIso2Builder[country.Iso2] = country;
+                byNameBuilder[NormalizeName(countryName)] = country;
             }
 
-            return builder.ToImmutable();
+            return (byIso2Builder.ToImmutable(), byNameBuilder.ToImmutable());
         }
 
         private static TalentRegion ParseRegion(string? value)

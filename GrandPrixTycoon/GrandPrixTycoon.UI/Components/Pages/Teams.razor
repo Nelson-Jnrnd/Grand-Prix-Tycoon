@@ -17,7 +17,7 @@ else
 
             <MudTextField T="string"
                           @bind-Value="_search"
-                          Placeholder="Search by code or name..."
+                          Placeholder="Search by name or country..."
                           Variant="Variant.Outlined"
                           Adornment="Adornment.Start"
                           AdornmentIcon="@Icons.Material.Filled.Search"
@@ -32,29 +32,24 @@ else
 
                 <HeaderContent>
                     <MudTh>
-                        <MudTableSortLabel SortBy="new Func<Team, object>(t => t.Code.Value)">Code</MudTableSortLabel>
+                        <MudTableSortLabel SortBy="new Func<Team, object>(t => t.Id)">ID</MudTableSortLabel>
                     </MudTh>
                     <MudTh>
                         <MudTableSortLabel SortBy="new Func<Team, object>(t => t.Name)">Name</MudTableSortLabel>
                     </MudTh>
-                    <MudTh>Flag</MudTh>
+                    <MudTh>
+                        <MudTableSortLabel SortBy="new Func<Team, object?>(t => t.Country)">Country</MudTableSortLabel>
+                    </MudTh>
+                    <MudTh>
+                        <MudTableSortLabel SortBy="new Func<Team, object?>(t => t.Base)">Base</MudTableSortLabel>
+                    </MudTh>
                 </HeaderContent>
 
                 <RowTemplate>
-                    <MudTd DataLabel="Code">@context.Code.Value</MudTd>
+                    <MudTd DataLabel="ID">@context.Id</MudTd>
                     <MudTd DataLabel="Name">@context.Name</MudTd>
-                    <MudTd DataLabel="Flag">
-                        @if (TryGetFlagSrc(context, out var src, out var alt))
-                        {
-                            <MudTooltip Text="@context.Name">
-                                <MudImage Src="@src" Alt="@alt" Class="flag-img" />
-                            </MudTooltip>
-                        }
-                        else
-                        {
-                            <MudText Typo="Typo.caption" Color="Color.Secondary">-</MudText>
-                        }
-                    </MudTd>
+                    <MudTd DataLabel="Country">@(context.Country ?? "-")</MudTd>
+                    <MudTd DataLabel="Base">@(context.Base ?? "-")</MudTd>
                 </RowTemplate>
 
                 <NoRecordsContent>
@@ -64,15 +59,6 @@ else
         </MudStack>
     </MudPaper>
 }
-
-<style>
-    .flag-img {
-        height: 18px;
-        width: auto;
-        vertical-align: middle;
-        display: inline-block;
-    }
-</style>
 
 @code {
     private readonly CancellationTokenSource _cts = new();
@@ -85,8 +71,9 @@ else
         string.IsNullOrWhiteSpace(_search)
             ? _teams
             : _teams.Where(t =>
-                ContainsIgnoreCase(t.Code.Value, _search) ||
-                ContainsIgnoreCase(t.Name, _search));
+                ContainsIgnoreCase(t.Name, _search) ||
+                ContainsIgnoreCase(t.Country, _search) ||
+                ContainsIgnoreCase(t.Base, _search));
 
     protected override async Task OnInitializedAsync()
     {
@@ -105,20 +92,6 @@ else
     private static bool ContainsIgnoreCase(string? haystack, string needle)
         => !string.IsNullOrWhiteSpace(haystack) &&
            haystack.Contains(needle, StringComparison.OrdinalIgnoreCase);
-
-    private static bool TryGetFlagSrc(Team team, out string src, out string alt)
-    {
-        if (!string.IsNullOrWhiteSpace(team.FlagAsset))
-        {
-            src = $"/_content/GrandPrixTycoon.UI/assets/flags/{team.FlagAsset}";
-            alt = $"{team.Name} flag";
-            return true;
-        }
-
-        src = string.Empty;
-        alt = string.Empty;
-        return false;
-    }
 
     public void Dispose()
     {

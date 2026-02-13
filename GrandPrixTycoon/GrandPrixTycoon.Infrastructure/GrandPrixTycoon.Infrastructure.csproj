@@ -7,6 +7,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="9.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\GrandPrixTycoon.Application\GrandPrixTycoon.Application.csproj" />
     <ProjectReference Include="..\GrandPrixTycoon.Domain\GrandPrixTycoon.Domain.csproj" />
   </ItemGroup>

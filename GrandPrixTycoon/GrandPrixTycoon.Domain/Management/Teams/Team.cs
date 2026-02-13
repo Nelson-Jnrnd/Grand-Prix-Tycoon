@@ -1,4 +1,4 @@
 namespace GrandPrixTycoon.Domain.Management.Teams
 {
-    public sealed record Team(TeamCode Code, string Name, string FlagAsset);
+    public sealed record Team(int Id, string Name, string? Country, string? Base);
 }

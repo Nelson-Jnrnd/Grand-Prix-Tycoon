@@ -1,0 +1,132 @@
+@page "/series"
+@using GrandPrixTycoon.Application.Series
+@using GrandPrixTycoon.Domain.Racing
+@implements IDisposable
+@inject ISeriesCatalog SeriesCatalog
+@inject NavigationManager Navigation
+
+@if (_isLoading)
+{
+    <MudProgressCircular Indeterminate="true" Color="Color.Primary" Size="Size.Large" Class="ma-4" />
+    <MudText Class="ma-4">Loading series...</MudText>
+}
+else
+{
+    <MudPaper Class="pa-4">
+        <MudStack Spacing="2">
+            <MudText Typo="Typo.h5">Series</MudText>
+
+            <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center" Class="mb-2">
+                <MudTextField T="string"
+                              @bind-Value="_search"
+                              Placeholder="Search by name..."
+                              Variant="Variant.Outlined"
+                              Adornment="Adornment.Start"
+                              AdornmentIcon="@Icons.Material.Filled.Search"
+                              Immediate="true"
+                              Style="max-width: 400px;" />
+
+                <MudSelect T="SortOption"
+                           @bind-Value="_sortOption"
+                           Label="Sort by"
+                           Variant="Variant.Outlined"
+                           Style="max-width: 200px;">
+                    <MudSelectItem Value="SortOption.MostRecentlyActive">Most recently active</MudSelectItem>
+                    <MudSelectItem Value="SortOption.NameAscending">Name (A-Z)</MudSelectItem>
+                    <MudSelectItem Value="SortOption.NameDescending">Name (Z-A)</MudSelectItem>
+                </MudSelect>
+            </MudStack>
+
+            <MudGrid Spacing="3">
+                @foreach (var series in FilteredAndSortedSeries)
+                {
+                    <MudItem xs="12" sm="6" md="4" lg="3">
+                        <MudCard Class="cursor-pointer" @onclick="() => NavigateToSeries(series.Id)" Elevation="2">
+                            <MudCardContent>
+                                <MudText Typo="Typo.h6">@series.Name</MudText>
+                                <MudText Typo="Typo.body2" Color="Color.Secondary">@FormatYearRange(series)</MudText>
+                            </MudCardContent>
+                        </MudCard>
+                    </MudItem>
+                }
+            </MudGrid>
+
+            @if (!FilteredAndSortedSeries.Any())
+            {
+                <MudText Class="mt-4" Align="Align.Center">No series found.</MudText>
+            }
+        </MudStack>
+    </MudPaper>
+}
+
+@code {
+    private readonly CancellationTokenSource _cts = new();
+
+    private bool _isLoading = true;
+    private string _search = string.Empty;
+    private SortOption _sortOption = SortOption.MostRecentlyActive;
+    private IReadOnlyList<SeriesSummary> _seriesList = Array.Empty<SeriesSummary>();
+
+    private IEnumerable<SeriesSummary> FilteredAndSortedSeries
+    {
+        get
+        {
+            var filtered = string.IsNullOrWhiteSpace(_search)
+                ? _seriesList
+                : _seriesList.Where(s => s.Name.Contains(_search, StringComparison.OrdinalIgnoreCase));
+
+            return _sortOption switch
+            {
+                SortOption.MostRecentlyActive => filtered
+                    .OrderByDescending(s => s.LastYear ?? int.MinValue)
+                    .ThenBy(s => s.Name),
+                SortOption.NameAscending => filtered.OrderBy(s => s.Name),
+                SortOption.NameDescending => filtered.OrderByDescending(s => s.Name),
+                _ => filtered
+            };
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _isLoading = true;
+            _seriesList = await SeriesCatalog.GetAllSummariesAsync(_cts.Token);
+        }
+        finally
+        {
+            if (!_cts.IsCancellationRequested)
+                _isLoading = false;
+        }
+    }
+
+    private static string FormatYearRange(SeriesSummary series)
+    {
+        if (series.FirstYear is null || series.LastYear is null)
+            return "\u2014";
+
+        if (series.FirstYear == series.LastYear)
+            return series.FirstYear.Value.ToString();
+
+        return $"{series.FirstYear}\u2013{series.LastYear}";
+    }
+
+    private void NavigateToSeries(int seriesId)
+    {
+        Navigation.NavigateTo($"/series/{seriesId}");
+    }
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
+    }
+
+    private enum SortOption
+    {
+        MostRecentlyActive,
+        NameAscending,
+        NameDescending
+    }
+}

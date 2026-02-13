@@ -1,0 +1,585 @@
+@page "/seasons/{SeasonId:int}"
+@using GrandPrixTycoon.Application.Seasons
+@using GrandPrixTycoon.Domain.Racing
+@implements IDisposable
+@inject ISeasonDetailsService SeasonService
+@inject NavigationManager Navigation
+
+@if (_isLoading)
+{
+    <MudPaper Class="pa-4">
+        <MudStack Spacing="2">
+            <MudSkeleton Height="24px" Width="300px" Animation="Animation.Wave" />
+            <MudSkeleton Height="32px" Width="400px" Animation="Animation.Wave" />
+            <MudSkeleton Height="48px" Width="200px" Animation="Animation.Wave" />
+            <MudSkeleton Height="500px" Animation="Animation.Wave" />
+        </MudStack>
+    </MudPaper>
+}
+else if (_summary is null)
+{
+    <MudPaper Class="pa-4">
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined">
+            Season not found.
+        </MudAlert>
+        <MudStack Row="true" Spacing="2" Class="mt-3">
+            <MudButton Variant="Variant.Outlined" OnClick="@(() => Navigation.NavigateTo("/series"))">
+                Back to Series Index
+            </MudButton>
+        </MudStack>
+    </MudPaper>
+}
+else
+{
+    <MudPaper Class="pa-4">
+        <MudStack Spacing="3">
+            <!-- Breadcrumb -->
+            <MudBreadcrumbs Items="_breadcrumbs" />
+
+            <!-- Title and Navigation -->
+            <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+                <MudText Typo="Typo.h5">@_summary.SeriesName @_summary.Year</MudText>
+
+                <MudStack Row="true" Spacing="1">
+                    <MudButton Variant="Variant.Outlined"
+                               Size="Size.Small"
+                               Disabled="@(!_summary.PreviousSeasonId.HasValue)"
+                               OnClick="@(() => NavigateToSeason(_summary.PreviousSeasonId!.Value))">
+                        Previous season
+                    </MudButton>
+                    <MudButton Variant="Variant.Outlined"
+                               Size="Size.Small"
+                               Disabled="@(!_summary.NextSeasonId.HasValue)"
+                               OnClick="@(() => NavigateToSeason(_summary.NextSeasonId!.Value))">
+                        Next season
+                    </MudButton>
+                </MudStack>
+            </MudStack>
+
+            <!-- Main Tabs -->
+            <MudTabs Rounded="true" Elevation="0" PanelClass="pt-4" @bind-ActivePanelIndex="_activeTab">
+                <!-- Tab 1: Overview -->
+                <MudTabPanel Text="Overview">
+                    <MudStack Spacing="3">
+                        <!-- Calendar Strip -->
+                        <MudPaper Class="pa-3" Elevation="1">
+                            <MudStack Spacing="2">
+                                <MudText Typo="Typo.h6">Calendar</MudText>
+                                @if (!_calendar.Any())
+                                {
+                                    <MudText Color="Color.Secondary">No races scheduled for this season.</MudText>
+                                }
+                                else
+                                {
+                                    <MudStack Row="true" Spacing="1" Style="flex-wrap: wrap;">
+                                        @foreach (var race in _calendar)
+                                        {
+                                            var isLast = race.Round == _lastRound;
+                                            <MudChip T="string"
+                                                     Color="@(isLast ? Color.Primary : Color.Default)"
+                                                     Variant="@(isLast ? Variant.Filled : Variant.Outlined)"
+                                                     OnClick="@(() => NavigateToRace(race.RaceId))"
+                                                     Style="cursor: pointer;">
+                                                R@(race.Round): @race.RaceName
+                                            </MudChip>
+                                        }
+                                    </MudStack>
+                                }
+                            </MudStack>
+                        </MudPaper>
+
+                        <!-- Standings Snapshot -->
+                        <MudPaper Class="pa-3" Elevation="1">
+                            <MudStack Spacing="2">
+                                <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+                                    <MudText Typo="Typo.h6">Standings</MudText>
+                                    <MudButton Variant="Variant.Text" Size="Size.Small" OnClick="@(() => _activeTab = 2)">
+                                        View full standings
+                                    </MudButton>
+                                </MudStack>
+
+                                <MudTabs Rounded="true" Elevation="0">
+                                    <MudTabPanel Text="Drivers">
+                                        @if (!_driverStandings.Any())
+                                        {
+                                            <MudText Color="Color.Secondary" Class="pa-2">&mdash;</MudText>
+                                        }
+                                        else
+                                        {
+                                            <MudSimpleTable Dense="true" Hover="true" Striped="true">
+                                                <thead>
+                                                    <tr>
+                                                        <th style="width: 50px;">Pos</th>
+                                                        <th>Driver</th>
+                                                        <th style="width: 80px;">Points</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (var row in _driverStandings.Take(10))
+                                                    {
+                                                        <tr>
+                                                            <td>@row.Rank</td>
+                                                            <td>
+                                                                @if (row.DriverId.HasValue)
+                                                                {
+                                                                    <MudLink Href="@($"/drivers/{row.DriverId}")">@row.DriverName</MudLink>
+                                                                }
+                                                                else
+                                                                {
+                                                                    @row.DriverName
+                                                                }
+                                                            </td>
+                                                            <td>@row.Points</td>
+                                                        </tr>
+                                                    }
+                                                </tbody>
+                                            </MudSimpleTable>
+                                        }
+                                    </MudTabPanel>
+
+                                    <MudTabPanel Text="Teams">
+                                        @if (!_teamStandings.Any())
+                                        {
+                                            <MudText Color="Color.Secondary" Class="pa-2">&mdash;</MudText>
+                                        }
+                                        else
+                                        {
+                                            <MudSimpleTable Dense="true" Hover="true" Striped="true">
+                                                <thead>
+                                                    <tr>
+                                                        <th style="width: 50px;">Pos</th>
+                                                        <th>Team</th>
+                                                        <th style="width: 80px;">Points</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (var row in _teamStandings.Take(10))
+                                                    {
+                                                        <tr>
+                                                            <td>@row.Rank</td>
+                                                            <td>
+                                                                @if (row.TeamId.HasValue)
+                                                                {
+                                                                    <MudLink Href="@($"/teams/{row.TeamId}")">@row.TeamName</MudLink>
+                                                                }
+                                                                else
+                                                                {
+                                                                    @row.TeamName
+                                                                }
+                                                            </td>
+                                                            <td>@row.Points</td>
+                                                        </tr>
+                                                    }
+                                                </tbody>
+                                            </MudSimpleTable>
+                                        }
+                                    </MudTabPanel>
+                                </MudTabs>
+                            </MudStack>
+                        </MudPaper>
+                    </MudStack>
+                </MudTabPanel>
+
+                <!-- Tab 2: Calendar -->
+                <MudTabPanel Text="Calendar">
+                    <MudPaper Class="pa-3" Elevation="1">
+                        @if (!_calendar.Any())
+                        {
+                            <MudText Color="Color.Secondary" Align="Align.Center" Class="pa-4">
+                                No races scheduled for this season.
+                            </MudText>
+                        }
+                        else
+                        {
+                            <MudSimpleTable Dense="true" Hover="true" Bordered="true" Striped="true">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 80px;">Round</th>
+                                        <th>Race Name</th>
+                                        <th>Track</th>
+                                        <th>Country / Locality</th>
+                                        <th style="width: 120px;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var race in _calendar)
+                                    {
+                                        <tr>
+                                            <td>@race.Round</td>
+                                            <td>@race.RaceName</td>
+                                            <td>@(race.TrackName ?? "—")</td>
+                                            <td>
+                                                @if (!string.IsNullOrEmpty(race.Country) || !string.IsNullOrEmpty(race.Locality))
+                                                {
+                                                    @(FormatLocation(race.Country, race.Locality))
+                                                }
+                                                else
+                                                {
+                                                    <text>—</text>
+                                                }
+                                            </td>
+                                            <td>
+                                                <MudButton Variant="Variant.Outlined"
+                                                           Size="Size.Small"
+                                                           OnClick="@(() => NavigateToRace(race.RaceId))">
+                                                    Open race
+                                                </MudButton>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </MudSimpleTable>
+                        }
+                    </MudPaper>
+                </MudTabPanel>
+
+                <!-- Tab 3: Standings -->
+                <MudTabPanel Text="Standings">
+                    <MudTabs Rounded="true" Elevation="0" PanelClass="pt-3">
+                        <!-- Driver Standings -->
+                        <MudTabPanel Text="Drivers">
+                            <MudPaper Class="pa-3" Elevation="1">
+                                @if (!_driverStandings.Any())
+                                {
+                                    <MudText Color="Color.Secondary" Align="Align.Center" Class="pa-4">
+                                        No driver standings available for this season.
+                                    </MudText>
+                                }
+                                else
+                                {
+                                    <MudSimpleTable Dense="true" Hover="true" Bordered="true" Striped="true">
+                                        <thead>
+                                            <tr>
+                                                <th style="width: 60px;">Rank</th>
+                                                <th>Driver</th>
+                                                <th style="width: 80px;">Points</th>
+                                                <th style="width: 60px;">Wins</th>
+                                                <th style="width: 80px;">Podiums</th>
+                                                <th style="width: 80px;">Finishes</th>
+                                                <th style="width: 60px;">NC</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var row in _driverStandings)
+                                            {
+                                                <tr>
+                                                    <td>@row.Rank</td>
+                                                    <td>
+                                                        @if (row.DriverId.HasValue)
+                                                        {
+                                                            <MudLink Href="@($"/drivers/{row.DriverId}")">@row.DriverName</MudLink>
+                                                        }
+                                                        else
+                                                        {
+                                                            @row.DriverName
+                                                        }
+                                                    </td>
+                                                    <td><strong>@row.Points</strong></td>
+                                                    <td>@row.Wins</td>
+                                                    <td>@row.Podiums</td>
+                                                    <td>@row.Finishes</td>
+                                                    <td>@row.NonClassified</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </MudSimpleTable>
+                                }
+                            </MudPaper>
+                        </MudTabPanel>
+
+                        <!-- Team Standings -->
+                        <MudTabPanel Text="Teams">
+                            <MudPaper Class="pa-3" Elevation="1">
+                                @if (!_teamStandings.Any())
+                                {
+                                    <MudText Color="Color.Secondary" Align="Align.Center" Class="pa-4">
+                                        No team standings available for this season.
+                                    </MudText>
+                                }
+                                else
+                                {
+                                    <MudSimpleTable Dense="true" Hover="true" Bordered="true" Striped="true">
+                                        <thead>
+                                            <tr>
+                                                <th style="width: 60px;">Rank</th>
+                                                <th>Team</th>
+                                                <th style="width: 80px;">Points</th>
+                                                <th style="width: 60px;">Wins</th>
+                                                <th style="width: 80px;">Podiums</th>
+                                                <th style="width: 80px;">Finishes</th>
+                                                <th style="width: 60px;">NC</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var row in _teamStandings)
+                                            {
+                                                <tr>
+                                                    <td>@row.Rank</td>
+                                                    <td>
+                                                        @if (row.TeamId.HasValue)
+                                                        {
+                                                            <MudLink Href="@($"/teams/{row.TeamId}")">@row.TeamName</MudLink>
+                                                        }
+                                                        else
+                                                        {
+                                                            @row.TeamName
+                                                        }
+                                                    </td>
+                                                    <td><strong>@row.Points</strong></td>
+                                                    <td>@row.Wins</td>
+                                                    <td>@row.Podiums</td>
+                                                    <td>@row.Finishes</td>
+                                                    <td>@row.NonClassified</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </MudSimpleTable>
+                                }
+                            </MudPaper>
+                        </MudTabPanel>
+                    </MudTabs>
+                </MudTabPanel>
+
+                <!-- Tab 4: Entries -->
+                <MudTabPanel Text="Entries">
+                    <MudPaper Class="pa-3" Elevation="1">
+                        <MudStack Spacing="2">
+                            <!-- Filters -->
+                            <MudStack Row="true" Spacing="2">
+                                <MudTextField @bind-Value="_entryFilterTeam"
+                                              Label="Filter by team"
+                                              Variant="Variant.Outlined"
+                                              Immediate="true"
+                                              Adornment="Adornment.Start"
+                                              AdornmentIcon="@Icons.Material.Filled.Search"
+                                              Style="max-width: 250px;" />
+                                <MudTextField @bind-Value="_entryFilterCarNumber"
+                                              Label="Filter by car #"
+                                              Variant="Variant.Outlined"
+                                              Immediate="true"
+                                              Adornment="Adornment.Start"
+                                              AdornmentIcon="@Icons.Material.Filled.Search"
+                                              Style="max-width: 150px;" />
+                                <MudSelect T="EntrySortOption" @bind-Value="_entrySortOption"
+                                           Label="Sort by"
+                                           Variant="Variant.Outlined"
+                                           Style="max-width: 180px;">
+                                    <MudSelectItem Value="EntrySortOption.CarNumberAsc">Car # (asc)</MudSelectItem>
+                                    <MudSelectItem Value="EntrySortOption.TeamNameAsc">Team name (asc)</MudSelectItem>
+                                </MudSelect>
+                            </MudStack>
+
+                            @if (!FilteredEntries.Any())
+                            {
+                                <MudText Color="Color.Secondary" Align="Align.Center" Class="pa-4">
+                                    @if (!_entries.Any())
+                                    {
+                                        <text>No entries found for this season.</text>
+                                    }
+                                    else
+                                    {
+                                        <text>No entries match the current filter.</text>
+                                    }
+                                </MudText>
+                            }
+                            else
+                            {
+                                <MudSimpleTable Dense="true" Hover="true" Bordered="true" Striped="true">
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 80px;">Car #</th>
+                                            <th>Team</th>
+                                            <th>Driver Lineup</th>
+                                            <th style="width: 200px;">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var entry in FilteredEntries)
+                                        {
+                                            <tr>
+                                                <td>@(entry.CarNumber ?? "—")</td>
+                                                <td>
+                                                    @if (entry.TeamId.HasValue)
+                                                    {
+                                                        <MudLink Href="@($"/teams/{entry.TeamId}")">@entry.TeamDisplayName</MudLink>
+                                                    }
+                                                    else
+                                                    {
+                                                        @entry.TeamDisplayName
+                                                    }
+                                                </td>
+                                                <td>
+                                                    @if (!entry.Drivers.Any())
+                                                    {
+                                                        <MudText Color="Color.Secondary">No drivers assigned</MudText>
+                                                    }
+                                                    else
+                                                    {
+                                                        <MudStack Row="true" Spacing="1" Style="flex-wrap: wrap;">
+                                                            @foreach (var driver in entry.Drivers)
+                                                            {
+                                                                @if (driver.DriverId.HasValue)
+                                                                {
+                                                                    <MudLink Href="@($"/drivers/{driver.DriverId}")">
+                                                                        @driver.DriverName@(driver.Position != null ? $" ({driver.Position})" : "")
+                                                                    </MudLink>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <MudText>@driver.DriverName@(driver.Position != null ? $" ({driver.Position})" : "")</MudText>
+                                                                }
+                                                                @if (driver != entry.Drivers.Last())
+                                                                {
+                                                                    <MudText>, </MudText>
+                                                                }
+                                                            }
+                                                        </MudStack>
+                                                    }
+                                                </td>
+                                                <td>
+                                                    <MudStack Row="true" Spacing="1">
+                                                        @if (entry.TeamId.HasValue)
+                                                        {
+                                                            <MudButton Variant="Variant.Outlined"
+                                                                       Size="Size.Small"
+                                                                       OnClick="@(() => Navigation.NavigateTo($"/teams/{entry.TeamId}"))">
+                                                                Open team
+                                                            </MudButton>
+                                                        }
+                                                    </MudStack>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </MudSimpleTable>
+                            }
+                        </MudStack>
+                    </MudPaper>
+                </MudTabPanel>
+            </MudTabs>
+        </MudStack>
+    </MudPaper>
+}
+
+@code {
+    [Parameter] public int SeasonId { get; set; }
+
+    private readonly CancellationTokenSource _cts = new();
+
+    private bool _isLoading = true;
+    private SeasonSummary? _summary;
+    private IReadOnlyList<CalendarItem> _calendar = Array.Empty<CalendarItem>();
+    private IReadOnlyList<DriverStandingRow> _driverStandings = Array.Empty<DriverStandingRow>();
+    private IReadOnlyList<TeamStandingRow> _teamStandings = Array.Empty<TeamStandingRow>();
+    private IReadOnlyList<EntryWithDrivers> _entries = Array.Empty<EntryWithDrivers>();
+    private int _activeTab = 0;
+
+    private List<BreadcrumbItem> _breadcrumbs = new();
+
+    // Entry filters
+    private string _entryFilterTeam = string.Empty;
+    private string _entryFilterCarNumber = string.Empty;
+    private EntrySortOption _entrySortOption = EntrySortOption.CarNumberAsc;
+
+    private int _lastRound => _calendar.Any() ? _calendar.Max(c => c.Round) : 0;
+
+    private IEnumerable<EntryWithDrivers> FilteredEntries
+    {
+        get
+        {
+            var filtered = _entries.AsEnumerable();
+
+            if (!string.IsNullOrWhiteSpace(_entryFilterTeam))
+            {
+                filtered = filtered.Where(e =>
+                    e.TeamDisplayName.Contains(_entryFilterTeam, StringComparison.OrdinalIgnoreCase));
+            }
+
+            if (!string.IsNullOrWhiteSpace(_entryFilterCarNumber))
+            {
+                filtered = filtered.Where(e =>
+                    e.CarNumber?.Contains(_entryFilterCarNumber, StringComparison.OrdinalIgnoreCase) == true);
+            }
+
+            filtered = _entrySortOption switch
+            {
+                EntrySortOption.CarNumberAsc => filtered.OrderBy(e => e.CarNumber ?? "ZZZ"),
+                EntrySortOption.TeamNameAsc => filtered.OrderBy(e => e.TeamDisplayName),
+                _ => filtered
+            };
+
+            return filtered;
+        }
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _isLoading = true;
+        _summary = null;
+        _calendar = Array.Empty<CalendarItem>();
+        _driverStandings = Array.Empty<DriverStandingRow>();
+        _teamStandings = Array.Empty<TeamStandingRow>();
+        _entries = Array.Empty<EntryWithDrivers>();
+
+        try
+        {
+            _summary = await SeasonService.GetSeasonSummaryAsync(SeasonId, _cts.Token);
+
+            if (_summary is not null)
+            {
+                _breadcrumbs = new List<BreadcrumbItem>
+                {
+                    new("Series", "/series", false),
+                    new(_summary.SeriesName, $"/series/{_summary.SeriesId}", false),
+                    new(_summary.Year.ToString(), null, true)
+                };
+
+                var calendarTask = SeasonService.GetCalendarAsync(SeasonId, _cts.Token);
+                var driverStandingsTask = SeasonService.GetDriverStandingsAsync(SeasonId, _cts.Token);
+                var teamStandingsTask = SeasonService.GetTeamStandingsAsync(SeasonId, _cts.Token);
+                var entriesTask = SeasonService.GetEntriesAsync(SeasonId, _cts.Token);
+
+                await Task.WhenAll(calendarTask, driverStandingsTask, teamStandingsTask, entriesTask);
+
+                _calendar = await calendarTask;
+                _driverStandings = await driverStandingsTask;
+                _teamStandings = await teamStandingsTask;
+                _entries = await entriesTask;
+            }
+        }
+        finally
+        {
+            if (!_cts.IsCancellationRequested)
+                _isLoading = false;
+        }
+    }
+
+    private void NavigateToSeason(int seasonId)
+    {
+        Navigation.NavigateTo($"/seasons/{seasonId}");
+    }
+
+    private void NavigateToRace(int raceId)
+    {
+        Navigation.NavigateTo($"/races/{raceId}");
+    }
+
+    private static string FormatLocation(string? country, string? locality)
+    {
+        if (!string.IsNullOrEmpty(locality) && !string.IsNullOrEmpty(country))
+            return $"{locality}, {country}";
+        return country ?? locality ?? "—";
+    }
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
+    }
+
+    private enum EntrySortOption
+    {
+        CarNumberAsc,
+        TeamNameAsc
+    }
+}

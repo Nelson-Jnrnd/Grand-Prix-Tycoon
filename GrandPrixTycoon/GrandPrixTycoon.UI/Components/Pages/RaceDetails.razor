@@ -1,0 +1,653 @@
+@page "/races/{RaceId:int}"
+@using GrandPrixTycoon.Application.Races
+@using GrandPrixTycoon.Domain.Racing
+@implements IDisposable
+@inject IRaceDetailsService RaceService
+@inject NavigationManager Navigation
+
+@if (_isLoading)
+{
+    <MudPaper Class="pa-4">
+        <MudStack Spacing="2">
+            <MudSkeleton Height="24px" Width="300px" Animation="Animation.Wave" />
+            <MudSkeleton Height="32px" Width="400px" Animation="Animation.Wave" />
+            <MudSkeleton Height="20px" Width="200px" Animation="Animation.Wave" />
+            <MudSkeleton Height="500px" Animation="Animation.Wave" />
+        </MudStack>
+    </MudPaper>
+}
+else if (_header is null)
+{
+    <MudPaper Class="pa-4">
+        <MudAlert Severity="Severity.Error" Variant="Variant.Outlined">
+            Race not found.
+        </MudAlert>
+        <MudStack Row="true" Spacing="2" Class="mt-3">
+            <MudButton Variant="Variant.Outlined" OnClick="@(() => Navigation.NavigateTo("/series"))">
+                Back to Series Index
+            </MudButton>
+        </MudStack>
+    </MudPaper>
+}
+else
+{
+    <MudPaper Class="pa-4">
+        <MudStack Spacing="3">
+            <!-- Breadcrumb -->
+            <MudBreadcrumbs Items="_breadcrumbs" />
+
+            <!-- Title -->
+            <MudText Typo="Typo.h5">Round @_header.Round: @_header.RaceName</MudText>
+
+            <!-- Subtitle with track info -->
+            @if (_header.TrackName is not null || _header.TrackLocality is not null || _header.TrackCountry is not null)
+            {
+                <MudText Typo="Typo.subtitle1" Color="Color.Secondary">
+                    @FormatTrackSubtitle(_header.TrackName, _header.TrackLocality, _header.TrackCountry)
+                </MudText>
+            }
+
+            <!-- Main Tabs -->
+            <MudTabs Rounded="true" Elevation="0" PanelClass="pt-4" @bind-ActivePanelIndex="_activeTab">
+                <!-- Tab 1: Summary -->
+                <MudTabPanel Text="Summary">
+                    <MudStack Spacing="3">
+                        <!-- Key Results -->
+                        <MudPaper Class="pa-3" Elevation="1">
+                            <MudStack Spacing="2">
+                                <MudText Typo="Typo.h6">Key Results</MudText>
+                                <MudDivider />
+                                <MudGrid Spacing="2">
+                                    <!-- Winner -->
+                                    <MudItem xs="12" sm="4">
+                                        <MudPaper Class="pa-3" Elevation="0" Style="background: var(--mud-palette-background-grey);">
+                                            <MudStack Spacing="1">
+                                                <MudText Typo="Typo.caption" Color="Color.Secondary">Winner</MudText>
+                                                @if (_winner is not null)
+                                                {
+                                                    <MudStack Spacing="0">
+                                                        @if (_winner.DriverId.HasValue)
+                                                        {
+                                                            <MudLink Typo="Typo.body1" Href="@($"/drivers/{_winner.DriverId}")" Style="font-weight: bold;">
+                                                                @_winner.DriverName
+                                                            </MudLink>
+                                                        }
+                                                        else
+                                                        {
+                                                            <MudText Typo="Typo.body1" Style="font-weight: bold;">@_winner.DriverName</MudText>
+                                                        }
+                                                        @if (_winner.TeamId.HasValue)
+                                                        {
+                                                            <MudLink Typo="Typo.body2" Href="@($"/teams/{_winner.TeamId}")" Color="Color.Secondary">
+                                                                @_winner.TeamName
+                                                            </MudLink>
+                                                        }
+                                                        else
+                                                        {
+                                                            <MudText Typo="Typo.body2" Color="Color.Secondary">@_winner.TeamName</MudText>
+                                                        }
+                                                    </MudStack>
+                                                }
+                                                else
+                                                {
+                                                    <MudText Typo="Typo.body1" Color="Color.Secondary">&mdash;</MudText>
+                                                }
+                                            </MudStack>
+                                        </MudPaper>
+                                    </MudItem>
+
+                                    <!-- Pole -->
+                                    <MudItem xs="12" sm="4">
+                                        <MudPaper Class="pa-3" Elevation="0" Style="background: var(--mud-palette-background-grey);">
+                                            <MudStack Spacing="1">
+                                                <MudText Typo="Typo.caption" Color="Color.Secondary">Pole Position</MudText>
+                                                @if (_pole is not null)
+                                                {
+                                                    <MudStack Spacing="0">
+                                                        @if (_pole.DriverId.HasValue)
+                                                        {
+                                                            <MudLink Typo="Typo.body1" Href="@($"/drivers/{_pole.DriverId}")" Style="font-weight: bold;">
+                                                                @_pole.DriverName
+                                                            </MudLink>
+                                                        }
+                                                        else
+                                                        {
+                                                            <MudText Typo="Typo.body1" Style="font-weight: bold;">@_pole.DriverName</MudText>
+                                                        }
+                                                        @if (_pole.TeamId.HasValue)
+                                                        {
+                                                            <MudLink Typo="Typo.body2" Href="@($"/teams/{_pole.TeamId}")" Color="Color.Secondary">
+                                                                @_pole.TeamName
+                                                            </MudLink>
+                                                        }
+                                                        else
+                                                        {
+                                                            <MudText Typo="Typo.body2" Color="Color.Secondary">@_pole.TeamName</MudText>
+                                                        }
+                                                    </MudStack>
+                                                }
+                                                else
+                                                {
+                                                    <MudText Typo="Typo.body1" Color="Color.Secondary">&mdash;</MudText>
+                                                }
+                                            </MudStack>
+                                        </MudPaper>
+                                    </MudItem>
+
+                                    <!-- Fastest Lap -->
+                                    <MudItem xs="12" sm="4">
+                                        <MudPaper Class="pa-3" Elevation="0" Style="background: var(--mud-palette-background-grey);">
+                                            <MudStack Spacing="1">
+                                                <MudText Typo="Typo.caption" Color="Color.Secondary">Fastest Lap</MudText>
+                                                @if (_fastestLap is not null)
+                                                {
+                                                    <MudStack Spacing="0">
+                                                        @if (_fastestLap.DriverId.HasValue)
+                                                        {
+                                                            <MudLink Typo="Typo.body1" Href="@($"/drivers/{_fastestLap.DriverId}")" Style="font-weight: bold;">
+                                                                @_fastestLap.DriverName
+                                                            </MudLink>
+                                                        }
+                                                        else
+                                                        {
+                                                            <MudText Typo="Typo.body1" Style="font-weight: bold;">@_fastestLap.DriverName</MudText>
+                                                        }
+                                                        @if (_fastestLap.TeamId.HasValue)
+                                                        {
+                                                            <MudLink Typo="Typo.body2" Href="@($"/teams/{_fastestLap.TeamId}")" Color="Color.Secondary">
+                                                                @_fastestLap.TeamName
+                                                            </MudLink>
+                                                        }
+                                                        else
+                                                        {
+                                                            <MudText Typo="Typo.body2" Color="Color.Secondary">@_fastestLap.TeamName</MudText>
+                                                        }
+                                                    </MudStack>
+                                                }
+                                                else
+                                                {
+                                                    <MudText Typo="Typo.body1" Color="Color.Secondary">&mdash;</MudText>
+                                                }
+                                            </MudStack>
+                                        </MudPaper>
+                                    </MudItem>
+                                </MudGrid>
+                            </MudStack>
+                        </MudPaper>
+
+                        <!-- Notable Outcomes -->
+                        <MudPaper Class="pa-3" Elevation="1">
+                            <MudStack Spacing="2">
+                                <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+                                    <MudText Typo="Typo.h6">Notable Outcomes</MudText>
+                                    @if (_nonClassified.Count > 6)
+                                    {
+                                        <MudButton Variant="Variant.Text" Size="Size.Small" OnClick="@ViewAllNonClassified">
+                                            View all (@_nonClassified.Count)
+                                        </MudButton>
+                                    }
+                                </MudStack>
+                                <MudDivider />
+                                @if (!_nonClassified.Any())
+                                {
+                                    <MudText Color="Color.Secondary">All drivers finished and were classified.</MudText>
+                                }
+                                else
+                                {
+                                    <MudSimpleTable Dense="true" Hover="true">
+                                        <thead>
+                                            <tr>
+                                                <th>Driver</th>
+                                                <th>Team</th>
+                                                <th style="width: 120px;">Status / Position</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var row in _nonClassified.Take(6))
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        @if (row.DriverId.HasValue)
+                                                        {
+                                                            <MudLink Href="@($"/drivers/{row.DriverId}")">@row.DriverName</MudLink>
+                                                        }
+                                                        else
+                                                        {
+                                                            @row.DriverName
+                                                        }
+                                                    </td>
+                                                    <td>
+                                                        @if (row.TeamId.HasValue)
+                                                        {
+                                                            <MudLink Href="@($"/teams/{row.TeamId}")">@row.TeamName</MudLink>
+                                                        }
+                                                        else
+                                                        {
+                                                            @row.TeamName
+                                                        }
+                                                    </td>
+                                                    <td>@(row.Status ?? row.PositionText)</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </MudSimpleTable>
+                                }
+                            </MudStack>
+                        </MudPaper>
+
+                        <!-- Quick Stats -->
+                        <MudPaper Class="pa-3" Elevation="1">
+                            <MudStack Spacing="2">
+                                <MudText Typo="Typo.h6">Quick Stats</MudText>
+                                <MudDivider />
+                                <MudStack Row="true" Spacing="4">
+                                    <MudStack Spacing="0">
+                                        <MudText Typo="Typo.h4">@_classifiedCount</MudText>
+                                        <MudText Typo="Typo.caption" Color="Color.Secondary">Classified finishes</MudText>
+                                    </MudStack>
+                                    <MudStack Spacing="0">
+                                        <MudText Typo="Typo.h4">@_nonClassified.Count</MudText>
+                                        <MudText Typo="Typo.caption" Color="Color.Secondary">Non-classified</MudText>
+                                    </MudStack>
+                                    <MudStack Spacing="0">
+                                        <MudText Typo="Typo.h4">@_classification.Count</MudText>
+                                        <MudText Typo="Typo.caption" Color="Color.Secondary">Total starters</MudText>
+                                    </MudStack>
+                                </MudStack>
+                            </MudStack>
+                        </MudPaper>
+                    </MudStack>
+                </MudTabPanel>
+
+                <!-- Tab 2: Classification -->
+                <MudTabPanel Text="Classification">
+                    <MudPaper Class="pa-3" Elevation="1">
+                        <MudStack Spacing="2">
+                            <!-- Filters -->
+                            <MudStack Row="true" Spacing="2" Style="flex-wrap: wrap;">
+                                <MudTextField @bind-Value="_searchFilter"
+                                              Label="Search driver/team"
+                                              Variant="Variant.Outlined"
+                                              Immediate="true"
+                                              Adornment="Adornment.Start"
+                                              AdornmentIcon="@Icons.Material.Filled.Search"
+                                              Style="max-width: 250px;" />
+                                <MudSelect T="ClassificationFilter" @bind-Value="_classificationFilter"
+                                           Label="Show"
+                                           Variant="Variant.Outlined"
+                                           Style="max-width: 180px;">
+                                    <MudSelectItem Value="ClassificationFilter.All">All</MudSelectItem>
+                                    <MudSelectItem Value="ClassificationFilter.ClassifiedOnly">Classified only</MudSelectItem>
+                                    <MudSelectItem Value="ClassificationFilter.NonClassifiedOnly">Non-classified only</MudSelectItem>
+                                </MudSelect>
+                                <MudSelect T="HighlightOption" @bind-Value="_highlightOption"
+                                           Label="Highlight"
+                                           Variant="Variant.Outlined"
+                                           Style="max-width: 180px;">
+                                    <MudSelectItem Value="HighlightOption.None">None</MudSelectItem>
+                                    <MudSelectItem Value="HighlightOption.Teammates">Teammates</MudSelectItem>
+                                </MudSelect>
+                            </MudStack>
+
+                            @if (!FilteredClassification.Any())
+                            {
+                                <MudText Color="Color.Secondary" Align="Align.Center" Class="pa-4">
+                                    @if (!_classification.Any())
+                                    {
+                                        <text>No results recorded for this race.</text>
+                                    }
+                                    else
+                                    {
+                                        <text>No results match the current filter.</text>
+                                    }
+                                </MudText>
+                            }
+                            else
+                            {
+                                <MudSimpleTable Dense="true" Hover="true" Bordered="true" Striped="@(_highlightOption == HighlightOption.None)">
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 60px;">Pos</th>
+                                            <th>Driver</th>
+                                            <th>Team</th>
+                                            <th style="width: 80px;">Car #</th>
+                                            <th style="width: 60px;">Pole</th>
+                                            <th style="width: 60px;">FL</th>
+                                            <th style="width: 120px;">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var row in FilteredClassification)
+                                        {
+                                            var rowStyle = GetRowHighlightStyle(row);
+                                            <tr style="@rowStyle">
+                                                <td><strong>@row.PositionText</strong></td>
+                                                <td>
+                                                    @if (row.DriverId.HasValue)
+                                                    {
+                                                        <MudLink Href="@($"/drivers/{row.DriverId}")">@row.DriverName</MudLink>
+                                                    }
+                                                    else
+                                                    {
+                                                        @row.DriverName
+                                                    }
+                                                </td>
+                                                <td>
+                                                    @if (row.TeamId.HasValue)
+                                                    {
+                                                        <MudLink Href="@($"/teams/{row.TeamId}")">@row.TeamName</MudLink>
+                                                    }
+                                                    else
+                                                    {
+                                                        @row.TeamName
+                                                    }
+                                                </td>
+                                                <td>@(row.CarNumber ?? "—")</td>
+                                                <td>
+                                                    @if (row.IsPolePosition)
+                                                    {
+                                                        <MudIcon Icon="@Icons.Material.Filled.Flag" Size="Size.Small" Color="Color.Primary" />
+                                                    }
+                                                </td>
+                                                <td>
+                                                    @if (row.IsFastestLap)
+                                                    {
+                                                        <MudIcon Icon="@Icons.Material.Filled.Timer" Size="Size.Small" Color="Color.Secondary" />
+                                                    }
+                                                </td>
+                                                <td>@(row.Status ?? "—")</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </MudSimpleTable>
+                            }
+                        </MudStack>
+                    </MudPaper>
+                </MudTabPanel>
+
+                <!-- Tab 3: Track Info -->
+                <MudTabPanel Text="Track Info">
+                    <MudStack Spacing="3">
+                        <!-- Track Card -->
+                        <MudPaper Class="pa-3" Elevation="1">
+                            <MudStack Spacing="2">
+                                <MudText Typo="Typo.h6">Venue</MudText>
+                                <MudDivider />
+                                @if (_header.TrackId.HasValue)
+                                {
+                                    <MudStack Spacing="1">
+                                        <MudLink Typo="Typo.body1" Href="@($"/tracks/{_header.TrackId}")" Style="font-weight: bold;">
+                                            @(_header.TrackName ?? "Unknown Track")
+                                        </MudLink>
+                                        @if (!string.IsNullOrEmpty(_header.TrackLocality) || !string.IsNullOrEmpty(_header.TrackCountry))
+                                        {
+                                            <MudText Typo="Typo.body2" Color="Color.Secondary">
+                                                @FormatLocation(_header.TrackLocality, _header.TrackCountry)
+                                            </MudText>
+                                        }
+                                        <MudButton Variant="Variant.Outlined"
+                                                   Size="Size.Small"
+                                                   Class="mt-2"
+                                                   Style="width: fit-content;"
+                                                   OnClick="@(() => Navigation.NavigateTo($"/tracks/{_header.TrackId}"))">
+                                            View Track Profile
+                                        </MudButton>
+                                    </MudStack>
+                                }
+                                else
+                                {
+                                    <MudText Color="Color.Secondary">No track information available for this race.</MudText>
+                                }
+                            </MudStack>
+                        </MudPaper>
+
+                        <!-- Race Context -->
+                        <MudPaper Class="pa-3" Elevation="1">
+                            <MudStack Spacing="2">
+                                <MudText Typo="Typo.h6">Race Context</MudText>
+                                <MudDivider />
+                                <MudSimpleTable Dense="true">
+                                    <tbody>
+                                        <tr>
+                                            <td style="width: 150px;"><strong>Series</strong></td>
+                                            <td>
+                                                <MudLink Href="@($"/series/{_header.SeriesId}")">@_header.SeriesName</MudLink>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Season</strong></td>
+                                            <td>
+                                                <MudLink Href="@($"/seasons/{_header.SeasonId}")">@_header.Year</MudLink>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Round</strong></td>
+                                            <td>@_header.Round</td>
+                                        </tr>
+                                    </tbody>
+                                </MudSimpleTable>
+                            </MudStack>
+                        </MudPaper>
+                    </MudStack>
+                </MudTabPanel>
+            </MudTabs>
+
+            <!-- Back Navigation -->
+            <MudStack Row="true" Spacing="2">
+                <MudButton Variant="Variant.Outlined"
+                           OnClick="@(() => Navigation.NavigateTo($"/seasons/{_header.SeasonId}"))">
+                    Back to Season
+                </MudButton>
+                <MudButton Variant="Variant.Outlined"
+                           OnClick="@(() => Navigation.NavigateTo($"/series/{_header.SeriesId}"))">
+                    Back to Series
+                </MudButton>
+            </MudStack>
+        </MudStack>
+    </MudPaper>
+}
+
+@code {
+    [Parameter] public int RaceId { get; set; }
+
+    private readonly CancellationTokenSource _cts = new();
+
+    private bool _isLoading = true;
+    private RaceHeader? _header;
+    private IReadOnlyList<ClassificationRow> _classification = Array.Empty<ClassificationRow>();
+
+    private int _activeTab = 0;
+    private List<BreadcrumbItem> _breadcrumbs = new();
+
+    // Filters
+    private string _searchFilter = string.Empty;
+    private ClassificationFilter _classificationFilter = ClassificationFilter.All;
+    private HighlightOption _highlightOption = HighlightOption.None;
+
+    // Computed values
+    private ClassificationRow? _winner;
+    private ClassificationRow? _pole;
+    private ClassificationRow? _fastestLap;
+    private IReadOnlyList<ClassificationRow> _nonClassified = Array.Empty<ClassificationRow>();
+    private int _classifiedCount;
+
+    // Team color map for highlighting
+    private Dictionary<string, string> _teamColorMap = new();
+    private static readonly string[] TeamColors = new[]
+    {
+        "rgba(33, 150, 243, 0.15)",  // Blue
+        "rgba(76, 175, 80, 0.15)",   // Green
+        "rgba(255, 152, 0, 0.15)",   // Orange
+        "rgba(156, 39, 176, 0.15)",  // Purple
+        "rgba(244, 67, 54, 0.15)",   // Red
+        "rgba(0, 188, 212, 0.15)",   // Cyan
+        "rgba(255, 235, 59, 0.15)",  // Yellow
+        "rgba(121, 85, 72, 0.15)",   // Brown
+        "rgba(96, 125, 139, 0.15)",  // Blue Grey
+        "rgba(233, 30, 99, 0.15)",   // Pink
+    };
+
+    private IEnumerable<ClassificationRow> FilteredClassification
+    {
+        get
+        {
+            var filtered = _classification.AsEnumerable();
+
+            if (!string.IsNullOrWhiteSpace(_searchFilter))
+            {
+                filtered = filtered.Where(r =>
+                    r.DriverName.Contains(_searchFilter, StringComparison.OrdinalIgnoreCase) ||
+                    r.TeamName.Contains(_searchFilter, StringComparison.OrdinalIgnoreCase));
+            }
+
+            filtered = _classificationFilter switch
+            {
+                ClassificationFilter.ClassifiedOnly => filtered.Where(r => r.PositionNum.HasValue),
+                ClassificationFilter.NonClassifiedOnly => filtered.Where(r => !r.PositionNum.HasValue),
+                _ => filtered
+            };
+
+            // Sort: position_num asc, NULLs last; tie-breaker: driver name asc
+            return filtered
+                .OrderBy(r => r.PositionNum ?? int.MaxValue)
+                .ThenBy(r => r.DriverName);
+        }
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _isLoading = true;
+        _header = null;
+        _classification = Array.Empty<ClassificationRow>();
+        _winner = null;
+        _pole = null;
+        _fastestLap = null;
+        _nonClassified = Array.Empty<ClassificationRow>();
+        _classifiedCount = 0;
+        _searchFilter = string.Empty;
+        _classificationFilter = ClassificationFilter.All;
+
+        try
+        {
+            var headerTask = RaceService.GetRaceHeaderAsync(RaceId, _cts.Token);
+            var classificationTask = RaceService.GetClassificationAsync(RaceId, _cts.Token);
+
+            await Task.WhenAll(headerTask, classificationTask);
+
+            _header = await headerTask;
+            _classification = await classificationTask;
+
+            if (_header is not null)
+            {
+                _breadcrumbs = new List<BreadcrumbItem>
+                {
+                    new("Series", "/series", false),
+                    new(_header.SeriesName, $"/series/{_header.SeriesId}", false),
+                    new(_header.Year.ToString(), $"/seasons/{_header.SeasonId}", false),
+                    new($"Round {_header.Round}: {_header.RaceName}", null, true)
+                };
+
+                ComputeDerivedData();
+                BuildTeamColorMap();
+            }
+        }
+        finally
+        {
+            if (!_cts.IsCancellationRequested)
+                _isLoading = false;
+        }
+    }
+
+    private void ComputeDerivedData()
+    {
+        // Winner: position_num = 1
+        _winner = _classification.FirstOrDefault(r => r.PositionNum == 1);
+
+        // Pole: is_pole_position = true, disambiguate by best position, then alphabetically
+        var poleRows = _classification.Where(r => r.IsPolePosition).ToList();
+        _pole = poleRows
+            .OrderBy(r => r.PositionNum ?? int.MaxValue)
+            .ThenBy(r => r.DriverName)
+            .FirstOrDefault();
+
+        // Fastest lap: is_fastest_lap = true, same disambiguation
+        var fastestLapRows = _classification.Where(r => r.IsFastestLap).ToList();
+        _fastestLap = fastestLapRows
+            .OrderBy(r => r.PositionNum ?? int.MaxValue)
+            .ThenBy(r => r.DriverName)
+            .FirstOrDefault();
+
+        // Non-classified: position_num is null
+        _nonClassified = _classification.Where(r => !r.PositionNum.HasValue).ToList();
+
+        // Classified count
+        _classifiedCount = _classification.Count(r => r.PositionNum.HasValue);
+    }
+
+    private void BuildTeamColorMap()
+    {
+        _teamColorMap.Clear();
+        var teams = _classification
+            .Select(r => r.TeamName)
+            .Where(t => !string.IsNullOrEmpty(t) && t != "—")
+            .Distinct()
+            .ToList();
+
+        for (var i = 0; i < teams.Count; i++)
+        {
+            _teamColorMap[teams[i]] = TeamColors[i % TeamColors.Length];
+        }
+    }
+
+    private string GetRowHighlightStyle(ClassificationRow row)
+    {
+        if (_highlightOption == HighlightOption.Teammates && _teamColorMap.TryGetValue(row.TeamName, out var color))
+        {
+            return $"background-color: {color};";
+        }
+        return string.Empty;
+    }
+
+    private void ViewAllNonClassified()
+    {
+        _classificationFilter = ClassificationFilter.NonClassifiedOnly;
+        _activeTab = 1; // Switch to Classification tab
+    }
+
+    private static string FormatTrackSubtitle(string? trackName, string? locality, string? country)
+    {
+        var parts = new List<string>();
+        if (!string.IsNullOrEmpty(trackName))
+            parts.Add(trackName);
+        var location = FormatLocation(locality, country);
+        if (!string.IsNullOrEmpty(location))
+            parts.Add(location);
+        return string.Join(" - ", parts);
+    }
+
+    private static string FormatLocation(string? locality, string? country)
+    {
+        if (!string.IsNullOrEmpty(locality) && !string.IsNullOrEmpty(country))
+            return $"{locality}, {country}";
+        return locality ?? country ?? string.Empty;
+    }
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
+    }
+
+    private enum ClassificationFilter
+    {
+        All,
+        ClassifiedOnly,
+        NonClassifiedOnly
+    }
+
+    private enum HighlightOption
+    {
+        None,
+        Teammates
+    }
+}
