@@ -110,6 +110,12 @@ namespace GrandPrixTycoon.App
             builder.Services.AddSingleton<IDriverProfileService>(sp =>
                 new SqliteDriverProfileService(sp.GetRequiredService<MauiDriverDatabaseSource>().DatabasePath));
 
+            builder.Services.AddSingleton<ITeamIndexService>(sp =>
+                new SqliteTeamIndexService(sp.GetRequiredService<MauiDriverDatabaseSource>().DatabasePath));
+
+            builder.Services.AddSingleton<ITeamProfileService>(sp =>
+                new SqliteTeamProfileService(sp.GetRequiredService<MauiDriverDatabaseSource>().DatabasePath));
+
             return builder.Build();
         }
     }

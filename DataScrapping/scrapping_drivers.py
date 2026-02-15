@@ -203,6 +203,297 @@ LASTNAME_PARTICLES = {
 NAME_SUFFIXES = {"jr", "jr.", "sr", "sr.", "ii", "iii", "iv", "v"}
 
 
+# Tier determination based on root category
+# Maps root category patterns to tier numbers (1-6)
+TIER_MAPPING = {
+    # Tier 1 — Global top-tier professional championships
+    "formula_one": 1,
+    "formula_1": 1,
+    "formula one": 1,
+    "formula e": 1,
+    "indycar_series": 1,
+    "indycar series": 1,
+    "super formula": 1,
+    "super_formula": 1,
+    "champ car": 1,
+    "cart_world_series": 1,
+
+    # Tier 2 — Primary "final-step" feeder championships
+    "formula_two": 2,
+    "formula two": 2,
+    "formula 2": 2,
+    "gp2": 2,
+    "indy_nxt": 2,
+    "indy nxt": 2,
+    "indy_lights": 2,
+    "indy lights": 2,
+
+    # Tier 3 — International "mid-tier" feeder championships
+    "formula_three": 3,
+    "formula three": 3,
+    "formula 3": 3,
+    "gp3": 3,
+    "super_formula_lights": 3,
+    "super formula lights": 3,
+    "formula_renault_3.5": 3,
+    "formula_v8_3.5": 3,
+
+    # Tier 4 — Regional pre-F3 championships (Formula Regional level)
+    "formula_regional": 4,
+    "formula regional": 4,
+
+    # Tier 5 — Entry single-seaters (Formula 4 level)
+    "formula_4": 5,
+    "formula 4": 5,
+    "formula_four": 5,
+    "formula four": 5,
+    "f4_": 5,
+    "w_series": 5,
+    "w series": 5,
+
+    # Tier 6 — Grassroots and national club formula
+    "formula_ford": 6,
+    "formula ford": 6,
+    "formula_vee": 6,
+    "formula vee": 6,
+    "usf2000": 6,
+    "usf_2000": 6,
+    "usf_juniors": 6,
+    "usf juniors": 6,
+}
+
+
+def determine_tier_from_root(root: str) -> Optional[int]:
+    """
+    Determine the tier of a racing series based on its root category.
+
+    Args:
+        root: The root seed category (e.g., "Category:Formula_One_seasons")
+
+    Returns:
+        Tier number (1-6) or None if unable to determine
+    """
+    if not root:
+        return None
+
+    # Normalize the root for matching
+    root_lower = root.lower().replace("category:", "").replace("_", " ").strip()
+
+    # Remove "seasons" suffix if present
+    root_lower = re.sub(r"\s*seasons?\s*$", "", root_lower)
+
+    # Try exact and partial matches
+    for pattern, tier in TIER_MAPPING.items():
+        if pattern in root_lower:
+            return tier
+
+    # Special handling for Formula Renault (can be Tier 3 or Tier 5/6 depending on variant)
+    if "formula renault" in root_lower or "formula_renault" in root_lower:
+        # Formula Renault 3.5 is Tier 3, others are typically Tier 5 or 6
+        if "3.5" in root_lower or "v8" in root_lower:
+            return 3
+        elif "2.0" in root_lower:
+            return 5
+        elif "1.6" in root_lower:
+            return 6
+        else:
+            # Default Formula Renault to Tier 5 (similar to F4 level)
+            return 5
+
+    return None
+
+
+# Region patterns in series names (for fallback inference)
+REGION_NAME_PATTERNS = {
+    # Americas
+    "americas": "Americas",
+    "american": "Americas",
+    "us ": "Americas",
+    "usa": "Americas",
+    "united states": "Americas",
+    "canadian": "Canada",
+    "brazil": "Americas",
+    "mexican": "Americas",
+    "nacam": "Americas",  # North America, Central America, Mexico
+
+    # Europe
+    "european": "Europe",
+    "euro ": "Europe",
+    "euroformula": "Europe",
+    "british": "United Kingdom",
+    "italian": "Italy",
+    "german": "Germany",
+    "french": "France",
+    "spanish": "Spain",
+    "cez": "Central Europe",  # Central European Zone
+
+    # Asia
+    "japanese": "Japan",
+    "japan": "Japan",
+    "chinese": "China",
+    "china": "China",
+    "indian": "India",
+    "india": "India",
+    "korean": "South Korea",
+    "south east asia": "Southeast Asia",
+    "sea ": "Southeast Asia",
+
+    # Oceania
+    "oceania": "Oceania",
+    "australian": "Australia",
+    "new zealand": "New Zealand",
+
+    # Middle East
+    "middle east": "Middle East",
+    "uae": "United Arab Emirates",
+
+    # Global / International
+    "world": "International",
+    "fia formula": "International",  # FIA Formula 1/2/3 are international
+    "indycar": "Americas",
+    "indy nxt": "Americas",
+}
+
+
+def infer_region_from_series_name(series_name: str) -> Optional[str]:
+    """
+    Try to infer region from the series name.
+
+    Args:
+        series_name: Name of the series (e.g., "F4 British Championship")
+
+    Returns:
+        Region string or None if unable to infer
+    """
+    if not series_name:
+        return None
+
+    name_lower = series_name.lower()
+
+    for pattern, region in REGION_NAME_PATTERNS.items():
+        if pattern in name_lower:
+            return region
+
+    return None
+
+
+def extract_region_from_series_wiki(
+    series_name: str,
+    wc: "WikiClient",
+    log: logging.Logger,
+) -> Optional[str]:
+    """
+    Fetch the series Wikipedia page and extract the region/country from its infobox.
+
+    Args:
+        series_name: Name of the series to look up
+        wc: WikiClient instance
+        log: Logger instance
+
+    Returns:
+        Region/country string or None if unable to determine
+    """
+    try:
+        # Try to resolve the series name to a Wikipedia page
+        title_to_pageid = wc.resolve_titles_to_pageids([series_name])
+
+        if not title_to_pageid or series_name not in title_to_pageid:
+            log.debug(f"No Wikipedia page found for series: {series_name}")
+            return None
+
+        pageid = title_to_pageid[series_name]
+
+        # Fetch the page HTML
+        parsed = wc.parse_page_html(pageid)
+        parse_obj = parsed.get("parse", {}) or {}
+        html = parse_obj.get("text", "") or ""
+
+        if not html:
+            log.debug(f"Could not fetch HTML for series: {series_name}")
+            return None
+
+        soup = BeautifulSoup(html, "html.parser")
+
+        # Find infobox
+        infobox = soup.find("table", class_=re.compile(r"\binfobox\b"))
+        if not infobox:
+            log.debug(f"No infobox found for series: {series_name}")
+            return None
+
+        # Look for country/region fields in infobox
+        for row in infobox.find_all("tr"):
+            th = row.find("th")
+            td = row.find("td")
+            if not th or not td:
+                continue
+
+            key = th.get_text(strip=True).lower()
+
+            # Check for country/region fields
+            if any(x in key for x in ["country", "region", "nation", "based in", "headquarters"]):
+                # Try to extract country from flag icon first
+                # Look for flagicon spans
+                for span in td.find_all("span", class_=re.compile(r"flagicon")):
+                    for link in span.find_all("a", href=True):
+                        text = link.get_text(strip=True)
+                        if text:
+                            return text
+
+                # Try to extract from links
+                for link in td.find_all("a", href=True):
+                    href = link.get("href", "")
+                    if href.startswith("/wiki/") and "file:" not in href.lower():
+                        text = link.get_text(strip=True)
+                        if text and len(text) > 1:
+                            return text
+
+                # Fallback to text content
+                text = td.get_text(strip=True)
+                if text and len(text) > 1 and len(text) < 50:
+                    return text
+
+        log.debug(f"No country/region found in infobox for series: {series_name}")
+        return None
+
+    except Exception as e:
+        log.debug(f"Error extracting region for series '{series_name}': {e}")
+        return None
+
+
+def determine_series_region(
+    series_name: str,
+    wc: Optional["WikiClient"],
+    log: logging.Logger,
+) -> Optional[str]:
+    """
+    Determine the region for a series by:
+    1. First trying to fetch from the series Wikipedia page
+    2. Falling back to inference from the series name
+
+    Args:
+        series_name: Name of the series
+        wc: WikiClient instance (optional)
+        log: Logger instance
+
+    Returns:
+        Region string or None if unable to determine
+    """
+    # Try to extract from Wikipedia first
+    if wc:
+        region = extract_region_from_series_wiki(series_name, wc, log)
+        if region:
+            log.debug(f"Extracted region '{region}' from Wikipedia for series '{series_name}'")
+            return region
+
+    # Fall back to name inference
+    region = infer_region_from_series_name(series_name)
+    if region:
+        log.debug(f"Inferred region '{region}' from name for series '{series_name}'")
+        return region
+
+    return None
+
+
 # Global cache for country names loaded from file
 _COUNTRIES_CACHE: Optional[list[str]] = None
 _COUNTRIES_MULTIWORD_CACHE: Optional[list[str]] = None
@@ -260,6 +551,7 @@ class PageRef:
     pageid: int
     title: str
     source_kind: str  # Category:... where first discovered
+    root: str  # Root seed category (for tier determination)
 
 
 @dataclass
@@ -622,6 +914,8 @@ class Database:
               name_norm TEXT NOT NULL UNIQUE,
               wikipedia_pageid INTEGER,
               wikipedia_title TEXT,
+              region TEXT,
+              tier INTEGER,
               created_at TEXT NOT NULL,
               updated_at TEXT NOT NULL
             );
@@ -939,21 +1233,31 @@ class Database:
             "teams_total": teams_total,
         }
     
-    def upsert_series(self, *, name: str, wikipedia_pageid: Optional[int] = None, wikipedia_title: Optional[str] = None) -> int:
+    def upsert_series(
+        self,
+        *,
+        name: str,
+        wikipedia_pageid: Optional[int] = None,
+        wikipedia_title: Optional[str] = None,
+        region: Optional[str] = None,
+        tier: Optional[int] = None,
+    ) -> int:
         disp = normalize_display_text(name)
         norm = normalize_series_key(disp)
         now = now_iso()
         self.conn.execute(
             """
-            INSERT INTO series(name, name_norm, wikipedia_pageid, wikipedia_title, created_at, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?)
+            INSERT INTO series(name, name_norm, wikipedia_pageid, wikipedia_title, region, tier, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(name_norm) DO UPDATE SET
               name=excluded.name,
               wikipedia_pageid=COALESCE(excluded.wikipedia_pageid, series.wikipedia_pageid),
               wikipedia_title=COALESCE(excluded.wikipedia_title, series.wikipedia_title),
+              region=COALESCE(excluded.region, series.region),
+              tier=COALESCE(excluded.tier, series.tier),
               updated_at=excluded.updated_at
             """,
-            (disp, norm, wikipedia_pageid, wikipedia_title, now, now),
+            (disp, norm, wikipedia_pageid, wikipedia_title, region, tier, now, now),
         )
         row = self.conn.execute("SELECT id FROM series WHERE name_norm = ?", (norm,)).fetchone()
         assert row is not None
@@ -1571,7 +1875,8 @@ def discover_pages(
     seen_pageids: set[int] = set()
     out: list[PageRef] = []
 
-    q: deque[tuple[str, int]] = deque((cat, 0) for cat in seed_categories)
+    # Queue stores (cat_title, depth, root) where root is the original seed category
+    q: deque[tuple[str, int, str]] = deque((cat, 0, cat) for cat in seed_categories)
     logger.info(
         "Discovery start: seed_categories=%d max_depth=%d max_pages=%d",
         len(seed_categories),
@@ -1580,7 +1885,7 @@ def discover_pages(
     )
 
     while q and len(out) < max_pages:
-        cat_title, depth = q.popleft()
+        cat_title, depth, root = q.popleft()
         if cat_title in visited_cats:
             continue
         visited_cats.add(cat_title)
@@ -1590,7 +1895,7 @@ def discover_pages(
                 for m in wc.category_members(cat_title, cmtype="subcat", cmlimit=500):
                     subcat = m.get("title")
                     if subcat and subcat not in visited_cats:
-                        q.append((subcat, depth + 1))
+                        q.append((subcat, depth + 1, root))
 
             for m in wc.category_members(cat_title, cmtype="page", cmlimit=500):
                 if len(out) >= max_pages:
@@ -1607,7 +1912,7 @@ def discover_pages(
                 if not likely_season_series_page(title, logger):
                     continue
                 seen_pageids.add(pageid)
-                out.append(PageRef(pageid=pageid, title=title, source_kind=cat_title))
+                out.append(PageRef(pageid=pageid, title=title, source_kind=cat_title, root=root))
 
         except Exception as e:
             logger.warning("Discovery error for %s: %s", cat_title, e)
@@ -2463,11 +2768,22 @@ def infer_year_from_title(title: str) -> Optional[int]:
     return int(m.group(0)) if m else None
 
 def infer_series_name_from_title(title: str) -> str:
-    # Remove leading year and common separators
-    t = re.sub(r"^\s*\b(19|20)\d{2}\b\s*", "", title).strip()
-    t = t.replace("–", "-")
-    t = re.sub(r"\s+", " ", t).strip()
-    return t
+    t = (title or "").strip().replace("–", "-")
+    t = re.sub(r"\s+", " ", t)
+
+    # Remove leading cross-year prefix like "2024-25 " / "2024/25 " / "2024-2025 "
+    t = re.sub(
+        r"^\s*(?:19|20)\d{2}\s*[-/]\s*(?:(?:19|20)\d{2}|\d{2})\s+",
+        "",
+        t,
+    )
+
+    # Remove leading single-year prefix like "2024 "
+    t = re.sub(r"^\s*(?:19|20)\d{2}\s+", "", t)
+
+    # Remove a dangling separator if present (rare input like "2024 - Name")
+    t = re.sub(r"^\s*[-/]\s*", "", t)
+    return t.strip()
 
 def extract_season_series_and_year(soup: BeautifulSoup, title: str) -> tuple[str, int]:
     year = infer_year_from_title(title) or 0
@@ -2570,6 +2886,9 @@ def extract_entries_from_season_page(soup: BeautifulSoup, log: logging.Logger) -
         return []
 
     header_cells = header_row.find_all(["th", "td"], recursive=False)
+    if len(header_cells) <= 1:
+        log.info("Entries: header row has only %d cell(s), skipping", len(header_cells))
+        return []
 
     # Expand header width based on colspan
     expanded_headers: list[str] = []
@@ -2741,6 +3060,9 @@ def find_championship_table(soup: BeautifulSoup) -> Optional[Tag]:
         "drivers standings",
         "driver standings",
         "driver championship",
+        "standings",
+        "Championship standings",
+        "Results and standings"
     ]
     headings = soup.find_all(["h2", "h3", "h4"])
     for hk in heading_keywords:
@@ -2785,12 +3107,20 @@ def extract_race_results_from_championship_table(
     """
 
     def _is_bold(cell: Tag) -> bool:
-        """Check if cell text is bold (pole position indicator)"""
-        return cell.find("b") is not None
+        """Check if cell text is bold (pole position indicator) or contains 'P' suffix"""
+        if cell.find("b") is not None:
+            return True
+        # Check for P suffix in cell text (e.g., "1P", "1PF")
+        text = clean_cell_text(cell).upper()
+        return bool(re.search(r"\d+[†‡]*P", text) or re.search(r"^P\d", text))
 
     def _is_italic(cell: Tag) -> bool:
-        """Check if cell text is italic (fastest lap indicator)"""
-        return cell.find("i") is not None
+        """Check if cell text is italic (fastest lap indicator) or contains 'F' suffix"""
+        if cell.find("i") is not None:
+            return True
+        # Check for F suffix in cell text (e.g., "1F", "1PF")
+        text = clean_cell_text(cell).upper()
+        return bool(re.search(r"\d+[†‡]*[P]?F", text) or re.search(r"^F\d", text))
 
     def _clean_position_text(text: str) -> tuple[str, Optional[str]]:
         """
@@ -2814,16 +3144,19 @@ def extract_race_results_from_championship_table(
             "nc": "Not classified",
         }
 
-        text_lower = text.lower()
+        # Strip P and F suffixes before checking status (e.g., "RetP" should still be "Retired")
+        text_for_status = re.sub(r"[PF]+$", "", text, flags=re.IGNORECASE)
+        text_lower = text_for_status.lower()
         for abbr, status in status_map.items():
             if text_lower == abbr:
-                return (text, status)
+                return (text_for_status, status)
 
-        # Extract numeric position (with optional dagger symbols)
-        # This handles cases like "15", "15†", "15 L", "P15", etc.
-        match = re.search(r"\d+[†‡]*", text)
+        # Extract numeric position (with optional dagger symbols and P/F suffixes)
+        # This handles cases like "15", "15†", "15 L", "P15", "1P", "1F", "1PF", etc.
+        match = re.search(r"\d+[†‡]*[PF]*", text, flags=re.IGNORECASE)
         if match:
-            position = re.sub(r"[†‡]", "", match.group())
+            # Remove dagger symbols and P/F suffixes from position
+            position = re.sub(r"[†‡PFpf]", "", match.group())
             return (position, None)
 
         return (text, None)
@@ -3381,7 +3714,19 @@ def process_season_pages(
             if not dry_run:
                 log.info("  [5/5] Writing to database...")
                 # --- Upsert series + season ---
-                series_id = db.upsert_series(name=series_name)
+                # Determine tier from root category
+                series_tier = determine_tier_from_root(pref.root)
+                log.debug("       Series tier from root '%s': %s", pref.root, series_tier)
+
+                # Determine region from series Wikipedia page or name
+                series_region = determine_series_region(series_name, wc, log)
+                log.debug("       Series region for '%s': %s", series_name, series_region)
+
+                series_id = db.upsert_series(
+                    name=series_name,
+                    region=series_region,
+                    tier=series_tier,
+                )
                 season_id = db.upsert_season(
                     series_id=series_id,
                     year=int(year),

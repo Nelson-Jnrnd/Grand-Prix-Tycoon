@@ -1,86 +1,255 @@
 @page "/teams"
 @using GrandPrixTycoon.Application.Teams
-@using GrandPrixTycoon.Domain.Management.Teams
+@using GrandPrixTycoon.Domain.Racing
 @implements IDisposable
-@inject ITeamCatalog TeamCatalog
+@inject ITeamIndexService TeamIndexService
+@inject NavigationManager Navigation
 
-@if (_isLoading)
-{
-    <MudProgressCircular Indeterminate="true" Color="Color.Primary" Size="Size.Large" Class="ma-4" />
-    <MudText Class="ma-4">Loading teams...</MudText>
-}
-else
-{
-    <MudPaper Class="pa-4">
-        <MudStack Spacing="2">
-            <MudText Typo="Typo.h5">Teams</MudText>
+<MudPaper Class="pa-4">
+    <MudStack Spacing="3">
+        <!-- Header -->
+        <MudText Typo="Typo.h5">Teams</MudText>
 
-            <MudTextField T="string"
-                          @bind-Value="_search"
-                          Placeholder="Search by name or country..."
+        <!-- Controls Row -->
+        <MudStack Row="true" Spacing="2" Style="flex-wrap: wrap;" AlignItems="AlignItems.End">
+            <!-- Search -->
+            <MudTextField @bind-Value="_searchTerm"
+                          Label="Search teams"
                           Variant="Variant.Outlined"
+                          Immediate="true"
+                          DebounceInterval="300"
                           Adornment="Adornment.Start"
                           AdornmentIcon="@Icons.Material.Filled.Search"
-                          Immediate="true"
-                          Class="mb-2" />
+                          Style="min-width: 250px;" />
 
-            <MudTable Items="_filteredTeams"
-                      Dense="true"
-                      Hover="true"
-                      Bordered="true"
-                      Striped>
+            <!-- Country Filter -->
+            <MudSelect T="string" @bind-Value="_selectedCountry"
+                       Label="Country"
+                       Variant="Variant.Outlined"
+                       Style="min-width: 180px;">
+                <MudSelectItem Value="@((string?)null)">All</MudSelectItem>
+                @foreach (var country in _countries)
+                {
+                    <MudSelectItem Value="@country">@country</MudSelectItem>
+                }
+            </MudSelect>
 
-                <HeaderContent>
-                    <MudTh>
-                        <MudTableSortLabel SortBy="new Func<Team, object>(t => t.Id)">ID</MudTableSortLabel>
-                    </MudTh>
-                    <MudTh>
-                        <MudTableSortLabel SortBy="new Func<Team, object>(t => t.Name)">Name</MudTableSortLabel>
-                    </MudTh>
-                    <MudTh>
-                        <MudTableSortLabel SortBy="new Func<Team, object?>(t => t.Country)">Country</MudTableSortLabel>
-                    </MudTh>
-                    <MudTh>
-                        <MudTableSortLabel SortBy="new Func<Team, object?>(t => t.Base)">Base</MudTableSortLabel>
-                    </MudTh>
-                </HeaderContent>
+            <!-- Active in Season -->
+            <MudCheckBox @bind-Value="_activeInSeasonOnly"
+                         Label="Active in selected season"
+                         Color="Color.Primary" />
 
-                <RowTemplate>
-                    <MudTd DataLabel="ID">@context.Id</MudTd>
-                    <MudTd DataLabel="Name">@context.Name</MudTd>
-                    <MudTd DataLabel="Country">@(context.Country ?? "-")</MudTd>
-                    <MudTd DataLabel="Base">@(context.Base ?? "-")</MudTd>
-                </RowTemplate>
+            <!-- Sort -->
+            <MudSelect T="TeamSortOption" @bind-Value="_sortOption"
+                       Label="Sort by"
+                       Variant="Variant.Outlined"
+                       Style="min-width: 200px;">
+                <MudSelectItem Value="TeamSortOption.NameAsc">Name (A-Z)</MudSelectItem>
+                <MudSelectItem Value="TeamSortOption.NameDesc">Name (Z-A)</MudSelectItem>
+                <MudSelectItem Value="TeamSortOption.MostRecentlyActive">Most recently active</MudSelectItem>
+                <MudSelectItem Value="TeamSortOption.WinsDesc">Wins (current season)</MudSelectItem>
+                <MudSelectItem Value="TeamSortOption.PodiumsDesc">Podiums (current season)</MudSelectItem>
+            </MudSelect>
 
-                <NoRecordsContent>
-                    <MudText>No teams found.</MudText>
-                </NoRecordsContent>
-            </MudTable>
+            <!-- Clear filters -->
+            @if (HasActiveFilters)
+            {
+                <MudButton Variant="Variant.Outlined"
+                           Size="Size.Medium"
+                           OnClick="ClearFilters"
+                           StartIcon="@Icons.Material.Filled.Clear">
+                    Clear filters
+                </MudButton>
+            }
         </MudStack>
-    </MudPaper>
-}
+
+        <!-- Loading State -->
+        @if (_isLoading)
+        {
+            <MudStack Spacing="2">
+                @for (int i = 0; i < 10; i++)
+                {
+                    <MudSkeleton Height="60px" Animation="Animation.Wave" />
+                }
+            </MudStack>
+        }
+        else if (!_teams.Any())
+        {
+            <!-- Empty State -->
+            <MudPaper Class="pa-6" Elevation="0">
+                <MudStack AlignItems="AlignItems.Center" Spacing="2">
+                    <MudIcon Icon="@Icons.Material.Filled.Groups" Size="Size.Large" Color="Color.Secondary" />
+                    <MudText Typo="Typo.h6" Color="Color.Secondary">No teams found</MudText>
+                    <MudText Color="Color.Secondary">
+                        @if (HasActiveFilters)
+                        {
+                            <text>No teams match the current filters. Try adjusting your search criteria.</text>
+                        }
+                        else
+                        {
+                            <text>No teams are available in the database.</text>
+                        }
+                    </MudText>
+                    @if (HasActiveFilters)
+                    {
+                        <MudButton Variant="Variant.Outlined" OnClick="ClearFilters">Clear all filters</MudButton>
+                    }
+                </MudStack>
+            </MudPaper>
+        }
+        else
+        {
+            <!-- Results count -->
+            <MudText Typo="Typo.body2" Color="Color.Secondary">
+                Showing @_teams.Count team(s)
+            </MudText>
+
+            <!-- Team Table -->
+            <MudSimpleTable Dense="true" Hover="true" Bordered="true" Striped="true">
+                <thead>
+                    <tr>
+                        <th style="width: 60px;"></th>
+                        <th>Name</th>
+                        <th style="width: 120px;">Country</th>
+                        <th>Base</th>
+                        @if (_currentSeasonId.HasValue)
+                        {
+                            <th style="width: 80px;">Entries</th>
+                            <th style="width: 60px;">Wins</th>
+                            <th style="width: 80px;">Podiums</th>
+                        }
+                        <th style="width: 100px;">Last Active</th>
+                        <th style="width: 120px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var team in _teams)
+                    {
+                        <tr @onclick="@(() => NavigateToTeam(team))" style="cursor: pointer;">
+                            <td>
+                                @if (!string.IsNullOrEmpty(team.PhotoUrl))
+                                {
+                                    <MudAvatar Size="Size.Small">
+                                        <MudImage Src="@team.PhotoUrl" Alt="@team.TeamName" />
+                                    </MudAvatar>
+                                }
+                                else
+                                {
+                                    <MudAvatar Size="Size.Small" Color="Color.Secondary">
+                                        <MudIcon Icon="@Icons.Material.Filled.Groups" />
+                                    </MudAvatar>
+                                }
+                            </td>
+                            <td>
+                                <MudText Typo="Typo.body2">
+                                    <strong>@team.TeamName</strong>
+                                </MudText>
+                            </td>
+                            <td>@(team.Country ?? "—")</td>
+                            <td>@(team.Base ?? "—")</td>
+                            @if (_currentSeasonId.HasValue)
+                            {
+                                <td>@team.CurrentSeasonEntries</td>
+                                <td>@team.CurrentSeasonWins</td>
+                                <td>@team.CurrentSeasonPodiums</td>
+                            }
+                            <td>
+                                @if (team.LastSeenYear.HasValue)
+                                {
+                                    @team.LastSeenYear
+                                }
+                                else
+                                {
+                                    <MudText Color="Color.Secondary">—</MudText>
+                                }
+                            </td>
+                            <td @onclick:stopPropagation="true">
+                                <MudButton Variant="Variant.Outlined"
+                                           Size="Size.Small"
+                                           OnClick="@(() => NavigateToTeam(team))">
+                                    Profile
+                                </MudButton>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </MudSimpleTable>
+        }
+    </MudStack>
+</MudPaper>
 
 @code {
     private readonly CancellationTokenSource _cts = new();
 
     private bool _isLoading = true;
-    private string _search = string.Empty;
-    private IReadOnlyCollection<Team> _teams = Array.Empty<Team>();
+    private IReadOnlyList<TeamListItem> _teams = Array.Empty<TeamListItem>();
+    private IReadOnlyList<string> _countries = Array.Empty<string>();
+    private int? _currentSeasonId;
 
-    private IEnumerable<Team> _filteredTeams =>
-        string.IsNullOrWhiteSpace(_search)
-            ? _teams
-            : _teams.Where(t =>
-                ContainsIgnoreCase(t.Name, _search) ||
-                ContainsIgnoreCase(t.Country, _search) ||
-                ContainsIgnoreCase(t.Base, _search));
+    // Filter state
+    private string _searchTerm = string.Empty;
+    private string? _selectedCountry;
+    private bool _activeInSeasonOnly = false;
+    private TeamSortOption _sortOption = TeamSortOption.NameAsc;
+
+    private bool HasActiveFilters =>
+        !string.IsNullOrWhiteSpace(_searchTerm) ||
+        !string.IsNullOrWhiteSpace(_selectedCountry) ||
+        _activeInSeasonOnly;
+
+    // Watch for filter changes
+    private string _lastSearchTerm = string.Empty;
+    private string? _lastCountry;
+    private bool _lastActiveInSeason = false;
+    private TeamSortOption _lastSortOption = TeamSortOption.NameAsc;
 
     protected override async Task OnInitializedAsync()
     {
+        await LoadDataAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Check if filters changed
+        if (_lastSearchTerm != _searchTerm ||
+            _lastCountry != _selectedCountry ||
+            _lastActiveInSeason != _activeInSeasonOnly ||
+            _lastSortOption != _sortOption)
+        {
+            _lastSearchTerm = _searchTerm;
+            _lastCountry = _selectedCountry;
+            _lastActiveInSeason = _activeInSeasonOnly;
+            _lastSortOption = _sortOption;
+
+            await RefreshTeamsAsync();
+            StateHasChanged();
+        }
+    }
+
+    private async Task LoadDataAsync()
+    {
+        _isLoading = true;
+
         try
         {
-            _isLoading = true;
-            _teams = await TeamCatalog.GetAllAsync();
+            // Load countries and current season in parallel
+            var countriesTask = TeamIndexService.GetAllCountriesAsync(_cts.Token);
+            var seasonTask = TeamIndexService.GetMostRecentSeasonIdAsync(_cts.Token);
+
+            await Task.WhenAll(countriesTask, seasonTask);
+
+            _countries = await countriesTask;
+            _currentSeasonId = await seasonTask;
+
+            // Set default sort based on season context
+            if (_currentSeasonId.HasValue)
+            {
+                _sortOption = TeamSortOption.MostRecentlyActive;
+                _lastSortOption = _sortOption;
+            }
+
+            // Load teams
+            await RefreshTeamsAsync();
         }
         finally
         {
@@ -89,9 +258,36 @@ else
         }
     }
 
-    private static bool ContainsIgnoreCase(string? haystack, string needle)
-        => !string.IsNullOrWhiteSpace(haystack) &&
-           haystack.Contains(needle, StringComparison.OrdinalIgnoreCase);
+    private async Task RefreshTeamsAsync()
+    {
+        var query = new TeamIndexQuery(
+            SearchTerm: string.IsNullOrWhiteSpace(_searchTerm) ? null : _searchTerm.Trim(),
+            CountryFilter: _selectedCountry,
+            ActiveInSeasonOnly: _activeInSeasonOnly,
+            SeasonId: _currentSeasonId,
+            SortBy: _sortOption);
+
+        _teams = await TeamIndexService.GetTeamsAsync(query, _cts.Token);
+    }
+
+    private void ClearFilters()
+    {
+        _searchTerm = string.Empty;
+        _selectedCountry = null;
+        _activeInSeasonOnly = false;
+    }
+
+    private void NavigateToTeam(TeamListItem team)
+    {
+        if (team.TeamId.HasValue)
+        {
+            Navigation.NavigateTo($"/teams/{team.TeamId}");
+        }
+        else if (!string.IsNullOrEmpty(team.TeamNorm))
+        {
+            Navigation.NavigateTo($"/teams/norm/{Uri.EscapeDataString(team.TeamNorm)}");
+        }
+    }
 
     public void Dispose()
     {
