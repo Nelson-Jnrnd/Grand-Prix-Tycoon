@@ -136,16 +136,27 @@ else
                                 <MudText Typo="Typo.body1">@FormatActiveRange()</MudText>
                             </MudStack>
 
-                            <!-- Region (placeholder) -->
+                            <!-- Region -->
                             <MudStack Spacing="0">
                                 <MudText Typo="Typo.caption" Color="Color.Secondary">Region</MudText>
-                                <MudText Typo="Typo.body1" Color="Color.Tertiary">TBD</MudText>
+                                <MudText Typo="Typo.body1">@(_series.Region ?? "\u2014")</MudText>
                             </MudStack>
 
-                            <!-- Tier (placeholder) -->
+                            <!-- Tier -->
                             <MudStack Spacing="0">
                                 <MudText Typo="Typo.caption" Color="Color.Secondary">Tier</MudText>
-                                <MudText Typo="Typo.body1" Color="Color.Tertiary">TBD</MudText>
+                                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+                                    @if (_series.Tier.HasValue)
+                                    {
+                                        <MudChip T="string" Size="Size.Small" Color="@GetTierColor(_series.Tier)" Variant="Variant.Filled">
+                                            @FormatTierName(_series.Tier)
+                                        </MudChip>
+                                    }
+                                    else
+                                    {
+                                        <MudText Typo="Typo.body1">&mdash;</MudText>
+                                    }
+                                </MudStack>
                             </MudStack>
 
                             <MudDivider />
@@ -316,6 +327,29 @@ else
         _cts.Cancel();
         _cts.Dispose();
     }
+
+    private static string FormatTierName(int? tier) => tier switch
+    {
+        1 => "Tier 1 - Premier",
+        2 => "Tier 2 - Feeder",
+        3 => "Tier 3 - Regional Elite",
+        4 => "Tier 4 - Formula Regional",
+        5 => "Tier 5 - Development",
+        6 => "Tier 6 - Grassroots",
+        null => "Unclassified",
+        _ => $"Tier {tier}"
+    };
+
+    private static Color GetTierColor(int? tier) => tier switch
+    {
+        1 => Color.Warning,
+        2 => Color.Info,
+        3 => Color.Success,
+        4 => Color.Primary,
+        5 => Color.Secondary,
+        6 => Color.Default,
+        _ => Color.Default
+    };
 
     private enum SeasonSortOption
     {

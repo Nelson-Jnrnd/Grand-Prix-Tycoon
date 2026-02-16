@@ -5,7 +5,9 @@
       "Bash(python:*)",
       "Bash(sqlite3:*)",
       "Bash(dir:*)",
-      "Bash(dotnet build:*)"
+      "Bash(dotnet build:*)",
+      "Bash(python3:*)",
+      "Bash(powershell -Command:*)"
     ]
   }
 }

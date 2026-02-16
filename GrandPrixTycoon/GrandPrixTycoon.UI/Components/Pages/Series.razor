@@ -16,7 +16,7 @@ else
         <MudStack Spacing="2">
             <MudText Typo="Typo.h5">Series</MudText>
 
-            <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center" Class="mb-2">
+            <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center" Class="mb-2" Wrap="Wrap.Wrap">
                 <MudTextField T="string"
                               @bind-Value="_search"
                               Placeholder="Search by name..."
@@ -24,7 +24,41 @@ else
                               Adornment="Adornment.Start"
                               AdornmentIcon="@Icons.Material.Filled.Search"
                               Immediate="true"
-                              Style="max-width: 400px;" />
+                              Style="max-width: 300px;" />
+
+                <MudSelect T="int?"
+                           @bind-Value="_tierFilter"
+                           Label="Tier"
+                           Variant="Variant.Outlined"
+                           Clearable="true"
+                           Style="max-width: 140px;">
+                    @foreach (var tier in AvailableTiers)
+                    {
+                        <MudSelectItem Value="@((int?)tier)">Tier @tier</MudSelectItem>
+                    }
+                </MudSelect>
+
+                <MudSelect T="string"
+                           @bind-Value="_regionFilter"
+                           Label="Region"
+                           Variant="Variant.Outlined"
+                           Clearable="true"
+                           Style="max-width: 180px;">
+                    @foreach (var region in AvailableRegions)
+                    {
+                        <MudSelectItem Value="@region">@region</MudSelectItem>
+                    }
+                </MudSelect>
+
+                <MudSelect T="GroupingOption"
+                           @bind-Value="_grouping"
+                           Label="Group by"
+                           Variant="Variant.Outlined"
+                           Style="max-width: 160px;">
+                    <MudSelectItem Value="GroupingOption.None">None</MudSelectItem>
+                    <MudSelectItem Value="GroupingOption.Tier">Tier</MudSelectItem>
+                    <MudSelectItem Value="GroupingOption.Region">Region</MudSelectItem>
+                </MudSelect>
 
                 <MudSelect T="SortOption"
                            @bind-Value="_sortOption"
@@ -35,21 +69,70 @@ else
                     <MudSelectItem Value="SortOption.NameAscending">Name (A-Z)</MudSelectItem>
                     <MudSelectItem Value="SortOption.NameDescending">Name (Z-A)</MudSelectItem>
                 </MudSelect>
+
+                <MudCheckBox T="bool"
+                             @bind-Value="_showFoldedSeries"
+                             Label="@($"Show folded series ({FoldedSeriesCount})")"
+                             Color="Color.Primary" />
             </MudStack>
 
-            <MudGrid Spacing="3">
-                @foreach (var series in FilteredAndSortedSeries)
+            @if (_grouping == GroupingOption.None)
+            {
+                <MudGrid Spacing="3">
+                    @foreach (var series in FilteredAndSortedSeries)
+                    {
+                        <MudItem xs="12" sm="6" md="4" lg="3">
+                            @RenderSeriesCard(series, true, true)
+                        </MudItem>
+                    }
+                </MudGrid>
+            }
+            else if (_grouping == GroupingOption.Tier)
+            {
+                @foreach (var tierGroup in GroupedByTier)
                 {
-                    <MudItem xs="12" sm="6" md="4" lg="3">
-                        <MudCard Class="cursor-pointer" @onclick="() => NavigateToSeries(series.Id)" Elevation="2">
-                            <MudCardContent>
-                                <MudText Typo="Typo.h6">@series.Name</MudText>
-                                <MudText Typo="Typo.body2" Color="Color.Secondary">@FormatYearRange(series)</MudText>
-                            </MudCardContent>
-                        </MudCard>
-                    </MudItem>
+                    <MudPaper Class="pa-3 mb-3" Elevation="0" Style="background-color: var(--mud-palette-background-grey);">
+                        <MudStack Spacing="2">
+                            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                                <MudIcon Icon="@Icons.Material.Filled.EmojiEvents" Color="@GetTierColor(tierGroup.Key)" />
+                                <MudText Typo="Typo.h6">@FormatTierName(tierGroup.Key)</MudText>
+                                <MudChip T="string" Size="Size.Small" Color="Color.Default">@tierGroup.Count()</MudChip>
+                            </MudStack>
+                            <MudGrid Spacing="3">
+                                @foreach (var series in tierGroup)
+                                {
+                                    <MudItem xs="12" sm="6" md="4" lg="3">
+                                        @RenderSeriesCard(series, false, true)
+                                    </MudItem>
+                                }
+                            </MudGrid>
+                        </MudStack>
+                    </MudPaper>
                 }
-            </MudGrid>
+            }
+            else if (_grouping == GroupingOption.Region)
+            {
+                @foreach (var regionGroup in GroupedByRegion)
+                {
+                    <MudPaper Class="pa-3 mb-3" Elevation="0" Style="background-color: var(--mud-palette-background-grey);">
+                        <MudStack Spacing="2">
+                            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                                <MudIcon Icon="@Icons.Material.Filled.Public" Color="Color.Primary" />
+                                <MudText Typo="Typo.h6">@(regionGroup.Key ?? "Unknown Region")</MudText>
+                                <MudChip T="string" Size="Size.Small" Color="Color.Default">@regionGroup.Count()</MudChip>
+                            </MudStack>
+                            <MudGrid Spacing="3">
+                                @foreach (var series in regionGroup)
+                                {
+                                    <MudItem xs="12" sm="6" md="4" lg="3">
+                                        @RenderSeriesCard(series, true, false)
+                                    </MudItem>
+                                }
+                            </MudGrid>
+                        </MudStack>
+                    </MudPaper>
+                }
+            }
 
             @if (!FilteredAndSortedSeries.Any())
             {
@@ -64,16 +147,48 @@ else
 
     private bool _isLoading = true;
     private string _search = string.Empty;
+    private int? _tierFilter;
+    private string? _regionFilter;
+    private GroupingOption _grouping = GroupingOption.Tier;
     private SortOption _sortOption = SortOption.MostRecentlyActive;
+    private bool _showFoldedSeries = false;
     private IReadOnlyList<SeriesSummary> _seriesList = Array.Empty<SeriesSummary>();
+
+    // A series is considered "folded" if its last active year is more than 1 year before current year
+    private int CurrentYear => DateTime.Now.Year;
+    private bool IsFolded(SeriesSummary series) => series.LastYear.HasValue && series.LastYear.Value < CurrentYear - 1;
+    private int FoldedSeriesCount => _seriesList.Count(IsFolded);
+
+    private IEnumerable<int> AvailableTiers => _seriesList
+        .Where(s => s.Tier.HasValue)
+        .Select(s => s.Tier!.Value)
+        .Distinct()
+        .OrderBy(t => t);
+
+    private IEnumerable<string> AvailableRegions => _seriesList
+        .Where(s => !string.IsNullOrEmpty(s.Region))
+        .Select(s => s.Region!)
+        .Distinct()
+        .OrderBy(r => r);
 
     private IEnumerable<SeriesSummary> FilteredAndSortedSeries
     {
         get
         {
-            var filtered = string.IsNullOrWhiteSpace(_search)
-                ? _seriesList
-                : _seriesList.Where(s => s.Name.Contains(_search, StringComparison.OrdinalIgnoreCase));
+            var filtered = _seriesList.AsEnumerable();
+
+            // Filter out folded series unless checkbox is checked
+            if (!_showFoldedSeries)
+                filtered = filtered.Where(s => !IsFolded(s));
+
+            if (!string.IsNullOrWhiteSpace(_search))
+                filtered = filtered.Where(s => s.Name.Contains(_search, StringComparison.OrdinalIgnoreCase));
+
+            if (_tierFilter.HasValue)
+                filtered = filtered.Where(s => s.Tier == _tierFilter.Value);
+
+            if (!string.IsNullOrEmpty(_regionFilter))
+                filtered = filtered.Where(s => s.Region == _regionFilter);
 
             return _sortOption switch
             {
@@ -86,6 +201,16 @@ else
             };
         }
     }
+
+    private IEnumerable<IGrouping<int?, SeriesSummary>> GroupedByTier =>
+        FilteredAndSortedSeries
+            .GroupBy(s => s.Tier)
+            .OrderBy(g => g.Key ?? int.MaxValue);
+
+    private IEnumerable<IGrouping<string?, SeriesSummary>> GroupedByRegion =>
+        FilteredAndSortedSeries
+            .GroupBy(s => s.Region)
+            .OrderBy(g => g.Key ?? "zzz");
 
     protected override async Task OnInitializedAsync()
     {
@@ -101,16 +226,28 @@ else
         }
     }
 
-    private static string FormatYearRange(SeriesSummary series)
+    private static string FormatTierName(int? tier) => tier switch
     {
-        if (series.FirstYear is null || series.LastYear is null)
-            return "\u2014";
+        1 => "Tier 1 - Premier",
+        2 => "Tier 2 - Feeder",
+        3 => "Tier 3 - Regional Elite",
+        4 => "Tier 4 - Formula Regional",
+        5 => "Tier 5 - Development",
+        6 => "Tier 6 - Grassroots",
+        null => "Unclassified",
+        _ => $"Tier {tier}"
+    };
 
-        if (series.FirstYear == series.LastYear)
-            return series.FirstYear.Value.ToString();
-
-        return $"{series.FirstYear}\u2013{series.LastYear}";
-    }
+    private static Color GetTierColor(int? tier) => tier switch
+    {
+        1 => Color.Warning,
+        2 => Color.Info,
+        3 => Color.Success,
+        4 => Color.Primary,
+        5 => Color.Secondary,
+        6 => Color.Default,
+        _ => Color.Default
+    };
 
     private void NavigateToSeries(int seriesId)
     {
@@ -129,4 +266,58 @@ else
         NameAscending,
         NameDescending
     }
+
+    private enum GroupingOption
+    {
+        None,
+        Tier,
+        Region
+    }
 }
+
+@* Series Card Helper *@
+@code {
+    private RenderFragment RenderSeriesCard(SeriesSummary series, bool showTier, bool showRegion) => __builder =>
+    {
+        <MudCard Class="cursor-pointer series-card" @onclick="() => NavigateToSeries(series.Id)" Elevation="2">
+            <MudCardContent>
+                <MudStack Spacing="1">
+                    <MudText Typo="Typo.subtitle1" Style="font-weight: 600;">@series.Name</MudText>
+                    <MudText Typo="Typo.body2" Color="Color.Secondary">@FormatYearRange(series)</MudText>
+                    <MudStack Row="true" Spacing="1" Class="mt-1">
+                        @if (showTier && series.Tier.HasValue)
+                        {
+                            <MudChip T="string" Size="Size.Small" Color="@GetTierColor(series.Tier)" Variant="Variant.Outlined">
+                                T@(series.Tier)
+                            </MudChip>
+                        }
+                        @if (showRegion && !string.IsNullOrEmpty(series.Region))
+                        {
+                            <MudChip T="string" Size="Size.Small" Color="Color.Default" Variant="Variant.Outlined">
+                                @series.Region
+                            </MudChip>
+                        }
+                    </MudStack>
+                </MudStack>
+            </MudCardContent>
+        </MudCard>
+    };
+
+    private static string FormatYearRange(SeriesSummary series)
+    {
+        if (series.FirstYear is null || series.LastYear is null)
+            return "\u2014";
+
+        if (series.FirstYear == series.LastYear)
+            return series.FirstYear.Value.ToString();
+
+        return $"{series.FirstYear}\u2013{series.LastYear}";
+    }
+}
+
+<style>
+    .series-card:hover {
+        transform: translateY(-2px);
+        transition: transform 0.2s ease-in-out;
+    }
+</style>

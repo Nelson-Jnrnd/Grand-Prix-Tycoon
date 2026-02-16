@@ -113,6 +113,7 @@ namespace GrandPrixTycoon.Application.Teams
     public sealed record TeamSeasonOption(
         int SeasonId,
         int Year,
+        int SeriesId,
         string SeriesName);
 
     /// <summary>

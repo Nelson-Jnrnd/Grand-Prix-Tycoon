@@ -31,6 +31,7 @@ import re
 import sqlite3
 import sys
 import time
+import unicodedata
 from collections import deque
 from dataclasses import dataclass
 from typing import Any, Iterable, Optional
@@ -355,6 +356,307 @@ REGION_NAME_PATTERNS = {
 }
 
 
+# Valid regions for series table
+VALID_REGIONS = {
+    "Europe",
+    "Africa",
+    "Asia",
+    "Middle East",
+    "Oceania",
+    "North America",
+    "Latin America and the Caribbean",
+}
+
+# Country to region mapping for resolving region from country name
+COUNTRY_TO_REGION: dict[str, str] = {
+    # Europe
+    "Albania": "Europe",
+    "Andorra": "Europe",
+    "Armenia": "Europe",
+    "Austria": "Europe",
+    "Azerbaijan": "Europe",
+    "Belarus": "Europe",
+    "Belgium": "Europe",
+    "Bosnia and Herzegovina": "Europe",
+    "Bulgaria": "Europe",
+    "Croatia": "Europe",
+    "Cyprus": "Europe",
+    "Czech Republic": "Europe",
+    "Czechia": "Europe",
+    "Denmark": "Europe",
+    "Estonia": "Europe",
+    "Finland": "Europe",
+    "France": "Europe",
+    "Georgia": "Europe",
+    "Germany": "Europe",
+    "Greece": "Europe",
+    "Hungary": "Europe",
+    "Iceland": "Europe",
+    "Ireland": "Europe",
+    "Italy": "Europe",
+    "Kazakhstan": "Europe",  # Transcontinental, often races in Europe
+    "Kosovo": "Europe",
+    "Latvia": "Europe",
+    "Liechtenstein": "Europe",
+    "Lithuania": "Europe",
+    "Luxembourg": "Europe",
+    "Malta": "Europe",
+    "Moldova": "Europe",
+    "Monaco": "Europe",
+    "Montenegro": "Europe",
+    "Netherlands": "Europe",
+    "North Macedonia": "Europe",
+    "Norway": "Europe",
+    "Poland": "Europe",
+    "Portugal": "Europe",
+    "Romania": "Europe",
+    "Russia": "Europe",  # Transcontinental, motorsport mostly in European part
+    "San Marino": "Europe",
+    "Serbia": "Europe",
+    "Slovakia": "Europe",
+    "Slovenia": "Europe",
+    "Spain": "Europe",
+    "Sweden": "Europe",
+    "Switzerland": "Europe",
+    "Turkey": "Europe",  # Transcontinental, often races in European championships
+    "Ukraine": "Europe",
+    "United Kingdom": "Europe",
+    "UK": "Europe",
+    "Great Britain": "Europe",
+    "England": "Europe",
+    "Scotland": "Europe",
+    "Wales": "Europe",
+    "Vatican City": "Europe",
+
+    # North America
+    "United States": "North America",
+    "USA": "North America",
+    "U.S.": "North America",
+    "U.S.A.": "North America",
+    "Canada": "North America",
+
+    # Latin America and the Caribbean
+    "Mexico": "Latin America and the Caribbean",
+    "Guatemala": "Latin America and the Caribbean",
+    "Belize": "Latin America and the Caribbean",
+    "Honduras": "Latin America and the Caribbean",
+    "El Salvador": "Latin America and the Caribbean",
+    "Nicaragua": "Latin America and the Caribbean",
+    "Costa Rica": "Latin America and the Caribbean",
+    "Panama": "Latin America and the Caribbean",
+    "Cuba": "Latin America and the Caribbean",
+    "Jamaica": "Latin America and the Caribbean",
+    "Haiti": "Latin America and the Caribbean",
+    "Dominican Republic": "Latin America and the Caribbean",
+    "Puerto Rico": "Latin America and the Caribbean",
+    "Trinidad and Tobago": "Latin America and the Caribbean",
+    "Bahamas": "Latin America and the Caribbean",
+    "Barbados": "Latin America and the Caribbean",
+    "Colombia": "Latin America and the Caribbean",
+    "Venezuela": "Latin America and the Caribbean",
+    "Ecuador": "Latin America and the Caribbean",
+    "Peru": "Latin America and the Caribbean",
+    "Bolivia": "Latin America and the Caribbean",
+    "Chile": "Latin America and the Caribbean",
+    "Argentina": "Latin America and the Caribbean",
+    "Uruguay": "Latin America and the Caribbean",
+    "Paraguay": "Latin America and the Caribbean",
+    "Brazil": "Latin America and the Caribbean",
+    "Suriname": "Latin America and the Caribbean",
+    "Guyana": "Latin America and the Caribbean",
+
+    # Asia
+    "China": "Asia",
+    "Japan": "Asia",
+    "South Korea": "Asia",
+    "Korea": "Asia",
+    "North Korea": "Asia",
+    "Mongolia": "Asia",
+    "Taiwan": "Asia",
+    "Hong Kong": "Asia",
+    "Macau": "Asia",
+    "Philippines": "Asia",
+    "Vietnam": "Asia",
+    "Thailand": "Asia",
+    "Malaysia": "Asia",
+    "Singapore": "Asia",
+    "Indonesia": "Asia",
+    "Myanmar": "Asia",
+    "Cambodia": "Asia",
+    "Laos": "Asia",
+    "Brunei": "Asia",
+    "Timor-Leste": "Asia",
+    "India": "Asia",
+    "Pakistan": "Asia",
+    "Bangladesh": "Asia",
+    "Sri Lanka": "Asia",
+    "Nepal": "Asia",
+    "Bhutan": "Asia",
+    "Afghanistan": "Asia",
+
+    # Middle East
+    "Saudi Arabia": "Middle East",
+    "United Arab Emirates": "Middle East",
+    "UAE": "Middle East",
+    "Qatar": "Middle East",
+    "Bahrain": "Middle East",
+    "Kuwait": "Middle East",
+    "Oman": "Middle East",
+    "Yemen": "Middle East",
+    "Iraq": "Middle East",
+    "Iran": "Middle East",
+    "Jordan": "Middle East",
+    "Israel": "Middle East",
+    "Palestine": "Middle East",
+    "Lebanon": "Middle East",
+    "Syria": "Middle East",
+    "Egypt": "Middle East",  # Often grouped with Middle East for racing
+
+    # Africa
+    "Morocco": "Africa",
+    "Algeria": "Africa",
+    "Tunisia": "Africa",
+    "Libya": "Africa",
+    "Sudan": "Africa",
+    "South Sudan": "Africa",
+    "Ethiopia": "Africa",
+    "Eritrea": "Africa",
+    "Somalia": "Africa",
+    "Kenya": "Africa",
+    "Uganda": "Africa",
+    "Tanzania": "Africa",
+    "Rwanda": "Africa",
+    "Burundi": "Africa",
+    "Democratic Republic of the Congo": "Africa",
+    "Republic of the Congo": "Africa",
+    "Central African Republic": "Africa",
+    "Cameroon": "Africa",
+    "Nigeria": "Africa",
+    "Ghana": "Africa",
+    "Ivory Coast": "Africa",
+    "Senegal": "Africa",
+    "Mali": "Africa",
+    "Burkina Faso": "Africa",
+    "Niger": "Africa",
+    "Chad": "Africa",
+    "South Africa": "Africa",
+    "Namibia": "Africa",
+    "Botswana": "Africa",
+    "Zimbabwe": "Africa",
+    "Zambia": "Africa",
+    "Malawi": "Africa",
+    "Mozambique": "Africa",
+    "Angola": "Africa",
+    "Madagascar": "Africa",
+    "Mauritius": "Africa",
+
+    # Oceania
+    "Australia": "Oceania",
+    "New Zealand": "Oceania",
+    "Papua New Guinea": "Oceania",
+    "Fiji": "Oceania",
+    "Samoa": "Oceania",
+    "Tonga": "Oceania",
+    "Vanuatu": "Oceania",
+    "Solomon Islands": "Oceania",
+    "New Caledonia": "Oceania",
+    "Guam": "Oceania",
+}
+
+
+def _resolve_single_country_to_region(country: str) -> Optional[str]:
+    """
+    Resolve a region from a single country name.
+
+    Args:
+        country: Single country name to look up
+
+    Returns:
+        One of the valid regions or None if not found
+    """
+    if not country:
+        return None
+
+    country = country.strip()
+    if not country:
+        return None
+
+    # Try exact match first
+    if country in COUNTRY_TO_REGION:
+        return COUNTRY_TO_REGION[country]
+
+    # Try case-insensitive match
+    country_lower = country.lower()
+    for c, region in COUNTRY_TO_REGION.items():
+        if c.lower() == country_lower:
+            return region
+
+    # Try partial match for compound names (e.g., "United States of America")
+    for c, region in COUNTRY_TO_REGION.items():
+        if c.lower() in country_lower or country_lower in c.lower():
+            return region
+
+    return None
+
+
+def resolve_region_from_country(country: Optional[str]) -> Optional[str]:
+    """
+    Resolve a region from a country name or multiple country names.
+
+    Handles cases where the country field contains multiple countries
+    separated by commas, slashes, semicolons, or "and".
+
+    Args:
+        country: Country name(s) to look up (e.g., "United Kingdom", "France, Germany", "Italy/Spain")
+
+    Returns:
+        One of the valid regions or None if not found.
+        If multiple countries resolve to the same region, returns that region.
+        If countries resolve to different regions, returns None (ambiguous).
+    """
+    if not country:
+        return None
+
+    # Split by common delimiters: comma, slash, semicolon, " and "
+    # Also handle cases like "United Kingdom and Ireland"
+    delimiters_pattern = r'[,;/]|\s+and\s+|\s+&\s+'
+    parts = re.split(delimiters_pattern, country, flags=re.IGNORECASE)
+
+    # Clean up parts
+    parts = [p.strip() for p in parts if p.strip()]
+
+    if not parts:
+        return None
+
+    # If only one country, resolve directly
+    if len(parts) == 1:
+        return _resolve_single_country_to_region(parts[0])
+
+    # Multiple countries - collect all resolved regions
+    resolved_regions: set[str] = set()
+    for part in parts:
+        region = _resolve_single_country_to_region(part)
+        if region:
+            resolved_regions.add(region)
+
+    # If all countries resolve to the same region, return it
+    if len(resolved_regions) == 1:
+        return resolved_regions.pop()
+
+    # If no regions resolved, return None
+    if len(resolved_regions) == 0:
+        return None
+
+    # Multiple different regions - ambiguous, return the first one found
+    # (prioritize based on order in the original string)
+    for part in parts:
+        region = _resolve_single_country_to_region(part)
+        if region:
+            return region
+
+    return None
+
+
 def infer_region_from_series_name(series_name: str) -> Optional[str]:
     """
     Try to infer region from the series name.
@@ -377,13 +679,56 @@ def infer_region_from_series_name(series_name: str) -> Optional[str]:
     return None
 
 
-def extract_region_from_series_wiki(
+def _extract_value_from_infobox_cell(td) -> Optional[str]:
+    """
+    Helper to extract a value from an infobox table cell.
+
+    Handles multiple countries by collecting all flag icon country names
+    and joining them with commas.
+    """
+    # Try to extract from flag icons first - collect ALL countries
+    countries_from_flags: list[str] = []
+    for span in td.find_all("span", class_=re.compile(r"flagicon")):
+        for link in span.find_all("a", href=True):
+            text = link.get_text(strip=True)
+            if text and text not in countries_from_flags:
+                countries_from_flags.append(text)
+
+    if countries_from_flags:
+        return ", ".join(countries_from_flags)
+
+    # Try to extract from links (collect all relevant links)
+    countries_from_links: list[str] = []
+    for link in td.find_all("a", href=True):
+        href = link.get("href", "")
+        if href.startswith("/wiki/") and "file:" not in href.lower():
+            text = link.get_text(strip=True)
+            if text and len(text) > 1 and text not in countries_from_links:
+                countries_from_links.append(text)
+
+    if countries_from_links:
+        # If multiple links, join them; if single, return as-is
+        return ", ".join(countries_from_links) if len(countries_from_links) > 1 else countries_from_links[0]
+
+    # Fallback to text content (may already contain multiple countries separated by delimiters)
+    text = td.get_text(strip=True)
+    if text and len(text) > 1 and len(text) < 100:  # Increased limit for multiple countries
+        return text
+
+    return None
+
+
+def extract_region_and_country_from_series_wiki(
     series_name: str,
     wc: "WikiClient",
     log: logging.Logger,
-) -> Optional[str]:
+) -> tuple[Optional[str], Optional[str]]:
     """
-    Fetch the series Wikipedia page and extract the region/country from its infobox.
+    Fetch the series Wikipedia page and extract region and country from its infobox.
+
+    Priority for region:
+    1. Use the "region" field from the page if it's a valid region
+    2. Resolve region from the "country" field if no direct region found
 
     Args:
         series_name: Name of the series to look up
@@ -391,7 +736,8 @@ def extract_region_from_series_wiki(
         log: Logger instance
 
     Returns:
-        Region/country string or None if unable to determine
+        Tuple of (region, country) where region is one of VALID_REGIONS or None,
+        and country is the country name or None
     """
     try:
         # Try to resolve the series name to a Wikipedia page
@@ -399,7 +745,7 @@ def extract_region_from_series_wiki(
 
         if not title_to_pageid or series_name not in title_to_pageid:
             log.debug(f"No Wikipedia page found for series: {series_name}")
-            return None
+            return (None, None)
 
         pageid = title_to_pageid[series_name]
 
@@ -410,7 +756,7 @@ def extract_region_from_series_wiki(
 
         if not html:
             log.debug(f"Could not fetch HTML for series: {series_name}")
-            return None
+            return (None, None)
 
         soup = BeautifulSoup(html, "html.parser")
 
@@ -418,9 +764,12 @@ def extract_region_from_series_wiki(
         infobox = soup.find("table", class_=re.compile(r"\binfobox\b"))
         if not infobox:
             log.debug(f"No infobox found for series: {series_name}")
-            return None
+            return (None, None)
 
-        # Look for country/region fields in infobox
+        region_from_page: Optional[str] = None
+        country_from_page: Optional[str] = None
+
+        # Look for region and country fields separately in infobox
         for row in infobox.find_all("tr"):
             th = row.find("th")
             td = row.find("td")
@@ -429,46 +778,51 @@ def extract_region_from_series_wiki(
 
             key = th.get_text(strip=True).lower()
 
-            # Check for country/region fields
-            if any(x in key for x in ["country", "region", "nation", "based in", "headquarters"]):
-                # Try to extract country from flag icon first
-                # Look for flagicon spans
-                for span in td.find_all("span", class_=re.compile(r"flagicon")):
-                    for link in span.find_all("a", href=True):
-                        text = link.get_text(strip=True)
-                        if text:
-                            return text
+            # Check for region field specifically
+            if "region" in key and region_from_page is None:
+                value = _extract_value_from_infobox_cell(td)
+                if value:
+                    # Normalize and check if it's a valid region
+                    for valid_region in VALID_REGIONS:
+                        if value.lower() == valid_region.lower():
+                            region_from_page = valid_region
+                            break
 
-                # Try to extract from links
-                for link in td.find_all("a", href=True):
-                    href = link.get("href", "")
-                    if href.startswith("/wiki/") and "file:" not in href.lower():
-                        text = link.get_text(strip=True)
-                        if text and len(text) > 1:
-                            return text
+            # Check for country field specifically
+            if country_from_page is None and any(x in key for x in ["country", "nation", "based in", "headquarters"]):
+                value = _extract_value_from_infobox_cell(td)
+                if value:
+                    country_from_page = value
 
-                # Fallback to text content
-                text = td.get_text(strip=True)
-                if text and len(text) > 1 and len(text) < 50:
-                    return text
+        # Determine final region
+        final_region = region_from_page
+        if not final_region and country_from_page:
+            # Try to resolve region from country
+            final_region = resolve_region_from_country(country_from_page)
+            if final_region:
+                log.debug(f"Resolved region '{final_region}' from country '{country_from_page}' for series '{series_name}'")
 
-        log.debug(f"No country/region found in infobox for series: {series_name}")
-        return None
+        if region_from_page:
+            log.debug(f"Found region '{region_from_page}' directly from infobox for series '{series_name}'")
+        if country_from_page:
+            log.debug(f"Found country '{country_from_page}' from infobox for series '{series_name}'")
+
+        return (final_region, country_from_page)
 
     except Exception as e:
-        log.debug(f"Error extracting region for series '{series_name}': {e}")
-        return None
+        log.debug(f"Error extracting region/country for series '{series_name}': {e}")
+        return (None, None)
 
 
-def determine_series_region(
+def determine_series_region_and_country(
     series_name: str,
     wc: Optional["WikiClient"],
     log: logging.Logger,
-) -> Optional[str]:
+) -> tuple[Optional[str], Optional[str]]:
     """
-    Determine the region for a series by:
-    1. First trying to fetch from the series Wikipedia page
-    2. Falling back to inference from the series name
+    Determine the region and country for a series by:
+    1. First trying to fetch from the series Wikipedia page (region field, then country field)
+    2. Falling back to inference from the series name for region
 
     Args:
         series_name: Name of the series
@@ -476,22 +830,28 @@ def determine_series_region(
         log: Logger instance
 
     Returns:
-        Region string or None if unable to determine
+        Tuple of (region, country) where region is one of VALID_REGIONS or None,
+        and country is the country name from Wikipedia or None
     """
+    region: Optional[str] = None
+    country: Optional[str] = None
+
     # Try to extract from Wikipedia first
     if wc:
-        region = extract_region_from_series_wiki(series_name, wc, log)
+        region, country = extract_region_and_country_from_series_wiki(series_name, wc, log)
         if region:
             log.debug(f"Extracted region '{region}' from Wikipedia for series '{series_name}'")
-            return region
 
-    # Fall back to name inference
-    region = infer_region_from_series_name(series_name)
-    if region:
-        log.debug(f"Inferred region '{region}' from name for series '{series_name}'")
-        return region
+    # Fall back to name inference for region if not found
+    if not region:
+        inferred_region = infer_region_from_series_name(series_name)
+        if inferred_region:
+            # Try to map the inferred region to a valid region
+            region = resolve_region_from_country(inferred_region)
+            if region:
+                log.debug(f"Inferred and resolved region '{region}' from name for series '{series_name}'")
 
-    return None
+    return (region, country)
 
 
 # Global cache for country names loaded from file
@@ -915,6 +1275,7 @@ class Database:
               wikipedia_pageid INTEGER,
               wikipedia_title TEXT,
               region TEXT,
+              country TEXT,
               tier INTEGER,
               created_at TEXT NOT NULL,
               updated_at TEXT NOT NULL
@@ -1053,6 +1414,70 @@ class Database:
             ),
         )
         row = self.conn.execute("SELECT id FROM drivers WHERE pageid = ?", (d.pageid,)).fetchone()
+        assert row is not None
+        return int(row["id"])
+
+    def generate_synthetic_pageid(self, name: str) -> int:
+        """
+        Generate a synthetic negative pageid for drivers without Wikipedia pages.
+        Uses a hash of the normalized name to ensure consistency.
+        Negative to distinguish from real Wikipedia pageids.
+        """
+        import hashlib
+        name_norm = name.lower().strip()
+        # Use MD5 hash truncated to fit in a reasonable integer range
+        hash_val = int(hashlib.md5(name_norm.encode('utf-8')).hexdigest()[:15], 16)
+        return -abs(hash_val)  # Make it negative
+
+    def get_driver_by_synthetic_name(self, name: str) -> Optional[sqlite3.Row]:
+        """Get a driver by their synthetic pageid (for non-wiki drivers)."""
+        synthetic_pageid = self.generate_synthetic_pageid(name)
+        return self.conn.execute("SELECT * FROM drivers WHERE pageid = ?", (synthetic_pageid,)).fetchone()
+
+    def upsert_driver_without_wiki(
+        self,
+        name: str,
+        source_kind: str,
+        nationality: Optional[str] = None,
+    ) -> int:
+        """
+        Create or update a driver entry for drivers without Wikipedia pages.
+        Uses a synthetic negative pageid based on the name hash.
+        """
+        synthetic_pageid = self.generate_synthetic_pageid(name)
+        first_name, last_name = split_first_last(name)
+        now = now_iso()
+
+        self.conn.execute(
+            """
+            INSERT INTO drivers
+              (pageid, title, url, source_kind, qid, full_name, first_name, last_name,
+               birth_date, nationality,
+               car_number, photo_url, last_revid, last_fetched_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(pageid) DO UPDATE SET
+              source_kind=COALESCE(excluded.source_kind, source_kind),
+              nationality=COALESCE(excluded.nationality, nationality),
+              last_fetched_at=excluded.last_fetched_at
+            """,
+            (
+                synthetic_pageid,
+                name,  # title = display name
+                "",    # url = empty (no Wikipedia page)
+                source_kind,
+                None,  # qid = None
+                name,  # full_name = display name
+                first_name,
+                last_name,
+                None,  # birth_date = None
+                nationality,
+                None,  # car_number = None
+                None,  # photo_url = None
+                0,     # last_revid = 0 (no Wikipedia revision)
+                now,
+            ),
+        )
+        row = self.conn.execute("SELECT id FROM drivers WHERE pageid = ?", (synthetic_pageid,)).fetchone()
         assert row is not None
         return int(row["id"])
 
@@ -1240,6 +1665,7 @@ class Database:
         wikipedia_pageid: Optional[int] = None,
         wikipedia_title: Optional[str] = None,
         region: Optional[str] = None,
+        country: Optional[str] = None,
         tier: Optional[int] = None,
     ) -> int:
         disp = normalize_display_text(name)
@@ -1247,17 +1673,18 @@ class Database:
         now = now_iso()
         self.conn.execute(
             """
-            INSERT INTO series(name, name_norm, wikipedia_pageid, wikipedia_title, region, tier, created_at, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO series(name, name_norm, wikipedia_pageid, wikipedia_title, region, country, tier, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(name_norm) DO UPDATE SET
               name=excluded.name,
               wikipedia_pageid=COALESCE(excluded.wikipedia_pageid, series.wikipedia_pageid),
               wikipedia_title=COALESCE(excluded.wikipedia_title, series.wikipedia_title),
               region=COALESCE(excluded.region, series.region),
+              country=COALESCE(excluded.country, series.country),
               tier=COALESCE(excluded.tier, series.tier),
               updated_at=excluded.updated_at
             """,
-            (disp, norm, wikipedia_pageid, wikipedia_title, region, tier, now, now),
+            (disp, norm, wikipedia_pageid, wikipedia_title, region, country, tier, now, now),
         )
         row = self.conn.execute("SELECT id FROM series WHERE name_norm = ?", (norm,)).fetchone()
         assert row is not None
@@ -1493,16 +1920,6 @@ def extract_country_from_wiki_link(link_href: str, link_text: str) -> Optional[s
     - "Indiana" matching "India"
     - "New England" matching "England"
     """
-    if not link_text:
-        return None
-
-    # Normalize the link text
-    text = link_text.strip()
-
-    # Check if it's directly in DEMONYM_TO_COUNTRY
-    if text in DEMONYM_TO_COUNTRY:
-        return DEMONYM_TO_COUNTRY[text]
-
     # Load country patterns from centralized file
     all_countries, _ = load_countries()
 
@@ -1518,6 +1935,17 @@ def extract_country_from_wiki_link(link_href: str, link_text: str) -> Optional[s
             if page_title.lower() == country.lower():
                 return country
 
+    # If no text, we can't check text-based matching
+    if not link_text:
+        return None
+
+    # Normalize the link text
+    text = link_text.strip()
+
+    # Check if it's directly in DEMONYM_TO_COUNTRY
+    if text in DEMONYM_TO_COUNTRY:
+        return DEMONYM_TO_COUNTRY[text]
+
     # PRIORITY 2: Check if the link text exactly matches a country
     for country in all_countries:
         if text.lower() == country.lower():
@@ -1526,36 +1954,58 @@ def extract_country_from_wiki_link(link_href: str, link_text: str) -> Optional[s
     return None
 
 
-def extract_country_from_flag_icon(cell: Tag) -> Optional[str]:
+def extract_country_from_flag_icon(cell: Tag, log: Optional[logging.Logger] = None) -> Optional[str]:
     """
     Extract country name from flag icons in a table cell.
     Wikipedia often uses <span class="flagicon"> or flag images.
+
+    Handles patterns like:
+    <span class="flagicon"><span class="mw-image-border"><a href="/wiki/Argentina" title="Argentina"><img alt="Argentina" /></a></span></span>
     """
     countries = []
 
-    # Look for flagicon spans
-    for span in cell.find_all("span", class_=re.compile(r"flagicon")):
-        # Check for links within the flagicon
-        for link in span.find_all("a", href=True):
-            href = link.get("href", "")
-            text = link.get_text(strip=True)
-            country = extract_country_from_wiki_link(href, text)
+    # Check for links within the flagicon
+    for link in cell.find_all("a", href=True):
+        href = link.get("href", "")
+        # Try multiple sources for the country name:
+        # 1. Link text
+        # 2. Link title attribute
+        # 3. Alt attribute of contained img
+        text = link.get_text(strip=True)
+        if log:
+            log.info(f"Checking flagicon link: href='{href}', text='{text}'")
+        if not text:
+            text = link.get("title", "").strip()
+        if not text:
+            img = link.find("img")
+            if img:
+                text = img.get("alt", "").strip()
+
+        country = extract_country_from_wiki_link(href, text)
+        if country and country not in countries:
+            countries.append(country)
+
+    # Look for flag images with alt text (directly in the cell, not in flagicon spans)
+    for img in cell.find_all("img"):
+        # Skip if already processed in a flagicon span
+        parent_span = img.find_parent("span", class_=re.compile(r"flagicon"))
+        if parent_span:
+            continue
+
+        alt = img.get("alt", "").strip()
+        if alt:
+            # First try direct country name match (e.g., alt="Argentina")
+            country = extract_country_from_wiki_link("", alt)
             if country and country not in countries:
                 countries.append(country)
-
-    # Look for flag images with alt text
-    for img in cell.find_all("img"):
-        alt = img.get("alt", "").strip()
-        if "flag" in alt.lower():
-            # Extract country from alt text like "Flag of France"
-            country_match = re.search(r"flag\s+of\s+(.+?)(?:\s+icon)?$", alt, re.IGNORECASE)
-            if country_match:
-                country_text = country_match.group(1).strip()
-                # Check if it's a known country
-                country = extract_country_from_wiki_link("", country_text)
-                if country and country not in countries:
-                    countries.append(country)
-
+            elif "flag" in alt.lower():
+                # Extract country from alt text like "Flag of France"
+                country_match = re.search(r"flag\s+of\s+(.+?)(?:\s+icon)?$", alt, re.IGNORECASE)
+                if country_match:
+                    country_text = country_match.group(1).strip()
+                    country = extract_country_from_wiki_link("", country_text)
+                    if country and country not in countries:
+                        countries.append(country)
     return ", ".join(countries) if countries else None
 
 
@@ -1791,10 +2241,13 @@ def normalize_display_text(s: str) -> str:
 
 def normalize_key(s: str) -> str:
     """
-    Normalize to a stable lookup key: lowercase, alnum+space only.
+    Normalize to a stable lookup key: lowercase, alnum+space only, no accents.
     Intended for grouping / dedup, not for display.
     """
     t = normalize_display_text(s).lower()
+    # Strip accents/diacritics (e.g., "Miní" -> "mini")
+    t = unicodedata.normalize("NFD", t)
+    t = "".join(c for c in t if unicodedata.category(c) != "Mn")
     t = re.sub(r"[^a-z0-9 ]+", " ", t)
     t = re.sub(r"\s+", " ", t).strip()
     return t
@@ -2822,7 +3275,44 @@ def extract_season_series_and_year(soup: BeautifulSoup, title: str) -> tuple[str
     if not series_name:
         raise ValueError(f"Could not infer series name from season page: {title}")
 
+    # Clean up series name: remove trailing "season" and apply proper title case
+    series_name = clean_series_name(series_name)
+
     return series_name, year
+
+
+def clean_series_name(name: str) -> str:
+    """
+    Clean up a series name by:
+    1. Removing trailing "season" only
+    2. Applying proper title case (but preserving acronyms like F1, F2, F3, F4, GP2, GP3)
+    """
+    if not name:
+        return name
+
+    # Remove trailing "season" only (case-insensitive)
+    name = re.sub(r'\s+season\s*$', '', name, flags=re.IGNORECASE)
+
+    # Apply title case while preserving common racing acronyms
+    acronyms = {'F1', 'F2', 'F3', 'F4', 'GP2', 'GP3', 'FIA', 'WEC', 'DTM', 'NASCAR', 'IMSA', 'WRC', 'IndyCar', 'CART', 'IRL', 'USF', 'NXT'}
+
+    words = name.split()
+    result_words = []
+    for word in words:
+        # Check if word (or word without punctuation) is an acronym
+        word_clean = re.sub(r'[^\w]', '', word).upper()
+        if word_clean in acronyms or word.upper() in acronyms:
+            # Preserve the acronym as uppercase
+            result_words.append(word.upper() if word_clean in acronyms else word)
+        elif word.isupper() and len(word) <= 4:
+            # Short all-caps words are likely acronyms, keep them
+            result_words.append(word)
+        else:
+            # Apply title case
+            result_words.append(word.capitalize())
+
+    return ' '.join(result_words)
+
 
 def find_first_entries_table(soup: BeautifulSoup) -> Optional[Tag]:
     # Prefer these headings in this order
@@ -2831,6 +3321,10 @@ def find_first_entries_table(soup: BeautifulSoup) -> Optional[Tag]:
         "entries",
         "drivers and teams",
         "teams and cars",
+        "driver lineup",
+        "drivers",  # For championships without teams
+        "participants",
+        "driver entries",
     ]
     headings = soup.find_all(["h2", "h3", "h4"])
     for hk in heading_keywords:
@@ -2840,13 +3334,22 @@ def find_first_entries_table(soup: BeautifulSoup) -> Optional[Tag]:
                     cls = " ".join(t.get("class") or [])
                     if "wikitable" in cls:
                         return t
-    # Fallback: pick first wikitable that looks like entries (has Driver + Team columns)
+    # Fallback: pick first wikitable that looks like entries
+    # First try: tables with both Driver + Team columns
     for t in soup.find_all("table", class_=re.compile(r"wikitable")):
         header = t.find("tr")
         if not header:
             continue
         htxt = normalize_header(header.get_text(" ", strip=True))
         if "driver" in htxt and ("team" in htxt or "constructor" in htxt):
+            return t
+    # Second try: tables with just Driver column (for championships without teams)
+    for t in soup.find_all("table", class_=re.compile(r"wikitable")):
+        header = t.find("tr")
+        if not header:
+            continue
+        htxt = normalize_header(header.get_text(" ", strip=True))
+        if "driver" in htxt:
             return t
     return None
 
@@ -2923,9 +3426,17 @@ def extract_entries_from_season_page(soup: BeautifulSoup, log: logging.Logger) -
     # Note: some tables use "Drivers" not "Driver"
     idx_drivers = idx_of("drivers", "driver")
 
-    if idx_team is None or idx_no is None or idx_drivers is None:
-        log.warning("Entries: missing required column(s); headers=%r", norm_headers)
+    # Only driver column is strictly required - some championships have no teams
+    # (all drivers use provided identical cars)
+    if idx_drivers is None:
+        log.warning("Entries: missing required driver column; headers=%r", norm_headers)
         return []
+
+    # Log if optional columns are missing
+    if idx_team is None:
+        log.info("Entries: no team column found - championship may not have teams; headers=%r", norm_headers)
+    if idx_no is None:
+        log.info("Entries: no car number column found; headers=%r", norm_headers)
 
     out: list[dict[str, Any]] = []
 
@@ -2953,8 +3464,9 @@ def extract_entries_from_season_page(soup: BeautifulSoup, log: logging.Logger) -
                 [ _preview(x, 80) for x in virtual_text ],
             )
 
-        team_cell = virtual_cells[idx_team]
-        no_text = virtual_text[idx_no]
+        # Handle optional columns - team and car number may not exist
+        team_cell = virtual_cells[idx_team] if idx_team is not None else None
+        no_text = virtual_text[idx_no] if idx_no is not None else None
         drivers_cell = virtual_cells[idx_drivers]
 
         car_number = normalize_display_text(no_text) if no_text else None
@@ -2995,42 +3507,182 @@ def extract_entries_from_season_page(soup: BeautifulSoup, log: logging.Logger) -
 
         team_norm = normalize_team_key_from_cell(team_cell, team_name or "") if team_cell else None
 
-        # Remove flag icons inside the drivers cell before extracting links
-        driver_titles: list[str] = []
+        # Extract drivers from the drivers cell, including those without Wikipedia pages
+        # Store as list of dicts: {title, has_wiki, nationality}
+        drivers: list[dict[str, Any]] = []
+        driver_titles: list[str] = []  # Keep for backward compatibility
         if drivers_cell is not None:
-            # Work on a shallow clone to avoid mutating soup
-            tmp = BeautifulSoup(str(drivers_cell), "html.parser")
+            cell_html = str(drivers_cell)
+            cell_soup = BeautifulSoup(cell_html, "html.parser")
 
-            # Remove common flag/icon constructs
-            for span in tmp.select("span.flagicon, span.flag, span.flagicon-image, span.mw-image-border"):
+            # Strategy: Parse the cell looking for [flag][driver] patterns
+            # Patterns to handle:
+            # 1. <span class="flagicon">...</span> <a href="/wiki/Driver">Name</a>
+            # 2. <span class="flagicon">...</span> Name (plain text, no link)
+            # 3. <a href="/wiki/Driver">Name</a> (no flag)
+            # 4. Name (plain text, no flag)
+            driver_segments: list[dict[str, Any]] = []
+
+            # First pass: Find all flagicons and extract nationality
+            # We'll build a list of (flag_elem, nationality) to match with drivers
+            flag_nationalities: list[tuple[Any, str]] = []
+            for span in cell_soup.find_all("span", class_=re.compile(r"flagicon|flag")):
+                nat = extract_country_from_flag_icon(span, log)
+                if nat:
+                    flag_nationalities.append((span, nat))
+
+            # Second pass: Find all driver wiki links
+            wiki_drivers_found: set[str] = set()
+            for a in cell_soup.find_all("a", href=True):
+                if _is_flagicon_link(a):
+                    continue
+                wiki_key = _wiki_page_key_from_href(a.get("href", ""))
+                if wiki_key:
+                    driver_title = wiki_key.replace("_", " ")
+                    display_name = normalize_display_text(a.get_text(strip=True))
+
+                    # Find nationality: look for the closest preceding flag
+                    nationality = None
+                    for flag_span, flag_nat in flag_nationalities:
+                        # Check if this flag comes before the link in the HTML
+                        # by comparing their positions in the original HTML string
+                        flag_str = str(flag_span)
+                        a_str = str(a)
+                        if cell_html.find(flag_str) < cell_html.find(a_str):
+                            # Simple heuristic: use the closest preceding flag
+                            nationality = flag_nat
+
+                    driver_segments.append({
+                        "title": driver_title,
+                        "display_name": display_name or driver_title,
+                        "has_wiki": True,
+                        "nationality": nationality
+                    })
+                    wiki_drivers_found.add(driver_title.lower())
+
+            # Third pass: Find plain text driver names (not in links)
+            # For each flag, look at the text immediately following it
+            for flag_span, flag_nat in flag_nationalities:
+                # Get the next sibling text/elements after this flag
+                next_sibling = flag_span.next_sibling
+                driver_name_parts = []
+
+                while next_sibling:
+                    if hasattr(next_sibling, 'name'):
+                        # It's a tag
+                        if next_sibling.name == 'span' and any('flag' in c for c in next_sibling.get('class', [])):
+                            # Next flag, stop
+                            break
+                        elif next_sibling.name == 'br':
+                            # Line break, stop
+                            break
+                        elif next_sibling.name == 'a':
+                            # Check if it's a wiki driver link
+                            wiki_key = _wiki_page_key_from_href(next_sibling.get("href", ""))
+                            if wiki_key:
+                                # This is a wiki driver link, already handled
+                                break
+                            # Otherwise might be a reference link, skip it
+                        elif next_sibling.name == 'sup':
+                            # Reference/citation, skip but continue
+                            pass
+                        else:
+                            # Some other element, get its text
+                            text = next_sibling.get_text(strip=True)
+                            if text:
+                                driver_name_parts.append(text)
+                    else:
+                        # It's a text node
+                        text = str(next_sibling).strip()
+                        if text:
+                            driver_name_parts.append(text)
+
+                    next_sibling = next_sibling.next_sibling
+
+                # Combine and clean the driver name
+                if driver_name_parts:
+                    raw_name = " ".join(driver_name_parts)
+                    # Clean up: remove reference numbers like [1], [12], etc.
+                    raw_name = re.sub(r'\[\d+\]', '', raw_name)
+                    driver_name = normalize_display_text(raw_name)
+
+                    # Skip if empty or already found as wiki driver
+                    if driver_name and len(driver_name) >= 2:
+                        if driver_name.lower() not in wiki_drivers_found:
+                            # Skip round indicators like "1", "2-3", "All"
+                            if not re.fullmatch(r"(all|\d+(?:\s*[–-]\s*\d+)?(?:\s*,\s*\d+(?:\s*[–-]\s*\d+)?)*)", driver_name.lower()):
+                                driver_segments.append({
+                                    "title": driver_name,
+                                    "display_name": driver_name,
+                                    "has_wiki": False,
+                                    "nationality": flag_nat
+                                })
+                                wiki_drivers_found.add(driver_name.lower())
+
+            # Fourth pass: Handle any remaining text that might be drivers without flags
+            # Clone and remove elements we've already processed
+            tmp2 = BeautifulSoup(cell_html, "html.parser")
+
+            # Remove flag constructs
+            for span in tmp2.select("span.flagicon, span.flag, span.flagicon-image, span.mw-image-border"):
                 span.decompose()
-            for img in tmp.select("img"):
+            for img in tmp2.select("img"):
                 alt = (img.get("alt") or "").lower()
                 if "flag" in alt:
                     img.decompose()
 
-            # Prefer /wiki targets
-            for a in tmp.find_all("a", href=True):
-                k = _wiki_page_key_from_href(a.get("href", ""))
-                if k:
-                    driver_titles.append(k.replace("_", " "))
+            # Remove all links (wiki drivers and reference links)
+            for a in tmp2.find_all("a"):
+                a.decompose()
 
-        # De-dup preserving order
-        seen = set()
-        driver_titles = [x for x in driver_titles if not (x in seen or seen.add(x))]
+            # Remove sup elements (references)
+            for sup in tmp2.find_all("sup"):
+                sup.decompose()
 
-        # Filter obvious non-driver entries in this column (e.g., “All”, “1–7”)
-        driver_titles = [
-            d for d in driver_titles
-            if not re.fullmatch(r"(all|\d+\s*[–-]\s*\d+(?:\s*,\s*\d+\s*[–-]\s*\d+)*)", d.strip().lower())
-        ]
+            # Get remaining text, split by common separators
+            remaining_text = tmp2.get_text(separator="|", strip=True)
+            text_parts = re.split(r'[|,\n]+', remaining_text)
 
-        
-        if not team_name and not driver_titles and not car_number:
+            for part in text_parts:
+                part = normalize_display_text(part.strip())
+                if not part or part in {"—", "-", "–", ""} or len(part) < 3:
+                    continue
+                if re.fullmatch(r"(all|\d+(?:\s*[–-]\s*\d+)?(?:\s*,\s*\d+(?:\s*[–-]\s*\d+)?)*)", part.lower()):
+                    continue
+                if part.lower() in wiki_drivers_found:
+                    continue
+
+                # Driver without flag or wiki link
+                driver_segments.append({
+                    "title": part,
+                    "display_name": part,
+                    "has_wiki": False,
+                    "nationality": None
+                })
+                wiki_drivers_found.add(part.lower())
+
+            # De-dup preserving order
+            seen_titles: set[str] = set()
+            for d in driver_segments:
+                title_key = d["title"].lower()
+                if title_key not in seen_titles:
+                    seen_titles.add(title_key)
+                    drivers.append(d)
+                    driver_titles.append(d["title"])
+
+            # Filter obvious non-driver entries
+            drivers = [
+                d for d in drivers
+                if not re.fullmatch(r"(all|\d+\s*[–-]\s*\d+(?:\s*,\s*\d+\s*[–-]\s*\d+)*)", d["title"].strip().lower())
+            ]
+            driver_titles = [d["title"] for d in drivers]
+
+
+        if not team_name and not drivers and not car_number:
             continue
         # Skip empty entries if the number of drivers is not a number
         if car_number and not re.fullmatch(r"\d+", car_number):
-           continue 
+           continue
 
         out.append(
             {
@@ -3039,7 +3691,8 @@ def extract_entries_from_season_page(soup: BeautifulSoup, log: logging.Logger) -
                 "team_norm": (normalize_team_key(team_norm) if team_norm else None),
                 "team_wiki_title": team_wiki_title,
                 "team_country": team_country,
-                "driver_titles": driver_titles,
+                "driver_titles": driver_titles,  # Keep for backward compatibility
+                "drivers": drivers,  # New: list of {title, display_name, has_wiki, nationality}
             }
         )
 
@@ -3094,10 +3747,18 @@ def find_championship_table(soup: BeautifulSoup) -> Optional[Tag]:
 
 
 def extract_race_results_from_championship_table(
-    soup: BeautifulSoup, log: logging.Logger
+    soup: BeautifulSoup,
+    log: logging.Logger,
+    entries: Optional[list[dict[str, Any]]] = None,
 ) -> dict[str, Any]:
     """
     Extract race results from the drivers' championship table.
+
+    Args:
+        soup: BeautifulSoup parsed page
+        log: Logger instance
+        entries: Optional list of entries from extract_entries_from_season_page.
+                 If provided, results will be matched to entries by normalized driver title.
 
     Returns:
         dict with:
@@ -3105,6 +3766,26 @@ def extract_race_results_from_championship_table(
           - results: list of {driver_title, race_name, position, is_pole, is_fastest_lap, status}
           - standings: list of {driver_title, position, points}
     """
+
+    # Build lookup map from normalized driver names to original driver title from entries
+    # This allows matching "Valentino Mini" to "Valentino Miní" and using the entry's title
+    normalized_to_entry_title: dict[str, str] = {}
+    if entries:
+        for entry in entries:
+            for driver in entry.get("drivers", []):
+                driver_title = driver.get("title", "")
+                if driver_title:
+                    normalized = normalize_key(driver_title)
+                    if normalized and normalized not in normalized_to_entry_title:
+                        normalized_to_entry_title[normalized] = driver_title
+            # Also check driver_titles for backward compatibility
+            for driver_title in entry.get("driver_titles", []):
+                if driver_title:
+                    normalized = normalize_key(driver_title)
+                    if normalized and normalized not in normalized_to_entry_title:
+                        normalized_to_entry_title[normalized] = driver_title
+        log.debug("Championship: built driver lookup with %d normalized keys from %d entries",
+                  len(normalized_to_entry_title), len(entries))
 
     def _is_bold(cell: Tag) -> bool:
         """Check if cell text is bold (pole position indicator) or contains 'P' suffix"""
@@ -3355,12 +4036,20 @@ def extract_race_results_from_championship_table(
                 if "flag" in alt:
                     img.decompose()
 
-            # Prefer /wiki targets
+            # Prefer /wiki targets if available
             for a in tmp.find_all("a", href=True):
                 k = _wiki_page_key_from_href(a.get("href", ""))
                 if k:
                     driver_title = k.replace("_", " ")
                     break
+
+            # Fall back to cell text if no wiki link found
+            if not driver_title:
+                driver_title = tmp.get_text(separator=" ", strip=True)
+
+        # Normalize the driver name before any further processing
+        if driver_title:
+            driver_title = normalize_display_text(driver_title)
 
         if not driver_title:
             continue
@@ -3394,6 +4083,11 @@ def extract_race_results_from_championship_table(
                     driver_points = float(pts_text.replace(",", ""))
                 except (ValueError, AttributeError):
                     pass
+
+        # Match driver to entry using normalized key and use entry's driver_title if found
+        driver_normalized = normalize_key(driver_title)
+        if driver_normalized in normalized_to_entry_title:
+            driver_title = normalized_to_entry_title[driver_normalized]
 
         # Add to standings if we have position or points
         if driver_position or driver_points:
@@ -3434,6 +4128,7 @@ def extract_race_results_from_championship_table(
     unique_drivers = sorted(set(r["driver_title"] for r in results))
     log.info("Championship: extracted %d results for %d drivers", len(results), len(unique_drivers))
     log.info("Championship: extracted standings for %d drivers", len(standings))
+
     if log.isEnabledFor(logging.DEBUG):
         log.debug("Championship: drivers extracted: %s", ", ".join(unique_drivers[:20]))
         if len(unique_drivers) > 20:
@@ -3500,7 +4195,7 @@ def process_season_pages(
 
             # --- Extract race results from championship table ---
             log.info("  [3/5] Extracting championship data...")
-            championship_data = extract_race_results_from_championship_table(soup, log)
+            championship_data = extract_race_results_from_championship_table(soup, log, entries)
             races = championship_data.get("races", [])
             race_results = championship_data.get("results", [])
             standings = championship_data.get("standings", [])
@@ -3539,7 +4234,14 @@ def process_season_pages(
             ]
             for r in race_results:
                 t = r.get("driver_title", "").strip()
-                if not t or t in all_driver_titles:
+                if not t:
+                    continue
+                toSkip = False
+                for driver_title in all_driver_titles:
+                    if normalize_key(driver_title) == normalize_key(t):
+                        toSkip = True
+                        break
+                if toSkip:
                     continue
 
                 # Filter out names that look like tracks/circuits
@@ -3586,7 +4288,7 @@ def process_season_pages(
                     qid = (driver_meta.get(pageid, {}).get("pageprops", {}) or {}).get("wikibase_item")
 
                 try:
-                    log.debug("       Enriching driver: %s (pageid=%d)", title, pageid)
+                    log.info("       Enriching driver: %s (pageid=%d)", title, pageid)
                     d_parsed = wc.parse_page_html(pageid)
                     d_obj = d_parsed.get("parse", {}) or {}
                     d_html = d_obj.get("text", "") or ""
@@ -3615,6 +4317,79 @@ def process_season_pages(
                         db.log_fetch(pageid, "error", str(e))
 
             log.info("       -> Enriched: %d, Skipped (up-to-date): %d", drivers_enriched, drivers_skipped)
+
+            # --- Update drivers that have Wikipedia but no nationality with flag nationality ---
+            # Build a map of ALL driver titles -> nationality from flags in entries
+            driver_flag_nationality_map: dict[str, Optional[str]] = {}
+            for e in entries:
+                for driver_info in e.get("drivers", []) or []:
+                    title = driver_info.get("title", "").strip()
+                    nationality = driver_info.get("nationality")
+                    if title and nationality and title not in driver_flag_nationality_map:
+                        driver_flag_nationality_map[title] = nationality
+
+            # Update wiki drivers that were enriched but have no nationality
+            drivers_nationality_updated = 0
+            for title, driver_id in title_to_driver_id.items():
+                if title in driver_flag_nationality_map:
+                    flag_nationality = driver_flag_nationality_map[title]
+                    if flag_nationality and not dry_run:
+                        # Check if driver currently has no nationality
+                        driver_row = db.conn.execute(
+                            "SELECT nationality FROM drivers WHERE id = ?", (driver_id,)
+                        ).fetchone()
+                        if driver_row and not driver_row["nationality"]:
+                            db.conn.execute(
+                                "UPDATE drivers SET nationality = ? WHERE id = ? AND nationality IS NULL",
+                                (flag_nationality, driver_id)
+                            )
+                            log.debug("       Updated nationality for %s from flag: %s", title, flag_nationality)
+                            drivers_nationality_updated += 1
+
+            if drivers_nationality_updated > 0:
+                log.info("       -> Updated nationality from flags for %d drivers", drivers_nationality_updated)
+
+            # --- Create driver entries for non-wiki drivers ---
+            # These are drivers that don't have Wikipedia pages but appear in entries
+            drivers_without_wiki = 0
+
+            # Use the same flag nationality map for non-wiki drivers
+            driver_nationality_map = driver_flag_nationality_map
+
+            # Create driver entries for non-wiki drivers
+            for title in all_driver_titles:
+                if title in title_to_pageid:
+                    # Already has Wikipedia page, skip
+                    continue
+                if title in title_to_driver_id:
+                    # Already processed, skip
+                    continue
+
+                # Check if we already have this driver (by synthetic pageid)
+                existing = db.get_driver_by_synthetic_name(title)
+                if existing:
+                    title_to_driver_id[title] = int(existing["id"])
+                    drivers_skipped += 1
+                    continue
+
+                # Get nationality from entries if available
+                nationality = driver_nationality_map.get(title)
+
+                try:
+                    if not dry_run:
+                        log.debug("       Creating non-wiki driver: %s (nationality: %s)", title, nationality or "unknown")
+                        driver_id = db.upsert_driver_without_wiki(
+                            name=title,
+                            source_kind=pref.source_kind,
+                            nationality=nationality,
+                        )
+                        title_to_driver_id[title] = driver_id
+                        drivers_without_wiki += 1
+                except Exception as e:
+                    log.warning("       Failed to create non-wiki driver: %s - %s", title, e)
+
+            if drivers_without_wiki > 0:
+                log.info("       -> Created %d drivers without Wikipedia pages", drivers_without_wiki)
 
             # --- Enrich teams from Wikipedia ---
             log.info("  [4.5/5] Enriching team data...")
@@ -3718,13 +4493,14 @@ def process_season_pages(
                 series_tier = determine_tier_from_root(pref.root)
                 log.debug("       Series tier from root '%s': %s", pref.root, series_tier)
 
-                # Determine region from series Wikipedia page or name
-                series_region = determine_series_region(series_name, wc, log)
-                log.debug("       Series region for '%s': %s", series_name, series_region)
+                # Determine region and country from series Wikipedia page or name
+                series_region, series_country = determine_series_region_and_country(series_name, wc, log)
+                log.debug("       Series region for '%s': %s, country: %s", series_name, series_region, series_country)
 
                 series_id = db.upsert_series(
                     name=series_name,
                     region=series_region,
+                    country=series_country,
                     tier=series_tier,
                 )
                 season_id = db.upsert_season(
@@ -3778,7 +4554,12 @@ def process_season_pages(
                         if not dt_title:
                             continue
 
+                        # Get Wikipedia pageid if available, otherwise use synthetic pageid
                         driver_pageid = title_to_pageid.get(dt_title)
+                        if driver_pageid is None:
+                            # Use synthetic pageid for non-wiki drivers
+                            driver_pageid = db.generate_synthetic_pageid(dt_title)
+
                         driver_id = title_to_driver_id.get(dt_title)
 
                         # Get position and points from standings if available
@@ -3875,7 +4656,12 @@ def process_season_pages(
                     if not driver_title:
                         continue
 
+                    # Get Wikipedia pageid if available, otherwise use synthetic pageid
                     driver_pageid = title_to_pageid.get(driver_title)
+                    if driver_pageid is None:
+                        # Use synthetic pageid for non-wiki drivers
+                        driver_pageid = db.generate_synthetic_pageid(driver_title)
+
                     driver_id = title_to_driver_id.get(driver_title)
 
                     # Try to find entry_driver_id for this season + driver

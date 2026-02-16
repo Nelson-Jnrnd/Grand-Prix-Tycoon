@@ -582,6 +582,7 @@ namespace GrandPrixTycoon.Infrastructure.Teams
                 SELECT DISTINCT
                     s.id,
                     s.year,
+                    se.id,
                     se.name
                 FROM entries ent
                 JOIN seasons s ON ent.season_id = s.id
@@ -600,7 +601,8 @@ namespace GrandPrixTycoon.Infrastructure.Teams
                 builder.Add(new TeamSeasonOption(
                     SeasonId: reader.GetInt32(0),
                     Year: reader.GetInt32(1),
-                    SeriesName: reader.IsDBNull(2) ? "Unknown Series" : reader.GetString(2)));
+                    SeriesId: reader.GetInt32(2),
+                    SeriesName: reader.IsDBNull(3) ? "Unknown Series" : reader.GetString(3)));
             }
 
             return builder.ToImmutable();
@@ -624,6 +626,7 @@ namespace GrandPrixTycoon.Infrastructure.Teams
                     SELECT DISTINCT
                         s.id,
                         s.year,
+                        se.id,
                         se.name
                     FROM entries ent
                     JOIN seasons s ON ent.season_id = s.id
@@ -634,6 +637,7 @@ namespace GrandPrixTycoon.Infrastructure.Teams
                     SELECT DISTINCT
                         s.id,
                         s.year,
+                        se.id,
                         se.name
                     FROM entries ent
                     JOIN seasons s ON ent.season_id = s.id
@@ -659,7 +663,8 @@ namespace GrandPrixTycoon.Infrastructure.Teams
                 builder.Add(new TeamSeasonOption(
                     SeasonId: reader.GetInt32(0),
                     Year: reader.GetInt32(1),
-                    SeriesName: reader.IsDBNull(2) ? "Unknown Series" : reader.GetString(2)));
+                    SeriesId: reader.GetInt32(2),
+                    SeriesName: reader.IsDBNull(3) ? "Unknown Series" : reader.GetString(3)));
             }
 
             return builder.ToImmutable();

@@ -50,7 +50,7 @@ namespace GrandPrixTycoon.Infrastructure.Series
             await connection.OpenAsync().ConfigureAwait(false);
 
             const string query = @"
-                SELECT id, name
+                SELECT id, name, tier, region
                 FROM series";
 
             await using var command = new SqliteCommand(query, connection);
@@ -60,8 +60,10 @@ namespace GrandPrixTycoon.Infrastructure.Series
             {
                 var id = reader.GetInt32(0);
                 var name = reader.IsDBNull(1) ? "Unknown" : reader.GetString(1);
+                var tier = reader.IsDBNull(2) ? (int?)null : reader.GetInt32(2);
+                var region = reader.IsDBNull(3) ? null : reader.GetString(3);
 
-                var series = new Domain.Racing.Series(id, name);
+                var series = new Domain.Racing.Series(id, name, tier, region);
                 builder[id] = series;
             }
 
@@ -82,10 +84,10 @@ namespace GrandPrixTycoon.Infrastructure.Series
             await connection.OpenAsync().ConfigureAwait(false);
 
             const string query = @"
-                SELECT s.id, s.name, MIN(se.year) AS first_year, MAX(se.year) AS last_year
+                SELECT s.id, s.name, MIN(se.year) AS first_year, MAX(se.year) AS last_year, s.tier, s.region
                 FROM series s
                 LEFT JOIN seasons se ON s.id = se.series_id
-                GROUP BY s.id, s.name";
+                GROUP BY s.id, s.name, s.tier, s.region";
 
             await using var command = new SqliteCommand(query, connection);
             await using var reader = await command.ExecuteReaderAsync().ConfigureAwait(false);
@@ -96,8 +98,10 @@ namespace GrandPrixTycoon.Infrastructure.Series
                 var name = reader.IsDBNull(1) ? "Unknown" : reader.GetString(1);
                 var firstYear = reader.IsDBNull(2) ? (int?)null : reader.GetInt32(2);
                 var lastYear = reader.IsDBNull(3) ? (int?)null : reader.GetInt32(3);
+                var tier = reader.IsDBNull(4) ? (int?)null : reader.GetInt32(4);
+                var region = reader.IsDBNull(5) ? null : reader.GetString(5);
 
-                builder.Add(new SeriesSummary(id, name, firstYear, lastYear));
+                builder.Add(new SeriesSummary(id, name, firstYear, lastYear, tier, region));
             }
 
             return builder.ToImmutable();
