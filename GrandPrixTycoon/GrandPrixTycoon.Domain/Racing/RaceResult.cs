@@ -3,7 +3,7 @@ namespace GrandPrixTycoon.Domain.Racing
     public sealed record RaceResult(
         int Id,
         int RaceId,
-        Guid? DriverId,
+        long? PageId,
         string? DriverName,
         string Position,
         bool IsPolePosition,

@@ -1,0 +1,386 @@
+@page "/start"
+@using GrandPrixTycoon.Application.Game
+@using MudBlazor
+@implements IDisposable
+@inject IGameSessionService GameSessionService
+@inject NavigationManager Navigation
+
+<MudPaper Class="pa-4 mb-4" Elevation="0"
+          Style="background: linear-gradient(135deg, #7B1FA2 0%, #6A1B9A 100%); border-radius: 8px;">
+    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+        <MudIconButton Icon="@Icons.Material.Filled.ArrowBack"
+                       Style="color: white;"
+                       OnClick="NavigateBack" />
+        <MudStack>
+            <MudText Typo="Typo.h4" Style="color: white; font-weight: 600;">New Game</MudText>
+            <MudText Typo="Typo.body2" Style="color: rgba(255,255,255,0.8);">
+                Create your racing team management career
+            </MudText>
+        </MudStack>
+    </MudStack>
+</MudPaper>
+
+@if (_isLoading)
+{
+    <MudPaper Class="pa-8">
+        <MudStack AlignItems="AlignItems.Center">
+            <MudProgressCircular Indeterminate="true" Color="Color.Primary" Size="Size.Large" />
+            <MudText>Loading series data...</MudText>
+        </MudStack>
+    </MudPaper>
+}
+else if (_isCreating)
+{
+    <MudPaper Class="pa-8">
+        <MudStack AlignItems="AlignItems.Center">
+            <MudProgressCircular Indeterminate="true" Color="Color.Primary" Size="Size.Large" />
+            <MudText>Creating your game...</MudText>
+        </MudStack>
+    </MudPaper>
+}
+else
+{
+    <MudPaper Class="pa-4">
+        <MudStepper @bind-ActiveIndex="_activeStep" Linear="true" Color="Color.Primary">
+            <MudStep Title="Name" Icon="@Icons.Material.Filled.Edit">
+                <ChildContent>
+                    <MudStack Spacing="4" Class="pa-4">
+                        <MudText Typo="Typo.h6">Name Your Save</MudText>
+                        <MudText Typo="Typo.body2" Color="Color.Secondary">
+                            Choose a memorable name for your career save.
+                        </MudText>
+                        <MudTextField @bind-Value="_gameName"
+                                      Label="Save Name"
+                                      Variant="Variant.Outlined"
+                                      MaxLength="50"
+                                      Counter="50"
+                                      HelperText="e.g., 'F1 2025 Career' or 'Rookie Season'"
+                                      Immediate="true"
+                                      Required="true" />
+                    </MudStack>
+                </ChildContent>
+            </MudStep>
+
+            <MudStep Title="Series" Icon="@Icons.Material.Filled.EmojiEvents">
+                <ChildContent>
+                    <MudStack Spacing="4" Class="pa-4">
+                        <MudText Typo="Typo.h6">Select a Series</MudText>
+                        <MudText Typo="Typo.body2" Color="Color.Secondary">
+                            Choose the racing series you want to compete in.
+                        </MudText>
+
+                        <MudTextField @bind-Value="_seriesSearch"
+                                      Placeholder="Search series..."
+                                      Variant="Variant.Outlined"
+                                      Adornment="Adornment.Start"
+                                      AdornmentIcon="@Icons.Material.Filled.Search"
+                                      Immediate="true" />
+
+                        <MudGrid Spacing="2">
+                            @foreach (var series in FilteredSeries)
+                            {
+                                var isSelected = _selectedSeries?.Id == series.Id;
+                                <MudItem xs="12" sm="6" md="4">
+                                    <MudCard Class="@($"cursor-pointer {(isSelected ? "selected-card" : "")}")"
+                                             @onclick="() => SelectSeries(series)"
+                                             Elevation="@(isSelected ? 4 : 1)"
+                                             Style="@(isSelected ? "border: 2px solid var(--mud-palette-primary);" : "")">
+                                        <MudCardContent>
+                                            <MudStack Spacing="1">
+                                                <MudText Typo="Typo.subtitle1" Style="font-weight: 600;">@series.Name</MudText>
+                                                <MudStack Row="true" Spacing="1">
+                                                    @if (series.Tier.HasValue)
+                                                    {
+                                                        <MudChip T="string" Size="Size.Small" Color="@GetTierColor(series.Tier.Value)" Variant="Variant.Outlined">
+                                                            Tier @series.Tier
+                                                        </MudChip>
+                                                    }
+                                                    @if (!string.IsNullOrEmpty(series.Region))
+                                                    {
+                                                        <MudChip T="string" Size="Size.Small" Color="Color.Default" Variant="Variant.Outlined">
+                                                            @series.Region
+                                                        </MudChip>
+                                                    }
+                                                </MudStack>
+                                                <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                                    @series.TeamCount teams
+                                                </MudText>
+                                            </MudStack>
+                                        </MudCardContent>
+                                    </MudCard>
+                                </MudItem>
+                            }
+                        </MudGrid>
+
+                        @if (!FilteredSeries.Any())
+                        {
+                            <MudText Align="Align.Center" Color="Color.Secondary">No series found.</MudText>
+                        }
+                    </MudStack>
+                </ChildContent>
+            </MudStep>
+
+            <MudStep Title="Team" Icon="@Icons.Material.Filled.Group">
+                <ChildContent>
+                    <MudStack Spacing="4" Class="pa-4">
+                        <MudText Typo="Typo.h6">Select Your Team</MudText>
+                        <MudText Typo="Typo.body2" Color="Color.Secondary">
+                            Choose the team you want to manage in @(_selectedSeries?.Name ?? "the series").
+                        </MudText>
+
+                        @if (_isLoadingTeams)
+                        {
+                            <MudStack AlignItems="AlignItems.Center">
+                                <MudProgressCircular Indeterminate="true" Color="Color.Primary" />
+                                <MudText>Loading teams...</MudText>
+                            </MudStack>
+                        }
+                        else
+                        {
+                            <MudTable T="TeamSelectionItem" Items="_teams" Dense="true" Hover="true" Elevation="1"
+                                      RowClass="cursor-pointer"
+                                      RowClassFunc="@((TeamSelectionItem team, int _) => _selectedTeam?.Id == team.Id ? "selected-row" : "")"
+                                      OnRowClick="@((TableRowClickEventArgs<TeamSelectionItem> e) => SelectTeam(e.Item))">
+                                <HeaderContent>
+                                    <MudTh>Team</MudTh>
+                                    <MudTh>Drivers</MudTh>
+                                    <MudTh Style="text-align: right;">Points</MudTh>
+                                    <MudTh Style="text-align: center;">Pos</MudTh>
+                                </HeaderContent>
+                                <RowTemplate>
+                                    <MudTd DataLabel="Team">
+                                        <MudText Style="font-weight: 500;">@context.Name</MudText>
+                                    </MudTd>
+                                    <MudTd DataLabel="Drivers">
+                                        <MudText Typo="Typo.body2">@string.Join(", ", context.DriverNames)</MudText>
+                                    </MudTd>
+                                    <MudTd DataLabel="Points" Style="text-align: right;">
+                                        <MudText>@context.Points</MudText>
+                                    </MudTd>
+                                    <MudTd DataLabel="Position" Style="text-align: center;">
+                                        <MudChip T="string" Size="Size.Small" Color="@GetPositionColor(context.Position)" Variant="Variant.Filled">
+                                            @context.Position
+                                        </MudChip>
+                                    </MudTd>
+                                </RowTemplate>
+                            </MudTable>
+                        }
+                    </MudStack>
+                </ChildContent>
+            </MudStep>
+
+            <MudStep Title="Confirm" Icon="@Icons.Material.Filled.Check">
+                <ChildContent>
+                    <MudStack Spacing="4" Class="pa-4">
+                        <MudText Typo="Typo.h6">Confirm Your Selection</MudText>
+                        <MudText Typo="Typo.body2" Color="Color.Secondary">
+                            Review your choices before starting your career.
+                        </MudText>
+
+                        <MudSimpleTable Dense="true" Bordered="true" Elevation="1">
+                            <tbody>
+                                <tr>
+                                    <td><strong>Save Name</strong></td>
+                                    <td>@_gameName</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Series</strong></td>
+                                    <td>@_selectedSeries?.Name</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Team</strong></td>
+                                    <td>@_selectedTeam?.Name</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Current Position</strong></td>
+                                    <td>@_selectedTeam?.Position with @_selectedTeam?.Points points</td>
+                                </tr>
+                            </tbody>
+                        </MudSimpleTable>
+
+                        <MudAlert Severity="Severity.Info" Dense="true">
+                            You will start managing your team from the beginning of the current season.
+                        </MudAlert>
+                    </MudStack>
+                </ChildContent>
+            </MudStep>
+        </MudStepper>
+
+        <MudStack Row="true" Justify="Justify.SpaceBetween" Class="mt-4 pa-4">
+            <MudButton Variant="Variant.Text"
+                       Color="Color.Default"
+                       OnClick="PreviousStep"
+                       Disabled="@(_activeStep == 0)">
+                Back
+            </MudButton>
+
+            @if (_activeStep < 3)
+            {
+                <MudButton Variant="Variant.Filled"
+                           Color="Color.Primary"
+                           OnClick="NextStep"
+                           Disabled="@(!CanProceed)">
+                    Next
+                </MudButton>
+            }
+            else
+            {
+                <MudButton Variant="Variant.Filled"
+                           Color="Color.Success"
+                           StartIcon="@Icons.Material.Filled.PlayArrow"
+                           OnClick="CreateGame"
+                           Disabled="@(!CanProceed)">
+                    Start Game
+                </MudButton>
+            }
+        </MudStack>
+    </MudPaper>
+}
+
+@code {
+    private readonly CancellationTokenSource _cts = new();
+
+    private bool _isLoading = true;
+    private bool _isLoadingTeams = false;
+    private bool _isCreating = false;
+    private int _activeStep = 0;
+
+    private string _gameName = string.Empty;
+    private string _seriesSearch = string.Empty;
+    private IReadOnlyList<SeriesSelectionItem> _seriesList = Array.Empty<SeriesSelectionItem>();
+    private IReadOnlyList<TeamSelectionItem> _teams = Array.Empty<TeamSelectionItem>();
+    private SeriesSelectionItem? _selectedSeries;
+    private TeamSelectionItem? _selectedTeam;
+
+    private IEnumerable<SeriesSelectionItem> FilteredSeries => string.IsNullOrWhiteSpace(_seriesSearch)
+        ? _seriesList
+        : _seriesList.Where(s => s.Name.Contains(_seriesSearch, StringComparison.OrdinalIgnoreCase));
+
+    private bool CanProceed => _activeStep switch
+    {
+        0 => !string.IsNullOrWhiteSpace(_gameName),
+        1 => _selectedSeries is not null,
+        2 => _selectedTeam is not null,
+        3 => !string.IsNullOrWhiteSpace(_gameName) && _selectedSeries is not null && _selectedTeam is not null,
+        _ => false
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _isLoading = true;
+            _seriesList = await GameSessionService.GetAvailableSeriesAsync(_cts.Token);
+        }
+        finally
+        {
+            if (!_cts.IsCancellationRequested)
+                _isLoading = false;
+        }
+    }
+
+    private void NavigateBack()
+    {
+        Navigation.NavigateTo("/load");
+    }
+
+    private async Task SelectSeries(SeriesSelectionItem series)
+    {
+        if (_selectedSeries?.Id == series.Id)
+            return;
+
+        _selectedSeries = series;
+        _selectedTeam = null;
+        _teams = Array.Empty<TeamSelectionItem>();
+
+        try
+        {
+            _isLoadingTeams = true;
+            StateHasChanged();
+            _teams = await GameSessionService.GetTeamsForSeriesAsync(series.Id, _cts.Token);
+        }
+        finally
+        {
+            if (!_cts.IsCancellationRequested)
+                _isLoadingTeams = false;
+        }
+    }
+
+    private void SelectTeam(TeamSelectionItem? team)
+    {
+        if (team is not null)
+            _selectedTeam = team;
+    }
+
+    private void NextStep()
+    {
+        if (CanProceed && _activeStep < 3)
+            _activeStep++;
+    }
+
+    private void PreviousStep()
+    {
+        if (_activeStep > 0)
+            _activeStep--;
+    }
+
+    private async Task CreateGame()
+    {
+        if (!CanProceed || _selectedSeries is null || _selectedTeam is null)
+            return;
+
+        try
+        {
+            _isCreating = true;
+            StateHasChanged();
+
+            var request = new CreateGameRequest(_gameName, _selectedSeries.Id, _selectedTeam.Id);
+            var session = await GameSessionService.CreateAsync(request, _cts.Token);
+
+            Navigation.NavigateTo($"/dashboard/{session.Id}");
+        }
+        catch (Exception)
+        {
+            _isCreating = false;
+            StateHasChanged();
+        }
+    }
+
+    private static Color GetTierColor(int tier) => tier switch
+    {
+        1 => Color.Warning,
+        2 => Color.Info,
+        3 => Color.Success,
+        4 => Color.Primary,
+        5 => Color.Secondary,
+        _ => Color.Default
+    };
+
+    private static Color GetPositionColor(int position) => position switch
+    {
+        1 => Color.Warning,
+        2 => Color.Info,
+        3 => Color.Success,
+        _ => Color.Default
+    };
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
+    }
+}
+
+<style>
+    .selected-card {
+        background-color: var(--mud-palette-primary-lighten);
+    }
+
+    .selected-row {
+        background-color: var(--mud-palette-primary-lighten) !important;
+    }
+
+    .cursor-pointer {
+        cursor: pointer;
+    }
+</style>

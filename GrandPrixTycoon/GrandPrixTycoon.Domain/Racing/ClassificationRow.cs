@@ -7,7 +7,7 @@ namespace GrandPrixTycoon.Domain.Racing
         int ResultId,
         string PositionText,
         int? PositionNum,
-        Guid? DriverId,
+        long? PageId,
         string DriverName,
         int? TeamId,
         string TeamName,

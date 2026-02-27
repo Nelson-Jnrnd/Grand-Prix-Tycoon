@@ -64,7 +64,7 @@ else
                     @if (_seriesGroups.Any())
                     {
                         <MudText Typo="Typo.body2" Color="Color.Secondary">
-                            Active in @_seriesGroups.Count series
+                            Active in @_seriesGroups.Count series@(!_showAllSeries && FilteredSeriesCount > 0 ? $" ({DisplayedSeriesGroups.Count()} shown)" : "")
                         </MudText>
                     }
                 </MudStack>
@@ -74,13 +74,26 @@ else
             @if (_seriesGroups.Count > 1)
             {
                 <MudChipSet T="int" @bind-SelectedValue="_selectedSeriesId" Mandatory="true" Color="Color.Primary" Variant="Variant.Outlined">
-                    @foreach (var series in _seriesGroups)
+                    @foreach (var series in DisplayedSeriesGroups)
                     {
                         <MudChip T="int" Value="@series.SeriesId" Icon="@Icons.Material.Filled.EmojiEvents">
                             @series.SeriesName (@series.Seasons.Count)
                         </MudChip>
                     }
                 </MudChipSet>
+
+                <!-- Active Series Filter -->
+                <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
+                    <MudCheckBox @bind-Value="_showAllSeries"
+                                 Label="@GetSeriesFilterLabel()"
+                                 Color="Color.Primary" />
+                    @if (!_showAllSeries && FilteredSeriesCount > 0)
+                    {
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">
+                            (@FilteredSeriesCount hidden)
+                        </MudText>
+                    }
+                </MudStack>
             }
 
             @if (_selectedSeriesGroup is not null)
@@ -219,9 +232,9 @@ else
                                                         <MudStack Row="true" Spacing="1" Style="flex-wrap: wrap;">
                                                             @foreach (var driver in entry.Drivers)
                                                             {
-                                                                @if (driver.DriverId.HasValue)
+                                                                @if (driver.PageId.HasValue)
                                                                 {
-                                                                    <MudLink Href="@($"/drivers/{driver.DriverId}")">@driver.DriverName</MudLink>
+                                                                    <MudLink Href="@($"/drivers/{driver.PageId}")">@driver.DriverName</MudLink>
                                                                     @if (!string.IsNullOrEmpty(driver.Position))
                                                                     {
                                                                         <MudText Typo="Typo.caption" Color="Color.Secondary">(@driver.Position)</MudText>
@@ -395,7 +408,7 @@ else
                                 </tr>
                             </thead>
                             <tbody>
-                                @foreach (var series in _seriesGroups.OrderByDescending(s => s.Seasons.Max(se => se.Year)))
+                                @foreach (var series in DisplayedSeriesGroups.OrderByDescending(s => s.Seasons.Max(se => se.Year)))
                                 {
                                     var seriesHistory = _history.Where(h => h.SeriesId == series.SeriesId).ToList();
                                     <tr style="cursor: pointer;" @onclick="@(() => SelectSeriesAsync(series.SeriesId))">
@@ -414,12 +427,12 @@ else
                         <MudPaper Class="pa-3 mt-3" Elevation="0" Style="background-color: var(--mud-palette-background-grey);">
                             <MudStack Row="true" Spacing="4">
                                 <MudStack Spacing="0">
-                                    <MudText Typo="Typo.caption" Color="Color.Secondary">Total Series</MudText>
-                                    <MudText Typo="Typo.h6">@_seriesGroups.Count</MudText>
+                                    <MudText Typo="Typo.caption" Color="Color.Secondary">@(_showAllSeries ? "Total Series" : "Shown Series")</MudText>
+                                    <MudText Typo="Typo.h6">@DisplayedSeriesGroups.Count()@(!_showAllSeries && FilteredSeriesCount > 0 ? $" of {_seriesGroups.Count}" : "")</MudText>
                                 </MudStack>
                                 <MudStack Spacing="0">
-                                    <MudText Typo="Typo.caption" Color="Color.Secondary">Total Seasons</MudText>
-                                    <MudText Typo="Typo.h6">@_availableSeasons.Count</MudText>
+                                    <MudText Typo="Typo.caption" Color="Color.Secondary">@(_showAllSeries ? "Total Seasons" : "Shown Seasons")</MudText>
+                                    <MudText Typo="Typo.h6">@DisplayedSeriesGroups.Sum(g => g.Seasons.Count)@(!_showAllSeries ? $" of {_availableSeasons.Count}" : "")</MudText>
                                 </MudStack>
                                 <MudStack Spacing="0">
                                     <MudText Typo="Typo.caption" Color="Color.Secondary">Career Wins</MudText>
@@ -546,6 +559,10 @@ else
     private TeamResultFilter _resultsFilter = TeamResultFilter.All;
     private TeamResultFilter _lastResultsFilter = TeamResultFilter.All;
 
+    // Active series filter state
+    private bool _showAllSeries = false;
+    private bool _lastShowAllSeries = false;
+
     // Comparison state
     private TeamSearchResult? _comparisonTeam;
     private TeamSearchResult? _lastComparisonTeam;
@@ -569,6 +586,27 @@ else
             return results.OrderByDescending(r => r.Year).ThenByDescending(r => r.Round);
         }
     }
+
+    private int ReferenceYear => _availableSeasons.Any()
+        ? _availableSeasons.Max(s => s.Year)
+        : DateTime.Now.Year;
+
+    private IEnumerable<SeriesGroup> DisplayedSeriesGroups
+    {
+        get
+        {
+            if (_showAllSeries)
+                return _seriesGroups;
+
+            // Filter to series with activity in the last 2 years
+            var cutoffYear = ReferenceYear - 1;
+            return _seriesGroups
+                .Where(sg => sg.Seasons.Any(s => s.Year >= cutoffYear))
+                .ToList();
+        }
+    }
+
+    private int FilteredSeriesCount => _seriesGroups.Count - DisplayedSeriesGroups.Count();
 
     protected override async Task OnInitializedAsync()
     {
@@ -607,6 +645,22 @@ else
         {
             _lastComparisonTeam = _comparisonTeam;
             await RefreshComparisonAsync();
+            StateHasChanged();
+        }
+
+        // Check if series filter changed
+        if (_lastShowAllSeries != _showAllSeries)
+        {
+            _lastShowAllSeries = _showAllSeries;
+
+            // If currently selected series is filtered out, switch to first visible series
+            if (!DisplayedSeriesGroups.Any(g => g.SeriesId == _selectedSeriesId) && DisplayedSeriesGroups.Any())
+            {
+                _selectedSeriesId = DisplayedSeriesGroups.First().SeriesId;
+                _lastSelectedSeriesId = _selectedSeriesId;
+                await OnSeriesChangedAsync();
+            }
+
             StateHasChanged();
         }
     }
@@ -796,4 +850,14 @@ else
 
     // Helper class for series grouping
     private sealed record SeriesGroup(int SeriesId, string SeriesName, List<TeamSeasonOption> Seasons);
+
+    private string GetSeriesFilterLabel()
+    {
+        if (_showAllSeries)
+            return "Show all series";
+
+        return FilteredSeriesCount > 0
+            ? $"Show active series only (last 2 years)"
+            : "Show active series only";
+    }
 }

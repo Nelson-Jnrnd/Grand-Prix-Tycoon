@@ -4,9 +4,8 @@ namespace GrandPrixTycoon.Domain.Racing
     /// Represents the header information for a driver profile page.
     /// </summary>
     public sealed record DriverProfileHeader(
-        Guid? DriverId,
         int? DatabaseId,
-        int? PageId,
+        long? PageId,
         string DriverName,
         string? FirstName,
         string? LastName,

@@ -187,9 +187,9 @@ else
                                     <MudText Typo="Typo.caption" Color="Color.Secondary">Drivers' Champion</MudText>
                                     @if (_stats.DriversChampion is not null)
                                     {
-                                        @if (_stats.DriversChampion.DriverId.HasValue)
+                                        @if (_stats.DriversChampion.PageId.HasValue)
                                         {
-                                            <MudLink Href="@($"/drivers/{_stats.DriversChampion.DriverId}")">
+                                            <MudLink Href="@($"/drivers/{_stats.DriversChampion.PageId}")">
                                                 @_stats.DriversChampion.Name
                                             </MudLink>
                                         }

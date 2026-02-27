@@ -1,42 +1,47 @@
-﻿<div class="top-row ps-3 navbar navbar-dark">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="">Grand-prix-tycoon</a>
-    </div>
-</div>
+@inject NavigationManager Navigation
 
-<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
+<MudNavMenu Bordered="true" Rounded="true" Margin="Margin.Dense" Color="Color.Primary" Class="pa-2">
+    <MudNavGroup Title="Game" Icon="@Icons.Material.Filled.SportsMotorsports" Expanded="true">
+        <MudNavLink Href="/load"
+                    Icon="@Icons.Material.Filled.Home"
+                    IconColor="Color.Primary"
+                    Match="NavLinkMatch.All"
+                    @onclick="HandleNavigation">
+            Home
+        </MudNavLink>
+    </MudNavGroup>
 
-<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
-    <nav class="nav flex-column">
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
-            </NavLink>
-        </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="contracts">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Contracts
-            </NavLink>
-        </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="countries">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Countries
-            </NavLink>
-        </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="teams">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Teams
-            </NavLink>
-        </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="series">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Series
-            </NavLink>
-        </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="personnel">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Personnel
-            </NavLink>
-        </div>
-    </nav>
-</div>
+    <MudNavGroup Title="Data Browser" Icon="@Icons.Material.Filled.Storage" Expanded="true">
+        <MudNavLink Href="/series"
+                    Icon="@Icons.Material.Filled.EmojiEvents"
+                    IconColor="Color.Warning"
+                    Match="NavLinkMatch.Prefix"
+                    @onclick="HandleNavigation">
+            Series
+        </MudNavLink>
+        <MudNavLink Href="/drivers"
+                    Icon="@Icons.Material.Filled.Person"
+                    IconColor="Color.Info"
+                    Match="NavLinkMatch.Prefix"
+                    @onclick="HandleNavigation">
+            Drivers
+        </MudNavLink>
+        <MudNavLink Href="/teams"
+                    Icon="@Icons.Material.Filled.Groups"
+                    IconColor="Color.Success"
+                    Match="NavLinkMatch.Prefix"
+                    @onclick="HandleNavigation">
+            Teams
+        </MudNavLink>
+    </MudNavGroup>
+</MudNavMenu>
+
+@code {
+    [Parameter]
+    public EventCallback OnNavigate { get; set; }
+
+    private async Task HandleNavigation()
+    {
+        await OnNavigate.InvokeAsync();
+    }
+}

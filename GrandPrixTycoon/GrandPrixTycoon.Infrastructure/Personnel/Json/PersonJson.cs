@@ -8,8 +8,8 @@ namespace GrandPrixTycoon.Infrastructure.Personnel.Json
 {
     internal sealed class PersonJson
     {
-        [JsonPropertyName("id")]
-        public Guid Id { get; set; }
+        [JsonPropertyName("pageId")]
+        public long PageId { get; set; }
         [JsonPropertyName("firstName")]
         public required string FirstName { get; set; }
         [JsonPropertyName("lastName")]

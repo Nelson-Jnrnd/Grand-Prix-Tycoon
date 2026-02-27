@@ -1,0 +1,200 @@
+@page "/"
+@page "/load"
+@using GrandPrixTycoon.Application.Game
+@using GrandPrixTycoon.Domain.Game
+@implements IDisposable
+@inject IGameSessionService GameSessionService
+@inject NavigationManager Navigation
+
+@if (_isLoading)
+{
+    <MudProgressCircular Indeterminate="true" Color="Color.Primary" Size="Size.Large" Class="ma-4" />
+    <MudText Class="ma-4">Loading saved games...</MudText>
+}
+else
+{
+    <MudPaper Class="pa-4 mb-4" Elevation="0"
+              Style="background: linear-gradient(135deg, #2E7D32 0%, #1B5E20 100%); border-radius: 8px;">
+        <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center">
+            <MudStack>
+                <MudText Typo="Typo.h4" Style="color: white; font-weight: 600;">Grand Prix Tycoon</MudText>
+                <MudText Typo="Typo.body2" Style="color: rgba(255,255,255,0.8);">
+                    Continue your racing career or start a new journey
+                </MudText>
+            </MudStack>
+            <MudButton Variant="Variant.Filled"
+                       Color="Color.Primary"
+                       StartIcon="@Icons.Material.Filled.Add"
+                       OnClick="NavigateToNewGame"
+                       Size="Size.Large">
+                New Game
+            </MudButton>
+        </MudStack>
+    </MudPaper>
+
+    @if (_savedGames.Count == 0)
+    {
+        <MudPaper Class="pa-8" Elevation="1">
+            <MudStack AlignItems="AlignItems.Center" Spacing="4">
+                <MudIcon Icon="@Icons.Material.Filled.SportsMotorsports" Size="Size.Large" Color="Color.Secondary" />
+                <MudText Typo="Typo.h6" Align="Align.Center">No saved games found</MudText>
+                <MudText Typo="Typo.body2" Color="Color.Secondary" Align="Align.Center">
+                    Start a new game to begin your racing management career.
+                </MudText>
+                <MudButton Variant="Variant.Filled"
+                           Color="Color.Primary"
+                           StartIcon="@Icons.Material.Filled.PlayArrow"
+                           OnClick="NavigateToNewGame"
+                           Size="Size.Large">
+                    Start Your Career
+                </MudButton>
+            </MudStack>
+        </MudPaper>
+    }
+    else
+    {
+        <MudPaper Class="pa-4">
+            <MudStack Spacing="3">
+                <MudText Typo="Typo.h6">Saved Games</MudText>
+
+                <MudGrid Spacing="3">
+                    @foreach (var game in _savedGames)
+                    {
+                        <MudItem xs="12" sm="6" md="4">
+                            <MudCard Class="cursor-pointer game-card" @onclick="() => ContinueGame(game.Id)" Elevation="2">
+                                <MudCardContent>
+                                    <MudStack Spacing="2">
+                                        <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Start">
+                                            <MudText Typo="Typo.subtitle1" Style="font-weight: 600;">@game.Name</MudText>
+                                            <MudChip T="string" Size="Size.Small" Color="@GetStatusColor(game.Status)" Variant="Variant.Filled">
+                                                @game.Status
+                                            </MudChip>
+                                        </MudStack>
+
+                                        <MudStack Spacing="1">
+                                            <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center">
+                                                <MudIcon Icon="@Icons.Material.Filled.EmojiEvents" Size="Size.Small" Color="Color.Secondary" />
+                                                <MudText Typo="Typo.body2" Color="Color.Secondary">@game.SeriesName</MudText>
+                                            </MudStack>
+                                            <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center">
+                                                <MudIcon Icon="@Icons.Material.Filled.Group" Size="Size.Small" Color="Color.Secondary" />
+                                                <MudText Typo="Typo.body2" Color="Color.Secondary">@game.TeamName</MudText>
+                                            </MudStack>
+                                            <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center">
+                                                <MudIcon Icon="@Icons.Material.Filled.CalendarToday" Size="Size.Small" Color="Color.Secondary" />
+                                                <MudText Typo="Typo.body2" Color="Color.Secondary">@game.CurrentDate.ToString("MMM d, yyyy")</MudText>
+                                            </MudStack>
+                                        </MudStack>
+
+                                        <MudText Typo="Typo.caption" Color="Color.Tertiary">
+                                            Last played: @FormatLastPlayed(game.LastPlayedAt)
+                                        </MudText>
+                                    </MudStack>
+                                </MudCardContent>
+                                <MudCardActions @onclick:stopPropagation="true">
+                                    <MudButton Variant="Variant.Text"
+                                               Color="Color.Primary"
+                                               StartIcon="@Icons.Material.Filled.PlayArrow"
+                                               OnClick="() => ContinueGame(game.Id)">
+                                        Continue
+                                    </MudButton>
+                                    <MudSpacer />
+                                    <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                                                   Color="Color.Error"
+                                                   Size="Size.Small"
+                                                   OnClick="() => ConfirmDelete(game)" />
+                                </MudCardActions>
+                            </MudCard>
+                        </MudItem>
+                    }
+                </MudGrid>
+            </MudStack>
+        </MudPaper>
+    }
+}
+
+<MudMessageBox @ref="_deleteDialog" Title="Delete Save" CancelText="Cancel">
+    <MessageContent>
+        Are you sure you want to delete "<strong>@_gameToDelete?.Name</strong>"? This action cannot be undone.
+    </MessageContent>
+    <YesButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Error" StartIcon="@Icons.Material.Filled.Delete">Delete</MudButton>
+    </YesButton>
+</MudMessageBox>
+
+@code {
+    private readonly CancellationTokenSource _cts = new();
+
+    private bool _isLoading = true;
+    private IReadOnlyList<GameSessionSummary> _savedGames = Array.Empty<GameSessionSummary>();
+    private MudMessageBox? _deleteDialog;
+    private GameSessionSummary? _gameToDelete;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _isLoading = true;
+            _savedGames = await GameSessionService.GetAllAsync(_cts.Token);
+        }
+        finally
+        {
+            if (!_cts.IsCancellationRequested)
+                _isLoading = false;
+        }
+    }
+
+    private void NavigateToNewGame()
+    {
+        Navigation.NavigateTo("/start");
+    }
+
+    private void ContinueGame(Guid gameId)
+    {
+        Navigation.NavigateTo($"/dashboard/{gameId}");
+    }
+
+    private async Task ConfirmDelete(GameSessionSummary game)
+    {
+        _gameToDelete = game;
+        var result = await _deleteDialog!.ShowAsync();
+        if (result == true)
+        {
+            await GameSessionService.DeleteAsync(game.Id, _cts.Token);
+            _savedGames = await GameSessionService.GetAllAsync(_cts.Token);
+            StateHasChanged();
+        }
+        _gameToDelete = null;
+    }
+
+    private static Color GetStatusColor(GameStatus status) => status switch
+    {
+        GameStatus.Active => Color.Success,
+        GameStatus.Completed => Color.Info,
+        GameStatus.Archived => Color.Default,
+        _ => Color.Default
+    };
+
+    private static string FormatLastPlayed(DateTimeOffset lastPlayed)
+    {
+        var diff = DateTimeOffset.Now - lastPlayed;
+        return diff.TotalMinutes < 1 ? "Just now" :
+               diff.TotalHours < 1 ? $"{(int)diff.TotalMinutes}m ago" :
+               diff.TotalDays < 1 ? $"{(int)diff.TotalHours}h ago" :
+               diff.TotalDays < 7 ? $"{(int)diff.TotalDays}d ago" :
+               lastPlayed.ToString("MMM d, yyyy");
+    }
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
+    }
+}
+
+<style>
+    .game-card:hover {
+        transform: translateY(-2px);
+        transition: transform 0.2s ease-in-out;
+    }
+</style>

@@ -12,7 +12,7 @@ namespace GrandPrixTycoon.Domain.Racing
     /// Represents a driver in a team's lineup.
     /// </summary>
     public sealed record TeamLineupDriver(
-        Guid? DriverId,
+        long? PageId,
         string DriverName,
         string? Position);
 }

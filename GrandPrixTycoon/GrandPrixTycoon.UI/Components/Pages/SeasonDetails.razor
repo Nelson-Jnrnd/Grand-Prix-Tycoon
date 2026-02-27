@@ -120,9 +120,9 @@ else
                                                         <tr>
                                                             <td>@row.Rank</td>
                                                             <td>
-                                                                @if (row.DriverId.HasValue)
+                                                                @if (row.PageId.HasValue)
                                                                 {
-                                                                    <MudLink Href="@($"/drivers/{row.DriverId}")">@row.DriverName</MudLink>
+                                                                    <MudLink Href="@($"/drivers/{row.PageId}")">@row.DriverName</MudLink>
                                                                 }
                                                                 else
                                                                 {
@@ -265,9 +265,9 @@ else
                                                 <tr>
                                                     <td>@row.Rank</td>
                                                     <td>
-                                                        @if (row.DriverId.HasValue)
+                                                        @if (row.PageId.HasValue)
                                                         {
-                                                            <MudLink Href="@($"/drivers/{row.DriverId}")">@row.DriverName</MudLink>
+                                                            <MudLink Href="@($"/drivers/{row.PageId}")">@row.DriverName</MudLink>
                                                         }
                                                         else
                                                         {
@@ -418,9 +418,9 @@ else
                                                         <MudStack Row="true" Spacing="1" Style="flex-wrap: wrap;">
                                                             @foreach (var driver in entry.Drivers)
                                                             {
-                                                                @if (driver.DriverId.HasValue)
+                                                                @if (driver.PageId.HasValue)
                                                                 {
-                                                                    <MudLink Href="@($"/drivers/{driver.DriverId}")">
+                                                                    <MudLink Href="@($"/drivers/{driver.PageId}")">
                                                                         @driver.DriverName@(driver.Position != null ? $" ({driver.Position})" : "")
                                                                     </MudLink>
                                                                 }

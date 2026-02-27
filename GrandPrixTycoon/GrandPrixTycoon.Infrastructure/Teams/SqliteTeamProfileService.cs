@@ -1,5 +1,4 @@
 using System.Collections.Immutable;
-using System.Security.Cryptography;
 using GrandPrixTycoon.Application.Teams;
 using GrandPrixTycoon.Domain.Racing;
 using Microsoft.Data.Sqlite;
@@ -776,7 +775,7 @@ namespace GrandPrixTycoon.Infrastructure.Teams
                 while (await reader.ReadAsync(ct).ConfigureAwait(false))
                 {
                     var entryId = reader.GetInt32(0);
-                    var pageId = reader.IsDBNull(1) ? (int?)null : reader.GetInt32(1);
+                    var pageId = reader.IsDBNull(1) ? (long?)null : reader.GetInt64(1);
                     var driverName = reader.IsDBNull(2) ? "Unknown Driver" : reader.GetString(2);
                     var position = reader.IsDBNull(3) ? null : reader.GetString(3);
 
@@ -787,7 +786,7 @@ namespace GrandPrixTycoon.Infrastructure.Teams
                     }
 
                     list.Add(new TeamLineupDriver(
-                        DriverId: pageId.HasValue ? GenerateGuidFromPageId(pageId.Value) : null,
+                        PageId: pageId,
                         DriverName: driverName,
                         Position: position));
                 }
@@ -990,13 +989,6 @@ namespace GrandPrixTycoon.Infrastructure.Teams
 
             var result = await command.ExecuteScalarAsync(ct).ConfigureAwait(false);
             return result is null or DBNull ? null : Convert.ToInt32(result);
-        }
-
-        private static Guid GenerateGuidFromPageId(int pageId)
-        {
-            var bytes = BitConverter.GetBytes(pageId);
-            var hash = MD5.HashData(bytes);
-            return new Guid(hash);
         }
     }
 }

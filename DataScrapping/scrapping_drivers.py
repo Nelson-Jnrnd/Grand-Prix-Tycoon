@@ -25,6 +25,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import datetime as dt
+import json
 import logging
 import os
 import re
@@ -365,6 +366,7 @@ VALID_REGIONS = {
     "Oceania",
     "North America",
     "Latin America and the Caribbean",
+    "International",
 }
 
 # Country to region mapping for resolving region from country name
@@ -851,6 +853,12 @@ def determine_series_region_and_country(
             if region:
                 log.debug(f"Inferred and resolved region '{region}' from name for series '{series_name}'")
 
+    # If country is actually a valid region, swap it to region and set country to None
+    if country and country in VALID_REGIONS:
+        region = country
+        country = None
+        log.debug(f"Moved '{region}' from country to region for series '{series_name}'")
+
     return (region, country)
 
 
@@ -1314,6 +1322,7 @@ class Database:
               driver_id INTEGER,
               driver_pageid INTEGER,
               driver_title TEXT,
+              rounds TEXT,
               position TEXT,
               points REAL,
               created_at TEXT NOT NULL,
@@ -1333,14 +1342,14 @@ class Database:
               id INTEGER PRIMARY KEY AUTOINCREMENT,
               season_id INTEGER NOT NULL,
               name TEXT,
-              race_name TEXT NOT NULL,
-              race_order INTEGER NOT NULL,
+              round_name TEXT NOT NULL,
+              round_order INTEGER NOT NULL,
               track_id INTEGER,
               created_at TEXT NOT NULL,
               updated_at TEXT NOT NULL,
               FOREIGN KEY(season_id) REFERENCES seasons(id) ON DELETE CASCADE,
               FOREIGN KEY(track_id) REFERENCES tracks(id) ON DELETE SET NULL,
-              UNIQUE(season_id, race_order)
+              UNIQUE(season_id, round_order)
             );
 
             CREATE TABLE IF NOT EXISTS results (
@@ -1369,6 +1378,14 @@ class Database:
             """
         )
         self.conn.commit()
+
+        # Migration: Add rounds column if it doesn't exist (for existing databases)
+        cursor = self.conn.execute("PRAGMA table_info(entry_drivers)")
+        columns = [row[1] for row in cursor.fetchall()]
+        if 'rounds' not in columns:
+            self.log.info("Adding 'rounds' column to entry_drivers table")
+            self.conn.execute("ALTER TABLE entry_drivers ADD COLUMN rounds TEXT")
+            self.conn.commit()
 
     def get_driver_by_pageid(self, pageid: int) -> Optional[sqlite3.Row]:
         return self.conn.execute("SELECT * FROM drivers WHERE pageid = ?", (pageid,)).fetchone()
@@ -1758,29 +1775,37 @@ class Database:
         driver_pageid: Optional[int],
         driver_title: Optional[str],
         driver_id: Optional[int],
+        rounds: Optional[list[int]] = None,
         position: Optional[str] = None,
         points: Optional[float] = None,
     ) -> None:
         now = now_iso()
+
+        # Serialize rounds to JSON
+        rounds_json: Optional[str] = None
+        if rounds is not None:
+            rounds_json = json.dumps(rounds)
+
         self.conn.execute(
             """
-            INSERT INTO entry_drivers(entry_id, driver_id, driver_pageid, driver_title, position, points, created_at, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO entry_drivers(entry_id, driver_id, driver_pageid, driver_title, rounds, position, points, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(entry_id, driver_pageid, driver_title) DO UPDATE SET
               driver_id=COALESCE(excluded.driver_id, entry_drivers.driver_id),
+              rounds=COALESCE(excluded.rounds, entry_drivers.rounds),
               position=COALESCE(excluded.position, entry_drivers.position),
               points=COALESCE(excluded.points, entry_drivers.points),
               updated_at=excluded.updated_at
             """,
-            (entry_id, driver_id, driver_pageid, driver_title, position, points, now, now),
+            (entry_id, driver_id, driver_pageid, driver_title, rounds_json, position, points, now, now),
         )
 
     def upsert_race(
         self,
         *,
         season_id: int,
-        race_name: str,
-        race_order: int,
+        round_name: str,
+        round_order: int,
         track_id: Optional[int] = None,
         name: Optional[str] = None,
     ) -> int:
@@ -1789,8 +1814,8 @@ class Database:
 
         Args:
             season_id: Season ID
-            race_name: Display name of the race (e.g., "British Grand Prix")
-            race_order: Order of the race in the season
+            round_name: Display name of the race (e.g., "British Grand Prix")
+            round_order: Order of the race in the season
             track_id: Track ID (foreign key to tracks table)
             name: Wikipedia title of the race (e.g., "2019 British Grand Prix")
 
@@ -1800,19 +1825,19 @@ class Database:
         now = now_iso()
         self.conn.execute(
             """
-            INSERT INTO races(season_id, name, race_name, race_order, track_id, created_at, updated_at)
+            INSERT INTO races(season_id, name, round_name, round_order, track_id, created_at, updated_at)
             VALUES (?, ?, ?, ?, ?, ?, ?)
-            ON CONFLICT(season_id, race_order) DO UPDATE SET
+            ON CONFLICT(season_id, round_order) DO UPDATE SET
               name=excluded.name,
-              race_name=excluded.race_name,
+              round_name=excluded.round_name,
               track_id=excluded.track_id,
               updated_at=excluded.updated_at
             """,
-            (season_id, name, race_name, race_order, track_id, now, now),
+            (season_id, name, round_name, round_order, track_id, now, now),
         )
         row = self.conn.execute(
-            "SELECT id FROM races WHERE season_id=? AND race_order=?",
-            (season_id, race_order),
+            "SELECT id FROM races WHERE season_id=? AND round_order=?",
+            (season_id, round_order),
         ).fetchone()
         assert row is not None
         return int(row["id"])
@@ -1859,24 +1884,71 @@ class Database:
         season_id: int,
         driver_pageid: Optional[int],
         driver_title: Optional[str],
+        round_order: Optional[int] = None,
     ) -> Optional[int]:
         """
-        Find entry_driver_id for a given season + driver.
-        Joins entry_drivers -> entries to filter by season_id.
+        Find entry_driver_id for a given season + driver + race round.
+
+        If round_order is provided, matches against entry_driver.rounds:
+        - NULL rounds = matches all races
+        - JSON array rounds = matches if round_order is in the array
+
+        If round_order is None, returns first match (backward compatible).
         """
-        row = self.conn.execute(
+        if round_order is None:
+            # Backward compatible: no round filtering
+            row = self.conn.execute(
+                """
+                SELECT ed.id
+                FROM entry_drivers ed
+                JOIN entries e ON ed.entry_id = e.id
+                WHERE e.season_id = ?
+                  AND ed.driver_pageid IS ?
+                  AND ed.driver_title IS ?
+                LIMIT 1
+                """,
+                (season_id, driver_pageid, driver_title),
+            ).fetchone()
+            return int(row["id"]) if row else None
+
+        # Round-aware matching: fetch all candidates and filter in Python
+        rows = self.conn.execute(
             """
-            SELECT ed.id
+            SELECT ed.id, ed.rounds
             FROM entry_drivers ed
             JOIN entries e ON ed.entry_id = e.id
             WHERE e.season_id = ?
               AND ed.driver_pageid IS ?
               AND ed.driver_title IS ?
-            LIMIT 1
             """,
             (season_id, driver_pageid, driver_title),
-        ).fetchone()
-        return int(row["id"]) if row else None
+        ).fetchall()
+
+        if not rows:
+            return None
+
+        # Filter by round_order
+        for row in rows:
+            rounds_json = row["rounds"]
+
+            # NULL rounds = all races
+            if rounds_json is None:
+                return int(row["id"])
+
+            # Parse JSON and check if round_order is included
+            try:
+                rounds = json.loads(rounds_json)
+                if round_order in rounds:
+                    return int(row["id"])
+            except (json.JSONDecodeError, TypeError) as e:
+                self.log.warning(
+                    "Invalid JSON in entry_drivers.rounds for id=%d: %s",
+                    row["id"], rounds_json
+                )
+                continue
+
+        # No match found
+        return None
 
 
 def chunked(items: list[int], n: int) -> Iterable[list[int]]:
@@ -1973,7 +2045,7 @@ def extract_country_from_flag_icon(cell: Tag, log: Optional[logging.Logger] = No
         # 3. Alt attribute of contained img
         text = link.get_text(strip=True)
         if log:
-            log.info(f"Checking flagicon link: href='{href}', text='{text}'")
+            log.debug(f"Checking flagicon link: href='{href}', text='{text}'")
         if not text:
             text = link.get("title", "").strip()
         if not text:
@@ -2263,7 +2335,8 @@ def normalize_series_key(series: str) -> str:
 
 def title_to_full_name(title: str) -> str:
     t = title.strip()
-    t = re.sub(r"\s*\([^)]*\)\s*$", "", t).strip()
+    # Remove one or more trailing parenthetical groups, e.g., "(R)", "(R)(C)", "(1)"
+    t = re.sub(r"(\s*\([^)]*\))+\s*$", "", t).strip()
     return re.sub(r"\s+", " ", t).strip()
 
 
@@ -2312,6 +2385,18 @@ def split_first_last(full_name: str) -> tuple[Optional[str], Optional[str]]:
 
 def likely_season_series_page(title: str, logger: logging.Logger) -> bool:
     t = title.lower()
+    # If the title contains "seasons" plural, it's not a season page but a category or list page
+    if "seasons" in t:
+        return False
+    if "grand prix" in t:
+        return False
+    if "esport" in t or "simracing" in t or "sim racing" in t:
+        return False
+    if "testing" in t:
+        return False
+    # TODO only for debug purpose => validate only if it year is 2026
+    #if not re.search(r"\b(2026)\b", t):
+    #    return False
     # check that title include a year (considering only 2000 and after)
     if not re.search(r"\b(20)\d{2}\b", t):
         return False
@@ -2354,8 +2439,6 @@ def discover_pages(
                 if len(out) >= max_pages:
                     break
                 if m.get("ns") != 0:
-                    continue
-                if "seasons" not in cat_title.lower():
                     continue
 
                 pageid = int(m["pageid"])
@@ -2526,6 +2609,10 @@ def extract_team_details_from_wiki(
         # Use canonical title for URL
         url = WIKI_PAGE_BASE + canonical_title.replace(" ", "_")
 
+        # If the title contains "in formula one", we truncate it for better display
+        if " in formula one" in canonical_title.lower():
+            canonical_title = re.sub(r"\s*in formula one\s*", "", canonical_title, flags=re.IGNORECASE).strip()
+
         if not html:
             log.debug(f"Could not fetch HTML for team: {team_name}")
             return {
@@ -2546,10 +2633,22 @@ def extract_team_details_from_wiki(
 
         infobox = soup.find("table", class_=re.compile(r"\binfobox\b"))
         if infobox:
-            # Extract photo
-            img = infobox.find("img")
-            if img and img.get("src"):
-                photo_url = "https:" + img.get("src")
+            # Extract photo from all images in the infobox (some pages have multiple images, we take the first non-flag image)
+            for img in infobox.find_all("img"):
+                # Skip flag icons
+                parent_span = img.find_parent("span", class_=re.compile(r"flagicon"))
+                if parent_span:
+                    continue
+
+                img_src = img.get("src", "")
+                if img_src:
+                    # Wikipedia image URLs can be relative, so we prepend the base URL if needed
+                    if img_src.startswith("//"):
+                        img_src = "https:" + img_src
+                    elif img_src.startswith("/"):
+                        img_src = WIKI_PAGE_BASE + img_src
+                    photo_url = img_src
+                    break  # Take the first valid image
 
             # Extract base
             base = extract_team_base_from_infobox(infobox, wc, log)
@@ -3062,6 +3161,20 @@ def _is_header_like_row(row: Tag, header_texts_norm: List[str]) -> bool:
     return bool(texts) and texts == header_texts_norm
 
 
+def _get_direct_table_rows(table: Tag) -> List[Tag]:
+    """
+    Get only direct child <tr> elements of a table, ignoring nested tables.
+    Handles tables with or without <tbody>/<thead>/<tfoot> wrappers.
+    """
+    rows = []
+    for child in table.children:
+        if getattr(child, 'name', None) == "tr":
+            rows.append(child)
+        elif getattr(child, 'name', None) in ("tbody", "thead", "tfoot"):
+            rows.extend(child.find_all("tr", recursive=False))
+    return rows
+
+
 def _expand_row_to_virtual(
     row: Tag,
     expected_cols: int,
@@ -3314,7 +3427,7 @@ def clean_series_name(name: str) -> str:
     return ' '.join(result_words)
 
 
-def find_first_entries_table(soup: BeautifulSoup) -> Optional[Tag]:
+def find_first_entries_table(soup: BeautifulSoup, log: logging.Logger) -> Optional[Tag]:
     # Prefer these headings in this order
     heading_keywords = [
         "teams and drivers",
@@ -3322,9 +3435,12 @@ def find_first_entries_table(soup: BeautifulSoup) -> Optional[Tag]:
         "drivers and teams",
         "teams and cars",
         "driver lineup",
-        "drivers",  # For championships without teams
-        "participants",
         "driver entries",
+        "team and driver chart",
+        "confirmed entries",
+        "entry list",
+        "participants",
+        "drivers",  # For championships without teams
     ]
     headings = soup.find_all(["h2", "h3", "h4"])
     for hk in heading_keywords:
@@ -3341,7 +3457,7 @@ def find_first_entries_table(soup: BeautifulSoup) -> Optional[Tag]:
         if not header:
             continue
         htxt = normalize_header(header.get_text(" ", strip=True))
-        if "driver" in htxt and ("team" in htxt or "constructor" in htxt):
+        if ("driver" in htxt or "drivers" in htxt) and ("team" in htxt or "constructor" in htxt):
             return t
     # Second try: tables with just Driver column (for championships without teams)
     for t in soup.find_all("table", class_=re.compile(r"wikitable")):
@@ -3349,9 +3465,77 @@ def find_first_entries_table(soup: BeautifulSoup) -> Optional[Tag]:
         if not header:
             continue
         htxt = normalize_header(header.get_text(" ", strip=True))
-        if "driver" in htxt:
+        if "driver" in htxt or "drivers" in htxt:
             return t
     return None
+
+def parse_rounds_column(text: Optional[str], total_rounds: int, log: logging.Logger) -> Optional[list[int]]:
+    """
+    Parse rounds from entry table cell.
+
+    Args:
+        text: Raw cell text (e.g., "1–5, 8–9, 11", "All", "1-3")
+        total_rounds: Total number of races in the season (used for validation, 0 to skip)
+        log: Logger instance
+
+    Returns:
+        List of round numbers, or None to indicate "all rounds"
+
+    Examples:
+        "1–5, 8" -> [1, 2, 3, 4, 5, 8]
+        "All" -> None
+        "3" -> [3]
+        "" -> None
+        "invalid" -> None (logs warning)
+    """
+    if not text:
+        return None
+
+    text = normalize_display_text(text).strip()
+
+    # Handle "All" or empty
+    if not text or text.lower() in ["all", "—", "-", "–"]:
+        return None
+
+    rounds: set[int] = set()
+
+    # Split by comma or semicolon
+    segments = re.split(r'[,;]', text)
+
+    for segment in segments:
+        segment = segment.strip()
+        if not segment:
+            continue
+
+        # Check for range: "1–5" or "1-5"
+        range_match = re.match(r'^(\d+)\s*[–\-]\s*(\d+)$', segment)
+        if range_match:
+            start = int(range_match.group(1))
+            end = int(range_match.group(2))
+            if start > end:
+                log.warning("Invalid round range: %s (start > end)", segment)
+                continue
+            rounds.update(range(start, end + 1))
+        else:
+            # Single number
+            single_match = re.match(r'^(\d+)$', segment)
+            if single_match:
+                rounds.add(int(single_match.group(1)))
+            else:
+                log.warning("Could not parse round segment: '%s' in text '%s'", segment, text)
+                # Continue parsing other segments rather than failing entirely
+
+    if not rounds:
+        log.warning("No valid rounds parsed from '%s', treating as 'all rounds'", text)
+        return None
+
+    # Validate rounds are within season bounds
+    if total_rounds > 0:
+        invalid_rounds = [r for r in rounds if r < 1 or r > total_rounds]
+        if invalid_rounds:
+            log.warning("Rounds %s exceed season total of %d, keeping anyway", invalid_rounds, total_rounds)
+
+    return sorted(list(rounds))
 
 def extract_entries_from_season_page(soup: BeautifulSoup, log: logging.Logger) -> list[dict[str, Any]]:
     """
@@ -3367,46 +3551,395 @@ def extract_entries_from_season_page(soup: BeautifulSoup, log: logging.Logger) -
         s = re.sub(r"\s+", " ", (s or "")).strip()
         return s if len(s) <= n else (s[: n - 3] + "...")
 
-    t = find_first_entries_table(soup)
+    def _extract_multi_row_headers(rows: list[Tag], log: logging.Logger) -> tuple[list[str], int]:
+        """
+        Extract headers from potentially multi-row header structure.
+        Handles both rowspan and colspan attributes.
+
+        The number of header rows is determined by the maximum rowspan value in the first header row,
+        not by checking for <th> elements (since data rows may also contain <th>).
+
+        Returns: (list of collapsed header texts, index of last header row)
+        """
+        # Find first header row (prefer rows with scope="col", otherwise first row with th)
+        first_header_idx = None
+        for i, r in enumerate(rows):
+            if r.find("th", attrs={"scope": "col"}):
+                # Skip if it contains only 1 cell with rowspan equal to total rows (likely a single header cell spanning entire table)
+                ths = r.find_all(["th", "td"], recursive=False)
+                if len(ths) == 1 and _span_int(ths[0], "colspan") >= len(rows):
+                    log.warning("Skipping row %d as header because it has a single <th scope='col'> with colspan=%d >= total rows=%d: %s",
+                                i, _span_int(ths[0], "colspan"), len(rows), _preview(r.get_text(" ", strip=True)))
+                    continue
+                first_header_idx = i
+                break
+
+        # Fallback: if no scope="col", just find first row with any <th>
+        if first_header_idx is None:
+            for i, r in enumerate(rows):
+                if r.find("th"):
+                    # Check if it contains only 1 cell with rowspan equal to total rows (likely a single header cell spanning entire table)
+                    ths = r.find_all(["th", "td"], recursive=False)
+                    if len(ths) == 1 and _span_int(ths[0], "colspan") > 1:
+                        log.warning("Skipping row %d as header because it has a single <th> with colspan=%d > 1: %s",
+                                    i, _span_int(ths[0], "colspan"), _preview(r.get_text(" ", strip=True)))
+                        continue
+                    first_header_idx = i
+                    break
+
+        if first_header_idx is None:
+            return [], -1
+
+        # Analyze first header row to determine how many rows make up the header
+        first_row = rows[first_header_idx]
+        first_row_cells = first_row.find_all(["th", "td"], recursive=False)
+        if not first_row_cells:
+            return [], -1
+
+        # Determine number of header rows based on maximum rowspan in first row
+        max_rowspan = max(_span_int(c, "rowspan") for c in first_row_cells)
+        num_header_rows = max_rowspan
+
+        # Ensure we don't go beyond the table
+        if first_header_idx + num_header_rows > len(rows):
+            num_header_rows = len(rows) - first_header_idx
+
+        # Extract the header rows
+        header_rows = rows[first_header_idx : first_header_idx + num_header_rows]
+
+        log.debug("Multi-row headers: first_header_idx=%d, max_rowspan=%d, num_header_rows=%d",
+                  first_header_idx, max_rowspan, num_header_rows)
+
+        # Build a 2D grid to handle rowspan/colspan
+        # First pass: determine total columns needed by looking at first row
+        max_cols = sum(_span_int(c, "colspan") for c in first_row_cells)
+
+        if max_cols == 0:
+            return [], -1
+
+        # Create grid: grid[row_idx][col_idx] = text or None
+        grid = [[None for _ in range(max_cols)] for _ in range(num_header_rows)]
+
+        # Fill the grid
+        for row_idx, row in enumerate(header_rows):
+            cells = row.find_all(["th", "td"], recursive=False)
+            col_idx = 0
+
+            for cell in cells:
+                # Skip columns that are already occupied by previous rowspans
+                while col_idx < max_cols and grid[row_idx][col_idx] is not None:
+                    col_idx += 1
+
+                if col_idx >= max_cols:
+                    break
+
+                text = normalize_display_text(clean_cell_text(cell))
+                colspan = _span_int(cell, "colspan")
+                rowspan = _span_int(cell, "rowspan")
+
+                # Fill the grid for this cell's span
+                for r in range(row_idx, min(row_idx + rowspan, num_header_rows)):
+                    for c in range(col_idx, min(col_idx + colspan, max_cols)):
+                        grid[r][c] = text
+
+                col_idx += colspan
+
+        # Collapse grid vertically: for each column, keep only the most detailed (last non-empty) value
+        # This gives us "No." instead of "Race drivers No.", "Driver name" instead of "Race drivers Driver name"
+        final_headers = []
+        for col_idx in range(max_cols):
+            # Find the last non-empty value in this column (most specific header)
+            header_text = ""
+            for row_idx in range(num_header_rows - 1, -1, -1):  # Iterate from bottom to top
+                text = grid[row_idx][col_idx]
+                if text:
+                    header_text = text
+                    break
+            final_headers.append(header_text)
+
+        last_header_idx = first_header_idx + num_header_rows - 1
+        log.debug("Multi-row headers: found %d header rows, %d columns", num_header_rows, max_cols)
+        log.debug("Multi-row headers grid:\n%s", "\n".join(str(row) for row in grid))
+        return final_headers, last_header_idx
+
+    def _split_cell_by_br(cell: Optional[Tag]) -> list[Tag]:
+        """
+        Split a cell containing <br/> tags into multiple virtual cells.
+        Returns a list of Tag objects, each representing one segment.
+        """
+        if cell is None:
+            return [None]
+
+        # Parse the cell HTML
+        cell_html = str(cell)
+
+        # Check if it contains <br> tags
+        if "<br" not in cell_html.lower():
+            return [cell]
+
+        # Split by <br> tags
+        soup_temp = BeautifulSoup(cell_html, "html.parser")
+
+        # Get the cell tag (td or th)
+        cell_tag = soup_temp.find(["td", "th"])
+        if not cell_tag:
+            return [cell]
+
+        # Iterate through all children and split on <br>
+        segments = []
+        current_segment = []
+
+        for child in cell_tag.children:
+            if hasattr(child, 'name') and child.name == 'br':
+                # Found a <br>, save current segment
+                if current_segment:
+                    # Create a new tag with the accumulated content
+                    new_tag = BeautifulSoup(f"<{cell_tag.name}></{cell_tag.name}>", "html.parser").find(cell_tag.name)
+                    # Copy attributes from original cell (except rowspan/colspan)
+                    for attr, value in cell_tag.attrs.items():
+                        if attr not in ['rowspan', 'colspan']:
+                            new_tag[attr] = value
+
+                    for item in current_segment:
+                        if hasattr(item, 'name') and item.name is not None:
+                            # It's a tag, clone it
+                            cloned = BeautifulSoup(str(item), "html.parser").find()
+                            if cloned is not None:
+                                new_tag.append(cloned)
+                        else:
+                            # It's a text node (NavigableString)
+                            text = str(item).strip()
+                            if text:  # Only append non-empty text
+                                new_tag.append(text)
+                    segments.append(new_tag)
+                    current_segment = []
+            else:
+                current_segment.append(child)
+
+        # Add the last segment
+        if current_segment:
+            new_tag = BeautifulSoup(f"<{cell_tag.name}></{cell_tag.name}>", "html.parser").find(cell_tag.name)
+            # Copy attributes from original cell (except rowspan/colspan)
+            for attr, value in cell_tag.attrs.items():
+                if attr not in ['rowspan', 'colspan']:
+                    new_tag[attr] = value
+
+            for item in current_segment:
+                if hasattr(item, 'name') and item.name is not None:
+                    # It's a tag, clone it
+                    cloned = BeautifulSoup(str(item), "html.parser").find()
+                    if cloned is not None:
+                        new_tag.append(cloned)
+                else:
+                    # It's a text node (NavigableString)
+                    text = str(item).strip()
+                    if text:  # Only append non-empty text
+                        new_tag.append(text)
+            segments.append(new_tag)
+
+        return segments if segments else [cell]
+
+    def _extract_drivers_from_cell(drivers_cell: Optional[Tag], log: logging.Logger) -> list[dict[str, Any]]:
+        """
+        Extract driver information from a cell.
+        Returns list of dicts: {title, display_name, has_wiki, nationality}
+        """
+        drivers: list[dict[str, Any]] = []
+
+        if drivers_cell is None:
+            return drivers
+
+        cell_html = str(drivers_cell)
+        cell_soup = BeautifulSoup(cell_html, "html.parser")
+
+        # Strategy: Parse the cell looking for [flag][driver] patterns
+        # Patterns to handle:
+        # 1. <span class="flagicon">...</span> <a href="/wiki/Driver">Name</a>
+        # 2. <span class="flagicon">...</span> Name (plain text, no link)
+        # 3. <a href="/wiki/Driver">Name</a> (no flag)
+        # 4. Name (plain text, no flag)
+        driver_segments: list[dict[str, Any]] = []
+
+        # First pass: Find all flagicons and extract nationality
+        # We'll build a list of (flag_elem, nationality) to match with drivers
+        flag_nationalities: list[tuple[Any, str]] = []
+        for span in cell_soup.find_all("span", class_=re.compile(r"flagicon|flag")):
+            nat = extract_country_from_flag_icon(span, log)
+            if nat:
+                flag_nationalities.append((span, nat))
+
+        # Second pass: Find all driver wiki links
+        wiki_drivers_found: set[str] = set()
+        for a in cell_soup.find_all("a", href=True):
+            if _is_flagicon_link(a):
+                continue
+            wiki_key = _wiki_page_key_from_href(a.get("href", ""))
+            if wiki_key:
+                driver_title = wiki_key.replace("_", " ")
+                display_name = normalize_display_text(a.get_text(strip=True))
+
+                # Find nationality: look for the closest preceding flag
+                nationality = None
+                for flag_span, flag_nat in flag_nationalities:
+                    # Check if this flag comes before the link in the HTML
+                    # by comparing their positions in the original HTML string
+                    flag_str = str(flag_span)
+                    a_str = str(a)
+                    if cell_html.find(flag_str) < cell_html.find(a_str):
+                        # Simple heuristic: use the closest preceding flag
+                        nationality = flag_nat
+
+                driver_segments.append({
+                    "title": driver_title,
+                    "display_name": display_name or driver_title,
+                    "has_wiki": True,
+                    "nationality": nationality
+                })
+                wiki_drivers_found.add(driver_title.lower())
+
+        # Third pass: Find plain text driver names (not in links)
+        # For each flag, look at the text immediately following it
+        for flag_span, flag_nat in flag_nationalities:
+            # Get the next sibling text/elements after this flag
+            next_sibling = flag_span.next_sibling
+            driver_name_parts = []
+
+            while next_sibling:
+                if hasattr(next_sibling, 'name'):
+                    # It's a tag
+                    if next_sibling.name == 'span' and any('flag' in c for c in next_sibling.get('class', [])):
+                        # Next flag, stop
+                        break
+                    elif next_sibling.name == 'br':
+                        # Line break, stop
+                        break
+                    elif next_sibling.name == 'a':
+                        # Check if it's a wiki driver link
+                        wiki_key = _wiki_page_key_from_href(next_sibling.get("href", ""))
+                        if wiki_key:
+                            # This is a wiki driver link, already handled
+                            break
+                        # Otherwise might be a reference link, skip it
+                    elif next_sibling.name == 'sup':
+                        # Reference/citation, skip but continue
+                        pass
+                    else:
+                        # Some other element, get its text
+                        text = next_sibling.get_text(strip=True)
+                        if text:
+                            driver_name_parts.append(text)
+                else:
+                    # It's a text node
+                    text = str(next_sibling).strip()
+                    if text:
+                        driver_name_parts.append(text)
+
+                next_sibling = next_sibling.next_sibling
+
+            # Combine and clean the driver name
+            if driver_name_parts:
+                raw_name = " ".join(driver_name_parts)
+                # Clean up: remove reference numbers like [1], [12], etc.
+                raw_name = re.sub(r'\[\d+\]', '', raw_name)
+                driver_name = normalize_display_text(raw_name)
+
+                # Skip if empty or already found as wiki driver
+                if driver_name and len(driver_name) >= 2:
+                    if driver_name.lower() not in wiki_drivers_found:
+                        # Skip round indicators like "1", "2-3", "All"
+                        if not re.fullmatch(r"(all|\d+(?:\s*[–-]\s*\d+)?(?:\s*,\s*\d+(?:\s*[–-]\s*\d+)?)*)", driver_name.lower()):
+                            driver_segments.append({
+                                "title": driver_name,
+                                "display_name": driver_name,
+                                "has_wiki": False,
+                                "nationality": flag_nat
+                            })
+                            wiki_drivers_found.add(driver_name.lower())
+
+        # Fourth pass: Handle any remaining text that might be drivers without flags
+        # Clone and remove elements we've already processed
+        tmp2 = BeautifulSoup(cell_html, "html.parser")
+
+        # Remove flag constructs
+        for span in tmp2.select("span.flagicon, span.flag, span.flagicon-image, span.mw-image-border"):
+            span.decompose()
+        for img in tmp2.select("img"):
+            alt = (img.get("alt") or "").lower()
+            if "flag" in alt:
+                img.decompose()
+
+        # Remove all links (wiki drivers and reference links)
+        for a in tmp2.find_all("a"):
+            a.decompose()
+
+        # Remove sup elements (references)
+        for sup in tmp2.find_all("sup"):
+            sup.decompose()
+
+        # Get remaining text, split by common separators
+        remaining_text = tmp2.get_text(separator="|", strip=True)
+        text_parts = re.split(r'[|,\n]+', remaining_text)
+
+        for part in text_parts:
+            part = normalize_display_text(part.strip())
+            if not part or part in {"—", "-", "–", ""} or len(part) < 3:
+                continue
+            if re.fullmatch(r"(all|\d+(?:\s*[–-]\s*\d+)?(?:\s*,\s*\d+(?:\s*[–-]\s*\d+)?)*)", part.lower()):
+                continue
+            if part.lower() in wiki_drivers_found:
+                continue
+
+            # Driver without flag or wiki link
+            driver_segments.append({
+                "title": part,
+                "display_name": part,
+                "has_wiki": False,
+                "nationality": None
+            })
+            wiki_drivers_found.add(part.lower())
+
+        # De-dup preserving order
+        seen_titles: set[str] = set()
+        for d in driver_segments:
+            title_key = d["title"].lower()
+            if title_key not in seen_titles:
+                seen_titles.add(title_key)
+                drivers.append(d)
+
+        # Filter obvious non-driver entries
+        drivers = [
+            d for d in drivers
+            if not re.fullmatch(r"(all|\d+\s*[–-]\s*\d+(?:\s*,\s*\d+\s*[–-]\s*\d+)*)", d["title"].strip().lower())
+        ]
+
+        return drivers
+
+    t = find_first_entries_table(soup, log)
     if not t:
         log.info("Entries: no table selected (find_first_entries_table returned None)")
         return []
 
-    rows = t.find_all("tr")
+    rows = _get_direct_table_rows(t)
     if not rows:
         return []
 
-    # Header row: first row containing <th>
-    header_row = None
-    header_row_idx = None
-    for i, r in enumerate(rows):
-        if r.find("th"):
-            header_row = r
-            header_row_idx = i
-            break
-    if header_row is None or header_row_idx is None:
-        log.info("Entries: no header row found")
+    # Extract headers (handles multi-row headers with rowspan/colspan)
+    expanded_headers, last_header_idx = _extract_multi_row_headers(rows, log)
+
+    if not expanded_headers or last_header_idx < 0:
+        log.info("Entries: no headers found")
         return []
 
-    header_cells = header_row.find_all(["th", "td"], recursive=False)
-    if len(header_cells) <= 1:
-        log.info("Entries: header row has only %d cell(s), skipping", len(header_cells))
+    if len(expanded_headers) <= 1:
+        log.info("Entries: header has only %d column(s), skipping", len(expanded_headers))
         return []
-
-    # Expand header width based on colspan
-    expanded_headers: list[str] = []
-    for c in header_cells:
-        text = normalize_display_text(clean_cell_text(c))
-        colspan = _span_int(c, "colspan")
-        for _ in range(colspan):
-            expanded_headers.append(text)
 
     expected_cols = len(expanded_headers)
     norm_headers = [normalize_header(h) for h in expanded_headers]
 
     log.debug("Entries: raw_headers=%r", expanded_headers)
     log.debug("Entries: norm_headers=%r", norm_headers)
-    log.debug("Entries: expected_cols=%d header_row_index=%d", expected_cols, header_row_idx)
+    log.debug("Entries: expected_cols=%d last_header_idx=%d", expected_cols, last_header_idx)
 
     def idx_of(*cands: str) -> Optional[int]:
         # exact
@@ -3421,10 +3954,11 @@ def extract_entries_from_season_page(soup: BeautifulSoup, log: logging.Logger) -
                     return i
         return None
 
-    idx_team = idx_of("team", "constructor", "entrant")
+    idx_team = idx_of("team", "constructor", "entrant", "teams")
     idx_no = idx_of("no", "no.", "number", "#", "car", "car no", "car number")
     # Note: some tables use "Drivers" not "Driver"
     idx_drivers = idx_of("drivers", "driver")
+    idx_rounds = idx_of("rounds", "round", "round(s)")
 
     # Only driver column is strictly required - some championships have no teams
     # (all drivers use provided identical cars)
@@ -3437,16 +3971,24 @@ def extract_entries_from_season_page(soup: BeautifulSoup, log: logging.Logger) -
         log.info("Entries: no team column found - championship may not have teams; headers=%r", norm_headers)
     if idx_no is None:
         log.info("Entries: no car number column found; headers=%r", norm_headers)
+    if idx_rounds is None:
+        log.info("Entries: no rounds column found - all entries will span entire season; headers=%r", norm_headers)
+    else:
+        log.info("Entries: found rounds column at index %d", idx_rounds)
 
     out: list[dict[str, Any]] = []
 
     # Carry-forward state for rowspans: col_index -> (cell_tag, text, remaining_rows)
     span_state: Dict[int, Tuple[Tag, str, int]] = {}
 
-    data_rows = rows[header_row_idx + 1 :]
+    data_rows = rows[last_header_idx + 1 :]
     log.debug("Entries: data_rows=%d", len(data_rows))
 
     for ridx, r in enumerate(data_rows, start=1):
+        # if r only has 1 cell that spans all columns, it's likely a section divider, skip it
+        if len(r.find_all(["td", "th"], recursive=False)) == 1 and _span_int(r.find(["td", "th"]), "colspan") >= expected_cols:
+            log.debug("Entries: skipping row %d - single cell with colspan >= expected_cols, likely a section divider", ridx)
+            continue
         # Expand to virtual row
         virtual_text, virtual_cells, span_state = _expand_row_to_virtual(
             r,
@@ -3455,6 +3997,10 @@ def extract_entries_from_season_page(soup: BeautifulSoup, log: logging.Logger) -
             clean_text_fn=lambda cell: normalize_display_text(clean_cell_text(cell)),
         )
 
+        # Check that none of the cells contain "driver" (case-insensitive) - if so, it's likely a subheader or invalid row, skip it
+        if any("driver" in (t or "").lower() for t in virtual_text):
+            log.debug("Entries: skipping row %d - driver column contains 'driver', likely a subheader or invalid row", ridx)
+            continue
         # Small preview for early rows to validate alignment
         if ridx <= 8:
             log.debug(
@@ -3466,19 +4012,14 @@ def extract_entries_from_season_page(soup: BeautifulSoup, log: logging.Logger) -
 
         # Handle optional columns - team and car number may not exist
         team_cell = virtual_cells[idx_team] if idx_team is not None else None
-        no_text = virtual_text[idx_no] if idx_no is not None else None
+        no_cell = virtual_cells[idx_no] if idx_no is not None else None
         drivers_cell = virtual_cells[idx_drivers]
 
-        car_number = normalize_display_text(no_text) if no_text else None
-        if car_number in {"—", "-", "–"}:
-            car_number = None
-
-        # Extract team country from flag icon (before removing flags)
+        # Extract team info (common for all entries in this row)
         team_country: Optional[str] = None
         if team_cell is not None:
             team_country = extract_country_from_flag_icon(team_cell)
 
-        # Extract team name and Wikipedia link (exclude flag icon links)
         team_name: Optional[str] = None
         team_wiki_title: Optional[str] = None
         if team_cell is not None:
@@ -3507,183 +4048,115 @@ def extract_entries_from_season_page(soup: BeautifulSoup, log: logging.Logger) -
 
         team_norm = normalize_team_key_from_cell(team_cell, team_name or "") if team_cell else None
 
+        # Check if drivers cell contains <br/> tags (multiple drivers in one cell)
+        drivers_cell_html = str(drivers_cell) if drivers_cell else ""
+        has_br_in_drivers = "<br" in drivers_cell_html.lower()
+        if has_br_in_drivers:
+            log.debug("Entries: row %d has <br/> separated drivers, splitting...", ridx)
+            # Split drivers, car numbers, and rounds cells by <br/>
+            driver_segments = _split_cell_by_br(drivers_cell)
+            number_segments = _split_cell_by_br(no_cell) if no_cell else [None] * len(driver_segments)
+
+            # Split rounds cell if it exists
+            rounds_cell = virtual_cells[idx_rounds] if idx_rounds is not None else None
+            rounds_segments = _split_cell_by_br(rounds_cell) if rounds_cell else [None] * len(driver_segments)
+
+            # Ensure we have matching counts
+            if len(number_segments) < len(driver_segments):
+                # Pad with None if car numbers are fewer
+                number_segments.extend([None] * (len(driver_segments) - len(number_segments)))
+            if len(rounds_segments) < len(driver_segments):
+                # Pad with None if rounds are fewer
+                rounds_segments.extend([None] * (len(driver_segments) - len(rounds_segments)))
+
+            log.debug("Entries: row %d split into %d driver segments", ridx, len(driver_segments))
+
+            # Process each driver-number-rounds triplet separately
+            for seg_idx, (driver_seg, number_seg, rounds_seg) in enumerate(zip(driver_segments, number_segments, rounds_segments)):
+                # Extract car number for this segment
+                car_number = None
+                if number_seg:
+                    number_text = normalize_display_text(clean_cell_text(number_seg))
+                    if number_text and number_text not in {"—", "-", "–"}:
+                        car_number = number_text
+
+                # Extract rounds for this segment
+                rounds: Optional[list[int]] = None
+                if rounds_seg:
+                    rounds_text = normalize_display_text(clean_cell_text(rounds_seg))
+                    rounds = parse_rounds_column(rounds_text, total_rounds=0, log=log)
+
+                # Skip empty entries if the number is not a valid car number
+                if car_number and not re.fullmatch(r"\d+", car_number):
+                    log.info("Entries: row %d segment %d - skipping, car_number '%s' is not numeric", ridx, seg_idx, car_number)
+                    continue
+
+                # Extract driver info for this segment
+                drivers_for_segment = _extract_drivers_from_cell(driver_seg, log)
+
+                # Skip if we have no meaningful data
+                if not team_name and not drivers_for_segment and not car_number:
+                    continue
+
+                # Create entry for this driver-number pair
+                driver_titles = [d["title"] for d in drivers_for_segment]
+                log.debug(
+                    "Entries: row %d segment %d - extracted entry with car_number=%r, team_name=%r, team_wiki_title=%r, team_country=%r, driver_titles=%r, rounds=%r",
+                    ridx,
+                    seg_idx,
+                    car_number,
+                    team_name,
+                    team_wiki_title,
+                    team_country,
+                    driver_titles,
+                    rounds,
+                )
+                out.append({
+                    "car_number": (car_number[:20] if car_number else None),
+                    "team_name": team_name,
+                    "team_norm": (normalize_team_key(team_norm) if team_norm else None),
+                    "team_wiki_title": team_wiki_title,
+                    "team_country": team_country,
+                    "driver_titles": driver_titles,
+                    "drivers": drivers_for_segment,
+                    "rounds": rounds,  # None = all rounds, or list[int]
+                })
+
+            # Skip the normal processing below
+            continue
+
+        # Normal processing: single driver/number in cell
+        no_text = virtual_text[idx_no] if idx_no is not None else None
+        car_number = normalize_display_text(no_text) if no_text else None
+        if car_number in {"—", "-", "–"}:
+            car_number = None
+
+        # Extract rounds if column exists
+        rounds: Optional[list[int]] = None
+        if idx_rounds is not None:
+            rounds_text = virtual_text[idx_rounds]
+            rounds = parse_rounds_column(rounds_text, total_rounds=0, log=log)
+
         # Extract drivers from the drivers cell, including those without Wikipedia pages
         # Store as list of dicts: {title, has_wiki, nationality}
-        drivers: list[dict[str, Any]] = []
-        driver_titles: list[str] = []  # Keep for backward compatibility
-        if drivers_cell is not None:
-            cell_html = str(drivers_cell)
-            cell_soup = BeautifulSoup(cell_html, "html.parser")
-
-            # Strategy: Parse the cell looking for [flag][driver] patterns
-            # Patterns to handle:
-            # 1. <span class="flagicon">...</span> <a href="/wiki/Driver">Name</a>
-            # 2. <span class="flagicon">...</span> Name (plain text, no link)
-            # 3. <a href="/wiki/Driver">Name</a> (no flag)
-            # 4. Name (plain text, no flag)
-            driver_segments: list[dict[str, Any]] = []
-
-            # First pass: Find all flagicons and extract nationality
-            # We'll build a list of (flag_elem, nationality) to match with drivers
-            flag_nationalities: list[tuple[Any, str]] = []
-            for span in cell_soup.find_all("span", class_=re.compile(r"flagicon|flag")):
-                nat = extract_country_from_flag_icon(span, log)
-                if nat:
-                    flag_nationalities.append((span, nat))
-
-            # Second pass: Find all driver wiki links
-            wiki_drivers_found: set[str] = set()
-            for a in cell_soup.find_all("a", href=True):
-                if _is_flagicon_link(a):
-                    continue
-                wiki_key = _wiki_page_key_from_href(a.get("href", ""))
-                if wiki_key:
-                    driver_title = wiki_key.replace("_", " ")
-                    display_name = normalize_display_text(a.get_text(strip=True))
-
-                    # Find nationality: look for the closest preceding flag
-                    nationality = None
-                    for flag_span, flag_nat in flag_nationalities:
-                        # Check if this flag comes before the link in the HTML
-                        # by comparing their positions in the original HTML string
-                        flag_str = str(flag_span)
-                        a_str = str(a)
-                        if cell_html.find(flag_str) < cell_html.find(a_str):
-                            # Simple heuristic: use the closest preceding flag
-                            nationality = flag_nat
-
-                    driver_segments.append({
-                        "title": driver_title,
-                        "display_name": display_name or driver_title,
-                        "has_wiki": True,
-                        "nationality": nationality
-                    })
-                    wiki_drivers_found.add(driver_title.lower())
-
-            # Third pass: Find plain text driver names (not in links)
-            # For each flag, look at the text immediately following it
-            for flag_span, flag_nat in flag_nationalities:
-                # Get the next sibling text/elements after this flag
-                next_sibling = flag_span.next_sibling
-                driver_name_parts = []
-
-                while next_sibling:
-                    if hasattr(next_sibling, 'name'):
-                        # It's a tag
-                        if next_sibling.name == 'span' and any('flag' in c for c in next_sibling.get('class', [])):
-                            # Next flag, stop
-                            break
-                        elif next_sibling.name == 'br':
-                            # Line break, stop
-                            break
-                        elif next_sibling.name == 'a':
-                            # Check if it's a wiki driver link
-                            wiki_key = _wiki_page_key_from_href(next_sibling.get("href", ""))
-                            if wiki_key:
-                                # This is a wiki driver link, already handled
-                                break
-                            # Otherwise might be a reference link, skip it
-                        elif next_sibling.name == 'sup':
-                            # Reference/citation, skip but continue
-                            pass
-                        else:
-                            # Some other element, get its text
-                            text = next_sibling.get_text(strip=True)
-                            if text:
-                                driver_name_parts.append(text)
-                    else:
-                        # It's a text node
-                        text = str(next_sibling).strip()
-                        if text:
-                            driver_name_parts.append(text)
-
-                    next_sibling = next_sibling.next_sibling
-
-                # Combine and clean the driver name
-                if driver_name_parts:
-                    raw_name = " ".join(driver_name_parts)
-                    # Clean up: remove reference numbers like [1], [12], etc.
-                    raw_name = re.sub(r'\[\d+\]', '', raw_name)
-                    driver_name = normalize_display_text(raw_name)
-
-                    # Skip if empty or already found as wiki driver
-                    if driver_name and len(driver_name) >= 2:
-                        if driver_name.lower() not in wiki_drivers_found:
-                            # Skip round indicators like "1", "2-3", "All"
-                            if not re.fullmatch(r"(all|\d+(?:\s*[–-]\s*\d+)?(?:\s*,\s*\d+(?:\s*[–-]\s*\d+)?)*)", driver_name.lower()):
-                                driver_segments.append({
-                                    "title": driver_name,
-                                    "display_name": driver_name,
-                                    "has_wiki": False,
-                                    "nationality": flag_nat
-                                })
-                                wiki_drivers_found.add(driver_name.lower())
-
-            # Fourth pass: Handle any remaining text that might be drivers without flags
-            # Clone and remove elements we've already processed
-            tmp2 = BeautifulSoup(cell_html, "html.parser")
-
-            # Remove flag constructs
-            for span in tmp2.select("span.flagicon, span.flag, span.flagicon-image, span.mw-image-border"):
-                span.decompose()
-            for img in tmp2.select("img"):
-                alt = (img.get("alt") or "").lower()
-                if "flag" in alt:
-                    img.decompose()
-
-            # Remove all links (wiki drivers and reference links)
-            for a in tmp2.find_all("a"):
-                a.decompose()
-
-            # Remove sup elements (references)
-            for sup in tmp2.find_all("sup"):
-                sup.decompose()
-
-            # Get remaining text, split by common separators
-            remaining_text = tmp2.get_text(separator="|", strip=True)
-            text_parts = re.split(r'[|,\n]+', remaining_text)
-
-            for part in text_parts:
-                part = normalize_display_text(part.strip())
-                if not part or part in {"—", "-", "–", ""} or len(part) < 3:
-                    continue
-                if re.fullmatch(r"(all|\d+(?:\s*[–-]\s*\d+)?(?:\s*,\s*\d+(?:\s*[–-]\s*\d+)?)*)", part.lower()):
-                    continue
-                if part.lower() in wiki_drivers_found:
-                    continue
-
-                # Driver without flag or wiki link
-                driver_segments.append({
-                    "title": part,
-                    "display_name": part,
-                    "has_wiki": False,
-                    "nationality": None
-                })
-                wiki_drivers_found.add(part.lower())
-
-            # De-dup preserving order
-            seen_titles: set[str] = set()
-            for d in driver_segments:
-                title_key = d["title"].lower()
-                if title_key not in seen_titles:
-                    seen_titles.add(title_key)
-                    drivers.append(d)
-                    driver_titles.append(d["title"])
-
-            # Filter obvious non-driver entries
-            drivers = [
-                d for d in drivers
-                if not re.fullmatch(r"(all|\d+\s*[–-]\s*\d+(?:\s*,\s*\d+\s*[–-]\s*\d+)*)", d["title"].strip().lower())
-            ]
-            driver_titles = [d["title"] for d in drivers]
-
+        drivers = _extract_drivers_from_cell(drivers_cell, log)
+        driver_titles = [d["title"] for d in drivers]
 
         if not team_name and not drivers and not car_number:
             continue
         # Skip empty entries if the number of drivers is not a number
         if car_number and not re.fullmatch(r"\d+", car_number):
            continue
-
+        
+        log.debug(
+            "Entries: row %d - extracted entry with car_number=%r, team_name=%r, team_wiki_title=%r, team_country=%r, driver_titles=%r",
+            ridx,
+            car_number,
+            team_name,
+            team_wiki_title,
+            team_country,
+            driver_titles,
+        )
         out.append(
             {
                 "car_number": (car_number[:20] if car_number else None),
@@ -3693,6 +4166,7 @@ def extract_entries_from_season_page(soup: BeautifulSoup, log: logging.Logger) -
                 "team_country": team_country,
                 "driver_titles": driver_titles,  # Keep for backward compatibility
                 "drivers": drivers,  # New: list of {title, display_name, has_wiki, nationality}
+                "rounds": rounds,  # None = all rounds, or list[int]
             }
         )
 
@@ -3714,8 +4188,11 @@ def find_championship_table(soup: BeautifulSoup) -> Optional[Tag]:
         "driver standings",
         "driver championship",
         "standings",
-        "Championship standings",
-        "Results and standings"
+        "championship standings",
+        "results and standings",
+        "full series results",
+        "drivers' cup",
+        "championship class"
     ]
     headings = soup.find_all(["h2", "h3", "h4"])
     for hk in heading_keywords:
@@ -3762,8 +4239,8 @@ def extract_race_results_from_championship_table(
 
     Returns:
         dict with:
-          - races: list of {race_name, race_order, track_name, track_wiki_title, track_country}
-          - results: list of {driver_title, race_name, position, is_pole, is_fastest_lap, status}
+          - races: list of {round_name, round_order, track_name, track_wiki_title, track_country}
+          - results: list of {driver_title, round_name, position, is_pole, is_fastest_lap, status}
           - standings: list of {driver_title, position, points}
     """
 
@@ -3788,17 +4265,25 @@ def extract_race_results_from_championship_table(
                   len(normalized_to_entry_title), len(entries))
 
     def _is_bold(cell: Tag) -> bool:
-        """Check if cell text is bold (pole position indicator) or contains 'P' suffix"""
+        """Check if cell text is bold (pole position indicator), contains 'P' suffix, or has superscript P"""
         if cell.find("b") is not None:
             return True
+        # Check for superscript P (e.g., <sup>P</sup>)
+        for sup in cell.find_all("sup"):
+            if "P" in sup.get_text().upper():
+                return True
         # Check for P suffix in cell text (e.g., "1P", "1PF")
         text = clean_cell_text(cell).upper()
         return bool(re.search(r"\d+[†‡]*P", text) or re.search(r"^P\d", text))
 
     def _is_italic(cell: Tag) -> bool:
-        """Check if cell text is italic (fastest lap indicator) or contains 'F' suffix"""
+        """Check if cell text is italic (fastest lap indicator), contains 'F' suffix, or has superscript F"""
         if cell.find("i") is not None:
             return True
+        # Check for superscript F (e.g., <sup>F</sup>)
+        for sup in cell.find_all("sup"):
+            if "F" in sup.get_text().upper():
+                return True
         # Check for F suffix in cell text (e.g., "1F", "1PF")
         text = clean_cell_text(cell).upper()
         return bool(re.search(r"\d+[†‡]*[P]?F", text) or re.search(r"^F\d", text))
@@ -3825,19 +4310,20 @@ def extract_race_results_from_championship_table(
             "nc": "Not classified",
         }
 
-        # Strip P and F suffixes before checking status (e.g., "RetP" should still be "Retired")
-        text_for_status = re.sub(r"[PF]+$", "", text, flags=re.IGNORECASE)
+        # Strip P, F suffixes and trailing special characters like * before checking status
+        # e.g., "RetP", "Ret*", "Ret *" should all be "Retired"
+        text_for_status = re.sub(r"[\s*PF†‡]+$", "", text, flags=re.IGNORECASE)
         text_lower = text_for_status.lower()
         for abbr, status in status_map.items():
             if text_lower == abbr:
                 return (text_for_status, status)
 
-        # Extract numeric position (with optional dagger symbols and P/F suffixes)
-        # This handles cases like "15", "15†", "15 L", "P15", "1P", "1F", "1PF", etc.
-        match = re.search(r"\d+[†‡]*[PF]*", text, flags=re.IGNORECASE)
+        # Extract numeric position (with optional dagger symbols, P/F suffixes, and trailing *)
+        # This handles cases like "15", "15†", "15 L", "P15", "1P", "1F", "1PF", "19*", etc.
+        match = re.search(r"\d+[†‡]*[PF*\s]*", text, flags=re.IGNORECASE)
         if match:
-            # Remove dagger symbols and P/F suffixes from position
-            position = re.sub(r"[†‡PFpf]", "", match.group())
+            # Remove dagger symbols, P/F suffixes, asterisks, and whitespace from position
+            position = re.sub(r"[†‡PFpf*\s]", "", match.group())
             return (position, None)
 
         return (text, None)
@@ -3888,7 +4374,7 @@ def extract_race_results_from_championship_table(
         log.info("Championship: no table found")
         return {"races": [], "results": [], "standings": []}
 
-    rows = t.find_all("tr")
+    rows = _get_direct_table_rows(t)
     if not rows:
         return {"races": [], "results": [], "standings": []}
 
@@ -3952,6 +4438,7 @@ def extract_race_results_from_championship_table(
     first_header_cells = header_rows[0].find_all(["th", "td"], recursive=False)
 
     col_idx = 0
+    round_counter = 1 
     for cell in first_header_cells:
         colspan = _span_int(cell, "colspan")
         text = normalize_display_text(clean_cell_text(cell))
@@ -3973,18 +4460,18 @@ def extract_race_results_from_championship_table(
             log.debug("Championship: skipping empty header cell at col_idx=%d (not incrementing to avoid shifting subsequent columns)", col_idx)
             continue
 
-        # If this cell has colspan > 1, it likely represents a race with multiple rounds
+        # If this cell has colspan > 1, it likely represents a round with multiple races
         if colspan >= 2:
-            # Extract race name and track data
-            race_name = text
+            # Extract round name and track data
+            round_name = text
             track_data = _get_track_data_from_cell(cell)
 
-            # For each race round (R1, R2, R3, etc.)
-            for round_num in range(1, colspan + 1):
-                race_col_indices.append(col_idx + round_num - 1)
+            # For each races (R1, R2, R3, etc.)
+            for race_num in range(1, colspan + 1):
+                race_col_indices.append(col_idx + race_num - 1)
                 races.append({
-                    "race_name": f"{race_name} R{round_num}" if colspan > 1 else race_name,
-                    "race_order": len(races) + 1,
+                    "round_name": f"{round_name} R{race_num}" if colspan > 1 else round_name,
+                    "round_order": round_counter,
                     "track_name": track_data.get("track_name"),
                     "track_wiki_title": track_data.get("track_wiki_title"),
                     "track_country": track_data.get("track_country"),
@@ -3996,13 +4483,14 @@ def extract_race_results_from_championship_table(
             track_data = _get_track_data_from_cell(cell)
 
             races.append({
-                "race_name": text,
-                "race_order": len(races) + 1,
+                "round_name": text,
+                "round_order": round_counter,
                 "track_name": track_data.get("track_name"),
                 "track_wiki_title": track_data.get("track_wiki_title"),
                 "track_country": track_data.get("track_country"),
             })
 
+        round_counter += 1
         col_idx += colspan
 
     log.info("Championship: found %d races", len(races))
@@ -4054,16 +4542,16 @@ def extract_race_results_from_championship_table(
         if not driver_title:
             continue
 
-        # Filter out obvious track/circuit names
-        track_keywords = [
+        # Filter out obvious non names
+        banned_keywords = [
             "circuit", "international", "autodrome", "autodromo", "autódromo",
             "speedway", "raceway", "ring", "park", "track", "arena"
         ]
         driver_title_lower = driver_title.lower()
-        is_likely_track = any(keyword in driver_title_lower for keyword in track_keywords)
+        is_likely_banned = any(keyword in driver_title_lower for keyword in banned_keywords)
 
-        if is_likely_track:
-            log.debug("Championship: skipping likely track name: %s", driver_title)
+        if is_likely_banned:
+            log.debug("Championship: skipping likely banned name: %s", driver_title)
             continue
 
         # Extract championship position and points
@@ -4072,12 +4560,17 @@ def extract_race_results_from_championship_table(
 
         if pos_col_idx is not None and pos_col_idx < len(cells):
             pos_text = clean_cell_text(cells[pos_col_idx]).strip()
-            if pos_text and pos_text not in ["", "—", "-", "–"]:
+            if pos_text and pos_text.lower() in ["position", "pos", "pos."]:
+                log.info("Championship: skipping position cell with header text '%s' for driver '%s'", pos_text, driver_title)
+                continue  # Skip if position cell contains header text
+            if pos_text and pos_text.lower() not in ["", "—", "-", "–"]:
                 driver_position = pos_text
 
         if pts_col_idx is not None and pts_col_idx < len(cells):
             pts_text = clean_cell_text(cells[pts_col_idx]).strip()
-            if pts_text and pts_text not in ["", "—", "-", "–"]:
+            if pts_text and pts_text.lower() in ["points", "pts"]:
+                continue  # Skip if points cell contains header text
+            if pts_text and pts_text.lower() not in ["", "—", "-", "–"]:
                 # Try to parse as float
                 try:
                     driver_points = float(pts_text.replace(",", ""))
@@ -4116,8 +4609,8 @@ def extract_race_results_from_championship_table(
             if race_idx < len(races):
                 results.append({
                     "driver_title": driver_title,
-                    "race_name": races[race_idx]["race_name"],
-                    "race_order": races[race_idx]["race_order"],
+                    "round_name": races[race_idx]["round_name"],
+                    "round_order": races[race_idx]["round_order"],
                     "position": position,
                     "is_pole_position": is_pole,
                     "is_fastest_lap": is_fastest_lap,
@@ -4145,6 +4638,7 @@ def process_season_pages(
     *,
     resume: bool,
     dry_run: bool,
+    enable_enrichment: bool,
     max_pages: int,
     log: logging.Logger,
 ) -> tuple[int, int, int, int]:
@@ -4212,7 +4706,13 @@ def process_season_pages(
                     }
 
             # --- Collect all driver titles from entries AND race results (dedup) ---
-            log.info("  [4/5] Enriching driver data...")
+            title_to_driver_id: dict[str, int] = {}
+
+            if enable_enrichment:
+                log.info("  [4/5] Enriching driver data...")
+            else:
+                log.info("  [4/5] Skipping driver enrichment (disabled)")
+
             all_driver_titles: list[str] = []
             for e in entries:
                 for t in e.get("driver_titles", []) or []:
@@ -4254,237 +4754,249 @@ def process_season_pages(
 
                 all_driver_titles.append(t)
 
-            log.info("       -> Found %d unique drivers to enrich", len(all_driver_titles))
+            if enable_enrichment:
+                log.info("       -> Found %d unique drivers to enrich", len(all_driver_titles))
+            else:
+                log.info("       -> Found %d unique drivers (enrichment skipped)", len(all_driver_titles))
 
             # Resolve titles -> pageids once (for entry_drivers and to fetch latest revids)
             title_to_pageid: dict[str, int] = wc.resolve_titles_to_pageids(all_driver_titles) if all_driver_titles else {}
 
-            # Prepare driver enrichment: only those that resolve to pageids
-            driver_pageids: list[int] = list({pid for pid in title_to_pageid.values()})
-            driver_latest_revids: dict[int, int] = wc.get_latest_revids(driver_pageids) if driver_pageids else {}
-            driver_meta: dict[int, dict[str, Any]] = (
-                wc.get_pageprops_and_categories(driver_pageids) if driver_pageids else {}
-            )
+            if enable_enrichment:
+                # Prepare driver enrichment: only those that resolve to pageids
+                driver_pageids: list[int] = list({pid for pid in title_to_pageid.values()})
+                driver_latest_revids: dict[int, int] = wc.get_latest_revids(driver_pageids) if driver_pageids else {}
+                driver_meta: dict[int, dict[str, Any]] = (
+                    wc.get_pageprops_and_categories(driver_pageids) if driver_pageids else {}
+                )
 
-            # Enrich + upsert drivers fully (reuse your existing method)
-            # We do this before writing entry_drivers so we can always store driver_id.
-            title_to_driver_id: dict[str, int] = {}
-            drivers_enriched = 0
-            drivers_skipped = 0
+                # Enrich + upsert drivers fully (reuse your existing method)
+                # We do this before writing entry_drivers so we can always store driver_id.
+                drivers_enriched = 0
+                drivers_skipped = 0
 
-            for title, pageid in title_to_pageid.items():
-                d_latest = driver_latest_revids.get(pageid)
-                if not d_latest:
-                    continue
+                for title, pageid in title_to_pageid.items():
+                    d_latest = driver_latest_revids.get(pageid)
+                    if not d_latest:
+                        continue
 
-                existing_driver = db.get_driver_by_pageid(pageid)
-                if resume and existing_driver is not None and int(existing_driver["last_revid"]) == int(d_latest):
-                    title_to_driver_id[title] = int(existing_driver["id"])
-                    drivers_skipped += 1
-                    continue
+                    existing_driver = db.get_driver_by_pageid(pageid)
+                    if resume and existing_driver is not None and int(existing_driver["last_revid"]) == int(d_latest):
+                        title_to_driver_id[title] = int(existing_driver["id"])
+                        drivers_skipped += 1
+                        continue
 
-                qid = None
-                with contextlib.suppress(Exception):
-                    qid = (driver_meta.get(pageid, {}).get("pageprops", {}) or {}).get("wikibase_item")
+                    qid = None
+                    with contextlib.suppress(Exception):
+                        qid = (driver_meta.get(pageid, {}).get("pageprops", {}) or {}).get("wikibase_item")
 
-                try:
-                    log.info("       Enriching driver: %s (pageid=%d)", title, pageid)
-                    d_parsed = wc.parse_page_html(pageid)
-                    d_obj = d_parsed.get("parse", {}) or {}
-                    d_html = d_obj.get("text", "") or ""
-                    d_soup = BeautifulSoup(d_html, "html.parser")
+                    try:
+                        log.info("       Enriching driver: %s (pageid=%d)", title, pageid)
+                        d_parsed = wc.parse_page_html(pageid)
+                        d_obj = d_parsed.get("parse", {}) or {}
+                        d_html = d_obj.get("text", "") or ""
+                        d_soup = BeautifulSoup(d_html, "html.parser")
 
-                    basics = extract_driver_basics_from_soup(
-                        soup=d_soup,
-                        title=title,
-                        pageid=pageid,
-                        source_kind=pref.source_kind,  # season discovery provenance
-                        qid=qid,
-                        latest_revid=int(d_latest),
-                        wc=wc,
-                        log=log,
-                    )
+                        basics = extract_driver_basics_from_soup(
+                            soup=d_soup,
+                            title=title,
+                            pageid=pageid,
+                            source_kind=pref.source_kind,  # season discovery provenance
+                            qid=qid,
+                            latest_revid=int(d_latest),
+                            wc=wc,
+                            log=log,
+                        )
 
-                    if not dry_run:
-                        driver_id = db.upsert_driver(basics)
-                        title_to_driver_id[title] = driver_id
-                        db.log_fetch(pageid, "ok", None)
-                        drivers_enriched += 1
+                        if not dry_run:
+                            driver_id = db.upsert_driver(basics)
+                            title_to_driver_id[title] = driver_id
+                            db.log_fetch(pageid, "ok", None)
+                            drivers_enriched += 1
 
-                except Exception as e:
-                    log.warning("       Driver enrich failed: %s (pageid=%d) - %s", title, pageid, e)
+                    except Exception as e:
+                        log.warning("       Driver enrich failed: %s (pageid=%d) - %s", title, pageid, e)
                     if not dry_run:
                         db.log_fetch(pageid, "error", str(e))
 
-            log.info("       -> Enriched: %d, Skipped (up-to-date): %d", drivers_enriched, drivers_skipped)
+                log.info("       -> Enriched: %d, Skipped (up-to-date): %d", drivers_enriched, drivers_skipped)
+            if enable_enrichment:
+                # --- Update drivers that have Wikipedia but no nationality with flag nationality ---
+                # Build a map of ALL driver titles -> nationality from flags in entries
+                driver_flag_nationality_map: dict[str, Optional[str]] = {}
+                for e in entries:
+                    for driver_info in e.get("drivers", []) or []:
+                        title = driver_info.get("title", "").strip()
+                        nationality = driver_info.get("nationality")
+                        if title and nationality and title not in driver_flag_nationality_map:
+                            driver_flag_nationality_map[title] = nationality
 
-            # --- Update drivers that have Wikipedia but no nationality with flag nationality ---
-            # Build a map of ALL driver titles -> nationality from flags in entries
-            driver_flag_nationality_map: dict[str, Optional[str]] = {}
-            for e in entries:
-                for driver_info in e.get("drivers", []) or []:
-                    title = driver_info.get("title", "").strip()
-                    nationality = driver_info.get("nationality")
-                    if title and nationality and title not in driver_flag_nationality_map:
-                        driver_flag_nationality_map[title] = nationality
+                # Update wiki drivers that were enriched but have no nationality
+                drivers_nationality_updated = 0
+                for title, driver_id in title_to_driver_id.items():
+                    if title in driver_flag_nationality_map:
+                        flag_nationality = driver_flag_nationality_map[title]
+                        if flag_nationality and not dry_run:
+                            # Check if driver currently has no nationality
+                            driver_row = db.conn.execute(
+                                "SELECT nationality FROM drivers WHERE id = ?", (driver_id,)
+                            ).fetchone()
+                            if driver_row and not driver_row["nationality"]:
+                                db.conn.execute(
+                                    "UPDATE drivers SET nationality = ? WHERE id = ? AND nationality IS NULL",
+                                    (flag_nationality, driver_id)
+                                )
+                                log.debug("       Updated nationality for %s from flag: %s", title, flag_nationality)
+                                drivers_nationality_updated += 1
 
-            # Update wiki drivers that were enriched but have no nationality
-            drivers_nationality_updated = 0
-            for title, driver_id in title_to_driver_id.items():
-                if title in driver_flag_nationality_map:
-                    flag_nationality = driver_flag_nationality_map[title]
-                    if flag_nationality and not dry_run:
-                        # Check if driver currently has no nationality
-                        driver_row = db.conn.execute(
-                            "SELECT nationality FROM drivers WHERE id = ?", (driver_id,)
-                        ).fetchone()
-                        if driver_row and not driver_row["nationality"]:
-                            db.conn.execute(
-                                "UPDATE drivers SET nationality = ? WHERE id = ? AND nationality IS NULL",
-                                (flag_nationality, driver_id)
+                if drivers_nationality_updated > 0:
+                    log.info("       -> Updated nationality from flags for %d drivers", drivers_nationality_updated)
+
+                # --- Create driver entries for non-wiki drivers ---
+                # These are drivers that don't have Wikipedia pages but appear in entries
+                drivers_without_wiki = 0
+
+                # Use the same flag nationality map for non-wiki drivers
+                driver_nationality_map = driver_flag_nationality_map
+
+                # Create driver entries for non-wiki drivers
+                for title in all_driver_titles:
+                    if title in title_to_pageid:
+                        # Already has Wikipedia page, skip
+                        continue
+                    if title in title_to_driver_id:
+                        # Already processed, skip
+                        continue
+
+                    # Check if we already have this driver (by synthetic pageid)
+                    existing = db.get_driver_by_synthetic_name(title)
+                    if existing:
+                        title_to_driver_id[title] = int(existing["id"])
+                        drivers_skipped += 1
+                        continue
+
+                    # Get nationality from entries if available
+                    nationality = driver_nationality_map.get(title)
+
+                    try:
+                        if not dry_run:
+                            log.debug("       Creating non-wiki driver: %s (nationality: %s)", title, nationality or "unknown")
+                            driver_id = db.upsert_driver_without_wiki(
+                                name=title,
+                                source_kind=pref.source_kind,
+                                nationality=nationality,
                             )
-                            log.debug("       Updated nationality for %s from flag: %s", title, flag_nationality)
-                            drivers_nationality_updated += 1
+                            title_to_driver_id[title] = driver_id
+                            drivers_without_wiki += 1
+                    except Exception as e:
+                        log.warning("       Failed to create non-wiki driver: %s - %s", title, e)
 
-            if drivers_nationality_updated > 0:
-                log.info("       -> Updated nationality from flags for %d drivers", drivers_nationality_updated)
-
-            # --- Create driver entries for non-wiki drivers ---
-            # These are drivers that don't have Wikipedia pages but appear in entries
-            drivers_without_wiki = 0
-
-            # Use the same flag nationality map for non-wiki drivers
-            driver_nationality_map = driver_flag_nationality_map
-
-            # Create driver entries for non-wiki drivers
-            for title in all_driver_titles:
-                if title in title_to_pageid:
-                    # Already has Wikipedia page, skip
-                    continue
-                if title in title_to_driver_id:
-                    # Already processed, skip
-                    continue
-
-                # Check if we already have this driver (by synthetic pageid)
-                existing = db.get_driver_by_synthetic_name(title)
-                if existing:
-                    title_to_driver_id[title] = int(existing["id"])
-                    drivers_skipped += 1
-                    continue
-
-                # Get nationality from entries if available
-                nationality = driver_nationality_map.get(title)
-
-                try:
-                    if not dry_run:
-                        log.debug("       Creating non-wiki driver: %s (nationality: %s)", title, nationality or "unknown")
-                        driver_id = db.upsert_driver_without_wiki(
-                            name=title,
-                            source_kind=pref.source_kind,
-                            nationality=nationality,
-                        )
-                        title_to_driver_id[title] = driver_id
-                        drivers_without_wiki += 1
-                except Exception as e:
-                    log.warning("       Failed to create non-wiki driver: %s - %s", title, e)
-
-            if drivers_without_wiki > 0:
-                log.info("       -> Created %d drivers without Wikipedia pages", drivers_without_wiki)
+                if drivers_without_wiki > 0:
+                    log.info("       -> Created %d drivers without Wikipedia pages", drivers_without_wiki)
 
             # --- Enrich teams from Wikipedia ---
-            log.info("  [4.5/5] Enriching team data...")
-            # Map team_name -> (team_wiki_title, team_country) from season page
-            team_name_to_data: dict[str, tuple[Optional[str], Optional[str]]] = {}
-            for e in entries:
-                team_name = e.get("team_name")
-                if team_name:
-                    # Prefer first occurrence data
-                    if team_name not in team_name_to_data:
-                        team_name_to_data[team_name] = (e.get("team_wiki_title"), e.get("team_country"))
-
-            teams_to_enrich: list[str] = []
-            for team_name in team_name_to_data.keys():
-                if db.team_needs_enrichment(team_name):
-                    teams_to_enrich.append(team_name)
-
-            log.info("       -> Found %d teams, %d need enrichment", len(team_name_to_data), len(teams_to_enrich))
-
             team_details_cache: dict[str, dict[str, Any]] = {}
-            teams_enriched = 0
-            teams_failed = 0
 
-            for team_name in teams_to_enrich:
-                team_wiki_title, team_country = team_name_to_data.get(team_name, (None, None))
-                log.debug("       Enriching team: %s (wiki: %s, country: %s)", team_name, team_wiki_title or "search by name", team_country or "extract")
-                team_details = extract_team_details_from_wiki(team_name, wc, log, team_wiki_title=team_wiki_title, team_country=team_country)
-                team_details_cache[team_name] = team_details
+            if enable_enrichment:
+                log.info("  [4.5/5] Enriching team data...")
+                # Map team_name -> (team_wiki_title, team_country) from season page
+                team_name_to_data: dict[str, tuple[Optional[str], Optional[str]]] = {}
+                for e in entries:
+                    team_name = e.get("team_name")
+                    if team_name:
+                        # Prefer first occurrence data
+                        if team_name not in team_name_to_data:
+                            team_name_to_data[team_name] = (e.get("team_wiki_title"), e.get("team_country"))
 
-                # Check if enrichment was successful (has at least one non-None field)
-                has_data = any([
-                    team_details.get("url"),
-                    team_details.get("country"),
-                    team_details.get("base"),
-                    team_details.get("photo_url")
-                ])
+                teams_to_enrich: list[str] = []
+                for team_name in team_name_to_data.keys():
+                    if db.team_needs_enrichment(team_name):
+                        teams_to_enrich.append(team_name)
 
-                if has_data:
-                    teams_enriched += 1
-                else:
-                    teams_failed += 1
+                log.info("       -> Found %d teams, %d need enrichment", len(team_name_to_data), len(teams_to_enrich))
 
-            log.info("       -> Enriched: %d, Failed: %d", teams_enriched, teams_failed)
+                teams_enriched = 0
+                teams_failed = 0
+
+                for team_name in teams_to_enrich:
+                    team_wiki_title, team_country = team_name_to_data.get(team_name, (None, None))
+                    log.debug("       Enriching team: %s (wiki: %s, country: %s)", team_name, team_wiki_title or "search by name", team_country or "extract")
+                    team_details = extract_team_details_from_wiki(team_name, wc, log, team_wiki_title=team_wiki_title, team_country=team_country)
+                    team_details_cache[team_name] = team_details
+
+                    # Check if enrichment was successful (has at least one non-None field)
+                    has_data = any([
+                        team_details.get("url"),
+                        team_details.get("country"),
+                        team_details.get("base"),
+                        team_details.get("photo_url")
+                    ])
+
+                    if has_data:
+                        teams_enriched += 1
+                    else:
+                        teams_failed += 1
+
+                log.info("       -> Enriched: %d, Failed: %d", teams_enriched, teams_failed)
+            else:
+                log.info("  [4.5/5] Skipping team enrichment (disabled)")
 
             # --- Enrich tracks from Wikipedia ---
-            log.info("  [4.6/5] Enriching track data...")
-            # Map track_name -> (track_wiki_title, track_country) from championship data
-            # We'll use track_name as a temporary key, but will resolve to full Wikipedia title
-            track_name_to_data: dict[str, tuple[Optional[str], Optional[str]]] = {}
-            for race in championship_data.get("races", []):
-                track_name = race.get("track_name")
-                if track_name:
-                    # Prefer first occurrence data
-                    if track_name not in track_name_to_data:
-                        track_name_to_data[track_name] = (race.get("track_wiki_title"), race.get("track_country"))
-
-            # Resolve track names to canonical Wikipedia titles and check which need enrichment
             track_name_to_full_name: dict[str, str] = {}  # track_name -> full_name (canonical title)
-            tracks_to_enrich: list[tuple[str, str, Optional[str]]] = []  # (track_name, track_wiki_title, track_country)
-
-            for track_name, (track_wiki_title, track_country) in track_name_to_data.items():
-                # Get the canonical title by enriching (which resolves race articles)
-                track_details = extract_track_details_from_wiki(track_name, wc, log, track_wiki_title=track_wiki_title, track_country=track_country)
-                full_name = track_details.get("full_name") or track_name
-                track_name_to_full_name[track_name] = full_name
-
-                # Check if this track needs enrichment by its canonical title
-                if db.track_needs_enrichment(full_name):
-                    tracks_to_enrich.append((track_name, track_wiki_title, track_country))
-
-            log.info("       -> Found %d tracks, %d need enrichment", len(track_name_to_data), len(tracks_to_enrich))
-
             track_details_cache: dict[str, dict[str, Any]] = {}  # track_name -> track_details
-            tracks_enriched = 0
-            tracks_failed = 0
 
-            for track_name, track_wiki_title, track_country in tracks_to_enrich:
-                log.info("       Enriching track: %s (wiki: %s, country: %s)", track_name, track_wiki_title or "search by name", track_country or "extract")
-                track_details = extract_track_details_from_wiki(track_name, wc, log, track_wiki_title=track_wiki_title, track_country=track_country)
-                track_details_cache[track_name] = track_details
+            if enable_enrichment:
+                log.info("  [4.6/5] Enriching track data...")
+                # Map track_name -> (track_wiki_title, track_country) from championship data
+                # We'll use track_name as a temporary key, but will resolve to full Wikipedia title
+                track_name_to_data: dict[str, tuple[Optional[str], Optional[str]]] = {}
+                for race in championship_data.get("races", []):
+                    track_name = race.get("track_name")
+                    if track_name:
+                        # Prefer first occurrence data
+                        if track_name not in track_name_to_data:
+                            track_name_to_data[track_name] = (race.get("track_wiki_title"), race.get("track_country"))
 
-                # Check if enrichment was successful (has at least one non-None field)
-                has_data = any([
-                    track_details.get("url"),
-                    track_details.get("country"),
-                    track_details.get("locality"),
-                    track_details.get("photo_url")
-                ])
+                # Resolve track names to canonical Wikipedia titles and check which need enrichment
+                tracks_to_enrich: list[tuple[str, str, Optional[str]]] = []  # (track_name, track_wiki_title, track_country)
 
-                if has_data:
-                    tracks_enriched += 1
-                else:
-                    tracks_failed += 1
+                for track_name, (track_wiki_title, track_country) in track_name_to_data.items():
+                    # Get the canonical title by enriching (which resolves race articles)
+                    track_details = extract_track_details_from_wiki(track_name, wc, log, track_wiki_title=track_wiki_title, track_country=track_country)
+                    full_name = track_details.get("full_name") or track_name
+                    track_name_to_full_name[track_name] = full_name
 
-            log.info("       -> Enriched: %d, Failed: %d", tracks_enriched, tracks_failed)
+                    # Check if this track needs enrichment by its canonical title
+                    if db.track_needs_enrichment(full_name):
+                        tracks_to_enrich.append((track_name, track_wiki_title, track_country))
+
+                log.info("       -> Found %d tracks, %d need enrichment", len(track_name_to_data), len(tracks_to_enrich))
+
+                track_details_cache: dict[str, dict[str, Any]] = {}  # track_name -> track_details
+                tracks_enriched = 0
+                tracks_failed = 0
+
+                for track_name, track_wiki_title, track_country in tracks_to_enrich:
+                    log.info("       Enriching track: %s (wiki: %s, country: %s)", track_name, track_wiki_title or "search by name", track_country or "extract")
+                    track_details = extract_track_details_from_wiki(track_name, wc, log, track_wiki_title=track_wiki_title, track_country=track_country)
+                    track_details_cache[track_name] = track_details
+
+                    # Check if enrichment was successful (has at least one non-None field)
+                    has_data = any([
+                        track_details.get("url"),
+                        track_details.get("country"),
+                        track_details.get("locality"),
+                        track_details.get("photo_url")
+                    ])
+
+                    if has_data:
+                        tracks_enriched += 1
+                    else:
+                        tracks_failed += 1
+
+                log.info("       -> Enriched: %d, Failed: %d", tracks_enriched, tracks_failed)
+            else:
+                log.info("  [4.6/5] Skipping track enrichment (disabled)")
 
             if not dry_run:
                 log.info("  [5/5] Writing to database...")
@@ -4567,34 +5079,39 @@ def process_season_pages(
                         position = standing_info.get("position")
                         points = standing_info.get("points")
 
+                        # Extract rounds from entry dict
+                        entry_rounds = e.get("rounds")  # None or list[int]
+
                         db.upsert_entry_driver(
                             entry_id=entry_id,
                             driver_pageid=driver_pageid,
                             driver_title=dt_title,
                             driver_id=driver_id,
+                            rounds=entry_rounds,
                             position=position,
                             points=points,
                         )
 
                 # --- Upsert tracks ---
                 log.debug("       Upserting tracks")
-                for track_name in track_name_to_data.keys():
-                    full_name = track_name_to_full_name.get(track_name, track_name)
-                    track_details = track_details_cache.get(track_name)
+                if enable_enrichment:
+                    for track_name in track_name_to_data.keys():
+                        full_name = track_name_to_full_name.get(track_name, track_name)
+                        track_details = track_details_cache.get(track_name)
 
-                    if track_details:
-                        # Upsert track by its canonical Wikipedia title
-                        db.upsert_track(
-                            full_name=track_details.get("full_name") or full_name,
-                            url=track_details.get("url"),
-                            country=track_details.get("country"),
-                            locality=track_details.get("locality"),
-                            photo_url=track_details.get("photo_url"),
-                        )
-                    else:
-                        # Track didn't need enrichment, use basic info
-                        track_wiki_title, track_country = track_name_to_data.get(track_name, (None, None))
-                        db.upsert_track(full_name=full_name, country=track_country)
+                        if track_details:
+                            # Upsert track by its canonical Wikipedia title
+                            db.upsert_track(
+                                full_name=track_details.get("full_name") or full_name,
+                                url=track_details.get("url"),
+                                country=track_details.get("country"),
+                                locality=track_details.get("locality"),
+                                photo_url=track_details.get("photo_url"),
+                            )
+                        else:
+                            # Track didn't need enrichment, use basic info
+                            track_wiki_title, track_country = track_name_to_data.get(track_name, (None, None))
+                            db.upsert_track(full_name=full_name, country=track_country)
 
                 # --- Upsert races and results ---
                 # Clear existing races + results for this season
@@ -4605,7 +5122,7 @@ def process_season_pages(
                 db.conn.execute("DELETE FROM races WHERE season_id=?", (season_id,))
 
                 # Insert races
-                race_id_map: dict[int, int] = {}  # race_order -> race_id
+                race_id_map: dict[int, int] = {}  # round_order -> race_id
                 for race in races:
                     # Look up track_id by canonical full_name
                     track_id: Optional[int] = None
@@ -4638,17 +5155,17 @@ def process_season_pages(
 
                     race_id = db.upsert_race(
                         season_id=season_id,
-                        race_name=race.get("race_name", ""),
-                        race_order=race.get("race_order", 0),
+                        round_name=race.get("round_name", ""),
+                        round_order=race.get("round_order", 0),
                         track_id=track_id,
                         name=race_wiki_title,
                     )
-                    race_id_map[race.get("race_order", 0)] = race_id
+                    race_id_map[race.get("round_order", 0)] = race_id
 
                 # Insert results
                 for result in race_results:
-                    race_order = result.get("race_order", 0)
-                    race_id = race_id_map.get(race_order)
+                    round_order = result.get("round_order", 0)
+                    race_id = race_id_map.get(round_order)
                     if not race_id:
                         continue
 
@@ -4664,12 +5181,30 @@ def process_season_pages(
 
                     driver_id = title_to_driver_id.get(driver_title)
 
-                    # Try to find entry_driver_id for this season + driver
+                    # Try to find entry_driver_id for this season + driver + race round
                     entry_driver_id = db.get_entry_driver_id(
                         season_id=season_id,
                         driver_pageid=driver_pageid,
                         driver_title=driver_title,
+                        round_order=round_order,
                     )
+
+                    # Add warning if no match found
+                    if not entry_driver_id:
+                        log.warning(
+                            "No entry_driver found for season_id=%d, driver='%s', round_order=%d - result will not be linked to team",
+                            season_id, driver_title, round_order
+                        )
+                        entry_driver_id = db.get_entry_driver_id(
+                            season_id=season_id,
+                            driver_pageid=driver_pageid,
+                            driver_title=driver_title,
+                        )
+                        if entry_driver_id:
+                            log.warning(
+                                "Taking entry_driver for whole season for driver='%s': entry_driver_id=%d",
+                                driver_title, entry_driver_id
+                            )
 
                     db.upsert_result(
                         race_id=race_id,
@@ -4746,6 +5281,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     p.add_argument("--rate-limit", type=float, default=2.0, help="Requests per second (default: 2.0)")
     p.add_argument("--resume", action="store_true", help="Skip pages already processed at the same latest revid")
     p.add_argument("--dry-run", action="store_true", help="Run extraction but do not commit database changes")
+    p.add_argument("--no-enrichment", dest="enable_enrichment", action="store_false", default=True, help="Disable enrichment of drivers, teams, and tracks from Wikipedia (enrichment is enabled by default)")
     p.add_argument("--log-level", default="INFO", help="Logging level: DEBUG, INFO, WARNING, ERROR (default: INFO)")
     return p
 
@@ -4768,20 +5304,6 @@ def normalize_seed_categories(args: argparse.Namespace, log: logging.Logger) -> 
             log.debug("Invalid seed category ignored: %r", s)
     return seed_categories
 
-def filter_likely_season_pages(
-    candidates: list[PageRef],
-    meta: dict[int, dict[str, Any]],
-    log: logging.Logger,
-) -> list[PageRef]:
-    likely: list[PageRef] = []
-    for c in candidates:
-        m = meta.get(c.pageid)
-        if not m:
-            continue
-        if likely_season_series_page(c.title, log):
-            likely.append(c)
-    return likely
-
 def main(argv: list[str]) -> int:
     args = build_arg_parser().parse_args(argv)
     log = configure_logging(args.log_level)
@@ -4794,6 +5316,7 @@ def main(argv: list[str]) -> int:
     log.info("Max pages: %d", args.max_pages)
     log.info("Resume mode: %s", "ON" if args.resume else "OFF")
     log.info("Dry run: %s", "ON" if args.dry_run else "OFF")
+    log.info("Enrichment: %s", "ON" if args.enable_enrichment else "OFF")
     log.info("=" * 80)
     log.info("")
 
@@ -4843,6 +5366,7 @@ def main(argv: list[str]) -> int:
                 latest_revids,
                 resume=args.resume,
                 dry_run=args.dry_run,
+                enable_enrichment=args.enable_enrichment,
                 max_pages=args.max_pages,
                 log=log,
             )

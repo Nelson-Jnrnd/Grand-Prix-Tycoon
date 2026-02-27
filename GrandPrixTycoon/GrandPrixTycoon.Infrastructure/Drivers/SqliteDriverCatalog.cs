@@ -1,5 +1,4 @@
 using System.Collections.Immutable;
-using System.Security.Cryptography;
 using GrandPrixTycoon.Application.Countries;
 using GrandPrixTycoon.Application.Drivers;
 using GrandPrixTycoon.Domain.Management.Countries;
@@ -12,13 +11,13 @@ namespace GrandPrixTycoon.Infrastructure.Drivers
     {
         private readonly string _databasePath;
         private readonly ICountryCatalog _countryCatalog;
-        private readonly Lazy<Task<ImmutableDictionary<Guid, Driver>>> _cache;
+        private readonly Lazy<Task<ImmutableDictionary<long, Driver>>> _cache;
 
         public SqliteDriverCatalog(string databasePath, ICountryCatalog countryCatalog)
         {
             _databasePath = databasePath ?? throw new ArgumentNullException(nameof(databasePath));
             _countryCatalog = countryCatalog ?? throw new ArgumentNullException(nameof(countryCatalog));
-            _cache = new Lazy<Task<ImmutableDictionary<Guid, Driver>>>(LoadAsync);
+            _cache = new Lazy<Task<ImmutableDictionary<long, Driver>>>(LoadAsync);
         }
 
         public async Task<IReadOnlyList<Driver>> GetAllAsync(CancellationToken ct = default)
@@ -27,16 +26,16 @@ namespace GrandPrixTycoon.Infrastructure.Drivers
             return [.. dict.Values];
         }
 
-        public async Task<Driver?> FindByIdAsync(Guid id, CancellationToken ct = default)
+        public async Task<Driver?> FindByPageIdAsync(long pageId, CancellationToken ct = default)
         {
             var dict = await _cache.Value.ConfigureAwait(false);
-            dict.TryGetValue(id, out var driver);
+            dict.TryGetValue(pageId, out var driver);
             return driver;
         }
 
-        private async Task<ImmutableDictionary<Guid, Driver>> LoadAsync()
+        private async Task<ImmutableDictionary<long, Driver>> LoadAsync()
         {
-            var builder = ImmutableDictionary.CreateBuilder<Guid, Driver>();
+            var builder = ImmutableDictionary.CreateBuilder<long, Driver>();
 
             var connectionString = new SqliteConnectionStringBuilder
             {
@@ -57,19 +56,18 @@ namespace GrandPrixTycoon.Infrastructure.Drivers
 
             while (await reader.ReadAsync().ConfigureAwait(false))
             {
-                var pageId = reader.GetInt32(0);
+                var pageId = reader.GetInt64(0);
                 var firstName = reader.IsDBNull(1) ? "Unknown" : reader.GetString(1);
                 var lastName = reader.IsDBNull(2) ? "Unknown" : reader.GetString(2);
                 var birthDateStr = reader.IsDBNull(3) ? null : reader.GetString(3);
                 var nationalityName = reader.IsDBNull(4) ? null : reader.GetString(4);
                 var carNumber = reader.IsDBNull(5) ? null : reader.GetString(5);
 
-                var id = GenerateGuidFromPageId(pageId);
                 var dateOfBirth = ParseBirthDate(birthDateStr);
                 var nationality = await ResolveNationalityAsync(nationalityName).ConfigureAwait(false);
 
                 var driver = new Driver(
-                    id,
+                    pageId,
                     firstName,
                     lastName,
                     dateOfBirth,
@@ -78,17 +76,10 @@ namespace GrandPrixTycoon.Infrastructure.Drivers
                     carNumber
                 );
 
-                builder[id] = driver;
+                builder[pageId] = driver;
             }
 
             return builder.ToImmutable();
-        }
-
-        private static Guid GenerateGuidFromPageId(int pageId)
-        {
-            var bytes = BitConverter.GetBytes(pageId);
-            var hash = MD5.HashData(bytes);
-            return new Guid(hash);
         }
 
         private static DateOnly ParseBirthDate(string? dateStr)

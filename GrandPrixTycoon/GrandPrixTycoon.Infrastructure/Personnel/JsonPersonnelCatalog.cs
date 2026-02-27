@@ -11,17 +11,17 @@ namespace GrandPrixTycoon.Infrastructure.Personnel
     {
         private readonly IPersonnelJsonSource _source;
 
-        private readonly Lazy<Task<ImmutableDictionary<Guid, Person>>> _cache;
+        private readonly Lazy<Task<ImmutableDictionary<long, Person>>> _cache;
 
         public JsonPersonnelCatalog(IPersonnelJsonSource source)
         {
             _source = source ?? throw new ArgumentNullException(nameof(source));
-            _cache = new Lazy<Task<ImmutableDictionary<Guid, Person>>>(LoadAsync);
+            _cache = new Lazy<Task<ImmutableDictionary<long, Person>>>(LoadAsync);
         }
-        public async Task<Person?> FindByIdAsync(Guid id, CancellationToken ct = default)
+        public async Task<Person?> FindByPageIdAsync(long pageId, CancellationToken ct = default)
         {
             var dict = await _cache.Value.ConfigureAwait(false);
-            dict.TryGetValue(id, out var person);
+            dict.TryGetValue(pageId, out var person);
             return person;
         }
 
@@ -31,25 +31,25 @@ namespace GrandPrixTycoon.Infrastructure.Personnel
             return [.. dict.Values];
         }
 
-        private async Task<ImmutableDictionary<Guid, Person>> LoadAsync()
+        private async Task<ImmutableDictionary<long, Person>> LoadAsync()
         {
             await using var stream = await _source.OpenAsync().ConfigureAwait(false);
             JsonSerializerOptions options = new() { PropertyNameCaseInsensitive = true };
             List<PersonJson> items = await JsonSerializer.DeserializeAsync<List<PersonJson>>(stream, options).ConfigureAwait(false)
                         ?? [];
 
-            ImmutableDictionary<Guid, Person>.Builder builder = ImmutableDictionary.CreateBuilder<Guid, Person>();
+            ImmutableDictionary<long, Person>.Builder builder = ImmutableDictionary.CreateBuilder<long, Person>();
             foreach (PersonJson item in items)
             {
-                if (item.Id == Guid.Empty)
-                    throw new JsonException("PersonJson.Id must not be empty.");
+                if (item.PageId <= 0)
+                    throw new JsonException("PersonJson.PageId must be a positive integer.");
 
-                // If you prefer "last wins", replace this with builder[item.Id] = person;
-                if (builder.ContainsKey(item.Id))
-                    throw new JsonException($"Duplicate PersonJson.Id found: {item.Id}");
+                // If you prefer "last wins", replace this with builder[item.PageId] = person;
+                if (builder.ContainsKey(item.PageId))
+                    throw new JsonException($"Duplicate PersonJson.PageId found: {item.PageId}");
 
                 Person person = new(
-                    item.Id,
+                    item.PageId,
                     item.FirstName,
                     item.LastName,
                     item.DateOfBirth,
@@ -57,7 +57,7 @@ namespace GrandPrixTycoon.Infrastructure.Personnel
                     item.Gender
                 );
 
-                builder.Add(item.Id, person);
+                builder.Add(item.PageId, person);
             }
             return builder.ToImmutable();
         }

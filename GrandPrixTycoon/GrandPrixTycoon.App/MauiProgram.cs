@@ -2,6 +2,7 @@ using GrandPrixTycoon.App.Infrastructure;
 using GrandPrixTycoon.Application.Countries;
 using GrandPrixTycoon.Application.Drivers;
 using GrandPrixTycoon.Application.Entries;
+using GrandPrixTycoon.Application.Game;
 using GrandPrixTycoon.Application.Personnel;
 using GrandPrixTycoon.Application.Contracts;
 using GrandPrixTycoon.Application.Races;
@@ -14,6 +15,7 @@ using GrandPrixTycoon.Infrastructure.Contracts;
 using GrandPrixTycoon.Infrastructure.Countries;
 using GrandPrixTycoon.Infrastructure.Drivers;
 using GrandPrixTycoon.Infrastructure.Entries;
+using GrandPrixTycoon.Infrastructure.Game;
 using GrandPrixTycoon.Infrastructure.Personnel;
 using GrandPrixTycoon.Infrastructure.Races;
 using GrandPrixTycoon.Infrastructure.Results;
@@ -55,6 +57,16 @@ namespace GrandPrixTycoon.App
             builder.Services.AddSingleton<IContractStore>(_ => new FileContractStore(contractPath, ContractSeedData.CreateJson));
             builder.Services.AddSingleton<IContractRepository, JsonContractRepository>();
             builder.Services.AddSingleton<ContractService>();
+
+            var gameSessionPath = Path.Combine(FileSystem.AppDataDirectory, "game_sessions.json");
+            builder.Services.AddSingleton<IGameSessionStore>(_ =>
+                new FileGameSessionStore(gameSessionPath, GameSessionSeedData.CreateJson));
+            builder.Services.AddSingleton<IGameSessionRepository, JsonGameSessionRepository>();
+            builder.Services.AddSingleton<IGameSessionService>(sp => new GameSessionService(
+                sp.GetRequiredService<IGameSessionRepository>(),
+                sp.GetRequiredService<ISeriesCatalog>(),
+                sp.GetRequiredService<ISeriesOverviewService>(),
+                sp.GetRequiredService<ISeasonDetailsService>()));
 
             builder.Services.AddSingleton<IPersonnelJsonSource>(_ =>
                 new MauiRawPersonnelJsonSource("data/personnel.json"));

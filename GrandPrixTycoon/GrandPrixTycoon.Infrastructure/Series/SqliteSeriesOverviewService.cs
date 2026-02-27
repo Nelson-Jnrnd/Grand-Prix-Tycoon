@@ -1,5 +1,4 @@
 using System.Collections.Immutable;
-using System.Security.Cryptography;
 using GrandPrixTycoon.Application.Series;
 using GrandPrixTycoon.Domain.Racing;
 using Microsoft.Data.Sqlite;
@@ -175,13 +174,12 @@ namespace GrandPrixTycoon.Infrastructure.Series
 
             var firstName = reader.IsDBNull(0) ? null : reader.GetString(0);
             var lastName = reader.IsDBNull(1) ? null : reader.GetString(1);
-            var driverPageId = reader.IsDBNull(2) ? (int?)null : reader.GetInt32(2);
+            var driverPageId = reader.IsDBNull(2) ? (long?)null : reader.GetInt64(2);
             var driverTitle = reader.IsDBNull(3) ? null : reader.GetString(3);
 
             var name = BuildDriverName(firstName, lastName) ?? driverTitle ?? "Unknown";
-            var driverId = driverPageId.HasValue ? GenerateGuidFromPageId(driverPageId.Value) : (Guid?)null;
 
-            return new ChampionInfo(name, driverId, null);
+            return new ChampionInfo(name, driverPageId, null);
         }
 
         private static async Task<ChampionInfo?> GetTeamsChampionAsync(
@@ -218,13 +216,6 @@ namespace GrandPrixTycoon.Infrastructure.Series
             var name = teamName ?? teamNorm ?? "Unknown";
 
             return new ChampionInfo(name, null, teamId);
-        }
-
-        private static Guid GenerateGuidFromPageId(int pageId)
-        {
-            var bytes = BitConverter.GetBytes(pageId);
-            var hash = MD5.HashData(bytes);
-            return new Guid(hash);
         }
 
         private static string? BuildDriverName(string? firstName, string? lastName)

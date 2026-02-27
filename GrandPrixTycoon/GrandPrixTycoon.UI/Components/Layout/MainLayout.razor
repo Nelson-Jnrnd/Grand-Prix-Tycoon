@@ -1,33 +1,102 @@
-﻿@inherits LayoutComponentBase
+@inherits LayoutComponentBase
 
-<MudThemeProvider/>
-<MudPopoverProvider/>
-<MudDialogProvider/>
-<MudSnackbarProvider/>
+<MudThemeProvider Theme="_theme" />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
 
-<div class="page">
-    <div class="sidebar">
-        <NavMenu />
-    </div>
+<MudLayout>
+    <MudAppBar Color="Color.Primary" Fixed="true" Elevation="4">
+        @* Mobile: Hamburger menu *@
+        <MudHidden Breakpoint="Breakpoint.MdAndUp">
+            <MudIconButton Icon="@Icons.Material.Filled.Menu"
+                           Color="Color.Inherit"
+                           Edge="Edge.Start"
+                           OnClick="ToggleDrawer" />
+        </MudHidden>
 
-    <main>
-        <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
-        </div>
+        <MudText Typo="Typo.h6" Class="ml-2">Grand Prix Tycoon</MudText>
 
-        <article class="content px-4">
+        <MudSpacer />
+
+        @* Desktop: Horizontal navigation *@
+        <MudHidden Breakpoint="Breakpoint.SmAndDown">
+            <MudStack Row="true" Spacing="1">
+                <MudButton Href="/series"
+                           Color="Color.Inherit"
+                           Variant="Variant.Text"
+                           StartIcon="@Icons.Material.Filled.EmojiEvents">
+                    Series
+                </MudButton>
+                <MudButton Href="/drivers"
+                           Color="Color.Inherit"
+                           Variant="Variant.Text"
+                           StartIcon="@Icons.Material.Filled.Person">
+                    Drivers
+                </MudButton>
+                <MudButton Href="/teams"
+                           Color="Color.Inherit"
+                           Variant="Variant.Text"
+                           StartIcon="@Icons.Material.Filled.Groups">
+                    Teams
+                </MudButton>
+            </MudStack>
+        </MudHidden>
+    </MudAppBar>
+
+    @* Mobile drawer *@
+    <MudDrawer @bind-Open="_drawerOpen"
+               ClipMode="DrawerClipMode.Always"
+               Breakpoint="Breakpoint.Md"
+               Variant="DrawerVariant.Responsive"
+               Elevation="2">
+        <NavMenu OnNavigate="CloseDrawer" />
+    </MudDrawer>
+
+    <MudMainContent>
+        <MudContainer MaxWidth="MaxWidth.Large" Class="py-4">
             <ErrorBoundary>
                 <ChildContent>
                     @Body
                 </ChildContent>
                 <ErrorContent>
-                    <MudPaper Class="pa-4 ma-4">
-                        <MudText Typo="Typo.h5" Color="Color.Error">An error has occurred.</MudText>
-                        <MudText>Please try refreshing the page, or contact support if the problem persists.</MudText>
-                    </MudPaper>
+                    <MudAlert Severity="Severity.Error" Variant="Variant.Filled" Class="ma-4">
+                        An error has occurred. Please try refreshing the page.
+                    </MudAlert>
                 </ErrorContent>
             </ErrorBoundary>
+        </MudContainer>
+    </MudMainContent>
+</MudLayout>
 
-        </article>
-    </main>
-</div>
+@code {
+    private bool _drawerOpen = false;
+
+    private readonly MudTheme _theme = new()
+    {
+        PaletteLight = new PaletteLight
+        {
+            Primary = "#1976D2",
+            Secondary = "#D32F2F",
+            AppbarBackground = "#1976D2",
+            AppbarText = Colors.Shades.White,
+            DrawerBackground = "#FAFAFA",
+            DrawerText = "rgba(0,0,0,0.87)"
+        },
+        PaletteDark = new PaletteDark
+        {
+            Primary = "#90CAF9",
+            Secondary = "#EF5350"
+        }
+    };
+
+    private void ToggleDrawer()
+    {
+        _drawerOpen = !_drawerOpen;
+    }
+
+    private void CloseDrawer()
+    {
+        _drawerOpen = false;
+    }
+}

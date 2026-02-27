@@ -8,29 +8,24 @@ namespace GrandPrixTycoon.Application.Drivers
     public interface IDriverProfileService
     {
         /// <summary>
-        /// Gets the driver header information by GUID.
+        /// Gets the driver header information by page ID.
         /// </summary>
-        Task<DriverProfileHeader?> GetDriverHeaderAsync(Guid driverId, int? seasonId = null, CancellationToken ct = default);
-
-        /// <summary>
-        /// Gets the driver header information by page ID (fallback lookup).
-        /// </summary>
-        Task<DriverProfileHeader?> GetDriverHeaderByPageIdAsync(int pageId, int? seasonId = null, CancellationToken ct = default);
+        Task<DriverProfileHeader?> GetDriverHeaderAsync(long pageId, int? seasonId = null, CancellationToken ct = default);
 
         /// <summary>
         /// Gets the season summary statistics for a driver in a specific season.
         /// </summary>
-        Task<DriverSeasonSummary?> GetSeasonSummaryAsync(Guid driverId, int seasonId, CancellationToken ct = default);
+        Task<DriverSeasonSummary?> GetSeasonSummaryAsync(long pageId, int seasonId, CancellationToken ct = default);
 
         /// <summary>
         /// Gets the most recent season where the driver has any results.
         /// </summary>
-        Task<int?> GetMostRecentSeasonWithResultsAsync(Guid driverId, CancellationToken ct = default);
+        Task<int?> GetMostRecentSeasonWithResultsAsync(long pageId, CancellationToken ct = default);
 
         /// <summary>
         /// Gets the last N race results (form) for a driver in a specific season.
         /// </summary>
-        Task<IReadOnlyList<DriverFormRow>> GetFormAsync(Guid driverId, int seasonId, int count = 5, CancellationToken ct = default);
+        Task<IReadOnlyList<DriverFormRow>> GetFormAsync(long pageId, int seasonId, int count = 5, CancellationToken ct = default);
 
         /// <summary>
         /// Gets all race results for a driver with optional filtering.
@@ -40,12 +35,12 @@ namespace GrandPrixTycoon.Application.Drivers
         /// <summary>
         /// Gets the list of seasons where the driver has results (for season selector).
         /// </summary>
-        Task<IReadOnlyList<SeasonOption>> GetSeasonsWithResultsAsync(Guid driverId, CancellationToken ct = default);
+        Task<IReadOnlyList<SeasonOption>> GetSeasonsWithResultsAsync(long pageId, CancellationToken ct = default);
 
         /// <summary>
         /// Gets the season participation history for a driver (via entry_drivers).
         /// </summary>
-        Task<IReadOnlyList<DriverSeasonEntry>> GetSeasonParticipationAsync(Guid driverId, CancellationToken ct = default);
+        Task<IReadOnlyList<DriverSeasonEntry>> GetSeasonParticipationAsync(long pageId, CancellationToken ct = default);
 
         /// <summary>
         /// Searches for drivers by name (for the comparison dropdown).
@@ -57,7 +52,7 @@ namespace GrandPrixTycoon.Application.Drivers
     /// Query parameters for driver results.
     /// </summary>
     public sealed record DriverResultsQuery(
-        Guid DriverId,
+        long PageId,
         int? SeasonId = null,
         ResultFilter Filter = ResultFilter.All);
 
@@ -83,7 +78,7 @@ namespace GrandPrixTycoon.Application.Drivers
     /// Search result for driver comparison dropdown.
     /// </summary>
     public sealed record DriverSearchResult(
-        Guid? DriverId,
+        long? PageId,
         string DriverName,
         string? Nationality);
 }

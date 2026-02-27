@@ -8,6 +8,7 @@ namespace GrandPrixTycoon.Domain.Racing
         int Year,
         int SeriesId,
         string SeriesName,
+        int? ChampionshipPosition,
         IReadOnlyList<DriverSeasonTeam> Teams);
 
     /// <summary>

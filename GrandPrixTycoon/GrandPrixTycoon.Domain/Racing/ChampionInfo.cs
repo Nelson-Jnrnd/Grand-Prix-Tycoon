@@ -5,6 +5,6 @@ namespace GrandPrixTycoon.Domain.Racing
     /// </summary>
     public sealed record ChampionInfo(
         string Name,
-        Guid? DriverId,
+        long? PageId,
         int? TeamId);
 }

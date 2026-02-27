@@ -1,5 +1,4 @@
 using System.Collections.Immutable;
-using System.Security.Cryptography;
 using GrandPrixTycoon.Application.Entries;
 using GrandPrixTycoon.Domain.Racing;
 using Microsoft.Data.Sqlite;
@@ -23,10 +22,10 @@ namespace GrandPrixTycoon.Infrastructure.Entries
             return [.. list.Where(a => a.EntryId == entryId)];
         }
 
-        public async Task<IReadOnlyList<DriverAssignment>> GetByDriverIdAsync(Guid driverId, CancellationToken ct = default)
+        public async Task<IReadOnlyList<DriverAssignment>> GetByDriverPageIdAsync(long pageId, CancellationToken ct = default)
         {
             var list = await _cache.Value.ConfigureAwait(false);
-            return [.. list.Where(a => a.DriverId == driverId)];
+            return [.. list.Where(a => a.PageId == pageId)];
         }
 
         private async Task<ImmutableList<DriverAssignment>> LoadAsync()
@@ -54,27 +53,19 @@ namespace GrandPrixTycoon.Infrastructure.Entries
             {
                 var id = reader.GetInt32(0);
                 var entryId = reader.GetInt32(1);
-                var driverPageId = reader.IsDBNull(2) ? (int?)null : reader.GetInt32(2);
+                var driverPageId = reader.IsDBNull(2) ? (long?)null : reader.GetInt64(2);
                 var firstName = reader.IsDBNull(3) ? null : reader.GetString(3);
                 var lastName = reader.IsDBNull(4) ? null : reader.GetString(4);
                 var position = reader.IsDBNull(5) ? null : reader.GetString(5);
                 var points = reader.IsDBNull(6) ? (decimal?)null : (decimal)reader.GetDouble(6);
 
-                var driverId = driverPageId.HasValue ? GenerateGuidFromPageId(driverPageId.Value) : (Guid?)null;
                 var driverName = BuildDriverName(firstName, lastName);
 
-                var assignment = new DriverAssignment(id, entryId, driverId, driverName, position, points);
+                var assignment = new DriverAssignment(id, entryId, driverPageId, driverName, position, points);
                 builder.Add(assignment);
             }
 
             return builder.ToImmutable();
-        }
-
-        private static Guid GenerateGuidFromPageId(int pageId)
-        {
-            var bytes = BitConverter.GetBytes(pageId);
-            var hash = MD5.HashData(bytes);
-            return new Guid(hash);
         }
 
         private static string? BuildDriverName(string? firstName, string? lastName)

@@ -8,7 +8,7 @@ namespace GrandPrixTycoon.Domain.Racing
         IReadOnlyList<EntryDriverInfo> Drivers);
 
     public sealed record EntryDriverInfo(
-        Guid? DriverId,
+        long? PageId,
         string DriverName,
         string? Position);
 }

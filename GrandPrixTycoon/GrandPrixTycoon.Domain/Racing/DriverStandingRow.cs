@@ -2,7 +2,7 @@ namespace GrandPrixTycoon.Domain.Racing
 {
     public sealed record DriverStandingRow(
         int Rank,
-        Guid? DriverId,
+        long? PageId,
         string DriverName,
         decimal Points,
         int Wins,

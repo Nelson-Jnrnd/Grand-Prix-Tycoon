@@ -12,69 +12,89 @@
 }
 else
 {
+    <MudPaper Class="pa-4 mb-4" Elevation="0"
+              Style="background: linear-gradient(135deg, #1976D2 0%, #1565C0 100%); border-radius: 8px;">
+        <MudStack>
+            <MudText Typo="Typo.h4" Style="color: white; font-weight: 600;">Series</MudText>
+            <MudText Typo="Typo.body2" Style="color: rgba(255,255,255,0.8);">
+                Browse racing series across all tiers and regions
+            </MudText>
+        </MudStack>
+    </MudPaper>
+
     <MudPaper Class="pa-4">
         <MudStack Spacing="2">
-            <MudText Typo="Typo.h5">Series</MudText>
+            <MudGrid Spacing="2">
+                <MudItem xs="12" sm="6" md="4">
+                    <MudTextField T="string"
+                                  @bind-Value="_search"
+                                  Placeholder="Search by name..."
+                                  Variant="Variant.Outlined"
+                                  Adornment="Adornment.Start"
+                                  AdornmentIcon="@Icons.Material.Filled.Search"
+                                  Immediate="true"
+                                  FullWidth="true" />
+                </MudItem>
 
-            <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center" Class="mb-2" Wrap="Wrap.Wrap">
-                <MudTextField T="string"
-                              @bind-Value="_search"
-                              Placeholder="Search by name..."
-                              Variant="Variant.Outlined"
-                              Adornment="Adornment.Start"
-                              AdornmentIcon="@Icons.Material.Filled.Search"
-                              Immediate="true"
-                              Style="max-width: 300px;" />
+                <MudItem xs="6" sm="3" md="2">
+                    <MudSelect T="int?"
+                               @bind-Value="_tierFilter"
+                               Label="Tier"
+                               Variant="Variant.Outlined"
+                               Clearable="true"
+                               FullWidth="true">
+                        @foreach (var tier in AvailableTiers)
+                        {
+                            <MudSelectItem Value="@((int?)tier)">Tier @tier</MudSelectItem>
+                        }
+                    </MudSelect>
+                </MudItem>
 
-                <MudSelect T="int?"
-                           @bind-Value="_tierFilter"
-                           Label="Tier"
-                           Variant="Variant.Outlined"
-                           Clearable="true"
-                           Style="max-width: 140px;">
-                    @foreach (var tier in AvailableTiers)
-                    {
-                        <MudSelectItem Value="@((int?)tier)">Tier @tier</MudSelectItem>
-                    }
-                </MudSelect>
+                <MudItem xs="6" sm="3" md="2">
+                    <MudSelect T="string"
+                               @bind-Value="_regionFilter"
+                               Label="Region"
+                               Variant="Variant.Outlined"
+                               Clearable="true"
+                               FullWidth="true">
+                        @foreach (var region in AvailableRegions)
+                        {
+                            <MudSelectItem Value="@region">@region</MudSelectItem>
+                        }
+                    </MudSelect>
+                </MudItem>
 
-                <MudSelect T="string"
-                           @bind-Value="_regionFilter"
-                           Label="Region"
-                           Variant="Variant.Outlined"
-                           Clearable="true"
-                           Style="max-width: 180px;">
-                    @foreach (var region in AvailableRegions)
-                    {
-                        <MudSelectItem Value="@region">@region</MudSelectItem>
-                    }
-                </MudSelect>
+                <MudItem xs="6" sm="3" md="2">
+                    <MudSelect T="GroupingOption"
+                               @bind-Value="_grouping"
+                               Label="Group by"
+                               Variant="Variant.Outlined"
+                               FullWidth="true">
+                        <MudSelectItem Value="GroupingOption.None">None</MudSelectItem>
+                        <MudSelectItem Value="GroupingOption.Tier">Tier</MudSelectItem>
+                        <MudSelectItem Value="GroupingOption.Region">Region</MudSelectItem>
+                    </MudSelect>
+                </MudItem>
 
-                <MudSelect T="GroupingOption"
-                           @bind-Value="_grouping"
-                           Label="Group by"
-                           Variant="Variant.Outlined"
-                           Style="max-width: 160px;">
-                    <MudSelectItem Value="GroupingOption.None">None</MudSelectItem>
-                    <MudSelectItem Value="GroupingOption.Tier">Tier</MudSelectItem>
-                    <MudSelectItem Value="GroupingOption.Region">Region</MudSelectItem>
-                </MudSelect>
+                <MudItem xs="6" sm="3" md="2">
+                    <MudSelect T="SortOption"
+                               @bind-Value="_sortOption"
+                               Label="Sort by"
+                               Variant="Variant.Outlined"
+                               FullWidth="true">
+                        <MudSelectItem Value="SortOption.MostRecentlyActive">Most recently active</MudSelectItem>
+                        <MudSelectItem Value="SortOption.NameAscending">Name (A-Z)</MudSelectItem>
+                        <MudSelectItem Value="SortOption.NameDescending">Name (Z-A)</MudSelectItem>
+                    </MudSelect>
+                </MudItem>
 
-                <MudSelect T="SortOption"
-                           @bind-Value="_sortOption"
-                           Label="Sort by"
-                           Variant="Variant.Outlined"
-                           Style="max-width: 200px;">
-                    <MudSelectItem Value="SortOption.MostRecentlyActive">Most recently active</MudSelectItem>
-                    <MudSelectItem Value="SortOption.NameAscending">Name (A-Z)</MudSelectItem>
-                    <MudSelectItem Value="SortOption.NameDescending">Name (Z-A)</MudSelectItem>
-                </MudSelect>
-
-                <MudCheckBox T="bool"
+                <MudItem xs="12" sm="6" md="4">
+                    <MudCheckBox T="bool"
                              @bind-Value="_showFoldedSeries"
                              Label="@($"Show folded series ({FoldedSeriesCount})")"
                              Color="Color.Primary" />
-            </MudStack>
+                </MudItem>
+            </MudGrid>
 
             @if (_grouping == GroupingOption.None)
             {

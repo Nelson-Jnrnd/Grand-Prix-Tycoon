@@ -1,15 +1,25 @@
 @page "/drivers"
+@using GrandPrixTycoon.Application.Countries
 @using GrandPrixTycoon.Application.Drivers
+@using GrandPrixTycoon.Domain.Management.Countries
 @using GrandPrixTycoon.Domain.Racing
 @implements IDisposable
 @inject IDriverIndexService DriverIndexService
+@inject ICountryCatalog CountryCatalog
 @inject NavigationManager Navigation
+
+<MudPaper Class="pa-4 mb-4" Elevation="0"
+          Style="background: linear-gradient(135deg, #1976D2 0%, #1565C0 100%); border-radius: 8px;">
+    <MudStack>
+        <MudText Typo="Typo.h4" Style="color: white; font-weight: 600;">Drivers</MudText>
+        <MudText Typo="Typo.body2" Style="color: rgba(255,255,255,0.8);">
+            Search and explore the driver database
+        </MudText>
+    </MudStack>
+</MudPaper>
 
 <MudPaper Class="pa-4">
     <MudStack Spacing="3">
-        <!-- Header -->
-        <MudText Typo="Typo.h5">Drivers</MudText>
-
         <!-- Controls Row -->
         <MudStack Row="true" Spacing="2" Style="flex-wrap: wrap;" AlignItems="AlignItems.End">
             <!-- Search -->
@@ -34,9 +44,22 @@
                 }
             </MudSelect>
 
-            <!-- Active in Season -->
-            <MudCheckBox @bind-Value="_activeInSeasonOnly"
-                         Label="Active in selected season"
+            <!-- Series Filter -->
+            <MudSelect T="string" @bind-Value="_selectedSeriesKey"
+                       Label="Current Series"
+                       Variant="Variant.Outlined"
+                       Style="min-width: 200px;">
+                <MudSelectItem Value="@((string?)null)">All</MudSelectItem>
+                <MudSelectItem Value="@SeriesNoneKey">None / -</MudSelectItem>
+                @foreach (var series in _seriesList)
+                {
+                    <MudSelectItem Value="@series.Id.ToString()">@series.Name</MudSelectItem>
+                }
+            </MudSelect>
+
+            <!-- Active Drivers Filter -->
+            <MudCheckBox @bind-Value="_activeDriversOnly"
+                         Label="Active drivers (last 2 years)"
                          Color="Color.Primary" />
 
             <!-- Sort -->
@@ -44,14 +67,16 @@
                        Label="Sort by"
                        Variant="Variant.Outlined"
                        Style="min-width: 200px;">
-                <MudSelectItem Value="DriverSortOption.NameAsc">Name (A-Z)</MudSelectItem>
-                <MudSelectItem Value="DriverSortOption.NameDesc">Name (Z-A)</MudSelectItem>
+                <MudSelectItem Value="DriverSortOption.LastNameAsc">Last name (A-Z)</MudSelectItem>
+                <MudSelectItem Value="DriverSortOption.LastNameDesc">Last name (Z-A)</MudSelectItem>
+                <MudSelectItem Value="DriverSortOption.FirstNameAsc">First name (A-Z)</MudSelectItem>
+                <MudSelectItem Value="DriverSortOption.FirstNameDesc">First name (Z-A)</MudSelectItem>
                 <MudSelectItem Value="DriverSortOption.MostRecentlyActive">Most recently active</MudSelectItem>
-                <MudSelectItem Value="DriverSortOption.WinsDesc">Wins (current season)</MudSelectItem>
-                <MudSelectItem Value="DriverSortOption.PodiumsDesc">Podiums (current season)</MudSelectItem>
                 <MudSelectItem Value="DriverSortOption.AgeAsc">Age (youngest first)</MudSelectItem>
                 <MudSelectItem Value="DriverSortOption.AgeDesc">Age (oldest first)</MudSelectItem>
-                <MudSelectItem Value="DriverSortOption.CurrentSeries">Current team</MudSelectItem>
+                <MudSelectItem Value="DriverSortOption.Nationality">Nationality</MudSelectItem>
+                <MudSelectItem Value="DriverSortOption.CurrentSeries">Current series</MudSelectItem>
+                <MudSelectItem Value="DriverSortOption.CurrentTeam">Current team</MudSelectItem>
             </MudSelect>
 
             <!-- Clear filters -->
@@ -72,11 +97,11 @@
             <MudStack Spacing="2">
                 @for (int i = 0; i < 10; i++)
                 {
-                    <MudSkeleton Height="60px" Animation="Animation.Wave" />
+                    <MudSkeleton Height="48px" Animation="Animation.Wave" />
                 }
             </MudStack>
         }
-        else if (!_drivers.Any())
+        else if (_totalCount == 0)
         {
             <!-- Empty State -->
             <MudPaper Class="pa-6" Elevation="0">
@@ -104,26 +129,20 @@
         {
             <!-- Results count -->
             <MudText Typo="Typo.body2" Color="Color.Secondary">
-                Showing @_drivers.Count driver(s)
+                Showing @(_currentPage * _pageSize + 1)-@Math.Min((_currentPage + 1) * _pageSize, _totalCount) of @_totalCount driver(s)
             </MudText>
 
             <!-- Driver Table -->
             <MudSimpleTable Dense="true" Hover="true" Bordered="true" Striped="true">
                 <thead>
                     <tr>
-                        <th style="width: 60px;"></th>
-                        <th>Name</th>
-                        <th style="width: 120px;">Nationality</th>
-                        <th style="width: 100px;">Birth Date</th>
+                        <th style="width: 50px;"></th>
+                        <th>First Name</th>
+                        <th>Last Name</th>
                         <th style="width: 60px;">Age</th>
+                        <th style="width: 180px;">Nationality</th>
+                        <th>Current Series</th>
                         <th>Current Team</th>
-                        @if (_currentSeasonId.HasValue)
-                        {
-                            <th style="width: 60px;">Wins</th>
-                            <th style="width: 80px;">Podiums</th>
-                        }
-                        <th style="width: 100px;">Last Active</th>
-                        <th style="width: 180px;">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -144,18 +163,47 @@
                                     </MudAvatar>
                                 }
                             </td>
+                            <td>@(driver.FirstName ?? "—")</td>
+                            <td><strong>@(driver.LastName ?? driver.DriverName)</strong></td>
+                            <td>@CalculateAge(driver.BirthDate)</td>
                             <td>
-                                <MudText Typo="Typo.body2">
-                                    <strong>@driver.DriverName</strong>
-                                </MudText>
+                                @{
+                                    var country = GetCountryByName(driver.Nationality);
+                                }
+                                @if (country is not null)
+                                {
+                                    <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center">
+                                        <MudImage Src="@GetFlagSrc(country.FlagAsset)"
+                                                  Alt="@($"{country.Name} flag")"
+                                                  Style="height: 14px; width: auto;" />
+                                        <span>@country.Name</span>
+                                    </MudStack>
+                                }
+                                else if (!string.IsNullOrEmpty(driver.Nationality))
+                                {
+                                    @driver.Nationality
+                                }
+                                else
+                                {
+                                    <span style="color: var(--mud-palette-text-secondary);">—</span>
+                                }
                             </td>
-                            <td>@(driver.Nationality ?? "—")</td>
-                            <td>@(driver.BirthDate ?? "—")</td>
-                            <td>@(CalculateAge(driver.BirthDate))</td>
-                            <td>
+                            <td @onclick:stopPropagation="true">
+                                @if (driver.CurrentSeriesId.HasValue && !string.IsNullOrEmpty(driver.CurrentSeriesName))
+                                {
+                                    <MudLink Href="@($"/series/{driver.CurrentSeriesId}")">
+                                        @driver.CurrentSeriesName
+                                    </MudLink>
+                                }
+                                else
+                                {
+                                    <span style="color: var(--mud-palette-text-secondary);">—</span>
+                                }
+                            </td>
+                            <td @onclick:stopPropagation="true">
                                 @if (driver.CurrentTeamId.HasValue && !string.IsNullOrEmpty(driver.CurrentTeamName))
                                 {
-                                    <MudLink Href="@($"/teams/{driver.CurrentTeamId}")" @onclick:stopPropagation="true">
+                                    <MudLink Href="@($"/teams/{driver.CurrentTeamId}")">
                                         @driver.CurrentTeamName
                                     </MudLink>
                                 }
@@ -165,59 +213,72 @@
                                 }
                                 else
                                 {
-                                    <MudText Color="Color.Secondary">—</MudText>
+                                    <span style="color: var(--mud-palette-text-secondary);">—</span>
                                 }
-                            </td>
-                            @if (_currentSeasonId.HasValue)
-                            {
-                                <td>@driver.CurrentSeasonWins</td>
-                                <td>@driver.CurrentSeasonPodiums</td>
-                            }
-                            <td>
-                                @if (driver.LastSeenYear.HasValue)
-                                {
-                                    @driver.LastSeenYear
-                                }
-                                else
-                                {
-                                    <MudText Color="Color.Secondary">—</MudText>
-                                }
-                            </td>
-                            <td @onclick:stopPropagation="true">
-                                <MudStack Row="true" Spacing="1">
-                                    <MudButton Variant="Variant.Outlined"
-                                               Size="Size.Small"
-                                               OnClick="@(() => NavigateToDriver(driver))">
-                                        Profile
-                                    </MudButton>
-                                    <MudButton Variant="Variant.Text"
-                                               Size="Size.Small"
-                                               Disabled="true">
-                                        Compare
-                                    </MudButton>
-                                </MudStack>
                             </td>
                         </tr>
                     }
                 </tbody>
             </MudSimpleTable>
+
+            <!-- Pagination Controls -->
+            <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+                <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
+                    <MudText Typo="Typo.body2">Rows per page:</MudText>
+                    <MudSelect T="int" Value="_pageSize" ValueChanged="OnPageSizeChanged"
+                               Variant="Variant.Outlined" Dense="true" Style="width: 80px;">
+                        <MudSelectItem Value="10">10</MudSelectItem>
+                        <MudSelectItem Value="25">25</MudSelectItem>
+                        <MudSelectItem Value="50">50</MudSelectItem>
+                        <MudSelectItem Value="100">100</MudSelectItem>
+                    </MudSelect>
+                </MudStack>
+                <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center">
+                    <MudIconButton Icon="@Icons.Material.Filled.FirstPage"
+                                   Disabled="@(_currentPage == 0)"
+                                   OnClick="@(() => GoToPage(0))" />
+                    <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft"
+                                   Disabled="@(_currentPage == 0)"
+                                   OnClick="@(() => GoToPage(_currentPage - 1))" />
+                    <MudText Typo="Typo.body2" Class="mx-2">
+                        Page @(_currentPage + 1) of @TotalPages
+                    </MudText>
+                    <MudIconButton Icon="@Icons.Material.Filled.ChevronRight"
+                                   Disabled="@(_currentPage >= TotalPages - 1)"
+                                   OnClick="@(() => GoToPage(_currentPage + 1))" />
+                    <MudIconButton Icon="@Icons.Material.Filled.LastPage"
+                                   Disabled="@(_currentPage >= TotalPages - 1)"
+                                   OnClick="@(() => GoToPage(TotalPages - 1))" />
+                </MudStack>
+            </MudStack>
         }
     </MudStack>
 </MudPaper>
 
 @code {
+    private const string SeriesNoneKey = "__NONE__";
     private readonly CancellationTokenSource _cts = new();
 
     private bool _isLoading = true;
     private IReadOnlyList<DriverListItem> _drivers = Array.Empty<DriverListItem>();
+    private int _totalCount = 0;
     private IReadOnlyList<string> _nationalities = Array.Empty<string>();
+    private IReadOnlyList<SeriesFilterItem> _seriesList = Array.Empty<SeriesFilterItem>();
+    private Dictionary<string, Country> _countryByName = new(StringComparer.OrdinalIgnoreCase);
     private int? _currentSeasonId;
 
     // Filter state
     private string _searchTerm = string.Empty;
     private string? _selectedNationality;
-    private bool _activeInSeasonOnly = false;
-    private DriverSortOption _sortOption = DriverSortOption.NameAsc;
+    private string? _selectedSeriesKey;
+    private bool _activeDriversOnly = false;
+    private DriverSortOption _sortOption = DriverSortOption.LastNameAsc;
+
+    // Pagination
+    private int _currentPage = 0;
+    private int _pageSize = 25;
+
+    private int TotalPages => _totalCount == 0 ? 1 : (int)Math.Ceiling((double)_totalCount / _pageSize);
 
     // Simulation date placeholder (for age calculation)
     private static readonly DateOnly _simulationDate = DateOnly.FromDateTime(DateTime.Today);
@@ -225,13 +286,15 @@
     private bool HasActiveFilters =>
         !string.IsNullOrWhiteSpace(_searchTerm) ||
         !string.IsNullOrWhiteSpace(_selectedNationality) ||
-        _activeInSeasonOnly;
+        !string.IsNullOrWhiteSpace(_selectedSeriesKey) ||
+        _activeDriversOnly;
 
     // Watch for filter changes
     private string _lastSearchTerm = string.Empty;
     private string? _lastNationality;
-    private bool _lastActiveInSeason = false;
-    private DriverSortOption _lastSortOption = DriverSortOption.NameAsc;
+    private string? _lastSeriesKey;
+    private bool _lastActiveDriversOnly = false;
+    private DriverSortOption _lastSortOption = DriverSortOption.LastNameAsc;
 
     protected override async Task OnInitializedAsync()
     {
@@ -240,17 +303,20 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        // Check if filters changed
+        // Check if filters changed (not pagination - that's handled separately)
         if (_lastSearchTerm != _searchTerm ||
             _lastNationality != _selectedNationality ||
-            _lastActiveInSeason != _activeInSeasonOnly ||
+            _lastSeriesKey != _selectedSeriesKey ||
+            _lastActiveDriversOnly != _activeDriversOnly ||
             _lastSortOption != _sortOption)
         {
             _lastSearchTerm = _searchTerm;
             _lastNationality = _selectedNationality;
-            _lastActiveInSeason = _activeInSeasonOnly;
+            _lastSeriesKey = _selectedSeriesKey;
+            _lastActiveDriversOnly = _activeDriversOnly;
             _lastSortOption = _sortOption;
 
+            _currentPage = 0; // Reset to first page when filters change
             await RefreshDriversAsync();
             StateHasChanged();
         }
@@ -262,23 +328,23 @@
 
         try
         {
-            // Load nationalities and current season in parallel
+            // Load reference data in parallel
             var nationalitiesTask = DriverIndexService.GetAllNationalitiesAsync(_cts.Token);
+            var seriesTask = DriverIndexService.GetAllSeriesAsync(_cts.Token);
             var seasonTask = DriverIndexService.GetMostRecentSeasonIdAsync(_cts.Token);
+            var countriesTask = CountryCatalog.GetAllAsync(_cts.Token);
 
-            await Task.WhenAll(nationalitiesTask, seasonTask);
+            await Task.WhenAll(nationalitiesTask, seriesTask, seasonTask, countriesTask);
 
             _nationalities = await nationalitiesTask;
+            _seriesList = await seriesTask;
             _currentSeasonId = await seasonTask;
+            var countries = await countriesTask;
 
-            // Set default sort based on season context
-            if (_currentSeasonId.HasValue)
-            {
-                _sortOption = DriverSortOption.MostRecentlyActive;
-                _lastSortOption = _sortOption;
-            }
+            // Build country lookup by name (cached for render performance)
+            _countryByName = countries.ToDictionary(c => c.Name, c => c, StringComparer.OrdinalIgnoreCase);
 
-            // Load drivers
+            // Load first page of drivers
             await RefreshDriversAsync();
         }
         finally
@@ -290,38 +356,91 @@
 
     private async Task RefreshDriversAsync()
     {
+        if (_cts.IsCancellationRequested) return;
+
+        int? seriesFilter = null;
+        bool seriesFilterNone = false;
+
+        if (_selectedSeriesKey == SeriesNoneKey)
+        {
+            seriesFilterNone = true;
+        }
+        else if (!string.IsNullOrEmpty(_selectedSeriesKey) && int.TryParse(_selectedSeriesKey, out var seriesId))
+        {
+            seriesFilter = seriesId;
+        }
+
         var query = new DriverIndexQuery(
             SearchTerm: string.IsNullOrWhiteSpace(_searchTerm) ? null : _searchTerm.Trim(),
             NationalityFilter: _selectedNationality,
-            ActiveInSeasonOnly: _activeInSeasonOnly,
+            SeriesFilter: seriesFilter,
+            SeriesFilterNone: seriesFilterNone,
+            ActiveInSeasonOnly: false,
+            ActiveInLastNYears: _activeDriversOnly ? 2 : null,
             SeasonId: _currentSeasonId,
             SortBy: _sortOption,
-            CurrentDate: _simulationDate);
+            CurrentDate: _simulationDate,
+            Offset: _currentPage * _pageSize,
+            Limit: _pageSize);
 
-        _drivers = await DriverIndexService.GetDriversAsync(query, _cts.Token);
+        var result = await DriverIndexService.GetDriversPagedAsync(query, _cts.Token);
+        _drivers = result.Drivers;
+        _totalCount = result.TotalCount;
+    }
+
+    private async Task GoToPage(int page)
+    {
+        if (page < 0 || page >= TotalPages || page == _currentPage)
+            return;
+
+        _currentPage = page;
+        await RefreshDriversAsync();
+        StateHasChanged();
+    }
+
+    private async Task OnPageSizeChanged(int newSize)
+    {
+        _pageSize = newSize;
+        _currentPage = 0; // Reset to first page
+        await RefreshDriversAsync();
+        StateHasChanged();
     }
 
     private void ClearFilters()
     {
         _searchTerm = string.Empty;
         _selectedNationality = null;
-        _activeInSeasonOnly = false;
+        _selectedSeriesKey = null;
+        _activeDriversOnly = false;
     }
 
     private void NavigateToDriver(DriverListItem driver)
     {
-        if (driver.DriverId.HasValue)
+        if (driver.PageId.HasValue)
         {
-            Navigation.NavigateTo($"/drivers/{driver.DriverId}");
+            Navigation.NavigateTo($"/drivers/{driver.PageId}");
         }
     }
 
-    private string CalculateAge(string? birthDate)
+    private Country? GetCountryByName(string? nationality)
+    {
+        if (string.IsNullOrEmpty(nationality))
+            return null;
+
+        _countryByName.TryGetValue(nationality, out var country);
+        return country;
+    }
+
+    private static string GetFlagSrc(string? flagAsset)
+        => string.IsNullOrWhiteSpace(flagAsset)
+            ? string.Empty
+            : $"/_content/GrandPrixTycoon.UI/assets/flags/{flagAsset}";
+
+    private static string CalculateAge(string? birthDate)
     {
         if (string.IsNullOrWhiteSpace(birthDate))
             return "—";
 
-        // Try to parse the birth date
         if (DateOnly.TryParse(birthDate, out var dob))
         {
             var age = _simulationDate.Year - dob.Year;
@@ -330,7 +449,6 @@
             return age.ToString();
         }
 
-        // Handle year-only dates
         if (int.TryParse(birthDate, out var year))
         {
             return (_simulationDate.Year - year).ToString();

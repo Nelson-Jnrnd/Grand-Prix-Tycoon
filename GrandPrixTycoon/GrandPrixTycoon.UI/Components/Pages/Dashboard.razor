@@ -1,0 +1,268 @@
+@page "/dashboard/{GameId:guid}"
+@using GrandPrixTycoon.Application.Game
+@using GrandPrixTycoon.Domain.Game
+@implements IDisposable
+@inject IGameSessionService GameSessionService
+@inject NavigationManager Navigation
+
+@if (_isLoading)
+{
+    <MudProgressCircular Indeterminate="true" Color="Color.Primary" Size="Size.Large" Class="ma-4" />
+    <MudText Class="ma-4">Loading game...</MudText>
+}
+else if (_session is null)
+{
+    <MudPaper Class="pa-8" Elevation="1">
+        <MudStack AlignItems="AlignItems.Center" Spacing="4">
+            <MudIcon Icon="@Icons.Material.Filled.Error" Size="Size.Large" Color="Color.Error" />
+            <MudText Typo="Typo.h6" Align="Align.Center">Game Not Found</MudText>
+            <MudText Typo="Typo.body2" Color="Color.Secondary" Align="Align.Center">
+                The save game could not be loaded. It may have been deleted.
+            </MudText>
+            <MudButton Variant="Variant.Filled"
+                       Color="Color.Primary"
+                       StartIcon="@Icons.Material.Filled.Home"
+                       OnClick="NavigateToLoad">
+                Return to Main Menu
+            </MudButton>
+        </MudStack>
+    </MudPaper>
+}
+else
+{
+    <MudPaper Class="pa-4 mb-4" Elevation="0"
+              Style="background: linear-gradient(135deg, #C62828 0%, #B71C1C 100%); border-radius: 8px;">
+        <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center">
+            <MudStack>
+                <MudText Typo="Typo.h4" Style="color: white; font-weight: 600;">@_session.TeamName</MudText>
+                <MudText Typo="Typo.body2" Style="color: rgba(255,255,255,0.8);">
+                    @_session.SeriesName - @_session.CurrentDate.ToString("MMMM d, yyyy")
+                </MudText>
+            </MudStack>
+            <MudStack Row="true" Spacing="2">
+                <MudButton Variant="Variant.Filled"
+                           Color="Color.Default"
+                           StartIcon="@Icons.Material.Filled.Save"
+                           OnClick="SaveGame">
+                    Save
+                </MudButton>
+                <MudButton Variant="Variant.Outlined"
+                           Style="color: white; border-color: rgba(255,255,255,0.5);"
+                           StartIcon="@Icons.Material.Filled.ExitToApp"
+                           OnClick="ExitToMenu">
+                    Exit
+                </MudButton>
+            </MudStack>
+        </MudStack>
+    </MudPaper>
+
+    <MudGrid Spacing="3">
+        <MudItem xs="12" md="8">
+            <MudPaper Class="pa-4" Elevation="2">
+                <MudStack Spacing="3">
+                    <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center">
+                        <MudText Typo="Typo.h6">Quick Actions</MudText>
+                    </MudStack>
+
+                    <MudGrid Spacing="2">
+                        <MudItem xs="6" sm="4" md="3">
+                            <MudCard Class="cursor-pointer action-card" Elevation="1">
+                                <MudCardContent Class="d-flex flex-column align-center pa-4">
+                                    <MudIcon Icon="@Icons.Material.Filled.Group" Size="Size.Large" Color="Color.Primary" />
+                                    <MudText Typo="Typo.subtitle2" Class="mt-2">Team</MudText>
+                                </MudCardContent>
+                            </MudCard>
+                        </MudItem>
+
+                        <MudItem xs="6" sm="4" md="3">
+                            <MudCard Class="cursor-pointer action-card" Elevation="1">
+                                <MudCardContent Class="d-flex flex-column align-center pa-4">
+                                    <MudIcon Icon="@Icons.Material.Filled.SportsScore" Size="Size.Large" Color="Color.Success" />
+                                    <MudText Typo="Typo.subtitle2" Class="mt-2">Races</MudText>
+                                </MudCardContent>
+                            </MudCard>
+                        </MudItem>
+
+                        <MudItem xs="6" sm="4" md="3">
+                            <MudCard Class="cursor-pointer action-card" Elevation="1">
+                                <MudCardContent Class="d-flex flex-column align-center pa-4">
+                                    <MudIcon Icon="@Icons.Material.Filled.Leaderboard" Size="Size.Large" Color="Color.Warning" />
+                                    <MudText Typo="Typo.subtitle2" Class="mt-2">Standings</MudText>
+                                </MudCardContent>
+                            </MudCard>
+                        </MudItem>
+
+                        <MudItem xs="6" sm="4" md="3">
+                            <MudCard Class="cursor-pointer action-card" Elevation="1">
+                                <MudCardContent Class="d-flex flex-column align-center pa-4">
+                                    <MudIcon Icon="@Icons.Material.Filled.AttachMoney" Size="Size.Large" Color="Color.Info" />
+                                    <MudText Typo="Typo.subtitle2" Class="mt-2">Finances</MudText>
+                                </MudCardContent>
+                            </MudCard>
+                        </MudItem>
+                    </MudGrid>
+                </MudStack>
+            </MudPaper>
+
+            <MudPaper Class="pa-4 mt-3" Elevation="2">
+                <MudStack Spacing="3">
+                    <MudText Typo="Typo.h6">Upcoming Events</MudText>
+                    <MudAlert Severity="Severity.Info" Dense="true">
+                        No upcoming events scheduled. The game system will be expanded in future updates.
+                    </MudAlert>
+                </MudStack>
+            </MudPaper>
+        </MudItem>
+
+        <MudItem xs="12" md="4">
+            <MudPaper Class="pa-4" Elevation="2">
+                <MudStack Spacing="3">
+                    <MudText Typo="Typo.h6">Game Info</MudText>
+
+                    <MudSimpleTable Dense="true">
+                        <tbody>
+                            <tr>
+                                <td><MudText Typo="Typo.body2" Color="Color.Secondary">Save Name</MudText></td>
+                                <td><MudText Typo="Typo.body2">@_session.Name</MudText></td>
+                            </tr>
+                            <tr>
+                                <td><MudText Typo="Typo.body2" Color="Color.Secondary">Series</MudText></td>
+                                <td><MudText Typo="Typo.body2">@_session.SeriesName</MudText></td>
+                            </tr>
+                            <tr>
+                                <td><MudText Typo="Typo.body2" Color="Color.Secondary">Team</MudText></td>
+                                <td><MudText Typo="Typo.body2">@_session.TeamName</MudText></td>
+                            </tr>
+                            <tr>
+                                <td><MudText Typo="Typo.body2" Color="Color.Secondary">Current Date</MudText></td>
+                                <td><MudText Typo="Typo.body2">@_session.CurrentDate.ToString("MMM d, yyyy")</MudText></td>
+                            </tr>
+                            <tr>
+                                <td><MudText Typo="Typo.body2" Color="Color.Secondary">Status</MudText></td>
+                                <td>
+                                    <MudChip T="string" Size="Size.Small" Color="@GetStatusColor(_session.Status)">
+                                        @_session.Status
+                                    </MudChip>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><MudText Typo="Typo.body2" Color="Color.Secondary">Started</MudText></td>
+                                <td><MudText Typo="Typo.body2">@_session.CreatedAt.ToString("MMM d, yyyy")</MudText></td>
+                            </tr>
+                        </tbody>
+                    </MudSimpleTable>
+                </MudStack>
+            </MudPaper>
+
+            <MudPaper Class="pa-4 mt-3" Elevation="2">
+                <MudStack Spacing="3">
+                    <MudText Typo="Typo.h6">Data Browser</MudText>
+                    <MudText Typo="Typo.body2" Color="Color.Secondary">
+                        Explore racing data and statistics.
+                    </MudText>
+                    <MudStack Spacing="1">
+                        <MudButton Variant="Variant.Text"
+                                   Color="Color.Primary"
+                                   StartIcon="@Icons.Material.Filled.EmojiEvents"
+                                   Href="/series"
+                                   FullWidth="true"
+                                   Class="justify-start">
+                            Series
+                        </MudButton>
+                        <MudButton Variant="Variant.Text"
+                                   Color="Color.Primary"
+                                   StartIcon="@Icons.Material.Filled.Group"
+                                   Href="/teams"
+                                   FullWidth="true"
+                                   Class="justify-start">
+                            Teams
+                        </MudButton>
+                        <MudButton Variant="Variant.Text"
+                                   Color="Color.Primary"
+                                   StartIcon="@Icons.Material.Filled.Person"
+                                   Href="/drivers"
+                                   FullWidth="true"
+                                   Class="justify-start">
+                            Drivers
+                        </MudButton>
+                    </MudStack>
+                </MudStack>
+            </MudPaper>
+        </MudItem>
+    </MudGrid>
+}
+
+@code {
+    [Parameter]
+    public Guid GameId { get; set; }
+
+    private readonly CancellationTokenSource _cts = new();
+
+    private bool _isLoading = true;
+    private GameSession? _session;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _isLoading = true;
+            _session = await GameSessionService.GetByIdAsync(GameId, _cts.Token);
+
+            if (_session is not null)
+            {
+                _session.MarkAsPlayed();
+                await GameSessionService.UpdateAsync(_session, _cts.Token);
+            }
+        }
+        finally
+        {
+            if (!_cts.IsCancellationRequested)
+                _isLoading = false;
+        }
+    }
+
+    private void NavigateToLoad()
+    {
+        Navigation.NavigateTo("/load");
+    }
+
+    private async Task SaveGame()
+    {
+        if (_session is null)
+            return;
+
+        _session.MarkAsPlayed();
+        await GameSessionService.UpdateAsync(_session, _cts.Token);
+    }
+
+    private void ExitToMenu()
+    {
+        Navigation.NavigateTo("/load");
+    }
+
+    private static Color GetStatusColor(GameStatus status) => status switch
+    {
+        GameStatus.Active => Color.Success,
+        GameStatus.Completed => Color.Info,
+        GameStatus.Archived => Color.Default,
+        _ => Color.Default
+    };
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
+    }
+}
+
+<style>
+    .action-card:hover {
+        transform: translateY(-2px);
+        transition: transform 0.2s ease-in-out;
+        background-color: var(--mud-palette-action-default-hover);
+    }
+
+    .cursor-pointer {
+        cursor: pointer;
+    }
+</style>

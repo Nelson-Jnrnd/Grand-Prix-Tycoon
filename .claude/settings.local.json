@@ -7,7 +7,10 @@
       "Bash(dir:*)",
       "Bash(dotnet build:*)",
       "Bash(python3:*)",
-      "Bash(powershell -Command:*)"
+      "Bash(powershell -Command:*)",
+      "Bash(dotnet test:*)",
+      "Bash(findstr:*)",
+      "WebFetch(domain:mudblazor.com)"
     ]
   }
 }

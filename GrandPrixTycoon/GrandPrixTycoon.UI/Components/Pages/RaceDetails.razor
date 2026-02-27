@@ -66,9 +66,9 @@ else
                                                 @if (_winner is not null)
                                                 {
                                                     <MudStack Spacing="0">
-                                                        @if (_winner.DriverId.HasValue)
+                                                        @if (_winner.PageId.HasValue)
                                                         {
-                                                            <MudLink Typo="Typo.body1" Href="@($"/drivers/{_winner.DriverId}")" Style="font-weight: bold;">
+                                                            <MudLink Typo="Typo.body1" Href="@($"/drivers/{_winner.PageId}")" Style="font-weight: bold;">
                                                                 @_winner.DriverName
                                                             </MudLink>
                                                         }
@@ -104,9 +104,9 @@ else
                                                 @if (_pole is not null)
                                                 {
                                                     <MudStack Spacing="0">
-                                                        @if (_pole.DriverId.HasValue)
+                                                        @if (_pole.PageId.HasValue)
                                                         {
-                                                            <MudLink Typo="Typo.body1" Href="@($"/drivers/{_pole.DriverId}")" Style="font-weight: bold;">
+                                                            <MudLink Typo="Typo.body1" Href="@($"/drivers/{_pole.PageId}")" Style="font-weight: bold;">
                                                                 @_pole.DriverName
                                                             </MudLink>
                                                         }
@@ -142,9 +142,9 @@ else
                                                 @if (_fastestLap is not null)
                                                 {
                                                     <MudStack Spacing="0">
-                                                        @if (_fastestLap.DriverId.HasValue)
+                                                        @if (_fastestLap.PageId.HasValue)
                                                         {
-                                                            <MudLink Typo="Typo.body1" Href="@($"/drivers/{_fastestLap.DriverId}")" Style="font-weight: bold;">
+                                                            <MudLink Typo="Typo.body1" Href="@($"/drivers/{_fastestLap.PageId}")" Style="font-weight: bold;">
                                                                 @_fastestLap.DriverName
                                                             </MudLink>
                                                         }
@@ -207,9 +207,9 @@ else
                                             {
                                                 <tr>
                                                     <td>
-                                                        @if (row.DriverId.HasValue)
+                                                        @if (row.PageId.HasValue)
                                                         {
-                                                            <MudLink Href="@($"/drivers/{row.DriverId}")">@row.DriverName</MudLink>
+                                                            <MudLink Href="@($"/drivers/{row.PageId}")">@row.DriverName</MudLink>
                                                         }
                                                         else
                                                         {
@@ -323,9 +323,9 @@ else
                                             <tr style="@rowStyle">
                                                 <td><strong>@row.PositionText</strong></td>
                                                 <td>
-                                                    @if (row.DriverId.HasValue)
+                                                    @if (row.PageId.HasValue)
                                                     {
-                                                        <MudLink Href="@($"/drivers/{row.DriverId}")">@row.DriverName</MudLink>
+                                                        <MudLink Href="@($"/drivers/{row.PageId}")">@row.DriverName</MudLink>
                                                     }
                                                     else
                                                     {

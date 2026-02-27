@@ -1,5 +1,4 @@
 using System.Collections.Immutable;
-using System.Security.Cryptography;
 using GrandPrixTycoon.Application.Races;
 using GrandPrixTycoon.Domain.Racing;
 using Microsoft.Data.Sqlite;
@@ -116,7 +115,7 @@ namespace GrandPrixTycoon.Infrastructure.Races
             {
                 var resultId = reader.GetInt32(0);
                 var position = reader.IsDBNull(1) ? "—" : reader.GetString(1);
-                var driverPageId = reader.IsDBNull(2) ? (int?)null : reader.GetInt32(2);
+                var driverPageId = reader.IsDBNull(2) ? (long?)null : reader.GetInt64(2);
                 var firstName = reader.IsDBNull(3) ? null : reader.GetString(3);
                 var lastName = reader.IsDBNull(4) ? null : reader.GetString(4);
                 var driverTitle = reader.IsDBNull(5) ? null : reader.GetString(5);
@@ -127,7 +126,6 @@ namespace GrandPrixTycoon.Infrastructure.Races
                 var isFastestLap = !reader.IsDBNull(10) && reader.GetBoolean(10);
                 var status = reader.IsDBNull(11) ? null : reader.GetString(11);
 
-                var driverId = driverPageId.HasValue ? GenerateGuidFromPageId(driverPageId.Value) : (Guid?)null;
                 var driverName = BuildDriverName(firstName, lastName) ?? driverTitle ?? "Unknown Driver";
                 var positionNum = ParsePositionNum(position);
 
@@ -135,7 +133,7 @@ namespace GrandPrixTycoon.Infrastructure.Races
                     ResultId: resultId,
                     PositionText: position,
                     PositionNum: positionNum,
-                    DriverId: driverId,
+                    PageId: driverPageId,
                     DriverName: driverName,
                     TeamId: teamId,
                     TeamName: teamName,
@@ -153,13 +151,6 @@ namespace GrandPrixTycoon.Infrastructure.Races
             if (string.IsNullOrWhiteSpace(position))
                 return null;
             return int.TryParse(position, out var num) && num > 0 ? num : null;
-        }
-
-        private static Guid GenerateGuidFromPageId(int pageId)
-        {
-            var bytes = BitConverter.GetBytes(pageId);
-            var hash = MD5.HashData(bytes);
-            return new Guid(hash);
         }
 
         private static string? BuildDriverName(string? firstName, string? lastName)

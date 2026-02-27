@@ -23,6 +23,13 @@ namespace GrandPrixTycoon.Application.Teams
         /// <param name="query">Search parameters including filters and sort options.</param>
         /// <param name="ct">Cancellation token.</param>
         Task<IReadOnlyList<TeamListItem>> GetTeamsAsync(TeamIndexQuery query, CancellationToken ct = default);
+
+        /// <summary>
+        /// Gets a paginated team list with total count for efficient pagination.
+        /// </summary>
+        /// <param name="query">Search parameters including filters, sort options, offset, and limit.</param>
+        /// <param name="ct">Cancellation token.</param>
+        Task<TeamIndexResult> GetTeamsPagedAsync(TeamIndexQuery query, CancellationToken ct = default);
     }
 
     /// <summary>
@@ -31,9 +38,18 @@ namespace GrandPrixTycoon.Application.Teams
     public sealed record TeamIndexQuery(
         string? SearchTerm = null,
         string? CountryFilter = null,
-        bool ActiveInSeasonOnly = false,
+        int? ActiveInLastNYears = null,
         int? SeasonId = null,
-        TeamSortOption SortBy = TeamSortOption.NameAsc);
+        TeamSortOption SortBy = TeamSortOption.NameAsc,
+        int? Offset = null,
+        int? Limit = null);
+
+    /// <summary>
+    /// Result of a paginated team query.
+    /// </summary>
+    public sealed record TeamIndexResult(
+        IReadOnlyList<TeamListItem> Teams,
+        int TotalCount);
 
     /// <summary>
     /// Sort options for the Team Index page.
@@ -44,6 +60,7 @@ namespace GrandPrixTycoon.Application.Teams
         NameDesc,
         MostRecentlyActive,
         WinsDesc,
-        PodiumsDesc
+        PodiumsDesc,
+        Country
     }
 }

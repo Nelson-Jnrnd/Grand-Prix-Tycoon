@@ -1,5 +1,4 @@
 using System.Collections.Immutable;
-using System.Security.Cryptography;
 using GrandPrixTycoon.Application.Seasons;
 using GrandPrixTycoon.Domain.Racing;
 using Microsoft.Data.Sqlite;
@@ -179,13 +178,13 @@ namespace GrandPrixTycoon.Infrastructure.Seasons
 
             await using var reader = await command.ExecuteReaderAsync(ct).ConfigureAwait(false);
 
-            var results = new List<(Guid? DriverId, string Name, decimal Points, int Wins, int Podiums, int Finishes, int NonClassified)>();
+            var results = new List<(long? DriverPageId, string Name, decimal Points, int Wins, int Podiums, int Finishes, int NonClassified)>();
 
             while (await reader.ReadAsync(ct).ConfigureAwait(false))
             {
                 var firstName = reader.IsDBNull(1) ? null : reader.GetString(1);
                 var lastName = reader.IsDBNull(2) ? null : reader.GetString(2);
-                var driverPageId = reader.IsDBNull(3) ? (int?)null : reader.GetInt32(3);
+                var driverPageId = reader.IsDBNull(3) ? (long?)null : reader.GetInt64(3);
                 var driverTitle = reader.IsDBNull(4) ? null : reader.GetString(4);
                 var points = reader.IsDBNull(5) ? 0m : Convert.ToDecimal(reader.GetDouble(5));
                 var wins = reader.GetInt32(6);
@@ -193,10 +192,9 @@ namespace GrandPrixTycoon.Infrastructure.Seasons
                 var finishes = reader.GetInt32(8);
                 var nonClassified = reader.GetInt32(9);
 
-                var driverId = driverPageId.HasValue ? GenerateGuidFromPageId(driverPageId.Value) : (Guid?)null;
                 var name = BuildDriverName(firstName, lastName) ?? driverTitle ?? "Unknown";
 
-                results.Add((driverId, name, points, wins, podiums, finishes, nonClassified));
+                results.Add((driverPageId, name, points, wins, podiums, finishes, nonClassified));
             }
 
             // Sort with tie-breakers (already mostly sorted by SQL, but apply name sort for ties)
@@ -206,7 +204,7 @@ namespace GrandPrixTycoon.Infrastructure.Seasons
                 .ThenByDescending(r => r.Podiums)
                 .ThenByDescending(r => r.Finishes)
                 .ThenBy(r => r.Name)
-                .Select((r, i) => new DriverStandingRow(i + 1, r.DriverId, r.Name, r.Points, r.Wins, r.Podiums, r.Finishes, r.NonClassified))
+                .Select((r, i) => new DriverStandingRow(i + 1, r.DriverPageId, r.Name, r.Points, r.Wins, r.Podiums, r.Finishes, r.NonClassified))
                 .ToImmutableList();
 
             return sorted;
@@ -351,13 +349,12 @@ namespace GrandPrixTycoon.Infrastructure.Seasons
                 while (await driverReader.ReadAsync(ct).ConfigureAwait(false))
                 {
                     var entryId = driverReader.GetInt32(0);
-                    var driverPageId = driverReader.IsDBNull(1) ? (int?)null : driverReader.GetInt32(1);
+                    var driverPageId = driverReader.IsDBNull(1) ? (long?)null : driverReader.GetInt64(1);
                     var firstName = driverReader.IsDBNull(2) ? null : driverReader.GetString(2);
                     var lastName = driverReader.IsDBNull(3) ? null : driverReader.GetString(3);
                     var driverTitle = driverReader.IsDBNull(4) ? null : driverReader.GetString(4);
                     var position = driverReader.IsDBNull(5) ? null : driverReader.GetString(5);
 
-                    var driverId = driverPageId.HasValue ? GenerateGuidFromPageId(driverPageId.Value) : (Guid?)null;
                     var name = BuildDriverName(firstName, lastName) ?? driverTitle ?? "Unknown";
 
                     if (!driversByEntry.TryGetValue(entryId, out var list))
@@ -365,7 +362,7 @@ namespace GrandPrixTycoon.Infrastructure.Seasons
                         list = new List<EntryDriverInfo>();
                         driversByEntry[entryId] = list;
                     }
-                    list.Add(new EntryDriverInfo(driverId, name, position));
+                    list.Add(new EntryDriverInfo(driverPageId, name, position));
                 }
             }
 
@@ -380,13 +377,6 @@ namespace GrandPrixTycoon.Infrastructure.Seasons
                 .ToImmutableList();
 
             return result;
-        }
-
-        private static Guid GenerateGuidFromPageId(int pageId)
-        {
-            var bytes = BitConverter.GetBytes(pageId);
-            var hash = MD5.HashData(bytes);
-            return new Guid(hash);
         }
 
         private static string? BuildDriverName(string? firstName, string? lastName)

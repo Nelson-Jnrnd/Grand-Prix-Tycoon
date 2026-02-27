@@ -1,7 +1,10 @@
-@page "/drivers/{DriverId:guid}"
+@page "/drivers/{PageId:int}"
+@using GrandPrixTycoon.Application.Countries
 @using GrandPrixTycoon.Application.Drivers
+@using GrandPrixTycoon.Domain.Management.Countries
 @using GrandPrixTycoon.Domain.Racing
 @implements IDisposable
+@inject ICountryCatalog CountryCatalog
 @inject IDriverProfileService ProfileService
 @inject IDriverIndexService IndexService
 @inject NavigationManager Navigation
@@ -65,11 +68,28 @@ else
                     <MudStack Row="true" Spacing="2" Style="flex-wrap: wrap;">
                         @if (!string.IsNullOrEmpty(_header.Nationality))
                         {
-                            <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">@_header.Nationality</MudChip>
+                            <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">
+                                @if (_country is not null)
+                                {
+                                    <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center">
+                                        <MudImage Src="@GetFlagSrc(_country.FlagAsset)"
+                                                  Alt="@($"{_country.Name} flag")"
+                                                  Style="height: 14px; width: auto;" />
+                                        <span>@_country.Name</span>
+                                    </MudStack>
+                                }
+                                else
+                                {
+                                    @_header.Nationality
+                                }
+                            </MudChip>
                         }
                         @if (!string.IsNullOrEmpty(_header.BirthDate))
                         {
-                            <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">Born: @_header.BirthDate</MudChip>
+                            var age = CalculateAge(_header.BirthDate);
+                            <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">
+                                Born: @_header.BirthDate@(age.HasValue ? $" (Age {age})" : "")
+                            </MudChip>
                         }
                         @if (!string.IsNullOrEmpty(_header.CarNumber))
                         {
@@ -134,6 +154,23 @@ else
                                 else
                                 {
                                     <MudStack Row="true" Spacing="2" Style="flex-wrap: wrap;">
+                                        <MudPaper Class="pa-2" Elevation="0" Style="min-width: 100px;">
+                                            <MudStack AlignItems="AlignItems.Center">
+                                                @if (_seasonSummary.ChampionshipPosition.HasValue)
+                                                {
+                                                    <MudChip T="string" Size="Size.Medium"
+                                                             Style="@GetPositionStyle(_seasonSummary.ChampionshipPosition.Value.ToString())"
+                                                             Variant="Variant.Filled">
+                                                        P@(_seasonSummary.ChampionshipPosition)
+                                                    </MudChip>
+                                                }
+                                                else
+                                                {
+                                                    <MudText Typo="Typo.h5">—</MudText>
+                                                }
+                                                <MudText Typo="Typo.caption" Color="Color.Secondary">Standing</MudText>
+                                            </MudStack>
+                                        </MudPaper>
                                         <MudPaper Class="pa-2" Elevation="0" Style="min-width: 100px;">
                                             <MudStack AlignItems="AlignItems.Center">
                                                 <MudText Typo="Typo.h5">@_seasonSummary.Starts</MudText>
@@ -204,7 +241,7 @@ else
                                                     </td>
                                                     <td>
                                                         <MudChip T="string" Size="Size.Small"
-                                                                 Color="@GetPositionColor(row.PositionText)"
+                                                                 Style="@GetPositionStyle(row.PositionText)"
                                                                  Variant="Variant.Filled">
                                                             @row.PositionText
                                                         </MudChip>
@@ -313,7 +350,7 @@ else
                                                 </td>
                                                 <td>
                                                     <MudChip T="string" Size="Size.Small"
-                                                             Color="@GetPositionColor(row.PositionText)"
+                                                             Style="@GetPositionStyle(row.PositionText)"
                                                              Variant="Variant.Filled">
                                                         @row.PositionText
                                                     </MudChip>
@@ -346,6 +383,7 @@ else
                                     <tr>
                                         <th>Series</th>
                                         <th style="width: 80px;">Year</th>
+                                        <th style="width: 80px;">Position</th>
                                         <th>Team(s)</th>
                                         <th style="width: 150px;">Actions</th>
                                     </tr>
@@ -356,6 +394,20 @@ else
                                         <tr>
                                             <td>@entry.SeriesName</td>
                                             <td>@entry.Year</td>
+                                            <td>
+                                                @if (entry.ChampionshipPosition.HasValue)
+                                                {
+                                                    <MudChip T="string" Size="Size.Small"
+                                                             Style="@GetPositionStyle(entry.ChampionshipPosition.Value.ToString())"
+                                                             Variant="Variant.Filled">
+                                                        P@(entry.ChampionshipPosition)
+                                                    </MudChip>
+                                                }
+                                                else
+                                                {
+                                                    <MudText Color="Color.Secondary">—</MudText>
+                                                }
+                                            </td>
                                             <td>
                                                 @if (!entry.Teams.Any())
                                                 {
@@ -486,10 +538,10 @@ else
                                     </MudSimpleTable>
 
                                     <MudStack Row="true" Spacing="2">
-                                        @if (_comparisonDriver.DriverId.HasValue)
+                                        @if (_comparisonDriver.PageId.HasValue)
                                         {
                                             <MudButton Variant="Variant.Outlined"
-                                                       OnClick="@(() => Navigation.NavigateTo($"/drivers/{_comparisonDriver.DriverId}"))">
+                                                       OnClick="@(() => Navigation.NavigateTo($"/drivers/{_comparisonDriver.PageId}"))">
                                                 View @_comparisonDriver.DriverName's profile
                                             </MudButton>
                                         }
@@ -530,12 +582,13 @@ else
 }
 
 @code {
-    [Parameter] public Guid DriverId { get; set; }
+    [Parameter] public int PageId { get; set; }
 
     private readonly CancellationTokenSource _cts = new();
 
     private bool _isLoading = true;
     private DriverProfileHeader? _header;
+    private Country? _country;
     private DriverSeasonSummary? _seasonSummary;
     private IReadOnlyList<DriverFormRow> _form = Array.Empty<DriverFormRow>();
     private IReadOnlyList<DriverResultRow> _results = Array.Empty<DriverResultRow>();
@@ -567,6 +620,7 @@ else
     {
         _isLoading = true;
         _header = null;
+        _country = null;
         _seasonSummary = null;
         _form = Array.Empty<DriverFormRow>();
         _results = Array.Empty<DriverResultRow>();
@@ -581,9 +635,9 @@ else
             var currentSeasonId = await IndexService.GetMostRecentSeasonIdAsync(_cts.Token);
 
             // Load header and seasons list
-            var headerTask = ProfileService.GetDriverHeaderAsync(DriverId, currentSeasonId, _cts.Token);
-            var seasonsTask = ProfileService.GetSeasonsWithResultsAsync(DriverId, _cts.Token);
-            var participationTask = ProfileService.GetSeasonParticipationAsync(DriverId, _cts.Token);
+            var headerTask = ProfileService.GetDriverHeaderAsync(PageId, currentSeasonId, _cts.Token);
+            var seasonsTask = ProfileService.GetSeasonsWithResultsAsync(PageId, _cts.Token);
+            var participationTask = ProfileService.GetSeasonParticipationAsync(PageId, _cts.Token);
 
             await Task.WhenAll(headerTask, seasonsTask, participationTask);
 
@@ -594,6 +648,12 @@ else
             if (_header is null)
                 return;
 
+            // Load country information if nationality is available
+            if (!string.IsNullOrEmpty(_header.Nationality))
+            {
+                _country = await CountryCatalog.FindByNameAsync(_header.Nationality, _cts.Token);
+            }
+
             _breadcrumbs = new List<BreadcrumbItem>
             {
                 new("Drivers", "/drivers", false),
@@ -601,7 +661,7 @@ else
             };
 
             // Determine initial season
-            _selectedSeasonId = await ProfileService.GetMostRecentSeasonWithResultsAsync(DriverId, _cts.Token);
+            _selectedSeasonId = await ProfileService.GetMostRecentSeasonWithResultsAsync(PageId, _cts.Token);
             _lastSelectedSeasonId = _selectedSeasonId;
 
             // Load season-dependent data
@@ -655,8 +715,8 @@ else
             return;
         }
 
-        var summaryTask = ProfileService.GetSeasonSummaryAsync(DriverId, _selectedSeasonId.Value, _cts.Token);
-        var formTask = ProfileService.GetFormAsync(DriverId, _selectedSeasonId.Value, 5, _cts.Token);
+        var summaryTask = ProfileService.GetSeasonSummaryAsync(PageId, _selectedSeasonId.Value, _cts.Token);
+        var formTask = ProfileService.GetFormAsync(PageId, _selectedSeasonId.Value, 5, _cts.Token);
 
         await Task.WhenAll(summaryTask, formTask);
 
@@ -667,7 +727,7 @@ else
     private async Task LoadResultsAsync()
     {
         var query = new DriverResultsQuery(
-            DriverId: DriverId,
+            PageId: PageId,
             SeasonId: _resultsSeasonFilter,
             Filter: _resultsClassificationFilter);
 
@@ -676,14 +736,14 @@ else
 
     private async Task LoadComparisonAsync()
     {
-        if (_comparisonDriver?.DriverId is null || !_selectedSeasonId.HasValue)
+        if (_comparisonDriver?.PageId is null || !_selectedSeasonId.HasValue)
         {
             _comparisonSummary = null;
             return;
         }
 
         _comparisonSummary = await ProfileService.GetSeasonSummaryAsync(
-            _comparisonDriver.DriverId.Value,
+            _comparisonDriver.PageId.Value,
             _selectedSeasonId.Value,
             _cts.Token);
     }
@@ -696,18 +756,47 @@ else
         var results = await ProfileService.SearchDriversAsync(searchTerm, 20, ct);
 
         // Exclude current driver from search results
-        return results.Where(d => d.DriverId != DriverId);
+        return results.Where(d => d.PageId != PageId);
     }
 
-    private static Color GetPositionColor(string position)
+    private static string GetFlagSrc(string? flagAsset)
+        => string.IsNullOrWhiteSpace(flagAsset)
+            ? string.Empty
+            : $"/_content/GrandPrixTycoon.UI/assets/flags/{flagAsset}";
+
+    private static string GetPositionStyle(string position)
     {
-        return position switch
+        if (position == "1")
+            return "background-color: #FFD700; color: #000000;"; // Gold
+        if (position == "2")
+            return "background-color: #C0C0C0; color: #000000;"; // Silver
+        if (position == "3")
+            return "background-color: #CD7F32; color: #FFFFFF;"; // Bronze
+        if (int.TryParse(position, out var num))
         {
-            "1" => Color.Success,
-            "2" or "3" => Color.Info,
-            var p when int.TryParse(p, out var num) && num <= 10 => Color.Default,
-            _ => Color.Warning
-        };
+            if (num <= 10)
+                return "background-color: #4CAF50; color: #FFFFFF;"; // Green (positions 4-10)
+            return "background-color: #9E9E9E; color: #000000;"; // Grey (positions > 10)
+        }
+        return "background-color: #F44336; color: #FFFFFF;"; // Red (retirement/non-classified)
+    }
+
+    private static int? CalculateAge(string? birthDateString)
+    {
+        if (string.IsNullOrWhiteSpace(birthDateString))
+            return null;
+
+        // Try to parse various date formats
+        if (DateTime.TryParse(birthDateString, out var birthDate))
+        {
+            var today = DateTime.Today;
+            var age = today.Year - birthDate.Year;
+            if (birthDate.Date > today.AddYears(-age))
+                age--;
+            return age;
+        }
+
+        return null;
     }
 
     public void Dispose()

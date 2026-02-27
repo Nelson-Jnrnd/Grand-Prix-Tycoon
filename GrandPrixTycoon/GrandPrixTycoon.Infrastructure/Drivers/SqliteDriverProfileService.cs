@@ -1,5 +1,4 @@
 using System.Collections.Immutable;
-using System.Security.Cryptography;
 using GrandPrixTycoon.Application.Drivers;
 using GrandPrixTycoon.Domain.Racing;
 using Microsoft.Data.Sqlite;
@@ -15,27 +14,7 @@ namespace GrandPrixTycoon.Infrastructure.Drivers
             _databasePath = databasePath ?? throw new ArgumentNullException(nameof(databasePath));
         }
 
-        public async Task<DriverProfileHeader?> GetDriverHeaderAsync(Guid driverId, int? seasonId = null, CancellationToken ct = default)
-        {
-            // Convert GUID back to pageId by finding the matching driver
-            var connectionString = new SqliteConnectionStringBuilder
-            {
-                DataSource = _databasePath,
-                Mode = SqliteOpenMode.ReadOnly
-            }.ToString();
-
-            await using var connection = new SqliteConnection(connectionString);
-            await connection.OpenAsync(ct).ConfigureAwait(false);
-
-            // Find driver by testing GUID generation from pageid
-            var pageIdResult = await FindPageIdByGuidAsync(connection, driverId, ct).ConfigureAwait(false);
-            if (!pageIdResult.HasValue)
-                return null;
-
-            return await GetDriverHeaderByPageIdInternalAsync(connection, pageIdResult.Value, seasonId, ct).ConfigureAwait(false);
-        }
-
-        public async Task<DriverProfileHeader?> GetDriverHeaderByPageIdAsync(int pageId, int? seasonId = null, CancellationToken ct = default)
+        public async Task<DriverProfileHeader?> GetDriverHeaderAsync(long pageId, int? seasonId = null, CancellationToken ct = default)
         {
             var connectionString = new SqliteConnectionStringBuilder
             {
@@ -50,7 +29,7 @@ namespace GrandPrixTycoon.Infrastructure.Drivers
         }
 
         private async Task<DriverProfileHeader?> GetDriverHeaderByPageIdInternalAsync(
-            SqliteConnection connection, int pageId, int? seasonId, CancellationToken ct)
+            SqliteConnection connection, long pageId, int? seasonId, CancellationToken ct)
         {
             var query = @"
                 SELECT
@@ -105,10 +84,9 @@ namespace GrandPrixTycoon.Infrastructure.Drivers
             if (!await reader.ReadAsync(ct).ConfigureAwait(false))
                 return null;
 
-            var dbPageId = reader.IsDBNull(1) ? (int?)null : reader.GetInt32(1);
+            var dbPageId = reader.IsDBNull(1) ? (long?)null : reader.GetInt64(1);
 
             return new DriverProfileHeader(
-                DriverId: dbPageId.HasValue ? GenerateGuidFromPageId(dbPageId.Value) : null,
                 DatabaseId: reader.IsDBNull(0) ? null : reader.GetInt32(0),
                 PageId: dbPageId,
                 DriverName: reader.IsDBNull(2) ? "Unknown Driver" : reader.GetString(2),
@@ -123,7 +101,7 @@ namespace GrandPrixTycoon.Infrastructure.Drivers
                 CurrentSeasonId: reader.IsDBNull(11) ? null : reader.GetInt32(11));
         }
 
-        public async Task<DriverSeasonSummary?> GetSeasonSummaryAsync(Guid driverId, int seasonId, CancellationToken ct = default)
+        public async Task<DriverSeasonSummary?> GetSeasonSummaryAsync(long pageId, int seasonId, CancellationToken ct = default)
         {
             var connectionString = new SqliteConnectionStringBuilder
             {
@@ -133,10 +111,6 @@ namespace GrandPrixTycoon.Infrastructure.Drivers
 
             await using var connection = new SqliteConnection(connectionString);
             await connection.OpenAsync(ct).ConfigureAwait(false);
-
-            var pageId = await FindPageIdByGuidAsync(connection, driverId, ct).ConfigureAwait(false);
-            if (!pageId.HasValue)
-                return null;
 
             const string query = @"
                 WITH driver_results AS (
@@ -161,12 +135,24 @@ namespace GrandPrixTycoon.Infrastructure.Drivers
                     JOIN entries ent ON ed.entry_id = ent.id
                     JOIN drivers d ON (ed.driver_id = d.id OR ed.driver_pageid = d.pageid)
                     WHERE ent.season_id = @seasonId AND d.pageid = @pageId
+                ),
+                standings AS (
+                    SELECT
+                        d.pageid,
+                        COALESCE(SUM(ed.points), 0) AS total_points,
+                        ROW_NUMBER() OVER (ORDER BY COALESCE(SUM(ed.points), 0) DESC) AS position
+                    FROM entry_drivers ed
+                    JOIN entries ent ON ed.entry_id = ent.id
+                    JOIN drivers d ON (ed.driver_id = d.id OR ed.driver_pageid = d.pageid)
+                    WHERE ent.season_id = @seasonId
+                    GROUP BY d.pageid
                 )
                 SELECT
                     si.id,
                     si.year,
                     si.series_id,
                     si.series_name,
+                    (SELECT position FROM standings WHERE pageid = @pageId) AS championship_position,
                     (SELECT COUNT(*) FROM driver_results) AS starts,
                     (SELECT COUNT(*) FROM driver_results WHERE position = '1') AS wins,
                     (SELECT COUNT(*) FROM driver_results WHERE position IN ('1', '2', '3')) AS podiums,
@@ -179,7 +165,7 @@ namespace GrandPrixTycoon.Infrastructure.Drivers
 
             await using var command = new SqliteCommand(query, connection);
             command.Parameters.AddWithValue("@seasonId", seasonId);
-            command.Parameters.AddWithValue("@pageId", pageId.Value);
+            command.Parameters.AddWithValue("@pageId", pageId);
 
             await using var reader = await command.ExecuteReaderAsync(ct).ConfigureAwait(false);
             if (!await reader.ReadAsync(ct).ConfigureAwait(false))
@@ -193,17 +179,18 @@ namespace GrandPrixTycoon.Infrastructure.Drivers
                 Year: reader.GetInt32(1),
                 SeriesId: reader.GetInt32(2),
                 SeriesName: reader.IsDBNull(3) ? "Unknown Series" : reader.GetString(3),
-                Starts: reader.GetInt32(4),
-                Wins: reader.GetInt32(5),
-                Podiums: reader.GetInt32(6),
-                Poles: reader.GetInt32(7),
-                FastestLaps: reader.GetInt32(8),
-                Finishes: reader.GetInt32(9),
-                NonClassified: reader.GetInt32(10),
-                Points: reader.IsDBNull(11) ? 0m : reader.GetDecimal(11));
+                ChampionshipPosition: reader.IsDBNull(4) ? null : reader.GetInt32(4),
+                Starts: reader.GetInt32(5),
+                Wins: reader.GetInt32(6),
+                Podiums: reader.GetInt32(7),
+                Poles: reader.GetInt32(8),
+                FastestLaps: reader.GetInt32(9),
+                Finishes: reader.GetInt32(10),
+                NonClassified: reader.GetInt32(11),
+                Points: reader.IsDBNull(12) ? 0m : reader.GetDecimal(12));
         }
 
-        public async Task<int?> GetMostRecentSeasonWithResultsAsync(Guid driverId, CancellationToken ct = default)
+        public async Task<int?> GetMostRecentSeasonWithResultsAsync(long pageId, CancellationToken ct = default)
         {
             var connectionString = new SqliteConnectionStringBuilder
             {
@@ -213,10 +200,6 @@ namespace GrandPrixTycoon.Infrastructure.Drivers
 
             await using var connection = new SqliteConnection(connectionString);
             await connection.OpenAsync(ct).ConfigureAwait(false);
-
-            var pageId = await FindPageIdByGuidAsync(connection, driverId, ct).ConfigureAwait(false);
-            if (!pageId.HasValue)
-                return null;
 
             const string query = @"
                 SELECT s.id
@@ -229,13 +212,13 @@ namespace GrandPrixTycoon.Infrastructure.Drivers
                 LIMIT 1";
 
             await using var command = new SqliteCommand(query, connection);
-            command.Parameters.AddWithValue("@pageId", pageId.Value);
+            command.Parameters.AddWithValue("@pageId", pageId);
 
             var result = await command.ExecuteScalarAsync(ct).ConfigureAwait(false);
             return result is null or DBNull ? null : Convert.ToInt32(result);
         }
 
-        public async Task<IReadOnlyList<DriverFormRow>> GetFormAsync(Guid driverId, int seasonId, int count = 5, CancellationToken ct = default)
+        public async Task<IReadOnlyList<DriverFormRow>> GetFormAsync(long pageId, int seasonId, int count = 5, CancellationToken ct = default)
         {
             var connectionString = new SqliteConnectionStringBuilder
             {
@@ -245,10 +228,6 @@ namespace GrandPrixTycoon.Infrastructure.Drivers
 
             await using var connection = new SqliteConnection(connectionString);
             await connection.OpenAsync(ct).ConfigureAwait(false);
-
-            var pageId = await FindPageIdByGuidAsync(connection, driverId, ct).ConfigureAwait(false);
-            if (!pageId.HasValue)
-                return ImmutableList<DriverFormRow>.Empty;
 
             const string query = @"
                 SELECT
@@ -270,7 +249,7 @@ namespace GrandPrixTycoon.Infrastructure.Drivers
 
             await using var command = new SqliteCommand(query, connection);
             command.Parameters.AddWithValue("@seasonId", seasonId);
-            command.Parameters.AddWithValue("@pageId", pageId.Value);
+            command.Parameters.AddWithValue("@pageId", pageId);
             command.Parameters.AddWithValue("@count", count);
 
             await using var reader = await command.ExecuteReaderAsync(ct).ConfigureAwait(false);
@@ -300,10 +279,6 @@ namespace GrandPrixTycoon.Infrastructure.Drivers
 
             await using var connection = new SqliteConnection(connectionString);
             await connection.OpenAsync(ct).ConfigureAwait(false);
-
-            var pageId = await FindPageIdByGuidAsync(connection, query.DriverId, ct).ConfigureAwait(false);
-            if (!pageId.HasValue)
-                return ImmutableList<DriverResultRow>.Empty;
 
             var sql = @"
                 SELECT
@@ -348,7 +323,7 @@ namespace GrandPrixTycoon.Infrastructure.Drivers
             sql += " ORDER BY s.year DESC, r.race_order ASC";
 
             await using var command = new SqliteCommand(sql, connection);
-            command.Parameters.AddWithValue("@pageId", pageId.Value);
+            command.Parameters.AddWithValue("@pageId", query.PageId);
             if (query.SeasonId.HasValue)
             {
                 command.Parameters.AddWithValue("@seasonId", query.SeasonId.Value);
@@ -383,7 +358,7 @@ namespace GrandPrixTycoon.Infrastructure.Drivers
             return builder.ToImmutable();
         }
 
-        public async Task<IReadOnlyList<SeasonOption>> GetSeasonsWithResultsAsync(Guid driverId, CancellationToken ct = default)
+        public async Task<IReadOnlyList<SeasonOption>> GetSeasonsWithResultsAsync(long pageId, CancellationToken ct = default)
         {
             var connectionString = new SqliteConnectionStringBuilder
             {
@@ -393,10 +368,6 @@ namespace GrandPrixTycoon.Infrastructure.Drivers
 
             await using var connection = new SqliteConnection(connectionString);
             await connection.OpenAsync(ct).ConfigureAwait(false);
-
-            var pageId = await FindPageIdByGuidAsync(connection, driverId, ct).ConfigureAwait(false);
-            if (!pageId.HasValue)
-                return ImmutableList<SeasonOption>.Empty;
 
             const string query = @"
                 SELECT DISTINCT
@@ -412,7 +383,7 @@ namespace GrandPrixTycoon.Infrastructure.Drivers
                 ORDER BY s.year DESC, se.name ASC";
 
             await using var command = new SqliteCommand(query, connection);
-            command.Parameters.AddWithValue("@pageId", pageId.Value);
+            command.Parameters.AddWithValue("@pageId", pageId);
 
             await using var reader = await command.ExecuteReaderAsync(ct).ConfigureAwait(false);
 
@@ -428,7 +399,7 @@ namespace GrandPrixTycoon.Infrastructure.Drivers
             return builder.ToImmutable();
         }
 
-        public async Task<IReadOnlyList<DriverSeasonEntry>> GetSeasonParticipationAsync(Guid driverId, CancellationToken ct = default)
+        public async Task<IReadOnlyList<DriverSeasonEntry>> GetSeasonParticipationAsync(long pageId, CancellationToken ct = default)
         {
             var connectionString = new SqliteConnectionStringBuilder
             {
@@ -439,29 +410,38 @@ namespace GrandPrixTycoon.Infrastructure.Drivers
             await using var connection = new SqliteConnection(connectionString);
             await connection.OpenAsync(ct).ConfigureAwait(false);
 
-            var pageId = await FindPageIdByGuidAsync(connection, driverId, ct).ConfigureAwait(false);
-            if (!pageId.HasValue)
-                return ImmutableList<DriverSeasonEntry>.Empty;
-
-            // First, get all seasons
+            // First, get all seasons with championship positions
             const string seasonQuery = @"
+                WITH standings AS (
+                    SELECT
+                        ent.season_id,
+                        d.pageid,
+                        COALESCE(SUM(ed.points), 0) AS total_points,
+                        ROW_NUMBER() OVER (PARTITION BY ent.season_id ORDER BY COALESCE(SUM(ed.points), 0) DESC) AS position
+                    FROM entry_drivers ed
+                    JOIN entries ent ON ed.entry_id = ent.id
+                    JOIN drivers d ON (ed.driver_id = d.id OR ed.driver_pageid = d.pageid)
+                    GROUP BY ent.season_id, d.pageid
+                )
                 SELECT DISTINCT
                     s.id AS season_id,
                     s.year,
                     se.id AS series_id,
-                    se.name AS series_name
+                    se.name AS series_name,
+                    st.position AS championship_position
                 FROM entry_drivers ed
                 JOIN entries ent ON ed.entry_id = ent.id
                 JOIN seasons s ON ent.season_id = s.id
                 JOIN series se ON s.series_id = se.id
                 JOIN drivers d ON (ed.driver_id = d.id OR ed.driver_pageid = d.pageid)
+                LEFT JOIN standings st ON st.season_id = s.id AND st.pageid = d.pageid
                 WHERE d.pageid = @pageId
                 ORDER BY s.year DESC, se.name ASC";
 
             await using var seasonCommand = new SqliteCommand(seasonQuery, connection);
-            seasonCommand.Parameters.AddWithValue("@pageId", pageId.Value);
+            seasonCommand.Parameters.AddWithValue("@pageId", pageId);
 
-            var seasons = new List<(int SeasonId, int Year, int SeriesId, string SeriesName)>();
+            var seasons = new List<(int SeasonId, int Year, int SeriesId, string SeriesName, int? ChampionshipPosition)>();
             await using (var reader = await seasonCommand.ExecuteReaderAsync(ct).ConfigureAwait(false))
             {
                 while (await reader.ReadAsync(ct).ConfigureAwait(false))
@@ -470,7 +450,8 @@ namespace GrandPrixTycoon.Infrastructure.Drivers
                         reader.GetInt32(0),
                         reader.GetInt32(1),
                         reader.GetInt32(2),
-                        reader.IsDBNull(3) ? "Unknown Series" : reader.GetString(3)));
+                        reader.IsDBNull(3) ? "Unknown Series" : reader.GetString(3),
+                        reader.IsDBNull(4) ? null : reader.GetInt32(4)));
                 }
             }
 
@@ -488,7 +469,7 @@ namespace GrandPrixTycoon.Infrastructure.Drivers
                 ORDER BY ent.season_id, team_name";
 
             await using var teamCommand = new SqliteCommand(teamQuery, connection);
-            teamCommand.Parameters.AddWithValue("@pageId", pageId.Value);
+            teamCommand.Parameters.AddWithValue("@pageId", pageId);
 
             var teamsBySeason = new Dictionary<int, List<DriverSeasonTeam>>();
             await using (var reader = await teamCommand.ExecuteReaderAsync(ct).ConfigureAwait(false))
@@ -520,6 +501,7 @@ namespace GrandPrixTycoon.Infrastructure.Drivers
                     Year: season.Year,
                     SeriesId: season.SeriesId,
                     SeriesName: season.SeriesName,
+                    ChampionshipPosition: season.ChampionshipPosition,
                     Teams: teams));
             }
 
@@ -569,10 +551,10 @@ namespace GrandPrixTycoon.Infrastructure.Drivers
             var builder = ImmutableList.CreateBuilder<DriverSearchResult>();
             while (await reader.ReadAsync(ct).ConfigureAwait(false))
             {
-                var pageId = reader.IsDBNull(0) ? (int?)null : reader.GetInt32(0);
+                var pageId = reader.IsDBNull(0) ? (long?)null : reader.GetInt64(0);
 
                 builder.Add(new DriverSearchResult(
-                    DriverId: pageId.HasValue ? GenerateGuidFromPageId(pageId.Value) : null,
+                    PageId: pageId,
                     DriverName: reader.IsDBNull(1) ? "Unknown Driver" : reader.GetString(1),
                     Nationality: reader.IsDBNull(2) ? null : reader.GetString(2)));
             }
@@ -580,38 +562,11 @@ namespace GrandPrixTycoon.Infrastructure.Drivers
             return builder.ToImmutable();
         }
 
-        private async Task<int?> FindPageIdByGuidAsync(SqliteConnection connection, Guid driverId, CancellationToken ct)
-        {
-            // Load all pageids and find the one that matches the GUID
-            const string query = "SELECT pageid FROM drivers WHERE pageid IS NOT NULL";
-
-            await using var command = new SqliteCommand(query, connection);
-            await using var reader = await command.ExecuteReaderAsync(ct).ConfigureAwait(false);
-
-            while (await reader.ReadAsync(ct).ConfigureAwait(false))
-            {
-                var pageId = reader.GetInt32(0);
-                if (GenerateGuidFromPageId(pageId) == driverId)
-                {
-                    return pageId;
-                }
-            }
-
-            return null;
-        }
-
         private static int? ParsePositionNum(string position)
         {
             if (string.IsNullOrWhiteSpace(position))
                 return null;
             return int.TryParse(position, out var num) && num > 0 ? num : null;
-        }
-
-        private static Guid GenerateGuidFromPageId(int pageId)
-        {
-            var bytes = BitConverter.GetBytes(pageId);
-            var hash = MD5.HashData(bytes);
-            return new Guid(hash);
         }
     }
 }
