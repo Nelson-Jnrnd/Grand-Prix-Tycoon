@@ -1,0 +1,43 @@
+@* Internal helper component for DiffPanel rows *@
+
+<MudStack Row="true" Class="mb-1" AlignItems="AlignItems.Center" Style="min-height: 28px;">
+    <MudText Typo="Typo.caption" Color="Color.Secondary"
+             Style="flex: 0 0 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+        @if (!string.IsNullOrEmpty(Prefix))
+        {
+            <span style="@_prefixStyle">@Prefix </span>
+        }
+        @Label
+    </MudText>
+    <MudText Typo="Typo.caption" Style="@_oldValueStyle">
+        @OldValue
+    </MudText>
+    <MudText Typo="Typo.caption" Style="@_newValueStyle">
+        @NewValue
+    </MudText>
+</MudStack>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public string OldValue { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public string NewValue { get; set; } = string.Empty;
+    [Parameter] public bool Changed { get; set; }
+    [Parameter] public bool IsGoodForTeam { get; set; }
+    [Parameter] public string? Prefix { get; set; }
+
+    private string _valueColor => Changed
+        ? (IsGoodForTeam ? "color: var(--mud-palette-success);" : "color: var(--mud-palette-warning);")
+        : string.Empty;
+
+    private string _oldValueStyle => Changed
+        ? "flex: 1; text-align: center; opacity: 0.5; text-decoration: line-through;"
+        : "flex: 1; text-align: center;";
+
+    private string _newValueStyle => Changed
+        ? $"flex: 1; text-align: center; font-weight: 600; {_valueColor}"
+        : "flex: 1; text-align: center; font-weight: 400;";
+
+    private string _prefixStyle => Prefix == "+"
+        ? "color: var(--mud-palette-success); font-weight: 700;"
+        : "color: var(--mud-palette-error); font-weight: 700;";
+}

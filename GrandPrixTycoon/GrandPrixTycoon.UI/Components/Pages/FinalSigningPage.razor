@@ -1,0 +1,177 @@
+@page "/dashboard/{GameId:guid}/negotiations/{NegotiationId:guid}/sign"
+@layout InGameLayout
+@using GrandPrixTycoon.Application.Game
+@using GrandPrixTycoon.Application.Game.Contracts
+@using GrandPrixTycoon.Application.Game.Negotiations
+@using GrandPrixTycoon.Domain.Management.Negotiations
+@using GrandPrixTycoon.UI.Components.Negotiations
+@inject INegotiationService NegotiationService
+@inject IContractManagementService ContractService
+@inject ICurrentGameSession CurrentGame
+@inject NavigationManager Nav
+@inject ISnackbar Snackbar
+
+<MudStack Row="true" AlignItems="AlignItems.Center" Class="mb-3">
+    <MudIconButton Icon="@Icons.Material.Filled.ArrowBack" Size="Size.Small"
+                   OnClick="GoBack" />
+    <MudText Typo="Typo.h6">Sign Contract</MudText>
+</MudStack>
+
+@if (_loading)
+{
+    <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="100px" Class="mb-3" Style="border-radius: 12px;" />
+    <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="120px" Class="mb-3" Style="border-radius: 12px;" />
+    <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="80px" Class="mb-3" Style="border-radius: 12px;" />
+}
+else if (_vm is not null && _accepted is not null)
+{
+    @* Person header *@
+    <MudPaper Elevation="1" Class="mb-3" Style="border-radius: 12px; padding: 16px;">
+        <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+            <MudStack Spacing="0">
+                <MudText Typo="Typo.h6">@_vm.PersonName</MudText>
+                <MudText Typo="Typo.caption" Color="Color.Secondary">@_vm.Role</MudText>
+            </MudStack>
+            <NegotiationStatusChip Status="@_vm.Status" />
+        </MudStack>
+    </MudPaper>
+
+    @* Agreed offer summary *@
+    <OfferSummaryCard Snapshot="@_accepted.OfferSnapshot" Title="Agreed Terms" />
+
+    @* Diff vs current contract *@
+    @if (_currentSnapshot is not null)
+    {
+        <DiffPanel Current="@_currentSnapshot" Proposed="@_accepted.OfferSnapshot" />
+    }
+
+    @* Review notes / warnings *@
+    <ReviewChecklist Items="@_checklist" />
+
+    <div style="height: 16px;" />
+
+    <MudButton Variant="Variant.Filled" Color="Color.Success" FullWidth="true"
+               StartIcon="@Icons.Material.Filled.Gavel"
+               OnClick="SignContract" Disabled="_saving">
+        @(_saving ? "Signing..." : "Sign Contract")
+    </MudButton>
+}
+else if (_error is not null)
+{
+    <MudAlert Severity="Severity.Error">@_error</MudAlert>
+}
+
+@code {
+    [Parameter] public Guid GameId { get; set; }
+    [Parameter] public Guid NegotiationId { get; set; }
+
+    private NegotiationDetailVm? _vm;
+    private ProposalVm? _accepted;
+    private OfferSnapshotVm? _currentSnapshot;
+    private IReadOnlyList<ReviewChecklistItemVm> _checklist = [];
+    private bool _loading = true;
+    private string? _error;
+    private bool _saving;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _vm = await NegotiationService.GetNegotiationDetailAsync(GameId, NegotiationId);
+            if (_vm is null) { _error = "Negotiation not found."; return; }
+
+            if (_vm.Status != NegotiationStatus.Accepted)
+            {
+                _error = "This negotiation has not been accepted yet and cannot be signed.";
+                return;
+            }
+
+            _accepted = _vm.LatestProposal;
+            if (_accepted is null) { _error = "No accepted proposal found."; return; }
+
+            // Load current contract to power the diff panel
+            var contract = await ContractService.GetContractDetailAsync(GameId, _vm.ContractId);
+            if (contract is not null)
+                _currentSnapshot = BuildSnapshot(contract);
+
+            _checklist = BuildChecklist(_accepted.OfferSnapshot);
+        }
+        catch (Exception ex)
+        {
+            _error = $"Failed to load: {ex.Message}";
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private static OfferSnapshotVm BuildSnapshot(ContractDetailViewModel vm) =>
+        new(vm.StartDate, vm.EndDate, vm.SalaryPerYear, FormatSalary(vm.SalaryPerYear),
+            vm.ExitClauses, vm.BonusClauses, vm.ExtensionClause);
+
+    private static IReadOnlyList<ReviewChecklistItemVm> BuildChecklist(OfferSnapshotVm snap)
+    {
+        var items = new List<ReviewChecklistItemVm>();
+
+        // Exit clauses the employee can invoke — team risk
+        var employeeExit = snap.ExitClauses.Where(c => c.InvokedByDisplay != "Team").ToList();
+        if (employeeExit.Count > 0)
+            items.Add(new ReviewChecklistItemVm(
+                "Warning",
+                "Employee exit clause",
+                $"{employeeExit.Count} exit clause(s) can be invoked by the employee. They may leave before the contract ends."));
+
+        // Extension clause that isn't in the team's favour
+        if (snap.ExtensionClause is not null && snap.ExtensionClause.OptionTypeDisplay != "Team")
+            items.Add(new ReviewChecklistItemVm(
+                "Warning",
+                "Unilateral extension option",
+                $"\"{snap.ExtensionClause.Name}\" lets the other party extend the contract unilaterally."));
+
+        // High bonus amounts (>= $1M)
+        var highBonuses = snap.BonusClauses.Where(c => c.Amount >= 1_000_000).ToList();
+        if (highBonuses.Count > 0)
+            items.Add(new ReviewChecklistItemVm(
+                "Warning",
+                "High performance bonus",
+                $"{highBonuses.Count} bonus clause(s) exceed $1M. Ensure your budget can cover these if triggered."));
+
+        if (items.Count == 0)
+            items.Add(new ReviewChecklistItemVm(
+                "Info",
+                "No concerns",
+                "The agreed terms look straightforward. You can proceed with signing."));
+
+        return items;
+    }
+
+    private async Task SignContract()
+    {
+        _saving = true;
+        try
+        {
+            var updatedContract = await NegotiationService.SignNegotiationAsync(GameId, NegotiationId);
+            Snackbar.Add($"Contract signed with {_vm!.PersonName}.", Severity.Success);
+            Nav.NavigateTo($"/dashboard/{GameId}/contracts/{updatedContract.ContractId}");
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Failed to sign: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private void GoBack() =>
+        Nav.NavigateTo($"/dashboard/{GameId}/negotiations/{NegotiationId}");
+
+    private static string FormatSalary(decimal amount)
+    {
+        if (amount >= 1_000_000) return $"${amount / 1_000_000:F1}M / yr";
+        if (amount >= 1_000) return $"${amount / 1_000:F0}K / yr";
+        return $"${amount:F0} / yr";
+    }
+}

@@ -176,21 +176,8 @@
         },
         {
           "DockedWidth": 315,
-          "SelectedChildIndex": 2,
+          "SelectedChildIndex": 1,
           "Children": [
-            {
-              "$type": "Document",
-              "DocumentIndex": 4,
-              "Title": "SqliteDriverCatalog.cs",
-              "DocumentMoniker": "C:\\Users\\nelson.jeanrena\\source\\private\\Grand-Prix-Tycoon\\GrandPrixTycoon\\GrandPrixTycoon.Infrastructure\\Drivers\\SqliteDriverCatalog.cs",
-              "RelativeDocumentMoniker": "GrandPrixTycoon.Infrastructure\\Drivers\\SqliteDriverCatalog.cs",
-              "ToolTip": "C:\\Users\\nelson.jeanrena\\source\\private\\Grand-Prix-Tycoon\\GrandPrixTycoon\\GrandPrixTycoon.Infrastructure\\Drivers\\SqliteDriverCatalog.cs",
-              "RelativeToolTip": "GrandPrixTycoon.Infrastructure\\Drivers\\SqliteDriverCatalog.cs",
-              "ViewState": "AgIAAFQAAAAAAAAAAAAewGUAAAAUAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-02-20T14:18:53.168Z",
-              "EditorCaption": ""
-            },
             {
               "$type": "Document",
               "DocumentIndex": 8,
@@ -211,9 +198,22 @@
               "RelativeDocumentMoniker": "GrandPrixTycoon.Infrastructure\\Personnel\\JsonPersonnelCatalog.cs",
               "ToolTip": "C:\\Users\\nelson.jeanrena\\source\\private\\Grand-Prix-Tycoon\\GrandPrixTycoon\\GrandPrixTycoon.Infrastructure\\Personnel\\JsonPersonnelCatalog.cs",
               "RelativeToolTip": "GrandPrixTycoon.Infrastructure\\Personnel\\JsonPersonnelCatalog.cs",
-              "ViewState": "AgIAACAAAAAAAAAAAAAYwCsAAAAlAAAAAAAAAA==",
+              "ViewState": "AgIAABgAAAAAAAAAAAAQwCIAAAAJAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-01-17T07:04:53.01Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "SqliteDriverCatalog.cs",
+              "DocumentMoniker": "C:\\Users\\nelson.jeanrena\\source\\private\\Grand-Prix-Tycoon\\GrandPrixTycoon\\GrandPrixTycoon.Infrastructure\\Drivers\\SqliteDriverCatalog.cs",
+              "RelativeDocumentMoniker": "GrandPrixTycoon.Infrastructure\\Drivers\\SqliteDriverCatalog.cs",
+              "ToolTip": "C:\\Users\\nelson.jeanrena\\source\\private\\Grand-Prix-Tycoon\\GrandPrixTycoon\\GrandPrixTycoon.Infrastructure\\Drivers\\SqliteDriverCatalog.cs",
+              "RelativeToolTip": "GrandPrixTycoon.Infrastructure\\Drivers\\SqliteDriverCatalog.cs",
+              "ViewState": "AgIAAFQAAAAAAAAAAAAewGUAAAAUAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-02-20T14:18:53.168Z",
               "EditorCaption": ""
             },
             {

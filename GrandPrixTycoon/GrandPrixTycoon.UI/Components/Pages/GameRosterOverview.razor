@@ -1,0 +1,103 @@
+@page "/dashboard/{GameId:guid}/roster"
+@layout InGameLayout
+@using GrandPrixTycoon.Application.Game
+@using GrandPrixTycoon.Application.Game.Roster
+@using GrandPrixTycoon.Application.Game.Contracts
+@using GrandPrixTycoon.UI.Components.Dashboard
+@using GrandPrixTycoon.UI.Components.Roster
+@inject IRosterService RosterService
+@inject ICurrentGameSession CurrentGame
+@inject NavigationManager Nav
+
+<MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="mb-3">
+    <MudText Typo="Typo.h6">Roster</MudText>
+    <MudButton Variant="Variant.Outlined" Size="Size.Small" StartIcon="@Icons.Material.Filled.Add"
+               Href="@($"/dashboard/{GameId}/contracts")">
+        Contracts
+    </MudButton>
+</MudStack>
+
+@if (_loading)
+{
+    <MudStack>
+        <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="80px" Class="mb-2" Style="border-radius: 10px;" />
+        <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="80px" Class="mb-2" Style="border-radius: 10px;" />
+        <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="80px" Class="mb-2" Style="border-radius: 10px;" />
+    </MudStack>
+}
+else if (_roster is not null)
+{
+    @if (_roster.RiskCount > 0)
+    {
+        <MudAlert Severity="Severity.Warning" Class="mb-3" Dense="true">
+            @_roster.RiskCount contract@(_roster.RiskCount == 1 ? "" : "s") need@(_roster.RiskCount == 1 ? "s" : "") attention
+        </MudAlert>
+    }
+
+    <DashboardCard Title="Drivers" Subtitle="@($"{_roster.Drivers.Count} under contract")">
+        @if (_roster.Drivers.Count == 0)
+        {
+            <MudText Typo="Typo.body2" Color="Color.Secondary">No driver contracts found.</MudText>
+        }
+        else
+        {
+            @foreach (var driver in _filteredDrivers)
+            {
+                <RosterCard Person="@driver" GameId="@GameId.ToString()" />
+            }
+        }
+    </DashboardCard>
+
+    <DashboardCard Title="Key Staff" Subtitle="@($"{_roster.KeyStaff.Count} under contract")">
+        @if (_roster.KeyStaff.Count == 0)
+        {
+            <MudText Typo="Typo.body2" Color="Color.Secondary">No staff contracts found.</MudText>
+        }
+        else
+        {
+            @foreach (var staff in _filteredStaff)
+            {
+                <RosterCard Person="@staff" GameId="@GameId.ToString()" />
+            }
+        }
+    </DashboardCard>
+}
+else if (_error is not null)
+{
+    <MudAlert Severity="Severity.Error">@_error</MudAlert>
+}
+
+@code {
+    [Parameter] public Guid GameId { get; set; }
+
+    private RosterViewModel? _roster;
+    private bool _loading = true;
+    private string? _error;
+    private string _filter = "All";
+
+    private IEnumerable<RosterPersonVm> _filteredDrivers => ApplyFilter(_roster?.Drivers ?? []);
+    private IEnumerable<RosterPersonVm> _filteredStaff => ApplyFilter(_roster?.KeyStaff ?? []);
+
+    private IEnumerable<RosterPersonVm> ApplyFilter(IEnumerable<RosterPersonVm> source) => _filter switch
+    {
+        "Expiring" => source.Where(p => p.Risk >= ContractRisk.Medium),
+        "Exit Risk" => source.Where(p => p.ExitClauseCount > 0),
+        _ => source
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _roster = await RosterService.GetTeamRosterAsync(GameId);
+        }
+        catch (Exception ex)
+        {
+            _error = $"Failed to load roster: {ex.Message}";
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+}

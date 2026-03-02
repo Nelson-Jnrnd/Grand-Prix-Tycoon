@@ -1,0 +1,63 @@
+<MudDialog @bind-Visible="_visible" Options="_options">
+    <TitleContent>
+        <MudText Typo="Typo.h6">Advance to Next Event</MudText>
+    </TitleContent>
+    <DialogContent>
+        <MudStack Spacing="3">
+            <MudText Typo="Typo.body2" Color="Color.Secondary">
+                Advancing will simulate time to the next race weekend. The following will be processed:
+            </MudText>
+            <MudStack Spacing="1">
+                <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
+                    <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Color="Color.Success" Size="Size.Small" />
+                    <MudText Typo="Typo.body2">R&amp;D projects progress</MudText>
+                </MudStack>
+                <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
+                    <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Color="Color.Success" Size="Size.Small" />
+                    <MudText Typo="Typo.body2">Contract deadlines checked</MudText>
+                </MudStack>
+                <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
+                    <MudIcon Icon="@Icons.Material.Filled.Info" Color="Color.Info" Size="Size.Small" />
+                    <MudText Typo="Typo.body2">Inbox messages delivered</MudText>
+                </MudStack>
+            </MudStack>
+            <MudAlert Severity="Severity.Info" Dense="true">
+                Race simulation is not yet implemented. This will advance the calendar only.
+            </MudAlert>
+        </MudStack>
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Text" OnClick="Cancel">Cancel</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="Confirm">
+            Advance
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [Parameter] public EventCallback OnConfirmed { get; set; }
+
+    private bool _visible;
+
+    private readonly DialogOptions _options = new()
+    {
+        Position = DialogPosition.BottomCenter,
+        FullWidth = true,
+        MaxWidth = MaxWidth.Small,
+        CloseOnEscapeKey = true
+    };
+
+    public Task ShowAsync()
+    {
+        _visible = true;
+        return Task.CompletedTask;
+    }
+
+    private void Cancel() => _visible = false;
+
+    private async Task Confirm()
+    {
+        _visible = false;
+        await OnConfirmed.InvokeAsync();
+    }
+}

@@ -1,0 +1,99 @@
+@using GrandPrixTycoon.Application.Game.Negotiations
+@using GrandPrixTycoon.Domain.Management.Contracts
+
+<MudPaper Elevation="0" Class="mb-2"
+          Style="border: 1px solid var(--mud-palette-lines-default); border-radius: 10px; padding: 12px 14px;">
+    <MudStack Spacing="2">
+        @* Header *@
+        <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+            <MudText Typo="Typo.subtitle2">@_typeLabel</MudText>
+            <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small"
+                           Color="Color.Error" OnClick="OnRemove" />
+        </MudStack>
+
+        <MudTextField T="string" Label="Name" @bind-Value="Clause.Name"
+                      Variant="Variant.Outlined" Margin="Margin.Dense" />
+
+        <MudSelect T="int" Label="Invoked by" @bind-Value="Clause.InvokedBy"
+                   Variant="Variant.Outlined" Margin="Margin.Dense">
+            <MudSelectItem Value="1">Team</MudSelectItem>
+            <MudSelectItem Value="2">Employee</MudSelectItem>
+        </MudSelect>
+
+        @* Type-specific fields *@
+        @if (ClauseType == OfferedClauseType.Exit)
+        {
+            <MudNumericField T="int" Label="Notice period (months)"
+                             @bind-Value="Clause.NoticePeriodMonths"
+                             Min="0" Variant="Variant.Outlined" Margin="Margin.Dense" />
+        }
+        else if (ClauseType == OfferedClauseType.Bonus)
+        {
+            <MudNumericField T="decimal" Label="Bonus amount ($)"
+                             @bind-Value="Clause.Amount"
+                             Min="0" Format="N0"
+                             Variant="Variant.Outlined" Margin="Margin.Dense" />
+        }
+        else if (ClauseType == OfferedClauseType.Extension)
+        {
+            <MudDatePicker Label="Extended end date"
+                           Date="@Clause.ExtendedEndDateAsDateTime"
+                           DateChanged="@(d => Clause.ExtendedEndDate = d.HasValue ? DateOnly.FromDateTime(d.Value) : Clause.ExtendedEndDate)"
+                           DateFormat="dd/MM/yyyy"
+                           Variant="Variant.Outlined" Margin="Margin.Dense" />
+            <MudSelect T="int" Label="Option type" @bind-Value="Clause.OptionType"
+                       Variant="Variant.Outlined" Margin="Margin.Dense">
+                <MudSelectItem Value="0">Unilateral</MudSelectItem>
+                <MudSelectItem Value="1">Mutual</MudSelectItem>
+            </MudSelect>
+        }
+
+        @* Condition *@
+        <MudSelect T="bool" Label="Condition" @bind-Value="Clause.IsAlwaysTrue"
+                   Variant="Variant.Outlined" Margin="Margin.Dense">
+            <MudSelectItem Value="true">Always (no condition)</MudSelectItem>
+            <MudSelectItem Value="false">Performance condition</MudSelectItem>
+        </MudSelect>
+
+        @if (!Clause.IsAlwaysTrue)
+        {
+            <MudPaper Elevation="0"
+                      Style="background: var(--mud-palette-background-grey); border-radius: 8px; padding: 10px;">
+                <MudText Typo="Typo.caption" Color="Color.Secondary" Class="mb-2">Performance Condition</MudText>
+                <MudSelect T="int" Label="Metric" @bind-Value="Clause.PerformanceMetric"
+                           Variant="Variant.Outlined" Margin="Margin.Dense" Class="mb-1">
+                    <MudSelectItem Value="0">Points</MudSelectItem>
+                    <MudSelectItem Value="1">Wins</MudSelectItem>
+                    <MudSelectItem Value="2">Podiums</MudSelectItem>
+                    <MudSelectItem Value="3">Position</MudSelectItem>
+                    <MudSelectItem Value="4">Qualifying Position</MudSelectItem>
+                    <MudSelectItem Value="5">Fastest Lap</MudSelectItem>
+                </MudSelect>
+                <MudSelect T="int" Label="Operator" @bind-Value="Clause.ComparisonOperator"
+                           Variant="Variant.Outlined" Margin="Margin.Dense" Class="mb-1">
+                    <MudSelectItem Value="0">Greater than</MudSelectItem>
+                    <MudSelectItem Value="1">Greater or equal</MudSelectItem>
+                    <MudSelectItem Value="2">Less than</MudSelectItem>
+                    <MudSelectItem Value="3">Less or equal</MudSelectItem>
+                    <MudSelectItem Value="4">Equal</MudSelectItem>
+                </MudSelect>
+                <MudNumericField T="double" Label="Target value" @bind-Value="Clause.TargetValue"
+                                 Min="0" Variant="Variant.Outlined" Margin="Margin.Dense" />
+            </MudPaper>
+        }
+    </MudStack>
+</MudPaper>
+
+@code {
+    [Parameter, EditorRequired] public MutableClauseVm Clause { get; set; } = default!;
+    [Parameter, EditorRequired] public OfferedClauseType ClauseType { get; set; }
+    [Parameter] public EventCallback OnRemove { get; set; }
+
+    private string _typeLabel => ClauseType switch
+    {
+        OfferedClauseType.Exit => "Exit Clause",
+        OfferedClauseType.Bonus => "Bonus Clause",
+        OfferedClauseType.Extension => "Extension Option",
+        _ => "Clause"
+    };
+}

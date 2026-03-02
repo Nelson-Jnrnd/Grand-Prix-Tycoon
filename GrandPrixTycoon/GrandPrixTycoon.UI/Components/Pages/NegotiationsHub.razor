@@ -1,0 +1,115 @@
+@page "/dashboard/{GameId:guid}/negotiations"
+@layout InGameLayout
+@using GrandPrixTycoon.Application.Game
+@using GrandPrixTycoon.Application.Game.Negotiations
+@using GrandPrixTycoon.Domain.Management.Negotiations
+@using GrandPrixTycoon.UI.Components.Negotiations
+@inject INegotiationService NegotiationService
+@inject ICurrentGameSession CurrentGame
+
+<MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="mb-3">
+    <MudText Typo="Typo.h6">Negotiations</MudText>
+    @if (_vm is not null && _vm.Active.Any(n => n.IsActionRequired))
+    {
+        <MudChip T="string" Color="Color.Warning" Variant="Variant.Filled" Size="Size.Small"
+                 Style="font-size: 10px; font-weight: 700; height: 20px; padding: 0 8px;">
+            @(_vm.Active.Count(n => n.IsActionRequired)) ACTION REQUIRED
+        </MudChip>
+    }
+</MudStack>
+
+@if (_loading)
+{
+    <MudStack>
+        <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="72px" Class="mb-2" Style="border-radius: 10px;" />
+        <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="72px" Class="mb-2" Style="border-radius: 10px;" />
+        <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="72px" Class="mb-2" Style="border-radius: 10px;" />
+    </MudStack>
+}
+else if (_vm is not null)
+{
+    <MudTabs Elevation="0" Rounded="false" PanelClass="pt-3">
+        <MudTabPanel Text="@($"Active ({_vm.Active.Count})")">
+            @if (_vm.Active.Count == 0)
+            {
+                <MudAlert Severity="Severity.Info" Variant="Variant.Outlined">
+                    No active negotiations. Start one from a contract or roster page.
+                </MudAlert>
+            }
+            else
+            {
+                @foreach (var item in _filtered)
+                {
+                    <NegotiationListItem Item="@item" GameId="@GameId" />
+                }
+
+                <MudStack Row="true" Spacing="1" Class="mt-2" Style="overflow-x: auto; padding-bottom: 4px;">
+                    @foreach (var filter in _filters)
+                    {
+                        <MudChip T="string" Size="Size.Small"
+                                 Color="@(_activeFilter == filter ? Color.Primary : Color.Default)"
+                                 Variant="@(_activeFilter == filter ? Variant.Filled : Variant.Outlined)"
+                                 OnClick="@(() => _activeFilter = filter)"
+                                 Style="white-space: nowrap;">
+                            @filter
+                        </MudChip>
+                    }
+                </MudStack>
+            }
+        </MudTabPanel>
+        <MudTabPanel Text="@($"Completed ({_vm.Completed.Count})")">
+            @if (_vm.Completed.Count == 0)
+            {
+                <MudAlert Severity="Severity.Info" Variant="Variant.Outlined">
+                    No completed negotiations yet.
+                </MudAlert>
+            }
+            else
+            {
+                @foreach (var item in _vm.Completed)
+                {
+                    <NegotiationListItem Item="@item" GameId="@GameId" />
+                }
+            }
+        </MudTabPanel>
+    </MudTabs>
+}
+else if (_error is not null)
+{
+    <MudAlert Severity="Severity.Error">@_error</MudAlert>
+}
+
+@code {
+    [Parameter] public Guid GameId { get; set; }
+
+    private NegotiationsIndexVm? _vm;
+    private bool _loading = true;
+    private string? _error;
+    private string _activeFilter = "All";
+
+    private static readonly string[] _filters = ["All", "Action Required", "Awaiting", "Ready to Sign"];
+
+    private IEnumerable<NegotiationListItemVm> _filtered => _activeFilter switch
+    {
+        "Action Required" => _vm?.Active.Where(n => n.IsActionRequired) ?? [],
+        "Awaiting"        => _vm?.Active.Where(n => n.Status is NegotiationStatus.Sent or NegotiationStatus.AwaitingResponse) ?? [],
+        "Ready to Sign"   => _vm?.Active.Where(n => n.Status == NegotiationStatus.Accepted) ?? [],
+        _                 => _vm?.Active ?? []
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _vm = await NegotiationService.GetNegotiationsForTeamAsync(GameId);
+        }
+        catch (Exception ex)
+        {
+            _error = $"Failed to load negotiations: {ex.Message}";
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+}

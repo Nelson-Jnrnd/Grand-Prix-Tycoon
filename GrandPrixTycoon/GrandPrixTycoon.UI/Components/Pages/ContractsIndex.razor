@@ -1,0 +1,143 @@
+@page "/dashboard/{GameId:guid}/contracts"
+@layout InGameLayout
+@using GrandPrixTycoon.Application.Game
+@using GrandPrixTycoon.Application.Game.Contracts
+@using GrandPrixTycoon.UI.Components.Negotiations
+@using GrandPrixTycoon.UI.Components.Roster
+@inject IContractManagementService ContractService
+@inject ICurrentGameSession CurrentGame
+@inject NavigationManager Nav
+
+<MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="mb-3">
+    <MudText Typo="Typo.h6">Contracts</MudText>
+    <MudButton Variant="Variant.Outlined" Size="Size.Small"
+               Href="@($"/dashboard/{GameId}/negotiations")"
+               Style="text-transform: none;">
+        Negotiations
+    </MudButton>
+</MudStack>
+
+@if (_loading)
+{
+    <MudStack>
+        <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="80px" Class="mb-2" Style="border-radius: 10px;" />
+        <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="80px" Class="mb-2" Style="border-radius: 10px;" />
+        <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="80px" Class="mb-2" Style="border-radius: 10px;" />
+    </MudStack>
+}
+else if (_vm is not null)
+{
+    <MudTabs Elevation="0" Rounded="false" PanelClass="pt-3">
+        <MudTabPanel Text="@($"Players ({_vm.EmployeeContracts.Count})")">
+            @* Expiry filter chips *@
+            <MudStack Row="true" Spacing="1" Class="mb-3" Style="overflow-x: auto; padding-bottom: 4px;">
+                @foreach (var f in _expiryFilters)
+                {
+                    <MudChip T="string" Size="Size.Small"
+                             Color="@(_expiryFilter == f ? Color.Primary : Color.Default)"
+                             Variant="@(_expiryFilter == f ? Variant.Filled : Variant.Outlined)"
+                             OnClick="@(() => _expiryFilter = f)"
+                             Style="white-space: nowrap;">
+                        @f
+                    </MudChip>
+                }
+            </MudStack>
+
+            @if (!_filtered.Any())
+            {
+                <MudAlert Severity="Severity.Info" Variant="Variant.Outlined">
+                    No contracts match the selected filter.
+                </MudAlert>
+            }
+            else
+            {
+                @foreach (var contract in _filtered)
+                {
+                    <MudStack Class="mb-2" Spacing="0">
+                        <ContractSummaryCard Contract="@contract" GameId="@GameId.ToString()" />
+                        @if (contract.Risk == ContractRisk.High)
+                        {
+                            <MudButton Variant="Variant.Filled" Color="Color.Warning" Size="Size.Small" FullWidth="true"
+                                       OnClick="@(() => ShowDecisionSheet(contract))"
+                                       Style="text-transform: none; border-radius: 0 0 10px 10px; margin-top: -2px;">
+                                Decide
+                            </MudButton>
+                        }
+                    </MudStack>
+                }
+            }
+        </MudTabPanel>
+        <MudTabPanel Text="Sponsors">
+            <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Class="mt-2">
+                Sponsor agreements will be available in a future milestone.
+            </MudAlert>
+        </MudTabPanel>
+    </MudTabs>
+}
+else if (_error is not null)
+{
+    <MudAlert Severity="Severity.Error">@_error</MudAlert>
+}
+
+<DecisionSheet @ref="_decisionSheet" Contract="@_selectedContract" OnDecision="HandleDecision" />
+
+@code {
+    [Parameter] public Guid GameId { get; set; }
+
+    private ContractIndexViewModel? _vm;
+    private bool _loading = true;
+    private string? _error;
+    private string _expiryFilter = "All";
+    private ContractSummaryVm? _selectedContract;
+    private DecisionSheet _decisionSheet = default!;
+
+    private static readonly string[] _expiryFilters = ["All", "< 30d", "< 90d", "< 180d"];
+
+    private IEnumerable<ContractSummaryVm> _filtered => _expiryFilter switch
+    {
+        "< 30d"  => _vm?.EmployeeContracts.Where(c => c.DaysUntilExpiry is >= 0 and <= 30) ?? [],
+        "< 90d"  => _vm?.EmployeeContracts.Where(c => c.DaysUntilExpiry is >= 0 and <= 90) ?? [],
+        "< 180d" => _vm?.EmployeeContracts.Where(c => c.DaysUntilExpiry is >= 0 and <= 180) ?? [],
+        _ => _vm?.EmployeeContracts ?? []
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _vm = await ContractService.GetContractsForTeamAsync(GameId);
+        }
+        catch (Exception ex)
+        {
+            _error = $"Failed to load contracts: {ex.Message}";
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task ShowDecisionSheet(ContractSummaryVm contract)
+    {
+        _selectedContract = contract;
+        await _decisionSheet.ShowAsync();
+    }
+
+    private void HandleDecision(string decision)
+    {
+        if (_selectedContract is null) return;
+        switch (decision)
+        {
+            case "negotiate":
+                Nav.NavigateTo($"/dashboard/{GameId}/negotiations/new?contractId={_selectedContract.ContractId}");
+                break;
+            case "terminate":
+                Nav.NavigateTo($"/dashboard/{GameId}/contracts/{_selectedContract.ContractId}");
+                break;
+            case "let-expire":
+            case "replace":
+                // No navigation needed; sheet already closed
+                break;
+        }
+    }
+}

@@ -1,0 +1,100 @@
+@using GrandPrixTycoon.Application.Game
+@using GrandPrixTycoon.Application.Game.Inbox
+@inject ICurrentGameSession CurrentGame
+@inject IInboxService InboxService
+@inject NavigationManager Navigation
+
+<div class="bottom-nav-bar">
+    @foreach (var item in _navItems)
+    {
+        if (item.IsAdvance)
+        {
+            <button class="bottom-nav-item advance-btn"
+                    @onclick="OnAdvanceClick"
+                    aria-label="Advance game time">
+                <MudIcon Icon="@item.Icon" Size="Size.Small" />
+                <span class="nav-label">@item.Label</span>
+            </button>
+        }
+        else
+        {
+            var href = BuildHref(item.Segment);
+            var isActive = IsActive(item.Segment);
+            <a class="@($"bottom-nav-item{(isActive ? " active" : "")}")"
+               href="@href"
+               aria-label="@item.Label">
+                @if (item.Segment == "inbox" && _inboxUnread > 0)
+                {
+                    <MudBadge Content="@_inboxUnread" Color="Color.Error" Overlap="true"
+                              Style="line-height: 0;">
+                        <MudIcon Icon="@item.Icon" Size="Size.Small" />
+                    </MudBadge>
+                }
+                else
+                {
+                    <MudIcon Icon="@item.Icon" Size="Size.Small" />
+                }
+                <span class="nav-label">@item.Label</span>
+            </a>
+        }
+    }
+</div>
+
+<AdvanceConfirmSheet @ref="_advanceSheet" OnConfirmed="ExecuteAdvance" />
+
+@code {
+    private AdvanceConfirmSheet? _advanceSheet;
+    private int _inboxUnread;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (CurrentGame.IsSet)
+        {
+            try { _inboxUnread = await InboxService.GetUnreadCountAsync(CurrentGame.GameId); }
+            catch { /* non-fatal */ }
+        }
+    }
+
+    private record NavItem(string Label, string Icon, string Segment, bool IsAdvance = false);
+
+    private readonly NavItem[] _navItems =
+    [
+        new("Home",     Icons.Material.Filled.Home,          ""),
+        new("Calendar", Icons.Material.Filled.CalendarMonth, "calendar"),
+        new("Advance",  Icons.Material.Filled.SkipNext,      "",         IsAdvance: true),
+        new("Team",     Icons.Material.Filled.Group,          "team"),
+        new("Inbox",    Icons.Material.Filled.Inbox,          "inbox"),
+    ];
+
+    private string BuildHref(string segment)
+    {
+        if (!CurrentGame.IsSet) return "/load";
+        return string.IsNullOrEmpty(segment)
+            ? $"/dashboard/{CurrentGame.GameId}"
+            : $"/dashboard/{CurrentGame.GameId}/{segment}";
+    }
+
+    private bool IsActive(string segment)
+    {
+        if (!CurrentGame.IsSet) return false;
+        var uri = Navigation.Uri;
+        if (string.IsNullOrEmpty(segment))
+        {
+            var dashboardBase = $"/dashboard/{CurrentGame.GameId}";
+            return uri.EndsWith(dashboardBase, StringComparison.OrdinalIgnoreCase)
+                || uri.EndsWith(dashboardBase + "/", StringComparison.OrdinalIgnoreCase);
+        }
+        return uri.Contains($"/{segment}", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private async Task OnAdvanceClick()
+    {
+        if (_advanceSheet is not null)
+            await _advanceSheet.ShowAsync();
+    }
+
+    private void ExecuteAdvance()
+    {
+        Navigation.NavigateTo(Navigation.Uri, forceLoad: false);
+    }
+}

@@ -1,0 +1,103 @@
+@using GrandPrixTycoon.Application.Game.Negotiations
+
+<MudDialog @bind-Visible="_visible" Options="_options">
+    <TitleContent>
+        <MudText Typo="Typo.h6">Negotiation Actions</MudText>
+    </TitleContent>
+    <DialogContent>
+        <MudStack Spacing="1">
+            @if (CanAccept)
+            {
+                <MudButton FullWidth="true" Variant="Variant.Filled" Color="Color.Success"
+                           OnClick="@HandleAccept"
+                           Style="justify-content: flex-start; text-transform: none;">
+                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                        <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Size="Size.Small" />
+                        <MudStack Spacing="0" Style="text-align: left;">
+                            <MudText Typo="Typo.body2" Style="font-weight: 600;">Accept Offer</MudText>
+                            <MudText Typo="Typo.caption" Style="opacity: 0.85;">Move to final signing stage</MudText>
+                        </MudStack>
+                    </MudStack>
+                </MudButton>
+            }
+
+            @if (CanCounter)
+            {
+                <MudButton FullWidth="true" Variant="Variant.Outlined"
+                           OnClick="@HandleCounter"
+                           Style="justify-content: flex-start; text-transform: none; border-color: var(--mud-palette-lines-default);">
+                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                        <MudIcon Icon="@Icons.Material.Filled.Reply" Size="Size.Small" Color="Color.Primary" />
+                        <MudStack Spacing="0" Style="text-align: left;">
+                            <MudText Typo="Typo.body2">Counter Offer</MudText>
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">Propose different terms</MudText>
+                        </MudStack>
+                    </MudStack>
+                </MudButton>
+            }
+
+            @if (CanReject)
+            {
+                <MudButton FullWidth="true" Variant="Variant.Outlined" Color="Color.Error"
+                           OnClick="@HandleReject"
+                           Style="justify-content: flex-start; text-transform: none;">
+                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                        <MudIcon Icon="@Icons.Material.Filled.Cancel" Size="Size.Small" />
+                        <MudStack Spacing="0" Style="text-align: left;">
+                            <MudText Typo="Typo.body2">Reject</MudText>
+                            <MudText Typo="Typo.caption" Style="opacity: 0.85;">End negotiation — no contract change</MudText>
+                        </MudStack>
+                    </MudStack>
+                </MudButton>
+            }
+        </MudStack>
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Text" OnClick="Close">Cancel</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [Parameter] public bool CanAccept { get; set; }
+    [Parameter] public bool CanReject { get; set; }
+    [Parameter] public bool CanCounter { get; set; }
+    [Parameter] public EventCallback OnAccept { get; set; }
+    [Parameter] public EventCallback OnReject { get; set; }
+    [Parameter] public EventCallback OnCounter { get; set; }
+
+    private bool _visible;
+
+    private readonly DialogOptions _options = new()
+    {
+        Position = DialogPosition.BottomCenter,
+        FullWidth = true,
+        MaxWidth = MaxWidth.Small,
+        CloseOnEscapeKey = true
+    };
+
+    public Task ShowAsync()
+    {
+        _visible = true;
+        return Task.CompletedTask;
+    }
+
+    private void Close() => _visible = false;
+
+    private async Task HandleAccept()
+    {
+        _visible = false;
+        await OnAccept.InvokeAsync();
+    }
+
+    private async Task HandleCounter()
+    {
+        _visible = false;
+        await OnCounter.InvokeAsync();
+    }
+
+    private async Task HandleReject()
+    {
+        _visible = false;
+        await OnReject.InvokeAsync();
+    }
+}

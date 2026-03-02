@@ -3,6 +3,12 @@ using GrandPrixTycoon.Application.Countries;
 using GrandPrixTycoon.Application.Drivers;
 using GrandPrixTycoon.Application.Entries;
 using GrandPrixTycoon.Application.Game;
+using GrandPrixTycoon.Application.Game.Contracts;
+using GrandPrixTycoon.Application.Game.Inbox;
+using GrandPrixTycoon.Application.Game.Negotiations;
+using GrandPrixTycoon.Application.Game.Roster;
+using GrandPrixTycoon.Application.Inbox;
+using GrandPrixTycoon.Application.Negotiations;
 using GrandPrixTycoon.Application.Personnel;
 using GrandPrixTycoon.Application.Contracts;
 using GrandPrixTycoon.Application.Races;
@@ -16,6 +22,8 @@ using GrandPrixTycoon.Infrastructure.Countries;
 using GrandPrixTycoon.Infrastructure.Drivers;
 using GrandPrixTycoon.Infrastructure.Entries;
 using GrandPrixTycoon.Infrastructure.Game;
+using GrandPrixTycoon.Infrastructure.Inbox;
+using GrandPrixTycoon.Infrastructure.Negotiations;
 using GrandPrixTycoon.Infrastructure.Personnel;
 using GrandPrixTycoon.Infrastructure.Races;
 using GrandPrixTycoon.Infrastructure.Results;
@@ -53,9 +61,9 @@ namespace GrandPrixTycoon.App
 
             builder.Services.AddSingleton<ICountryCatalog, JsonCountryCatalog>();
 
-            var contractPath = Path.Combine(FileSystem.AppDataDirectory, "contracts.json");
-            builder.Services.AddSingleton<IContractStore>(_ => new FileContractStore(contractPath, ContractSeedData.CreateJson));
-            builder.Services.AddSingleton<IContractRepository, JsonContractRepository>();
+            // Per-game SQLite database (replaces JSON contract persistence)
+            builder.Services.AddSingleton(_ => new SqliteGameStateDatabase(FileSystem.AppDataDirectory));
+            builder.Services.AddSingleton<IContractRepository, SqliteContractRepository>();
             builder.Services.AddSingleton<ContractService>();
 
             var gameSessionPath = Path.Combine(FileSystem.AppDataDirectory, "game_sessions.json");
@@ -127,6 +135,42 @@ namespace GrandPrixTycoon.App
 
             builder.Services.AddSingleton<ITeamProfileService>(sp =>
                 new SqliteTeamProfileService(sp.GetRequiredService<MauiDriverDatabaseSource>().DatabasePath));
+
+            builder.Services.AddSingleton<ICurrentGameSession, CurrentGameSession>();
+
+            builder.Services.AddSingleton<IDashboardService>(sp => new DashboardService(
+                sp.GetRequiredService<IGameSessionService>(),
+                sp.GetRequiredService<ISeasonCatalog>(),
+                sp.GetRequiredService<ISeasonDetailsService>(),
+                sp.GetRequiredService<ISeasonEntryCatalog>(),
+                sp.GetRequiredService<IDriverAssignmentCatalog>(),
+                sp.GetRequiredService<IContractManagementService>()));
+
+            builder.Services.AddSingleton<IRosterService>(sp => new RosterService(
+                sp.GetRequiredService<IGameSessionService>(),
+                sp.GetRequiredService<IContractRepository>()));
+
+            builder.Services.AddSingleton<IContractManagementService>(sp => new ContractManagementService(
+                sp.GetRequiredService<IGameSessionService>(),
+                sp.GetRequiredService<IContractRepository>()));
+
+            builder.Services.AddSingleton<IContractSeedService>(sp => new ContractSeedService(
+                sp.GetRequiredService<IContractRepository>(),
+                sp.GetRequiredService<ISeasonEntryCatalog>(),
+                sp.GetRequiredService<IDriverAssignmentCatalog>()));
+
+            builder.Services.AddSingleton<IInboxRepository, SqliteInboxRepository>();
+            builder.Services.AddSingleton<IInboxService>(sp => new InboxService(
+                sp.GetRequiredService<IInboxRepository>(),
+                sp.GetRequiredService<IGameSessionService>()));
+
+            builder.Services.AddSingleton<INegotiationRepository, SqliteNegotiationRepository>();
+            builder.Services.AddSingleton<INegotiationService>(sp => new NegotiationService(
+                sp.GetRequiredService<INegotiationRepository>(),
+                sp.GetRequiredService<IContractRepository>(),
+                sp.GetRequiredService<IContractManagementService>(),
+                sp.GetRequiredService<IInboxService>(),
+                sp.GetRequiredService<IGameSessionService>()));
 
             return builder.Build();
         }

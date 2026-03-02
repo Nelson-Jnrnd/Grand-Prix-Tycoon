@@ -1,0 +1,41 @@
+@using GrandPrixTycoon.Domain.Management.Negotiations
+
+<MudChip T="string" Size="@Size" Color="@_color" Variant="@_variant"
+         Style="font-size: 10px; font-weight: 700; height: 20px; padding: 0 8px;">
+    @_label
+</MudChip>
+
+@code {
+    [Parameter, EditorRequired] public NegotiationStatus Status { get; set; }
+    [Parameter] public Size Size { get; set; } = Size.Small;
+
+    private Color _color => Status switch
+    {
+        NegotiationStatus.Draft           => Color.Default,
+        NegotiationStatus.Sent or
+        NegotiationStatus.AwaitingResponse => Color.Info,
+        NegotiationStatus.CounterReceived => Color.Warning,
+        NegotiationStatus.Accepted        => Color.Success,
+        NegotiationStatus.Signed          => Color.Success,
+        NegotiationStatus.Rejected        => Color.Default,
+        NegotiationStatus.Cancelled       => Color.Default,
+        _                                 => Color.Default
+    };
+
+    private Variant _variant => Status == NegotiationStatus.Signed
+        ? Variant.Outlined
+        : Variant.Filled;
+
+    private string _label => Status switch
+    {
+        NegotiationStatus.Draft           => "DRAFT",
+        NegotiationStatus.Sent            => "OFFER SENT",
+        NegotiationStatus.AwaitingResponse => "AWAITING",
+        NegotiationStatus.CounterReceived => "COUNTER RECEIVED",
+        NegotiationStatus.Accepted        => "READY TO SIGN",
+        NegotiationStatus.Signed          => "SIGNED",
+        NegotiationStatus.Rejected        => "REJECTED",
+        NegotiationStatus.Cancelled       => "CANCELLED",
+        _                                 => "UNKNOWN"
+    };
+}

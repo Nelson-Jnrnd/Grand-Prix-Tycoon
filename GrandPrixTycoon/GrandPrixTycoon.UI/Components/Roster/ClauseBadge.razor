@@ -1,0 +1,32 @@
+@if (BonusCount > 0 || ExitCount > 0 || HasExtension)
+{
+    <MudStack Row="true" Spacing="1">
+        @if (ExitCount > 0)
+        {
+            <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Warning"
+                     Style="font-size: 10px; height: 20px; padding: 0 6px;">
+                Exit @ExitCount
+            </MudChip>
+        }
+        @if (BonusCount > 0)
+        {
+            <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Success"
+                     Style="font-size: 10px; height: 20px; padding: 0 6px;">
+                Bonus @BonusCount
+            </MudChip>
+        }
+        @if (HasExtension)
+        {
+            <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Info"
+                     Style="font-size: 10px; height: 20px; padding: 0 6px;">
+                Ext.
+            </MudChip>
+        }
+    </MudStack>
+}
+
+@code {
+    [Parameter] public int BonusCount { get; set; }
+    [Parameter] public int ExitCount { get; set; }
+    [Parameter] public bool HasExtension { get; set; }
+}

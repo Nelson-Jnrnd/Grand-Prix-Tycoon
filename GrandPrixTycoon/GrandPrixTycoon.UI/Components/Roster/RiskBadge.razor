@@ -1,0 +1,29 @@
+@using GrandPrixTycoon.Application.Game.Contracts
+
+@if (Risk != ContractRisk.None)
+{
+    <MudChip T="string" Size="Size.Small" Color="@_color" Variant="Variant.Filled"
+             Style="font-size: 10px; font-weight: 700; height: 20px; padding: 0 8px;">
+        @_label
+    </MudChip>
+}
+
+@code {
+    [Parameter, EditorRequired] public ContractRisk Risk { get; set; }
+
+    private Color _color => Risk switch
+    {
+        ContractRisk.High   => Color.Error,
+        ContractRisk.Medium => Color.Warning,
+        ContractRisk.Low    => Color.Info,
+        _                   => Color.Default
+    };
+
+    private string _label => Risk switch
+    {
+        ContractRisk.High   => "HIGH RISK",
+        ContractRisk.Medium => "EXPIRING",
+        ContractRisk.Low    => "WATCH",
+        _                   => string.Empty
+    };
+}

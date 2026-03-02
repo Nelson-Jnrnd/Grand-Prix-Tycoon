@@ -1,0 +1,134 @@
+using System.Collections.Concurrent;
+using Microsoft.Data.Sqlite;
+
+namespace GrandPrixTycoon.Infrastructure.Contracts
+{
+    public sealed class SqliteGameStateDatabase
+    {
+        private readonly string _baseDirectory;
+        private readonly ConcurrentDictionary<Guid, SemaphoreSlim> _locks = new();
+
+        public SqliteGameStateDatabase(string baseDirectory)
+        {
+            _baseDirectory = baseDirectory ?? throw new ArgumentNullException(nameof(baseDirectory));
+        }
+
+        public string GetDatabasePath(Guid gameId) =>
+            Path.Combine(_baseDirectory, $"game_{gameId:N}.sqlite");
+
+        public async Task EnsureCreatedAsync(Guid gameId, CancellationToken ct = default)
+        {
+            var semaphore = _locks.GetOrAdd(gameId, _ => new SemaphoreSlim(1, 1));
+            await semaphore.WaitAsync(ct).ConfigureAwait(false);
+            try
+            {
+                var path = GetDatabasePath(gameId);
+                var directory = Path.GetDirectoryName(path);
+                if (!string.IsNullOrWhiteSpace(directory) && !Directory.Exists(directory))
+                    Directory.CreateDirectory(directory);
+
+                var cs = new SqliteConnectionStringBuilder
+                {
+                    DataSource = path,
+                    Mode = SqliteOpenMode.ReadWriteCreate
+                }.ToString();
+
+                await using var connection = new SqliteConnection(cs);
+                await connection.OpenAsync(ct).ConfigureAwait(false);
+                await CreateTablesAsync(connection, ct).ConfigureAwait(false);
+            }
+            finally
+            {
+                semaphore.Release();
+            }
+        }
+
+        private static async Task CreateTablesAsync(SqliteConnection connection, CancellationToken ct)
+        {
+            const string ddl = @"
+PRAGMA journal_mode = WAL;
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE IF NOT EXISTS contracts (
+    id TEXT PRIMARY KEY,
+    team_id INTEGER NOT NULL,
+    team_name TEXT NOT NULL,
+    person_page_id INTEGER,
+    person_name TEXT NOT NULL,
+    role TEXT NOT NULL,
+    start_date TEXT NOT NULL,
+    end_date TEXT NOT NULL,
+    salary_per_year REAL NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS exit_clauses (
+    id TEXT PRIMARY KEY,
+    contract_id TEXT NOT NULL REFERENCES contracts(id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    invoked_by INTEGER NOT NULL,
+    notice_period_months INTEGER NOT NULL,
+    condition_type TEXT NOT NULL,
+    condition_json TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS bonus_clauses (
+    id TEXT PRIMARY KEY,
+    contract_id TEXT NOT NULL REFERENCES contracts(id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    invoked_by INTEGER NOT NULL,
+    amount REAL NOT NULL,
+    condition_type TEXT NOT NULL,
+    condition_json TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS extension_clauses (
+    id TEXT PRIMARY KEY,
+    contract_id TEXT NOT NULL REFERENCES contracts(id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    invoked_by INTEGER NOT NULL,
+    extended_end_date TEXT NOT NULL,
+    option_type INTEGER NOT NULL,
+    condition_type TEXT NOT NULL,
+    condition_json TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS negotiations (
+    id TEXT PRIMARY KEY,
+    contract_id TEXT NOT NULL,
+    team_id INTEGER NOT NULL,
+    person_name TEXT NOT NULL,
+    role TEXT NOT NULL,
+    status INTEGER NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS negotiation_proposals (
+    id TEXT PRIMARY KEY,
+    negotiation_id TEXT NOT NULL REFERENCES negotiations(id) ON DELETE CASCADE,
+    proposed_by INTEGER NOT NULL,
+    proposed_at TEXT NOT NULL,
+    offered_start_date TEXT NOT NULL,
+    offered_end_date TEXT NOT NULL,
+    offered_salary REAL NOT NULL,
+    offered_clauses_json TEXT NOT NULL,
+    response INTEGER NOT NULL,
+    notes TEXT
+);
+
+CREATE TABLE IF NOT EXISTS inbox_items (
+    id TEXT PRIMARY KEY,
+    team_id INTEGER NOT NULL,
+    title TEXT NOT NULL,
+    body TEXT NOT NULL,
+    severity INTEGER NOT NULL,
+    deep_link TEXT,
+    created_at TEXT NOT NULL,
+    is_read INTEGER NOT NULL DEFAULT 0
+);";
+
+            await using var cmd = new SqliteCommand(ddl, connection);
+            await cmd.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
+        }
+    }
+}

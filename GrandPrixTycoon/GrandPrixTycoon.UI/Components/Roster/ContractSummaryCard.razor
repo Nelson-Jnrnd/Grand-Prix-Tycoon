@@ -1,0 +1,64 @@
+@using GrandPrixTycoon.Application.Game.Contracts
+
+<a href="@_href" style="text-decoration: none; display: block;">
+    <MudPaper Elevation="0" Class="mb-2"
+              Style="border: 1px solid var(--mud-palette-lines-default); border-radius: 10px; padding: 12px 16px;">
+        <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+            <MudStack Spacing="0" Style="flex: 1; min-width: 0;">
+                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+                    <MudText Typo="Typo.subtitle2" Style="font-weight: 600;">@Contract.PersonName</MudText>
+                    <RiskBadge Risk="@Contract.Risk" />
+                </MudStack>
+                <MudText Typo="Typo.caption" Color="Color.Secondary">@Contract.Role</MudText>
+                <MudText Typo="Typo.caption" Color="@_expiryColor" Class="mt-1">
+                    Until @Contract.EndDate.ToString("MMM yyyy") &bull; @_expiryText
+                </MudText>
+                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="3" Class="mt-1">
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">@_salaryDisplay</MudText>
+                    <ClauseBadge BonusCount="@Contract.BonusClauseCount"
+                                 ExitCount="@Contract.ExitClauseCount"
+                                 HasExtension="@Contract.HasExtensionClause" />
+                </MudStack>
+            </MudStack>
+            <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small"
+                     Color="Color.Secondary" Style="flex-shrink: 0; margin-left: 8px;" />
+        </MudStack>
+    </MudPaper>
+</a>
+
+@code {
+    [Parameter, EditorRequired] public ContractSummaryVm Contract { get; set; } = default!;
+    [Parameter, EditorRequired] public string GameId { get; set; } = string.Empty;
+
+    private string _href => $"/dashboard/{GameId}/contracts/{Contract.ContractId}";
+
+    private Color _expiryColor => Contract.Risk switch
+    {
+        ContractRisk.High   => Color.Error,
+        ContractRisk.Medium => Color.Warning,
+        _ => Color.Secondary
+    };
+
+    private string _expiryText
+    {
+        get
+        {
+            if (Contract.DaysUntilExpiry < 0) return "Expired";
+            if (Contract.DaysUntilExpiry == 0) return "Today";
+            if (Contract.DaysUntilExpiry < 30) return $"{Contract.DaysUntilExpiry}d left";
+            if (Contract.DaysUntilExpiry < 365) return $"{Contract.DaysUntilExpiry / 30}mo left";
+            return $"{Contract.DaysUntilExpiry / 365}yr left";
+        }
+    }
+
+    private string _salaryDisplay
+    {
+        get
+        {
+            var s = Contract.SalaryPerYear;
+            if (s >= 1_000_000) return $"${s / 1_000_000:F1}M / yr";
+            if (s >= 1_000) return $"${s / 1_000:F0}K / yr";
+            return $"${s:F0} / yr";
+        }
+    }
+}

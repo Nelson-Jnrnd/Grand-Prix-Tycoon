@@ -1,0 +1,83 @@
+@using GrandPrixTycoon.Application.Game.Negotiations
+@using GrandPrixTycoon.Domain.Management.Contracts
+@using GrandPrixTycoon.Domain.Management.Negotiations
+
+<MudStack Row="true" Spacing="2" Class="mb-3">
+    @* Left icon *@
+    <MudStack AlignItems="AlignItems.Center" Style="min-width: 36px;">
+        <MudPaper Elevation="0" Style="@_iconContainerStyle">
+            <MudIcon Icon="@_icon" Size="Size.Small" Color="@_iconColor" />
+        </MudPaper>
+        @if (!IsLatest)
+        {
+            <div style="width: 2px; flex: 1; background: var(--mud-palette-lines-default); margin: 2px 0;" />
+        }
+    </MudStack>
+
+    @* Content *@
+    <MudPaper Elevation="@(IsLatest ? 1 : 0)" Style="@_contentStyle">
+        <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="mb-1">
+            <MudText Typo="Typo.subtitle2">@Proposal.ProposedByDisplay</MudText>
+            <MudText Typo="Typo.caption" Color="Color.Secondary">@Proposal.ProposedAtDisplay</MudText>
+        </MudStack>
+        <MudStack Row="true" Spacing="3">
+            <MudStack Spacing="0">
+                <MudText Typo="Typo.caption" Color="Color.Secondary">End date</MudText>
+                <MudText Typo="Typo.body2">@Proposal.OfferSnapshot.EndDate.ToString("d MMM yyyy")</MudText>
+            </MudStack>
+            <MudStack Spacing="0">
+                <MudText Typo="Typo.caption" Color="Color.Secondary">Salary</MudText>
+                <MudText Typo="Typo.body2">@Proposal.OfferSnapshot.SalaryDisplay</MudText>
+            </MudStack>
+            <MudStack Spacing="0">
+                <MudText Typo="Typo.caption" Color="Color.Secondary">Clauses</MudText>
+                <MudText Typo="Typo.body2">
+                    @(Proposal.OfferSnapshot.ExitClauses.Count + Proposal.OfferSnapshot.BonusClauses.Count + (Proposal.OfferSnapshot.ExtensionClause is not null ? 1 : 0))
+                </MudText>
+            </MudStack>
+        </MudStack>
+        @if (Proposal.Response != ProposalResponse.Pending)
+        {
+            <MudText Typo="Typo.caption" Style="@_responseStyle" Class="mt-1">
+                @_responseLabel
+            </MudText>
+        }
+    </MudPaper>
+</MudStack>
+
+@code {
+    [Parameter, EditorRequired] public ProposalVm Proposal { get; set; } = default!;
+    [Parameter] public bool IsLatest { get; set; }
+
+    private string _icon => Proposal.ProposedBy == ClauseParty.Team
+        ? Icons.Material.Filled.Business
+        : Icons.Material.Filled.Person;
+
+    private Color _iconColor => Proposal.ProposedBy == ClauseParty.Team
+        ? Color.Primary
+        : Color.Secondary;
+
+    private string _iconContainerStyle => IsLatest
+        ? "background: var(--mud-palette-primary-lighten); width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center;"
+        : "background: var(--mud-palette-background-grey); width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center;";
+
+    private string _contentStyle => IsLatest
+        ? "flex: 1; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--mud-palette-primary);"
+        : "flex: 1; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--mud-palette-lines-default);";
+
+    private string _responseLabel => Proposal.Response switch
+    {
+        ProposalResponse.Accepted => "✓ Accepted",
+        ProposalResponse.Rejected => "✗ Rejected",
+        ProposalResponse.Countered => "↩ Countered",
+        _ => string.Empty
+    };
+
+    private string _responseStyle => Proposal.Response switch
+    {
+        ProposalResponse.Accepted => "color: var(--mud-palette-success);",
+        ProposalResponse.Rejected => "color: var(--mud-palette-error);",
+        ProposalResponse.Countered => "color: var(--mud-palette-warning);",
+        _ => string.Empty
+    };
+}

@@ -1,0 +1,173 @@
+@page "/dashboard/{GameId:guid}/inbox"
+@layout InGameLayout
+@using GrandPrixTycoon.Application.Game
+@using GrandPrixTycoon.Application.Game.Inbox
+@inject IInboxService InboxService
+@inject ICurrentGameSession CurrentGame
+@inject NavigationManager Nav
+
+<MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="mb-3">
+    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+        <MudText Typo="Typo.h6">Inbox</MudText>
+        @if (_unreadCount > 0)
+        {
+            <MudChip T="string" Size="Size.Small" Color="Color.Error"
+                     Style="height: 20px; min-width: 20px; font-size: 11px; font-weight: 700; padding: 0 6px;">
+                @_unreadCount
+            </MudChip>
+        }
+    </MudStack>
+    @if (_unreadCount > 0)
+    {
+        <MudButton Variant="Variant.Text" Size="Size.Small" OnClick="MarkAllRead"
+                   Style="text-transform: none;">
+            Mark all read
+        </MudButton>
+    }
+</MudStack>
+
+@* Severity filter chips *@
+<MudStack Row="true" Spacing="1" Class="mb-3" Style="overflow-x: auto; padding-bottom: 4px;">
+    @foreach (var f in _filters)
+    {
+        <MudChip T="string" Size="Size.Small"
+                 Color="@(_severityFilter == f ? Color.Primary : Color.Default)"
+                 Variant="@(_severityFilter == f ? Variant.Filled : Variant.Outlined)"
+                 OnClick="@(() => _severityFilter = f)"
+                 Style="white-space: nowrap;">
+            @f
+        </MudChip>
+    }
+</MudStack>
+
+@if (_loading)
+{
+    <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="72px" Class="mb-2" Style="border-radius: 10px;" />
+    <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="72px" Class="mb-2" Style="border-radius: 10px;" />
+    <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="72px" Class="mb-2" Style="border-radius: 10px;" />
+}
+else if (_filtered.Any())
+{
+    @foreach (var item in _filtered)
+    {
+        var i = item;
+        <MudPaper Elevation="@(i.IsRead ? 0 : 1)"
+                  Class="mb-2"
+                  Style="@_itemStyle(i)"
+                  @onclick="@(() => NavigateToItem(i))">
+            <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Start">
+                <MudIcon Icon="@GetSeverityIcon(i.Severity)"
+                         Color="@GetSeverityColor(i.Severity)"
+                         Size="Size.Small"
+                         Style="margin-top: 2px; flex-shrink: 0;" />
+                <MudStack Spacing="0" Style="flex: 1; min-width: 0;">
+                    <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+                        <MudText Typo="Typo.body2"
+                                 Style="@_titleStyle(i)">
+                            @i.Title
+                        </MudText>
+                        <MudText Typo="Typo.caption" Color="Color.Secondary"
+                                 Style="flex-shrink: 0; margin-left: 8px;">
+                            @i.CreatedAtDisplay
+                        </MudText>
+                    </MudStack>
+                    <MudText Typo="Typo.caption" Color="Color.Secondary"
+                             Style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                        @i.Body
+                    </MudText>
+                </MudStack>
+            </MudStack>
+        </MudPaper>
+    }
+}
+else if (!_loading)
+{
+    <MudAlert Severity="Severity.Info" Variant="Variant.Outlined">
+        @(_severityFilter == "All" ? "Your inbox is empty." : $"No {_severityFilter.ToLower()} messages.")
+    </MudAlert>
+}
+
+@code {
+    [Parameter] public Guid GameId { get; set; }
+
+    private InboxIndexVm? _vm;
+    private bool _loading = true;
+    private string _severityFilter = "All";
+    private int _unreadCount;
+
+    private static readonly string[] _filters = ["All", "Error", "Warning", "Info"];
+
+    private IEnumerable<InboxItemVm> _filtered => _severityFilter switch
+    {
+        "Error"   => _vm?.Items.Where(i => i.Severity == "Error")   ?? [],
+        "Warning" => _vm?.Items.Where(i => i.Severity == "Warning") ?? [],
+        "Info"    => _vm?.Items.Where(i => i.Severity == "Info")    ?? [],
+        _ => _vm?.Items ?? []
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _vm = await InboxService.GetInboxAsync(GameId);
+            _unreadCount = _vm.UnreadCount;
+        }
+        catch
+        {
+            // Non-fatal — show empty state
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task MarkAllRead()
+    {
+        await InboxService.MarkAllReadAsync(GameId);
+        _unreadCount = 0;
+        if (_vm is not null)
+        {
+            _vm = _vm with
+            {
+                UnreadCount = 0,
+                Items = _vm.Items.Select(i => i with { IsRead = true }).ToList()
+            };
+        }
+    }
+
+    private async Task NavigateToItem(InboxItemVm item)
+    {
+        if (!item.IsRead)
+        {
+            await InboxService.MarkReadAsync(GameId, item.Id);
+            _unreadCount = Math.Max(0, _unreadCount - 1);
+        }
+        if (!string.IsNullOrEmpty(item.DeepLinkSegment))
+            Nav.NavigateTo($"/dashboard/{GameId}/{item.DeepLinkSegment}");
+    }
+
+    private static Func<InboxItemVm, string> _itemStyle => i =>
+        i.IsRead
+        ? "border-radius: 10px; padding: 12px 14px; border: 1px solid var(--mud-palette-lines-default);"
+        : "border-radius: 10px; padding: 12px 14px; border: 1px solid var(--mud-palette-primary); cursor: pointer;";
+
+    private static Func<InboxItemVm, string> _titleStyle => i =>
+        i.IsRead
+        ? "font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px;"
+        : "font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px;";
+
+    private static string GetSeverityIcon(string severity) => severity switch
+    {
+        "Error"   => Icons.Material.Filled.Error,
+        "Warning" => Icons.Material.Filled.Warning,
+        _ => Icons.Material.Filled.Info
+    };
+
+    private static Color GetSeverityColor(string severity) => severity switch
+    {
+        "Error"   => Color.Error,
+        "Warning" => Color.Warning,
+        _ => Color.Info
+    };
+}

@@ -1,0 +1,291 @@
+@page "/dashboard/{GameId:guid}/contracts/{ContractId:guid}"
+@layout InGameLayout
+@using GrandPrixTycoon.Application.Game
+@using GrandPrixTycoon.Application.Game.Contracts
+@using GrandPrixTycoon.Application.Game.Negotiations
+@using GrandPrixTycoon.UI.Components.Dashboard
+@using GrandPrixTycoon.UI.Components.Negotiations
+@using GrandPrixTycoon.UI.Components.Roster
+@inject IContractManagementService ContractService
+@inject INegotiationService NegotiationService
+@inject ICurrentGameSession CurrentGame
+@inject NavigationManager Nav
+@inject IDialogService DialogService
+@inject ISnackbar Snackbar
+
+<MudStack Row="true" AlignItems="AlignItems.Center" Class="mb-3">
+    <MudIconButton Icon="@Icons.Material.Filled.ArrowBack" Size="Size.Small"
+                   Href="@($"/dashboard/{GameId}/contracts")" />
+    <MudText Typo="Typo.h6">Contract</MudText>
+</MudStack>
+
+@if (_loading)
+{
+    <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="120px" Class="mb-3" Style="border-radius: 12px;" />
+    <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="80px" Class="mb-2" Style="border-radius: 10px;" />
+    <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="80px" Class="mb-2" Style="border-radius: 10px;" />
+}
+else if (_vm is not null)
+{
+    <MudPaper Elevation="1" Class="mb-3" Style="border-radius: 12px; padding: 16px;">
+        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1" Class="mb-1">
+            <MudText Typo="Typo.h6">@_vm.PersonName</MudText>
+            <RiskBadge Risk="@_risk" />
+        </MudStack>
+        <MudText Typo="Typo.caption" Color="Color.Secondary">@_vm.Role &bull; @_vm.TeamName</MudText>
+        <MudText Typo="Typo.caption" Color="@_expiryColor" Class="mt-1">
+            @_vm.EndDate.ToString("d MMM yyyy") &bull; @_expiryText
+        </MudText>
+    </MudPaper>
+
+    <MudPaper Elevation="1" Class="mb-3" Style="border-radius: 12px; padding: 16px;">
+        <TwoColumnRow Label="Start date" Value="@_vm.StartDate.ToString("d MMM yyyy")" />
+        <TwoColumnRow Label="End date" Value="@_vm.EndDate.ToString("d MMM yyyy")" />
+        <TwoColumnRow Label="Salary" Value="@_salaryDisplay" />
+        @if (_vm.ExitClauses.Count > 0 && _vm.ExitClauses[0].NoticePeriodMonths > 0)
+        {
+            <TwoColumnRow Label="Notice period" Value="@($"{_vm.ExitClauses[0].NoticePeriodMonths} month(s)")" />
+        }
+    </MudPaper>
+
+    <ClauseAccordion Title="Exit Clauses" Count="@_vm.ExitClauses.Count">
+        @if (_vm.ExitClauses.Count == 0)
+        {
+            <MudText Typo="Typo.body2" Color="Color.Secondary">None</MudText>
+        }
+        @foreach (var clause in _vm.ExitClauses)
+        {
+            var c = clause;
+            <MudStack Spacing="0" Class="mb-3">
+                <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+                    <MudText Typo="Typo.body2" Style="font-weight: 600;">@clause.Name</MudText>
+                    <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center">
+                        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Default"
+                                 Style="font-size: 10px; height: 20px; padding: 0 6px;">
+                            @clause.InvokedByDisplay
+                        </MudChip>
+                        <MudButton Variant="Variant.Text" Size="Size.Small" Color="Color.Error"
+                                   Style="min-width: 0; padding: 0 6px; font-size: 11px;"
+                                   OnClick="@(() => _invocationSheet.ShowAsync(c))">
+                            Invoke
+                        </MudButton>
+                    </MudStack>
+                </MudStack>
+                <MudText Typo="Typo.caption" Color="Color.Secondary">
+                    @clause.NoticePeriodMonths month(s) notice
+                </MudText>
+                <ConditionSummaryBlock Summary="@clause.ConditionSummary" />
+            </MudStack>
+        }
+    </ClauseAccordion>
+
+    <ClauseAccordion Title="Bonus Clauses" Count="@_vm.BonusClauses.Count">
+        @if (_vm.BonusClauses.Count == 0)
+        {
+            <MudText Typo="Typo.body2" Color="Color.Secondary">None</MudText>
+        }
+        @foreach (var clause in _vm.BonusClauses)
+        {
+            <MudStack Spacing="0" Class="mb-3">
+                <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+                    <MudText Typo="Typo.body2" Style="font-weight: 600;">@clause.Name</MudText>
+                    <MudText Typo="Typo.subtitle2" Color="Color.Success">@clause.AmountDisplay</MudText>
+                </MudStack>
+                <MudText Typo="Typo.caption" Color="Color.Secondary">Invoked by @clause.InvokedByDisplay</MudText>
+                <ConditionSummaryBlock Summary="@clause.ConditionSummary" />
+            </MudStack>
+        }
+    </ClauseAccordion>
+
+    @if (_vm.ExtensionClause is not null)
+    {
+        <ClauseAccordion Title="Extension Option" Count="1">
+            <MudStack Spacing="0">
+                <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+                    <MudText Typo="Typo.body2" Style="font-weight: 600;">@_vm.ExtensionClause.Name</MudText>
+                    <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Info"
+                             Style="font-size: 10px; height: 20px; padding: 0 6px;">
+                        @_vm.ExtensionClause.OptionTypeDisplay
+                    </MudChip>
+                </MudStack>
+                <MudText Typo="Typo.caption" Color="Color.Secondary">
+                    Extends to @_vm.ExtensionClause.ExtendedEndDate.ToString("d MMM yyyy") &bull; @_vm.ExtensionClause.InvokedByDisplay
+                </MudText>
+                <ConditionSummaryBlock Summary="@_vm.ExtensionClause.ConditionSummary" />
+            </MudStack>
+        </ClauseAccordion>
+    }
+
+    @* Negotiation in-progress banner *@
+    @if (_activeNegotiationId.HasValue)
+    {
+        <MudAlert Severity="Severity.Warning" Class="mb-3"
+                  Icon="@Icons.Material.Filled.Handshake">
+            <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+                <MudText Typo="Typo.body2">Negotiation in progress</MudText>
+                <MudButton Variant="Variant.Text" Size="Size.Small" Color="Color.Warning"
+                           Href="@($"/dashboard/{GameId}/negotiations/{_activeNegotiationId.Value}")">
+                    View
+                </MudButton>
+            </MudStack>
+        </MudAlert>
+    }
+
+    <div style="height: 16px;" />
+
+    <MudStack Spacing="2">
+        @if (!_activeNegotiationId.HasValue)
+        {
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true"
+                       StartIcon="@Icons.Material.Filled.Handshake"
+                       Href="@($"/dashboard/{GameId}/negotiations/new?contractId={ContractId}")">
+                Renew / Negotiate
+            </MudButton>
+        }
+        @if (_vm.CanTerminate)
+        {
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" FullWidth="true"
+                       StartIcon="@Icons.Material.Filled.Cancel"
+                       OnClick="OpenTerminateDialog">
+                Terminate Contract
+            </MudButton>
+        }
+    </MudStack>
+}
+else if (_error is not null)
+{
+    <MudAlert Severity="Severity.Error">@_error</MudAlert>
+}
+
+@if (_showTerminateDialog)
+{
+    <MudDialog @bind-Visible="_showTerminateDialog" Options="_dialogOptions">
+        <TitleContent>
+            <MudText Typo="Typo.subtitle1" Style="font-weight: 600;">Terminate Contract</MudText>
+        </TitleContent>
+        <DialogContent>
+            <MudAlert Severity="Severity.Warning" Dense="true">
+                This will permanently remove the contract for @_vm?.PersonName.
+            </MudAlert>
+            @if (_vm?.ExitClauses.Count > 0)
+            {
+                <MudText Typo="Typo.body2" Class="mt-2">
+                    Notice period: @_vm.ExitClauses[0].NoticePeriodMonths month(s)
+                </MudText>
+            }
+        </DialogContent>
+        <DialogActions>
+            <MudButton OnClick="@(() => _showTerminateDialog = false)" Variant="Variant.Text">Cancel</MudButton>
+            <MudButton OnClick="ConfirmTerminate" Variant="Variant.Filled" Color="Color.Error" Disabled="_saving">
+                @(_saving ? "Terminating..." : "Confirm Termination")
+            </MudButton>
+        </DialogActions>
+    </MudDialog>
+}
+
+<ClauseInvocationSheet @ref="_invocationSheet"
+                        GameId="@GameId"
+                        ContractId="@ContractId"
+                        PersonName="@(_vm?.PersonName ?? string.Empty)"
+                        OnInvoked="HandleClauseInvoked" />
+
+@code {
+    [Parameter] public Guid GameId { get; set; }
+    [Parameter] public Guid ContractId { get; set; }
+
+    private ContractDetailViewModel? _vm;
+    private bool _loading = true;
+    private string? _error;
+    private bool _showTerminateDialog;
+    private bool _saving;
+    private Guid? _activeNegotiationId;
+    private ClauseInvocationSheet _invocationSheet = default!;
+
+    private ContractRisk _risk => _vm is null ? ContractRisk.None
+        : _vm.DaysUntilExpiry <= 30 ? ContractRisk.High
+        : _vm.DaysUntilExpiry <= 90 ? ContractRisk.Medium
+        : _vm.DaysUntilExpiry <= 180 ? ContractRisk.Low
+        : ContractRisk.None;
+
+    private Color _expiryColor => _risk switch
+    {
+        ContractRisk.High   => Color.Error,
+        ContractRisk.Medium => Color.Warning,
+        _ => Color.Secondary
+    };
+
+    private string _expiryText
+    {
+        get
+        {
+            if (_vm is null) return string.Empty;
+            var d = _vm.DaysUntilExpiry;
+            if (d < 0) return "Expired";
+            if (d == 0) return "Expires today";
+            if (d < 30) return $"{d}d remaining";
+            if (d < 365) return $"{d / 30}mo remaining";
+            return $"{d / 365}yr remaining";
+        }
+    }
+
+    private string _salaryDisplay => _vm is null ? string.Empty : FormatSalary(_vm.SalaryPerYear);
+
+    private static string FormatSalary(decimal amount)
+    {
+        if (amount >= 1_000_000) return $"${amount / 1_000_000:F1}M / yr";
+        if (amount >= 1_000) return $"${amount / 1_000:F0}K / yr";
+        return $"${amount:F0} / yr";
+    }
+
+    private DialogOptions _dialogOptions = new()
+    {
+        Position = DialogPosition.BottomCenter,
+        FullWidth = true,
+        MaxWidth = MaxWidth.Small
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _vm = await ContractService.GetContractDetailAsync(GameId, ContractId);
+            var activeNeg = await NegotiationService.GetActiveNegotiationForContractAsync(GameId, ContractId);
+            _activeNegotiationId = activeNeg?.NegotiationId;
+        }
+        catch (Exception ex)
+        {
+            _error = $"Failed to load contract: {ex.Message}";
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private void OpenTerminateDialog() => _showTerminateDialog = true;
+
+    private void HandleClauseInvoked()
+        => Nav.NavigateTo($"/dashboard/{GameId}/contracts");
+
+    private async Task ConfirmTerminate()
+    {
+        if (_vm is null) return;
+        _saving = true;
+        try
+        {
+            var exitClauseId = _vm.ExitClauses.FirstOrDefault()?.Id ?? Guid.Empty;
+            await ContractService.InvokeExitClauseAsync(GameId, ContractId, exitClauseId);
+            _showTerminateDialog = false;
+            Snackbar.Add("Contract terminated.", Severity.Warning);
+            Nav.NavigateTo($"/dashboard/{GameId}/contracts");
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Failed to terminate: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+}

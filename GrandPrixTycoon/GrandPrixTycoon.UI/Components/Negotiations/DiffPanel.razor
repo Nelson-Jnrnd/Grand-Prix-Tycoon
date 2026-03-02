@@ -1,0 +1,102 @@
+@using GrandPrixTycoon.Application.Game.Negotiations
+@using GrandPrixTycoon.UI.Components.Dashboard
+@using GrandPrixTycoon.UI.Components.Roster
+
+<MudPaper Elevation="1" Class="mb-3" Style="border-radius: 12px; overflow: hidden;">
+    <div style="padding: 12px 16px 8px;">
+        <MudText Typo="Typo.subtitle2"
+                 Style="font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; font-size: 11px;"
+                 Color="Color.Secondary">
+            Changes
+        </MudText>
+    </div>
+
+    @* Header row *@
+    <div style="padding: 0 16px; border-bottom: 1px solid var(--mud-palette-divider); padding-bottom: 6px;">
+        <MudStack Row="true">
+            <MudText Typo="Typo.caption" Color="Color.Secondary" Style="flex: 0 0 100px;">Field</MudText>
+            <MudText Typo="Typo.caption" Color="Color.Secondary" Style="flex: 1; text-align: center;">Before</MudText>
+            <MudText Typo="Typo.caption" Color="Color.Secondary" Style="flex: 1; text-align: center;">After</MudText>
+        </MudStack>
+    </div>
+
+    <div style="padding: 8px 16px 12px;">
+        @* End date *@
+        @{
+            var endChanged = Current.EndDate != Proposed.EndDate;
+        }
+        <DiffRow Label="End date"
+                 OldValue="@Current.EndDate.ToString("d MMM yyyy")"
+                 NewValue="@Proposed.EndDate.ToString("d MMM yyyy")"
+                 Changed="@endChanged"
+                 IsGoodForTeam="@(Proposed.EndDate >= Current.EndDate)" />
+
+        @* Salary *@
+        @{
+            var salaryChanged = Current.SalaryPerYear != Proposed.SalaryPerYear;
+            var salaryBetter = Proposed.SalaryPerYear <= Current.SalaryPerYear;
+        }
+        <DiffRow Label="Salary"
+                 OldValue="@Current.SalaryDisplay"
+                 NewValue="@Proposed.SalaryDisplay"
+                 Changed="@salaryChanged"
+                 IsGoodForTeam="@salaryBetter" />
+
+        @* Exit Clauses *@
+        @{
+            var currentExitIds = Current.ExitClauses.Select(c => c.Id).ToHashSet();
+            var proposedExitIds = Proposed.ExitClauses.Select(c => c.Id).ToHashSet();
+            var addedExit = Proposed.ExitClauses.Where(c => !currentExitIds.Contains(c.Id)).ToList();
+            var removedExit = Current.ExitClauses.Where(c => !proposedExitIds.Contains(c.Id)).ToList();
+        }
+        @foreach (var clause in addedExit)
+        {
+            <DiffRow Label="Exit clause" OldValue="—" NewValue="@clause.Name" Changed="true" IsGoodForTeam="@(clause.InvokedByDisplay == "Team")" Prefix="+" />
+        }
+        @foreach (var clause in removedExit)
+        {
+            <DiffRow Label="Exit clause" OldValue="@clause.Name" NewValue="—" Changed="true" IsGoodForTeam="true" Prefix="−" />
+        }
+
+        @* Bonus Clauses *@
+        @{
+            var currentBonusIds = Current.BonusClauses.Select(c => c.Id).ToHashSet();
+            var proposedBonusIds = Proposed.BonusClauses.Select(c => c.Id).ToHashSet();
+            var addedBonus = Proposed.BonusClauses.Where(c => !currentBonusIds.Contains(c.Id)).ToList();
+            var removedBonus = Current.BonusClauses.Where(c => !proposedBonusIds.Contains(c.Id)).ToList();
+        }
+        @foreach (var clause in addedBonus)
+        {
+            <DiffRow Label="Bonus clause" OldValue="—" NewValue="@($"{clause.Name} {clause.AmountDisplay}")" Changed="true" IsGoodForTeam="false" Prefix="+" />
+        }
+        @foreach (var clause in removedBonus)
+        {
+            <DiffRow Label="Bonus clause" OldValue="@clause.Name" NewValue="—" Changed="true" IsGoodForTeam="true" Prefix="−" />
+        }
+
+        @* Extension clause *@
+        @{
+            var extChanged = Current.ExtensionClause?.Id != Proposed.ExtensionClause?.Id;
+        }
+        @if (extChanged)
+        {
+            <DiffRow Label="Extension"
+                     OldValue="@(Current.ExtensionClause?.Name ?? "—")"
+                     NewValue="@(Proposed.ExtensionClause?.Name ?? "—")"
+                     Changed="true"
+                     IsGoodForTeam="@(Proposed.ExtensionClause is null)" />
+        }
+
+        @if (!endChanged && !salaryChanged && !addedExit.Any() && !removedExit.Any() && !addedBonus.Any() && !removedBonus.Any() && !extChanged)
+        {
+            <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mt-1">
+                No changes compared to previous offer.
+            </MudText>
+        }
+    </div>
+</MudPaper>
+
+@code {
+    [Parameter, EditorRequired] public OfferSnapshotVm Current { get; set; } = default!;
+    [Parameter, EditorRequired] public OfferSnapshotVm Proposed { get; set; } = default!;
+}

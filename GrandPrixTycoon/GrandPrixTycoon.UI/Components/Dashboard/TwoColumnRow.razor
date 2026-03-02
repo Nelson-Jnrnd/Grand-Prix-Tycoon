@@ -1,0 +1,10 @@
+<MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center"
+          Style="padding: 6px 0; border-bottom: 1px solid var(--mud-palette-lines-default);">
+    <MudText Typo="Typo.body2" Color="Color.Secondary">@Label</MudText>
+    <MudText Typo="Typo.body2" Style="font-weight: 500; text-align: right;">@Value</MudText>
+</MudStack>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public string Value { get; set; } = string.Empty;
+}

@@ -1,0 +1,22 @@
+@page "/dashboard/{GameId:guid}/finances"
+@layout InGameLayout
+
+<MudText Typo="Typo.h6" Class="mb-3">Finances</MudText>
+
+<MudAlert Severity="Severity.Info" Class="mb-4">
+    Full financial management, budget tracking, and sponsor contracts will be available in a future milestone.
+</MudAlert>
+
+<MudPaper Elevation="1" Style="border-radius: 12px; padding: 16px;">
+    <MudText Typo="Typo.subtitle2" Color="Color.Secondary"
+             Style="text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; font-weight: 700;">
+        Coming Soon
+    </MudText>
+    <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mt-2">
+        Budget overview, income and expenditure breakdown, sponsor objectives, and cost cap status will be shown here.
+    </MudText>
+</MudPaper>
+
+@code {
+    [Parameter] public Guid GameId { get; set; }
+}

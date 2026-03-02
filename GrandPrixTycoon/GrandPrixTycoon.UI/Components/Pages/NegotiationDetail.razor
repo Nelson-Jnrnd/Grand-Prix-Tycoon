@@ -1,0 +1,218 @@
+@page "/dashboard/{GameId:guid}/negotiations/{NegotiationId:guid}"
+@layout InGameLayout
+@using GrandPrixTycoon.Application.Game
+@using GrandPrixTycoon.Application.Game.Contracts
+@using GrandPrixTycoon.Application.Game.Negotiations
+@using GrandPrixTycoon.Domain.Management.Negotiations
+@using GrandPrixTycoon.UI.Components.Negotiations
+@inject INegotiationService NegotiationService
+@inject ICurrentGameSession CurrentGame
+@inject NavigationManager Nav
+@inject ISnackbar Snackbar
+
+<MudStack Row="true" AlignItems="AlignItems.Center" Class="mb-3">
+    <MudIconButton Icon="@Icons.Material.Filled.ArrowBack" Size="Size.Small"
+                   Href="@($"/dashboard/{GameId}/negotiations")" />
+    <MudText Typo="Typo.h6">Negotiation</MudText>
+</MudStack>
+
+@if (_loading)
+{
+    <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="100px" Class="mb-3" Style="border-radius: 12px;" />
+    <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="72px" Class="mb-2" Style="border-radius: 10px;" />
+    <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="72px" Class="mb-2" Style="border-radius: 10px;" />
+}
+else if (_vm is not null)
+{
+    @* Header *@
+    <MudPaper Elevation="1" Class="mb-3" Style="border-radius: 12px; padding: 16px;">
+        <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="mb-1">
+            <MudStack Spacing="0">
+                <MudText Typo="Typo.h6">@_vm.PersonName</MudText>
+                <MudText Typo="Typo.caption" Color="Color.Secondary">@_vm.Role</MudText>
+            </MudStack>
+            <NegotiationStatusChip Status="@_vm.Status" />
+        </MudStack>
+        @if (_vm.DaysUntilExpiry <= 90)
+        {
+            <MudAlert Severity="@(_vm.DaysUntilExpiry <= 30 ? Severity.Error : Severity.Warning)"
+                      Dense="true" Class="mt-2">
+                Contract expires in @_vm.DaysUntilExpiry day(s) — @_vm.ContractEndDate.ToString("d MMM yyyy")
+            </MudAlert>
+        }
+    </MudPaper>
+
+    @* Latest offer summary with diff expander *@
+    @if (_vm.LatestProposal is not null)
+    {
+        <OfferSummaryCard Snapshot="@_vm.LatestProposal.OfferSnapshot"
+                         Title="@(_vm.LatestProposal.ProposedByDisplay)" />
+
+        @if (_showDiff && _currentSnapshot is not null)
+        {
+            <DiffPanel Current="@_currentSnapshot" Proposed="@_vm.LatestProposal.OfferSnapshot" />
+        }
+
+        <MudButton Variant="Variant.Text" Size="Size.Small" FullWidth="true"
+                   OnClick="@ToggleDiff"
+                   EndIcon="@(_showDiff ? Icons.Material.Filled.ExpandLess : Icons.Material.Filled.ExpandMore)">
+            @(_showDiff ? "Hide" : "View") changes vs current contract
+        </MudButton>
+    }
+
+    @* Timeline *@
+    <MudText Typo="Typo.subtitle2" Color="Color.Secondary" Class="mb-2 mt-3">
+        TIMELINE
+    </MudText>
+    @for (int i = _vm.Timeline.Count - 1; i >= 0; i--)
+    {
+        var proposal = _vm.Timeline[i];
+        var isLatest = i == _vm.Timeline.Count - 1;
+        <ProposalTimelineItem Proposal="@proposal" IsLatest="@isLatest" />
+    }
+
+    @* Context-sensitive action bar *@
+    @if (_vm.Status == NegotiationStatus.Accepted || _vm.CanAccept || _vm.CanReject || _vm.CanCounter)
+    {
+        <div style="height: 16px;" />
+        <MudStack Spacing="2">
+            @if (_vm.Status == NegotiationStatus.Accepted)
+            {
+                <MudButton Variant="Variant.Filled" Color="Color.Success" FullWidth="true"
+                           StartIcon="@Icons.Material.Filled.Draw"
+                           Href="@($"/dashboard/{GameId}/negotiations/{NegotiationId}/sign")">
+                    Sign Contract
+                </MudButton>
+            }
+            else
+            {
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true"
+                           StartIcon="@Icons.Material.Filled.MoreVert"
+                           OnClick="@(() => _actionSheet.ShowAsync())">
+                    Respond to Offer
+                </MudButton>
+            }
+
+            @if (_vm.CanCancel)
+            {
+                <MudButton Variant="Variant.Text" Color="Color.Default" FullWidth="true"
+                           OnClick="@CancelNegotiation"
+                           Style="text-transform: none;" Disabled="_saving">
+                    Cancel negotiation
+                </MudButton>
+            }
+        </MudStack>
+    }
+}
+else if (_error is not null)
+{
+    <MudAlert Severity="Severity.Error">@_error</MudAlert>
+}
+
+<ActionBottomSheet @ref="_actionSheet"
+                   CanAccept="@(_vm?.CanAccept ?? false)"
+                   CanReject="@(_vm?.CanReject ?? false)"
+                   CanCounter="@(_vm?.CanCounter ?? false)"
+                   OnAccept="HandleAccept"
+                   OnReject="HandleReject"
+                   OnCounter="HandleCounter" />
+
+@code {
+    [Parameter] public Guid GameId { get; set; }
+    [Parameter] public Guid NegotiationId { get; set; }
+
+    private NegotiationDetailVm? _vm;
+    private OfferSnapshotVm? _currentSnapshot;
+    private bool _loading = true;
+    private string? _error;
+    private bool _saving;
+    private bool _showDiff;
+    private ActionBottomSheet _actionSheet = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _vm = await NegotiationService.GetNegotiationDetailAsync(GameId, NegotiationId);
+            // For diff view, we build a "current contract" snapshot from the first proposal's baseline
+            // This is a simplified approach — in future this would come from the contract directly
+            if (_vm?.LatestProposal is not null)
+            {
+                // Use the first proposal's offer as the "current" baseline for now
+                // A proper implementation would load from the contract
+                _currentSnapshot = _vm.Timeline.Count > 1
+                    ? _vm.Timeline[0].OfferSnapshot
+                    : null;
+            }
+        }
+        catch (Exception ex)
+        {
+            _error = $"Failed to load negotiation: {ex.Message}";
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private void ToggleDiff() => _showDiff = !_showDiff;
+
+    private async Task HandleAccept()
+    {
+        _saving = true;
+        try
+        {
+            _vm = await NegotiationService.AcceptNegotiationAsync(GameId, NegotiationId);
+            Snackbar.Add("Offer accepted — ready to sign.", Severity.Success);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private async Task HandleReject()
+    {
+        _saving = true;
+        try
+        {
+            await NegotiationService.RejectNegotiationAsync(GameId, NegotiationId);
+            Snackbar.Add("Negotiation rejected.", Severity.Info);
+            Nav.NavigateTo($"/dashboard/{GameId}/negotiations");
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private void HandleCounter()
+        => Nav.NavigateTo($"/dashboard/{GameId}/negotiations/{NegotiationId}/offer");
+
+    private async Task CancelNegotiation()
+    {
+        _saving = true;
+        try
+        {
+            await NegotiationService.CancelNegotiationAsync(GameId, NegotiationId);
+            Snackbar.Add("Negotiation cancelled.", Severity.Info);
+            Nav.NavigateTo($"/dashboard/{GameId}/negotiations");
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Error: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+}

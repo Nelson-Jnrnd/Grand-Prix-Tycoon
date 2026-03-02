@@ -1,0 +1,27 @@
+<MudStack Spacing="0" Class="mb-2">
+    <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center">
+        <MudText Typo="Typo.caption" Color="Color.Secondary">@Label</MudText>
+        <MudText Typo="Typo.caption" Style="font-weight: 600;">@(ValueText ?? $"{Value:0}")</MudText>
+    </MudStack>
+    <MudProgressLinear Value="@Value"
+                       Min="0" Max="100"
+                       Color="@_mudColor"
+                       Rounded="true"
+                       Style="height: 6px;" />
+</MudStack>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public double Value { get; set; }
+    [Parameter] public string? ValueText { get; set; }
+    [Parameter] public string Severity { get; set; } = "Primary";
+
+    private Color _mudColor => Severity switch
+    {
+        "Success" => Color.Success,
+        "Warning" => Color.Warning,
+        "Error"   => Color.Error,
+        "Info"    => Color.Info,
+        _         => Color.Primary
+    };
+}

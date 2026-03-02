@@ -1,0 +1,25 @@
+<div style="display: inline-flex; flex-direction: column; align-items: center;
+            background: var(--mud-palette-background-grey); border-radius: 8px;
+            padding: 6px 12px; min-width: 56px;">
+    <MudText Typo="Typo.caption" Color="Color.Secondary" Style="font-size: 10px; line-height: 1;">
+        @Label
+    </MudText>
+    <MudText Typo="Typo.subtitle2" Color="@_mudColor" Style="font-weight: 700; line-height: 1.3;">
+        @Value
+    </MudText>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public string Value { get; set; } = string.Empty;
+    [Parameter] public string Severity { get; set; } = "Default";
+
+    private Color _mudColor => Severity switch
+    {
+        "Success" => Color.Success,
+        "Warning" => Color.Warning,
+        "Error"   => Color.Error,
+        "Info"    => Color.Info,
+        _         => Color.Default
+    };
+}

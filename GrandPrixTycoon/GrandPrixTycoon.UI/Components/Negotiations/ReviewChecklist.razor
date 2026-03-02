@@ -1,0 +1,38 @@
+@using GrandPrixTycoon.Application.Game.Negotiations
+
+@if (Items.Any())
+{
+    <MudPaper Elevation="1" Class="mb-3" Style="border-radius: 12px; overflow: hidden;">
+        <div style="padding: 12px 16px 8px;">
+            <MudText Typo="Typo.subtitle2"
+                     Style="font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; font-size: 11px;"
+                     Color="Color.Secondary">
+                Review Notes
+            </MudText>
+        </div>
+
+        <MudStack Spacing="0" Style="padding: 0 16px 12px;">
+            @foreach (var item in Items)
+            {
+                var (icon, color) = item.Severity switch
+                {
+                    "Error"   => (Icons.Material.Filled.Error,   Color.Error),
+                    "Warning" => (Icons.Material.Filled.Warning, Color.Warning),
+                    _         => (Icons.Material.Filled.Info,    Color.Info)
+                };
+                <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Start" Class="mb-2">
+                    <MudIcon Icon="@icon" Color="@color" Size="Size.Small"
+                             Style="margin-top: 2px; flex-shrink: 0;" />
+                    <MudStack Spacing="0">
+                        <MudText Typo="Typo.body2" Style="font-weight: 600;">@item.Title</MudText>
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">@item.Body</MudText>
+                    </MudStack>
+                </MudStack>
+            }
+        </MudStack>
+    </MudPaper>
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<ReviewChecklistItemVm> Items { get; set; } = default!;
+}

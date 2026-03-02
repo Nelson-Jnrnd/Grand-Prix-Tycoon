@@ -1,0 +1,386 @@
+@page "/dashboard/{GameId:guid}/negotiations/{NegotiationId:guid}/offer"
+@page "/dashboard/{GameId:guid}/negotiations/new"
+@layout InGameLayout
+@using GrandPrixTycoon.Application.Game
+@using GrandPrixTycoon.Application.Game.Contracts
+@using GrandPrixTycoon.Application.Game.Negotiations
+@using GrandPrixTycoon.Domain.Management.Contracts
+@using GrandPrixTycoon.UI.Components.Negotiations
+@inject IContractManagementService ContractService
+@inject INegotiationService NegotiationService
+@inject ICurrentGameSession CurrentGame
+@inject NavigationManager Nav
+@inject ISnackbar Snackbar
+
+<MudStack Row="true" AlignItems="AlignItems.Center" Class="mb-3">
+    <MudIconButton Icon="@Icons.Material.Filled.ArrowBack" Size="Size.Small"
+                   OnClick="GoBack" />
+    <MudText Typo="Typo.h6">@(_isCounter ? "Counter Offer" : "Offer Builder")</MudText>
+</MudStack>
+
+@* Step indicator *@
+<MudStack Row="true" Spacing="1" Class="mb-4">
+    @for (int i = 1; i <= 3; i++)
+    {
+        var step = i;
+        <MudStack AlignItems="AlignItems.Center" Style="flex: 1;" Spacing="0">
+            <MudPaper Elevation="0"
+                      Style="@($"width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: {(step == _currentStep ? "var(--mud-palette-primary)" : step < _currentStep ? "var(--mud-palette-success)" : "var(--mud-palette-background-grey)")}; color: {(step <= _currentStep ? "white" : "var(--mud-palette-text-secondary)")}; font-size: 12px; font-weight: 700;")">
+                @if (step < _currentStep)
+                {
+                    <MudIcon Icon="@Icons.Material.Filled.Check" Size="Size.Small" />
+                }
+                else
+                {
+                    @step
+                }
+            </MudPaper>
+            <MudText Typo="Typo.caption" Color="@(step == _currentStep ? Color.Primary : Color.Secondary)"
+                     Style="font-size: 10px; margin-top: 2px; text-align: center;">
+                @_stepLabels[step - 1]
+            </MudText>
+        </MudStack>
+        @if (i < 3)
+        {
+            <div style="flex: 1; height: 2px; background: var(--mud-palette-lines-default); margin-top: 14px;" />
+        }
+    }
+</MudStack>
+
+@if (_loading)
+{
+    <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="200px" Style="border-radius: 12px;" />
+}
+else if (_contract is not null)
+{
+    @if (_currentStep == 1)
+    {
+        @* Step 1: Base Terms *@
+        <MudText Typo="Typo.subtitle1" Class="mb-3" Style="font-weight: 600;">Base Terms</MudText>
+
+        <MudPaper Elevation="1" Class="mb-3" Style="border-radius: 12px; padding: 16px;">
+            <MudText Typo="Typo.caption" Color="Color.Secondary" Class="mb-2">
+                @_contract.PersonName &bull; @_contract.Role
+            </MudText>
+            <MudStack Spacing="3">
+                <MudDatePicker Label="New end date"
+                               @bind-Date="_offeredEndDateDt"
+                               MinDate="@DateTime.Today.AddDays(30)"
+                               DateFormat="dd/MM/yyyy"
+                               Variant="Variant.Outlined" />
+                <MudNumericField T="decimal" Label="Salary per year ($)"
+                                 @bind-Value="_offeredSalary"
+                                 Min="1" Format="N0"
+                                 Variant="Variant.Outlined"
+                                 HelperText="@($"Current: {FormatSalary(_contract.SalaryPerYear)}")" />
+            </MudStack>
+        </MudPaper>
+    }
+    else if (_currentStep == 2)
+    {
+        @* Step 2: Clauses *@
+        <MudText Typo="Typo.subtitle1" Class="mb-3" Style="font-weight: 600;">Clauses</MudText>
+
+        @foreach (var clause in _exitClauses)
+        {
+            <ClauseEditorCard Clause="@clause" ClauseType="OfferedClauseType.Exit"
+                              OnRemove="@(() => _exitClauses.Remove(clause))" />
+        }
+        @foreach (var clause in _bonusClauses)
+        {
+            <ClauseEditorCard Clause="@clause" ClauseType="OfferedClauseType.Bonus"
+                              OnRemove="@(() => _bonusClauses.Remove(clause))" />
+        }
+        @foreach (var clause in _extensionClauses)
+        {
+            <ClauseEditorCard Clause="@clause" ClauseType="OfferedClauseType.Extension"
+                              OnRemove="@(() => _extensionClauses.Remove(clause))" />
+        }
+
+        <MudStack Row="true" Spacing="1" Class="mt-2">
+            <MudButton Variant="Variant.Outlined" Size="Size.Small"
+                       StartIcon="@Icons.Material.Filled.Add"
+                       OnClick="@(() => _exitClauses.Add(new MutableClauseVm { Name = "Exit Clause" }))">
+                Exit
+            </MudButton>
+            <MudButton Variant="Variant.Outlined" Size="Size.Small"
+                       StartIcon="@Icons.Material.Filled.Add"
+                       OnClick="@(() => _bonusClauses.Add(new MutableClauseVm { Name = "Performance Bonus", Amount = 500_000 }))">
+                Bonus
+            </MudButton>
+            @if (_extensionClauses.Count == 0)
+            {
+                <MudButton Variant="Variant.Outlined" Size="Size.Small"
+                           StartIcon="@Icons.Material.Filled.Add"
+                           OnClick="@(() => _extensionClauses.Add(new MutableClauseVm { Name = "Contract Extension" }))">
+                    Extension
+                </MudButton>
+            }
+        </MudStack>
+    }
+    else if (_currentStep == 3)
+    {
+        @* Step 3: Review *@
+        <MudText Typo="Typo.subtitle1" Class="mb-3" Style="font-weight: 600;">Review & Send</MudText>
+
+        @if (_previewSnapshot is not null)
+        {
+            <OfferSummaryCard Snapshot="@_previewSnapshot" Title="Your Offer" />
+        }
+
+        @if (_currentContractSnapshot is not null && _previewSnapshot is not null)
+        {
+            <DiffPanel Current="@_currentContractSnapshot" Proposed="@_previewSnapshot" />
+        }
+    }
+}
+else if (_error is not null)
+{
+    <MudAlert Severity="Severity.Error">@_error</MudAlert>
+}
+
+@* Footer nav *@
+@if (!_loading && _error is null)
+{
+    <div style="height: 16px;" />
+    <MudStack Row="true" Justify="Justify.SpaceBetween">
+        @if (_currentStep > 1)
+        {
+            <MudButton Variant="Variant.Outlined" OnClick="@(() => _currentStep--)">Back</MudButton>
+        }
+        else
+        {
+            <MudButton Variant="Variant.Text" OnClick="GoBack">Cancel</MudButton>
+        }
+
+        @if (_currentStep < 3)
+        {
+            <MudButton Variant="Variant.Filled" Color="Color.Primary"
+                       OnClick="@(() => { _currentStep++; BuildPreview(); })">
+                Next
+            </MudButton>
+        }
+        else
+        {
+            <MudButton Variant="Variant.Filled" Color="Color.Primary"
+                       OnClick="SendOffer" Disabled="_saving">
+                @(_saving ? "Sending..." : "Send Offer")
+            </MudButton>
+        }
+    </MudStack>
+}
+
+@code {
+    [Parameter] public Guid GameId { get; set; }
+    [Parameter] public Guid NegotiationId { get; set; }
+    [SupplyParameterFromQuery] public Guid? ContractId { get; set; }
+
+    private ContractDetailViewModel? _contract;
+    private bool _loading = true;
+    private string? _error;
+    private bool _saving;
+    private int _currentStep = 1;
+    private bool _isCounter;
+
+    private DateTime? _offeredEndDateDt;
+    private decimal _offeredSalary;
+    private readonly List<MutableClauseVm> _exitClauses = new();
+    private readonly List<MutableClauseVm> _bonusClauses = new();
+    private readonly List<MutableClauseVm> _extensionClauses = new();
+    private OfferSnapshotVm? _previewSnapshot;
+    private OfferSnapshotVm? _currentContractSnapshot;
+
+    private static readonly string[] _stepLabels = ["Base Terms", "Clauses", "Review"];
+
+    private Guid _effectiveContractId =>
+        ContractId ?? Guid.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            // Determine the contract to pre-fill from
+            Guid contractId;
+            if (NegotiationId != Guid.Empty)
+            {
+                _isCounter = true;
+                var neg = await NegotiationService.GetNegotiationDetailAsync(GameId, NegotiationId);
+                if (neg is null) { _error = "Negotiation not found."; return; }
+                contractId = neg.ContractId;
+                // Pre-fill from latest proposal
+                if (neg.LatestProposal is not null)
+                {
+                    var snap = neg.LatestProposal.OfferSnapshot;
+                    _offeredEndDateDt = snap.EndDate.ToDateTime(TimeOnly.MinValue);
+                    _offeredSalary = snap.SalaryPerYear;
+                    // Pre-fill clauses from the latest offer snapshot
+                    PreFillClausesFromSnapshot(snap);
+                }
+            }
+            else
+            {
+                contractId = ContractId ?? Guid.Empty;
+            }
+
+            if (contractId == Guid.Empty) { _error = "No contract specified."; return; }
+            _contract = await ContractService.GetContractDetailAsync(GameId, contractId);
+            if (_contract is null) { _error = "Contract not found."; return; }
+
+            // If not counter offer, pre-fill from current contract
+            if (!_isCounter)
+            {
+                _offeredEndDateDt = _contract.EndDate.AddYears(1).ToDateTime(TimeOnly.MinValue);
+                _offeredSalary = _contract.SalaryPerYear;
+                PreFillClausesFromContract(_contract);
+            }
+
+            _currentContractSnapshot = BuildContractSnapshot(_contract);
+        }
+        catch (Exception ex)
+        {
+            _error = $"Failed to load: {ex.Message}";
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private void PreFillClausesFromContract(ContractDetailViewModel vm)
+    {
+        foreach (var c in vm.ExitClauses)
+            _exitClauses.Add(new MutableClauseVm { Id = c.Id, Name = c.Name, NoticePeriodMonths = c.NoticePeriodMonths });
+        foreach (var c in vm.BonusClauses)
+            _bonusClauses.Add(new MutableClauseVm { Id = c.Id, Name = c.Name });
+        if (vm.ExtensionClause is not null)
+            _extensionClauses.Add(new MutableClauseVm { Id = vm.ExtensionClause.Id, Name = vm.ExtensionClause.Name });
+    }
+
+    private void PreFillClausesFromSnapshot(OfferSnapshotVm snap)
+    {
+        foreach (var c in snap.ExitClauses)
+            _exitClauses.Add(new MutableClauseVm { Id = c.Id, Name = c.Name, NoticePeriodMonths = c.NoticePeriodMonths });
+        foreach (var c in snap.BonusClauses)
+            _bonusClauses.Add(new MutableClauseVm { Id = c.Id, Name = c.Name });
+        if (snap.ExtensionClause is not null)
+            _extensionClauses.Add(new MutableClauseVm { Id = snap.ExtensionClause.Id, Name = snap.ExtensionClause.Name });
+    }
+
+    private void BuildPreview()
+    {
+        if (_contract is null) return;
+        var endDate = _offeredEndDateDt.HasValue
+            ? DateOnly.FromDateTime(_offeredEndDateDt.Value)
+            : _contract.EndDate;
+
+        var doc = BuildOfferedClausesDocument();
+        _previewSnapshot = new OfferSnapshotVm(
+            _contract.StartDate,
+            endDate,
+            _offeredSalary,
+            FormatSalary(_offeredSalary),
+            doc.ToExitClauseVms(),
+            doc.ToBonusClauseVms(),
+            doc.ToExtensionClauseVm());
+    }
+
+    private OfferedClausesDocument BuildOfferedClausesDocument()
+    {
+        var doc = new OfferedClausesDocument();
+        foreach (var c in _exitClauses)
+            doc.ExitClauses.Add(new OfferedExitClause
+            {
+                Id = c.Id, Name = c.Name, InvokedBy = c.InvokedBy,
+                NoticePeriodMonths = c.NoticePeriodMonths,
+                ConditionType = c.IsAlwaysTrue ? "AlwaysTrue" : "Performance",
+                ConditionJson = c.IsAlwaysTrue ? "{}" : BuildPerformanceJson(c)
+            });
+        foreach (var c in _bonusClauses)
+            doc.BonusClauses.Add(new OfferedBonusClause
+            {
+                Id = c.Id, Name = c.Name, InvokedBy = c.InvokedBy, Amount = c.Amount,
+                ConditionType = c.IsAlwaysTrue ? "AlwaysTrue" : "Performance",
+                ConditionJson = c.IsAlwaysTrue ? "{}" : BuildPerformanceJson(c)
+            });
+        if (_extensionClauses.Count > 0)
+        {
+            var c = _extensionClauses[0];
+            doc.ExtensionClause = new OfferedExtensionClause
+            {
+                Id = c.Id, Name = c.Name, InvokedBy = c.InvokedBy,
+                ExtendedEndDate = c.ExtendedEndDate, OptionType = c.OptionType,
+                ConditionType = c.IsAlwaysTrue ? "AlwaysTrue" : "Performance",
+                ConditionJson = c.IsAlwaysTrue ? "{}" : BuildPerformanceJson(c)
+            };
+        }
+        return doc;
+    }
+
+    private static string BuildPerformanceJson(MutableClauseVm c)
+    {
+        return System.Text.Json.JsonSerializer.Serialize(new
+        {
+            metric = c.PerformanceMetric, sessionType = 0, aggregationType = 0,
+            @operator = c.ComparisonOperator, targetValue = c.TargetValue,
+            timeScope = 1, lastNWeekends = (int?)null
+        });
+    }
+
+    private static OfferSnapshotVm BuildContractSnapshot(ContractDetailViewModel vm) =>
+        new(vm.StartDate, vm.EndDate, vm.SalaryPerYear, FormatSalary(vm.SalaryPerYear),
+            vm.ExitClauses, vm.BonusClauses, vm.ExtensionClause);
+
+    private async Task SendOffer()
+    {
+        if (_contract is null) return;
+        _saving = true;
+        try
+        {
+            var endDate = _offeredEndDateDt.HasValue
+                ? DateOnly.FromDateTime(_offeredEndDateDt.Value)
+                : _contract.EndDate;
+            var clausesJson = BuildOfferedClausesDocument().Serialize();
+
+            if (_isCounter)
+            {
+                await NegotiationService.SendCounterOfferAsync(GameId, new CounterOfferRequest(
+                    NegotiationId, _contract.StartDate, endDate, _offeredSalary, clausesJson));
+                Snackbar.Add("Counter-offer sent.", Severity.Success);
+                Nav.NavigateTo($"/dashboard/{GameId}/negotiations/{NegotiationId}");
+            }
+            else
+            {
+                var contractId = ContractId ?? Guid.Empty;
+                var result = await NegotiationService.StartNegotiationAsync(GameId, new StartNegotiationRequest(
+                    contractId, _contract.StartDate, endDate, _offeredSalary, clausesJson));
+                Snackbar.Add("Offer sent.", Severity.Success);
+                Nav.NavigateTo($"/dashboard/{GameId}/negotiations/{result.NegotiationId}");
+            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Failed to send offer: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private void GoBack()
+    {
+        if (NegotiationId != Guid.Empty)
+            Nav.NavigateTo($"/dashboard/{GameId}/negotiations/{NegotiationId}");
+        else if (ContractId.HasValue)
+            Nav.NavigateTo($"/dashboard/{GameId}/contracts/{ContractId}");
+        else
+            Nav.NavigateTo($"/dashboard/{GameId}/contracts");
+    }
+
+    private static string FormatSalary(decimal amount)
+    {
+        if (amount >= 1_000_000) return $"${amount / 1_000_000:F1}M / yr";
+        if (amount >= 1_000) return $"${amount / 1_000:F0}K / yr";
+        return $"${amount:F0} / yr";
+    }
+}

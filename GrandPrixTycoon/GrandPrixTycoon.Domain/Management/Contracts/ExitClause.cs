@@ -2,7 +2,7 @@ namespace GrandPrixTycoon.Domain.Management.Contracts
 {
     public sealed class ExitClause : ContractTerms
     {
-        public ExitClause(Guid id, string name, Party invokedBy, Condition condition, int noticePeriodMonths)
+        public ExitClause(Guid id, string name, ClauseParty invokedBy, Condition condition, int noticePeriodMonths)
             : base(id, name, invokedBy, condition)
         {
             if (noticePeriodMonths < 0)
@@ -11,7 +11,7 @@ namespace GrandPrixTycoon.Domain.Management.Contracts
             NoticePeriodMonths = noticePeriodMonths;
         }
 
-        public ExitClause(string name, Party invokedBy, Condition condition, int noticePeriodMonths)
+        public ExitClause(string name, ClauseParty invokedBy, Condition condition, int noticePeriodMonths)
             : this(Guid.NewGuid(), name, invokedBy, condition, noticePeriodMonths)
         {
         }

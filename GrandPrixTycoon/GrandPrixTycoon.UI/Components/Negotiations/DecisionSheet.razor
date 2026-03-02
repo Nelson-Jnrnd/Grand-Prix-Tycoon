@@ -1,0 +1,148 @@
+@using GrandPrixTycoon.Application.Game.Contracts
+@using GrandPrixTycoon.UI.Components.Roster
+
+<MudDialog @bind-Visible="_visible" Options="_options">
+    <TitleContent>
+        <MudStack Spacing="0">
+            <MudText Typo="Typo.h6">@Contract?.PersonName</MudText>
+            <MudText Typo="Typo.caption" Color="Color.Secondary">@Contract?.Role</MudText>
+        </MudStack>
+    </TitleContent>
+    <DialogContent>
+        @if (Contract is not null)
+        {
+            <MudStack Spacing="3">
+                @* Contract summary *@
+                <MudPaper Elevation="0" Style="background: var(--mud-palette-background-grey); border-radius: 8px; padding: 10px 14px;">
+                    <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+                        <MudStack Spacing="0">
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">EXPIRES</MudText>
+                            <MudText Typo="Typo.body2" Style="@_expiryStyle">
+                                @Contract.EndDate.ToString("d MMM yyyy")
+                                @if (Contract.DaysUntilExpiry >= 0)
+                                {
+                                    <span> (@Contract.DaysUntilExpiry d)</span>
+                                }
+                            </MudText>
+                        </MudStack>
+                        <RiskBadge Risk="@Contract.Risk" />
+                    </MudStack>
+                    <MudStack Row="true" Spacing="3" Class="mt-2">
+                        <MudStack Spacing="0">
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">SALARY</MudText>
+                            <MudText Typo="Typo.body2">@_salaryDisplay</MudText>
+                        </MudStack>
+                        <MudStack Spacing="0">
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">CLAUSES</MudText>
+                            <MudText Typo="Typo.body2">
+                                @(Contract.ExitClauseCount + Contract.BonusClauseCount + (Contract.HasExtensionClause ? 1 : 0))
+                            </MudText>
+                        </MudStack>
+                    </MudStack>
+                </MudPaper>
+
+                @* Actions *@
+                <MudStack Spacing="1">
+                    <MudButton FullWidth="true" Variant="Variant.Filled" Color="Color.Primary"
+                               OnClick="@(() => HandleDecision("negotiate"))"
+                               Style="justify-content: flex-start; text-transform: none;">
+                        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                            <MudIcon Icon="@Icons.Material.Filled.Handshake" Size="Size.Small" />
+                            <MudStack Spacing="0" Style="text-align: left;">
+                                <MudText Typo="Typo.body2" Style="font-weight: 600;">Renew / Negotiate</MudText>
+                                <MudText Typo="Typo.caption" Style="opacity: 0.8;">Open offer builder to propose new terms</MudText>
+                            </MudStack>
+                        </MudStack>
+                    </MudButton>
+
+                    <MudButton FullWidth="true" Variant="Variant.Outlined"
+                               OnClick="@(() => HandleDecision("let-expire"))"
+                               Style="justify-content: flex-start; text-transform: none; border-color: var(--mud-palette-lines-default);">
+                        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                            <MudIcon Icon="@Icons.Material.Filled.HourglassEmpty" Size="Size.Small" Color="Color.Secondary" />
+                            <MudStack Spacing="0" Style="text-align: left;">
+                                <MudText Typo="Typo.body2">Let Expire</MudText>
+                                <MudText Typo="Typo.caption" Color="Color.Secondary">Contract ends naturally at expiry date</MudText>
+                            </MudStack>
+                        </MudStack>
+                    </MudButton>
+
+                    @if (Contract.ExitClauseCount > 0)
+                    {
+                        <MudButton FullWidth="true" Variant="Variant.Outlined" Color="Color.Error"
+                                   OnClick="@(() => HandleDecision("terminate"))"
+                                   Style="justify-content: flex-start; text-transform: none;">
+                            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                                <MudIcon Icon="@Icons.Material.Filled.Cancel" Size="Size.Small" />
+                                <MudStack Spacing="0" Style="text-align: left;">
+                                    <MudText Typo="Typo.body2">Terminate Now</MudText>
+                                    <MudText Typo="Typo.caption" Style="opacity: 0.8;">Invoke exit clause immediately</MudText>
+                                </MudStack>
+                            </MudStack>
+                        </MudButton>
+                    }
+
+                    <MudButton FullWidth="true" Variant="Variant.Text"
+                               OnClick="@(() => HandleDecision("replace"))"
+                               Style="justify-content: flex-start; text-transform: none; color: var(--mud-palette-text-secondary);">
+                        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                            <MudIcon Icon="@Icons.Material.Filled.PersonSearch" Size="Size.Small" />
+                            <MudText Typo="Typo.body2">Find Replacement</MudText>
+                        </MudStack>
+                    </MudButton>
+                </MudStack>
+            </MudStack>
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Text" OnClick="Close">Close</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [Parameter] public ContractSummaryVm? Contract { get; set; }
+    [Parameter] public EventCallback<string> OnDecision { get; set; }
+
+    private bool _visible;
+
+    private readonly DialogOptions _options = new()
+    {
+        Position = DialogPosition.BottomCenter,
+        FullWidth = true,
+        MaxWidth = MaxWidth.Small,
+        CloseOnEscapeKey = true
+    };
+
+    private string _expiryStyle => Contract?.Risk switch
+    {
+        ContractRisk.High => "color: var(--mud-palette-error); font-weight: 600;",
+        ContractRisk.Medium => "color: var(--mud-palette-warning);",
+        _ => string.Empty
+    };
+
+    private string _salaryDisplay
+    {
+        get
+        {
+            if (Contract is null) return string.Empty;
+            var s = Contract.SalaryPerYear;
+            if (s >= 1_000_000) return $"${s / 1_000_000:F1}M/yr";
+            if (s >= 1_000) return $"${s / 1_000:F0}K/yr";
+            return $"${s:F0}/yr";
+        }
+    }
+
+    public Task ShowAsync()
+    {
+        _visible = true;
+        return Task.CompletedTask;
+    }
+
+    private void Close() => _visible = false;
+
+    private async Task HandleDecision(string decision)
+    {
+        _visible = false;
+        await OnDecision.InvokeAsync(decision);
+    }
+}

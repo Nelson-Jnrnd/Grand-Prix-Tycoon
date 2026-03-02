@@ -1,0 +1,70 @@
+@inherits LayoutComponentBase
+@using GrandPrixTycoon.Application.Game
+@using GrandPrixTycoon.UI.Components.Dashboard
+@inject ICurrentGameSession CurrentGame
+@inject NavigationManager Navigation
+
+<MudThemeProvider Theme="_theme" />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<MudLayout>
+    <MudAppBar Color="Color.Surface" Fixed="true" Elevation="0"
+               Style="border-bottom: 1px solid var(--mud-palette-divider);">
+        <MudIconButton Icon="@Icons.Material.Filled.ExitToApp"
+                       Color="Color.Default"
+                       Edge="Edge.Start"
+                       OnClick="ExitToMenu"
+                       aria-label="Exit to main menu" />
+
+        <MudText Typo="Typo.subtitle1" Class="ml-1" Style="font-weight: 600;">
+            @(CurrentGame.IsSet ? CurrentGame.TeamName : "Grand Prix Tycoon")
+        </MudText>
+
+        <MudSpacer />
+
+        <MudText Typo="Typo.caption" Color="Color.Secondary" Class="mr-2">
+            @(CurrentGame.IsSet ? CurrentGame.SeriesName : string.Empty)
+        </MudText>
+    </MudAppBar>
+
+    <MudMainContent>
+        <MudContainer MaxWidth="MaxWidth.Small" Class="py-4" Style="padding-bottom: 72px;">
+            <ErrorBoundary>
+                <ChildContent>
+                    @Body
+                </ChildContent>
+                <ErrorContent>
+                    <MudAlert Severity="Severity.Error" Variant="Variant.Filled" Class="ma-4">
+                        An error has occurred. Please try refreshing.
+                    </MudAlert>
+                </ErrorContent>
+            </ErrorBoundary>
+        </MudContainer>
+    </MudMainContent>
+
+    <BottomNavBar />
+</MudLayout>
+
+@code {
+    private readonly MudTheme _theme = new()
+    {
+        PaletteLight = new PaletteLight
+        {
+            Primary = "#1976D2",
+            Secondary = "#D32F2F",
+            AppbarBackground = Colors.Shades.White,
+            AppbarText = "rgba(0,0,0,0.87)",
+            DrawerBackground = "#FAFAFA",
+            DrawerText = "rgba(0,0,0,0.87)"
+        },
+        PaletteDark = new PaletteDark
+        {
+            Primary = "#90CAF9",
+            Secondary = "#EF5350"
+        }
+    };
+
+    private void ExitToMenu() => Navigation.NavigateTo("/load");
+}

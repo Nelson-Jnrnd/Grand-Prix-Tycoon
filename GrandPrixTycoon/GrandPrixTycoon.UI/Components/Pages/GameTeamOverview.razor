@@ -1,0 +1,94 @@
+@page "/dashboard/{GameId:guid}/team"
+@layout InGameLayout
+@using GrandPrixTycoon.Application.Game.Roster
+@using GrandPrixTycoon.Application.Game.Contracts
+@using GrandPrixTycoon.UI.Components.Dashboard
+@using GrandPrixTycoon.UI.Components.Roster
+@inject IRosterService RosterService
+@inject IContractManagementService ContractService
+
+<MudText Typo="Typo.h6" Class="mb-3">Team</MudText>
+
+@if (_loading)
+{
+    <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="120px" Class="mb-3" Style="border-radius: 12px;" />
+    <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="100px" Style="border-radius: 12px;" />
+}
+else
+{
+    <DashboardCard Title="Roster"
+                   Subtitle="@_rosterSubtitle"
+                   FooterText="View Roster"
+                   FooterHref="@($"/dashboard/{GameId}/roster")">
+        @if (_roster is not null && (_roster.Drivers.Count > 0 || _roster.KeyStaff.Count > 0))
+        {
+            @foreach (var driver in _roster.Drivers.Take(2))
+            {
+                <RosterCard Person="@driver" GameId="@GameId.ToString()" />
+            }
+            @if (_roster.Drivers.Count == 0)
+            {
+                <MudText Typo="Typo.body2" Color="Color.Secondary">No drivers under contract.</MudText>
+            }
+        }
+        else
+        {
+            <MudText Typo="Typo.body2" Color="Color.Secondary">No contracts found.</MudText>
+        }
+    </DashboardCard>
+
+    <DashboardCard Title="Contracts"
+                   Subtitle="@_contractSubtitle"
+                   FooterText="View All Contracts"
+                   FooterHref="@($"/dashboard/{GameId}/contracts")">
+        @if (_contracts is not null)
+        {
+            <MudStack Row="true" Spacing="2">
+                <StatChip Label="Active" Value="@_contracts.EmployeeContracts.Count.ToString()" Severity="Default" />
+                <StatChip Label="Expiring" Value="@_expiringCount.ToString()" Severity="@(_expiringCount > 0 ? "Warning" : "Default")" />
+                <StatChip Label="High Risk" Value="@_highRiskCount.ToString()" Severity="@(_highRiskCount > 0 ? "Error" : "Default")" />
+            </MudStack>
+        }
+        else
+        {
+            <MudText Typo="Typo.body2" Color="Color.Secondary">No contract data.</MudText>
+        }
+    </DashboardCard>
+}
+
+@code {
+    [Parameter] public Guid GameId { get; set; }
+
+    private RosterViewModel? _roster;
+    private ContractIndexViewModel? _contracts;
+    private bool _loading = true;
+
+    private int _expiringCount => _contracts?.EmployeeContracts.Count(c => c.DaysUntilExpiry <= 90) ?? 0;
+    private int _highRiskCount => _contracts?.EmployeeContracts.Count(c => c.Risk == ContractRisk.High) ?? 0;
+
+    private string _rosterSubtitle => _roster is null ? string.Empty
+        : $"{_roster.Drivers.Count} driver(s), {_roster.KeyStaff.Count} staff";
+
+    private string _contractSubtitle => _contracts is null ? string.Empty
+        : $"{_contracts.EmployeeContracts.Count} active";
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var rosterTask = RosterService.GetTeamRosterAsync(GameId);
+            var contractsTask = ContractService.GetContractsForTeamAsync(GameId);
+            await Task.WhenAll(rosterTask, contractsTask);
+            _roster = await rosterTask;
+            _contracts = await contractsTask;
+        }
+        catch
+        {
+            // Silently fail — show empty state
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+}

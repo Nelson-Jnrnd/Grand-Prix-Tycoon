@@ -1,0 +1,22 @@
+@page "/dashboard/{GameId:guid}/calendar"
+@layout InGameLayout
+
+<MudText Typo="Typo.h6" Class="mb-3">Calendar</MudText>
+
+<MudAlert Severity="Severity.Info" Class="mb-4">
+    The full race calendar and session scheduling will be available in a future milestone.
+</MudAlert>
+
+<MudPaper Elevation="1" Style="border-radius: 12px; padding: 16px;">
+    <MudText Typo="Typo.subtitle2" Color="Color.Secondary"
+             Style="text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; font-weight: 700;">
+        Coming Soon
+    </MudText>
+    <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mt-2">
+        Season calendar, round-by-round schedule, and race weekend management will be shown here.
+    </MudText>
+</MudPaper>
+
+@code {
+    [Parameter] public Guid GameId { get; set; }
+}

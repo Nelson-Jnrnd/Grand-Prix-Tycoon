@@ -1,0 +1,49 @@
+<MudPaper Elevation="1" Class="mb-3" Style="border-radius: 12px; overflow: hidden;">
+    <div style="padding: 12px 16px 8px;">
+        <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center">
+            <MudStack Spacing="0">
+                <MudText Typo="Typo.subtitle2"
+                         Style="font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; font-size: 11px;"
+                         Color="Color.Secondary">
+                    @Title
+                </MudText>
+                @if (!string.IsNullOrEmpty(Subtitle))
+                {
+                    <MudText Typo="Typo.caption" Color="Color.Tertiary">@Subtitle</MudText>
+                }
+            </MudStack>
+            @if (HeaderAction is not null)
+            {
+                @HeaderAction
+            }
+        </MudStack>
+    </div>
+
+    <div style="padding: 0 16px 12px;">
+        @ChildContent
+    </div>
+
+    @if (!string.IsNullOrEmpty(FooterText))
+    {
+        <div style="padding: 4px 8px; border-top: 1px solid var(--mud-palette-divider);">
+            <MudButton Variant="Variant.Text"
+                       Size="Size.Small"
+                       EndIcon="@Icons.Material.Filled.ChevronRight"
+                       Href="@FooterHref"
+                       Color="Color.Primary"
+                       FullWidth="true"
+                       Class="justify-start">
+                @FooterText
+            </MudButton>
+        </div>
+    }
+</MudPaper>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = string.Empty;
+    [Parameter] public string? Subtitle { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public RenderFragment? HeaderAction { get; set; }
+    [Parameter] public string? FooterText { get; set; }
+    [Parameter] public string? FooterHref { get; set; }
+}

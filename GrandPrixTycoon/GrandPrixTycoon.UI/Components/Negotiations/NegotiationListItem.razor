@@ -1,0 +1,49 @@
+@using GrandPrixTycoon.Application.Game.Negotiations
+
+<a href="@_href" style="text-decoration: none; color: inherit;">
+    <MudPaper Elevation="0" Class="mb-2"
+              Style="border: 1px solid var(--mud-palette-lines-default); border-radius: 10px; overflow: hidden; padding: 12px 14px;">
+        <MudStack Spacing="1">
+            <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Style="flex: 1; min-width: 0;">
+                    <MudStack Spacing="0" Style="flex: 1; min-width: 0;">
+                        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+                            <MudText Typo="Typo.subtitle2"
+                                     Style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                @Item.PersonName
+                            </MudText>
+                            @if (Item.IsActionRequired)
+                            {
+                                <MudIcon Icon="@Icons.Material.Filled.FiberManualRecord"
+                                         Color="Color.Warning" Size="Size.Small"
+                                         Style="font-size: 10px;" />
+                            }
+                        </MudStack>
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">@Item.Role</MudText>
+                    </MudStack>
+                </MudStack>
+                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+                    <NegotiationStatusChip Status="@Item.Status" />
+                    <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Color="Color.Secondary" Size="Size.Small" />
+                </MudStack>
+            </MudStack>
+            <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+                <MudText Typo="Typo.caption" Color="Color.Secondary">@Item.LastActivityDisplay</MudText>
+                @if (Item.DaysUntilContractExpiry.HasValue && Item.DaysUntilContractExpiry.Value <= 90)
+                {
+                    <MudText Typo="Typo.caption"
+                             Style="@($"color: {(Item.DaysUntilContractExpiry.Value <= 30 ? "var(--mud-palette-error)" : "var(--mud-palette-warning)")}")">
+                        @Item.DaysUntilContractExpiry.Value d left
+                    </MudText>
+                }
+            </MudStack>
+        </MudStack>
+    </MudPaper>
+</a>
+
+@code {
+    [Parameter, EditorRequired] public NegotiationListItemVm Item { get; set; } = default!;
+    [Parameter, EditorRequired] public Guid GameId { get; set; }
+
+    private string _href => $"/dashboard/{GameId}/negotiations/{Item.NegotiationId}";
+}

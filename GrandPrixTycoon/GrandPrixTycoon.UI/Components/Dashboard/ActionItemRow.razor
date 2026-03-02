@@ -1,0 +1,47 @@
+@using GrandPrixTycoon.Application.Game
+@inject ICurrentGameSession CurrentGame
+
+<a href="@_resolvedHref" style="text-decoration: none; color: inherit; display: block;">
+    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2"
+              Style="padding: 10px 0; min-height: 48px; cursor: pointer;">
+        <MudIcon Icon="@_icon" Color="@_color" Size="Size.Small" Style="flex-shrink: 0;" />
+        <MudStack Spacing="0" Style="flex: 1; min-width: 0;">
+            <MudText Typo="Typo.body2"
+                     Style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                @Title
+            </MudText>
+            <MudText Typo="Typo.caption" Color="Color.Secondary"
+                     Style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                @Subtitle
+            </MudText>
+        </MudStack>
+        <MudIcon Icon="@Icons.Material.Filled.ChevronRight"
+                 Color="Color.Default" Size="Size.Small"
+                 Style="flex-shrink: 0; opacity: 0.4;" />
+    </MudStack>
+</a>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public string Subtitle { get; set; } = string.Empty;
+    [Parameter] public string Severity { get; set; } = "Info";
+    [Parameter] public string? NavigateTo { get; set; }
+
+    private string _resolvedHref => string.IsNullOrEmpty(NavigateTo) || !CurrentGame.IsSet
+        ? "#"
+        : $"/dashboard/{CurrentGame.GameId}/{NavigateTo}";
+
+    private string _icon => Severity switch
+    {
+        "Error"   => Icons.Material.Filled.Error,
+        "Warning" => Icons.Material.Filled.Warning,
+        _         => Icons.Material.Filled.Info
+    };
+
+    private Color _color => Severity switch
+    {
+        "Error"   => Color.Error,
+        "Warning" => Color.Warning,
+        _         => Color.Info
+    };
+}

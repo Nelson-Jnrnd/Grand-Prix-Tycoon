@@ -1,0 +1,101 @@
+@using GrandPrixTycoon.Application.Game
+@using GrandPrixTycoon.Application.Game.Contracts
+@inject IContractManagementService ContractService
+@inject ISnackbar Snackbar
+
+<MudDialog @bind-Visible="_visible" Options="_options">
+    <TitleContent>
+        <MudText Typo="Typo.subtitle1" Style="font-weight: 600;">
+            Invoke @_clauseTypeName
+        </MudText>
+    </TitleContent>
+    <DialogContent>
+        @if (_clause is not null)
+        {
+            <MudStack Spacing="3">
+                <MudText Typo="Typo.body2" Style="font-weight: 600;">@_clause.Name</MudText>
+
+                @* Invoked-by info *@
+                <MudStack Spacing="0">
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">Invoked by</MudText>
+                    <MudText Typo="Typo.body2">@_clause.InvokedByDisplay</MudText>
+                </MudStack>
+
+                @* Condition *@
+                <MudStack Spacing="0">
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">Condition</MudText>
+                    <MudText Typo="Typo.body2">@_clause.ConditionSummary</MudText>
+                </MudStack>
+
+                @* Notice period (exit clause only) *@
+                @if (_clause.NoticePeriodMonths > 0)
+                {
+                    <MudStack Spacing="0">
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">Notice period</MudText>
+                        <MudText Typo="Typo.body2">@_clause.NoticePeriodMonths month(s)</MudText>
+                    </MudStack>
+                }
+
+                <MudAlert Severity="Severity.Warning" Dense="true">
+                    Invoking this clause will permanently terminate the contract for @PersonName.
+                </MudAlert>
+            </MudStack>
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Close" Variant="Variant.Text">Cancel</MudButton>
+        <MudButton OnClick="Invoke" Variant="Variant.Filled" Color="Color.Error" Disabled="_saving">
+            @(_saving ? "Invoking..." : "Invoke Clause")
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [Parameter, EditorRequired] public Guid GameId { get; set; }
+    [Parameter, EditorRequired] public Guid ContractId { get; set; }
+    [Parameter] public string PersonName { get; set; } = string.Empty;
+    [Parameter] public EventCallback OnInvoked { get; set; }
+
+    private bool _visible;
+    private bool _saving;
+    private ExitClauseVm? _clause;
+    private string _clauseTypeName = "Exit Clause";
+
+    private readonly DialogOptions _options = new()
+    {
+        Position = DialogPosition.BottomCenter,
+        FullWidth = true,
+        MaxWidth = MaxWidth.Small
+    };
+
+    public async Task ShowAsync(ExitClauseVm clause)
+    {
+        _clause = clause;
+        _clauseTypeName = "Exit Clause";
+        _visible = true;
+        await Task.CompletedTask;
+    }
+
+    private void Close() => _visible = false;
+
+    private async Task Invoke()
+    {
+        if (_clause is null) return;
+        _saving = true;
+        try
+        {
+            await ContractService.InvokeExitClauseAsync(GameId, ContractId, _clause.Id);
+            Snackbar.Add($"Clause invoked — contract terminated.", Severity.Warning);
+            _visible = false;
+            await OnInvoked.InvokeAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Failed to invoke: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+}

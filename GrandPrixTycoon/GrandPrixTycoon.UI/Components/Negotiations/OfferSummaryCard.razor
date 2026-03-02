@@ -1,0 +1,54 @@
+@using GrandPrixTycoon.Application.Game.Contracts
+@using GrandPrixTycoon.Application.Game.Negotiations
+@using GrandPrixTycoon.UI.Components.Dashboard
+@using GrandPrixTycoon.UI.Components.Roster
+
+<DashboardCard Title="@Title">
+    <MudStack Spacing="2">
+        <MudStack Row="true" Spacing="3">
+            <MudStack Spacing="0">
+                <MudText Typo="Typo.caption" Color="Color.Secondary">END DATE</MudText>
+                <MudText Typo="Typo.body2" Style="font-weight: 600;">
+                    @Snapshot.EndDate.ToString("d MMM yyyy")
+                </MudText>
+            </MudStack>
+            <MudStack Spacing="0">
+                <MudText Typo="Typo.caption" Color="Color.Secondary">SALARY</MudText>
+                <MudText Typo="Typo.body2" Style="font-weight: 600;">@Snapshot.SalaryDisplay</MudText>
+            </MudStack>
+        </MudStack>
+
+        <MudStack Row="true" Spacing="1" Style="flex-wrap: wrap;">
+            @if (Snapshot.ExitClauses.Count > 0)
+            {
+                <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Default"
+                         Style="font-size: 10px; height: 20px; padding: 0 8px;">
+                    Exit ×@Snapshot.ExitClauses.Count
+                </MudChip>
+            }
+            @if (Snapshot.BonusClauses.Count > 0)
+            {
+                <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Default"
+                         Style="font-size: 10px; height: 20px; padding: 0 8px;">
+                    Bonus ×@Snapshot.BonusClauses.Count
+                </MudChip>
+            }
+            @if (Snapshot.ExtensionClause is not null)
+            {
+                <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Info"
+                         Style="font-size: 10px; height: 20px; padding: 0 8px;">
+                    Extension
+                </MudChip>
+            }
+            @if (Snapshot.ExitClauses.Count == 0 && Snapshot.BonusClauses.Count == 0 && Snapshot.ExtensionClause is null)
+            {
+                <MudText Typo="Typo.caption" Color="Color.Secondary">No clauses</MudText>
+            }
+        </MudStack>
+    </MudStack>
+</DashboardCard>
+
+@code {
+    [Parameter, EditorRequired] public OfferSnapshotVm Snapshot { get; set; } = default!;
+    [Parameter] public string Title { get; set; } = "Offer Summary";
+}

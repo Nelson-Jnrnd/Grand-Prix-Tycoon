@@ -1,0 +1,11 @@
+@if (!string.IsNullOrEmpty(Summary) && Summary != "Always")
+{
+    <MudText Typo="Typo.caption" Color="Color.Secondary"
+             Style="font-style: italic; font-size: 11px; display: block; margin-top: 2px;">
+        Condition: @Summary
+    </MudText>
+}
+
+@code {
+    [Parameter, EditorRequired] public string Summary { get; set; } = string.Empty;
+}

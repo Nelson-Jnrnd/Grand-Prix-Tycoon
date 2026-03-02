@@ -2,7 +2,7 @@ namespace GrandPrixTycoon.Domain.Management.Contracts
 {
     public abstract class ContractTerms
     {
-        protected ContractTerms(Guid id, string name, Party invokedBy, Condition condition)
+        protected ContractTerms(Guid id, string name, ClauseParty invokedBy, Condition condition)
         {
             if (string.IsNullOrWhiteSpace(name))
                 throw new ArgumentException("Terms must have a name.", nameof(name));
@@ -15,7 +15,7 @@ namespace GrandPrixTycoon.Domain.Management.Contracts
 
         public Guid Id { get; }
         public string Name { get; }
-        public Party InvokedBy { get; }
+        public ClauseParty InvokedBy { get; }
         public Condition Condition { get; }
     }
 }
