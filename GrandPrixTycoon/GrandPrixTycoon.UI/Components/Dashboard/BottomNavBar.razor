@@ -4,41 +4,108 @@
 @inject IInboxService InboxService
 @inject NavigationManager Navigation
 
-<div class="bottom-nav-bar">
-    @foreach (var item in _navItems)
-    {
-        if (item.IsAdvance)
-        {
-            <button class="bottom-nav-item advance-btn"
-                    @onclick="OnAdvanceClick"
-                    aria-label="Advance game time">
-                <MudIcon Icon="@item.Icon" Size="Size.Small" />
-                <span class="nav-label">@item.Label</span>
-            </button>
+<style>
+    .bottom-appbar {
+        padding: 0;
+    }
+
+    .bottom-appbar-container {
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    .bottom-appbar-row {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        align-items: stretch;
+        width: 100%;
+    }
+
+    .bottom-appbar-item {
+        min-width: 0;
+        width: 100%;
+        height: 56px; /* typical appbar height */
+        border-radius: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 2px;
+        text-transform: none;
+    }
+
+        .bottom-appbar-item .mud-button-label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
         }
-        else
-        {
-            var href = BuildHref(item.Segment);
-            var isActive = IsActive(item.Segment);
-            <a class="@($"bottom-nav-item{(isActive ? " active" : "")}")"
-               href="@href"
-               aria-label="@item.Label">
-                @if (item.Segment == "inbox" && _inboxUnread > 0)
+
+        .bottom-appbar-item.active {
+            font-weight: 600;
+        }
+
+    .nav-label {
+        font-size: 0.75rem;
+        line-height: 1;
+    }
+
+    .advance-btn {
+        font-weight: 600;
+    }
+
+    .inbox-badge .mud-badge {
+        transform: translate(10px, -8px);
+    }
+</style>
+
+<MudAppBar Fixed="true"
+           Bottom="true"
+           Elevation="4"
+           Class="bottom-appbar">
+
+    <MudContainer MaxWidth="MaxWidth.False" Class="bottom-appbar-container">
+        <div class="bottom-appbar-row">
+            @foreach (var item in _navItems)
+            {
+                if (item.IsAdvance)
                 {
-                    <MudBadge Content="@_inboxUnread" Color="Color.Error" Overlap="true"
-                              Style="line-height: 0;">
+                    <MudButton Variant="Variant.Text"
+                               Class="bottom-appbar-item advance-btn"
+                               OnClick="OnAdvanceClick"
+                               AriaLabel="Advance game time">
                         <MudIcon Icon="@item.Icon" Size="Size.Small" />
-                    </MudBadge>
+                        <span class="nav-label">@item.Label</span>
+                    </MudButton>
                 }
                 else
                 {
-                    <MudIcon Icon="@item.Icon" Size="Size.Small" />
+                    var href = BuildHref(item.Segment);
+                    var isActive = IsActive(item.Segment);
+
+                    <MudButton Variant="Variant.Text"
+                               Class="@($"bottom-appbar-item{(isActive ? " active" : "")}")"
+                               Href="@href"
+                               AriaLabel="@item.Label">
+                        @if (item.Segment == "inbox" && _inboxUnread > 0)
+                        {
+                            <MudBadge Content="@_inboxUnread"
+                                      Color="Color.Error"
+                                      Overlap="true"
+                                      Class="inbox-badge">
+                                <MudIcon Icon="@item.Icon" Size="Size.Small" />
+                            </MudBadge>
+                        }
+                        else
+                        {
+                            <MudIcon Icon="@item.Icon" Size="Size.Small" />
+                        }
+
+                        <span class="nav-label">@item.Label</span>
+                    </MudButton>
                 }
-                <span class="nav-label">@item.Label</span>
-            </a>
-        }
-    }
-</div>
+            }
+        </div>
+    </MudContainer>
+</MudAppBar>
 
 <AdvanceConfirmSheet @ref="_advanceSheet" OnConfirmed="ExecuteAdvance" />
 
@@ -62,8 +129,8 @@
         new("Home",     Icons.Material.Filled.Home,          ""),
         new("Calendar", Icons.Material.Filled.CalendarMonth, "calendar"),
         new("Advance",  Icons.Material.Filled.SkipNext,      "",         IsAdvance: true),
-        new("Team",     Icons.Material.Filled.Group,          "team"),
-        new("Inbox",    Icons.Material.Filled.Inbox,          "inbox"),
+        new("Team",     Icons.Material.Filled.Group,         "team"),
+        new("Inbox",    Icons.Material.Filled.Inbox,         "inbox"),
     ];
 
     private string BuildHref(string segment)
@@ -77,13 +144,16 @@
     private bool IsActive(string segment)
     {
         if (!CurrentGame.IsSet) return false;
+
         var uri = Navigation.Uri;
+
         if (string.IsNullOrEmpty(segment))
         {
             var dashboardBase = $"/dashboard/{CurrentGame.GameId}";
             return uri.EndsWith(dashboardBase, StringComparison.OrdinalIgnoreCase)
                 || uri.EndsWith(dashboardBase + "/", StringComparison.OrdinalIgnoreCase);
         }
+
         return uri.Contains($"/{segment}", StringComparison.OrdinalIgnoreCase);
     }
 

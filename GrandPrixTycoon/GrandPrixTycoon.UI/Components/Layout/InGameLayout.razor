@@ -15,8 +15,7 @@
         <MudIconButton Icon="@Icons.Material.Filled.ExitToApp"
                        Color="Color.Default"
                        Edge="Edge.Start"
-                       OnClick="ExitToMenu"
-                       aria-label="Exit to main menu" />
+                       OnClick="ExitToMenu"/>
 
         <MudText Typo="Typo.subtitle1" Class="ml-1" Style="font-weight: 600;">
             @(CurrentGame.IsSet ? CurrentGame.TeamName : "Grand Prix Tycoon")
@@ -24,7 +23,7 @@
 
         <MudSpacer />
 
-        <MudText Typo="Typo.caption" Color="Color.Secondary" Class="mr-2">
+        <MudText Align="Align.Right" Typo="Typo.caption" Color="Color.Secondary" Class="mr-2">
             @(CurrentGame.IsSet ? CurrentGame.SeriesName : string.Empty)
         </MudText>
     </MudAppBar>
@@ -48,6 +47,7 @@
 </MudLayout>
 
 @code {
+
     private readonly MudTheme _theme = new()
     {
         PaletteLight = new PaletteLight
@@ -66,5 +66,16 @@
         }
     };
 
+    protected override void OnInitialized()
+    {
+        CurrentGame.OnSessionChanged += HandleSessionChange;
+    }
+
+    private void HandleSessionChange() => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        CurrentGame.OnSessionChanged -= HandleSessionChange;
+    }
     private void ExitToMenu() => Navigation.NavigateTo("/load");
 }

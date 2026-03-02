@@ -10,6 +10,8 @@ public sealed class CurrentGameSession : ICurrentGameSession
 {
     private GameSession? _session;
 
+    public event Action? OnSessionChanged;
+
     public Guid GameId => _session?.Id ?? Guid.Empty;
     public string TeamName => _session?.TeamName ?? string.Empty;
     public string SeriesName => _session?.SeriesName ?? string.Empty;
@@ -19,7 +21,12 @@ public sealed class CurrentGameSession : ICurrentGameSession
     {
         ArgumentNullException.ThrowIfNull(session);
         _session = session;
+        OnSessionChanged?.Invoke();
     }
 
-    public void Clear() => _session = null;
+    public void Clear()
+    {
+        _session = null;
+        OnSessionChanged?.Invoke();
+    }
 }

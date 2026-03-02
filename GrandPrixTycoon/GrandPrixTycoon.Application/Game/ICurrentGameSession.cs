@@ -13,6 +13,8 @@ public interface ICurrentGameSession
     string SeriesName { get; }
     bool IsSet { get; }
 
+    event Action? OnSessionChanged;
+
     void Set(GameSession session);
     void Clear();
 }
