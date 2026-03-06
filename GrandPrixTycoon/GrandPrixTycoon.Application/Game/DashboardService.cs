@@ -1,3 +1,4 @@
+using GrandPrixTycoon.Application.Championship;
 using GrandPrixTycoon.Application.Entries;
 using GrandPrixTycoon.Application.Game.Contracts;
 using GrandPrixTycoon.Application.Seasons;
@@ -8,28 +9,28 @@ public sealed class DashboardService : IDashboardService
 {
     private readonly IGameSessionService _sessionService;
     private readonly ISeasonCatalog _seasonCatalog;
-    private readonly ISeasonDetailsService _seasonDetailsService;
     private readonly ISeasonEntryCatalog _seasonEntryCatalog;
     private readonly IDriverAssignmentCatalog _driverAssignmentCatalog;
     private readonly IContractManagementService _contractService;
     private readonly ISeasonCalendarProvider _calendarProvider;
+    private readonly IChampionshipService _championshipService;
 
     public DashboardService(
         IGameSessionService sessionService,
         ISeasonCatalog seasonCatalog,
-        ISeasonDetailsService seasonDetailsService,
         ISeasonEntryCatalog seasonEntryCatalog,
         IDriverAssignmentCatalog driverAssignmentCatalog,
         IContractManagementService contractService,
-        ISeasonCalendarProvider calendarProvider)
+        ISeasonCalendarProvider calendarProvider,
+        IChampionshipService championshipService)
     {
         _sessionService = sessionService ?? throw new ArgumentNullException(nameof(sessionService));
         _seasonCatalog = seasonCatalog ?? throw new ArgumentNullException(nameof(seasonCatalog));
-        _seasonDetailsService = seasonDetailsService ?? throw new ArgumentNullException(nameof(seasonDetailsService));
         _seasonEntryCatalog = seasonEntryCatalog ?? throw new ArgumentNullException(nameof(seasonEntryCatalog));
         _driverAssignmentCatalog = driverAssignmentCatalog ?? throw new ArgumentNullException(nameof(driverAssignmentCatalog));
         _contractService = contractService ?? throw new ArgumentNullException(nameof(contractService));
         _calendarProvider = calendarProvider ?? throw new ArgumentNullException(nameof(calendarProvider));
+        _championshipService = championshipService ?? throw new ArgumentNullException(nameof(championshipService));
     }
 
     public async Task<DashboardViewModel> GetDashboardAsync(Guid gameId, CancellationToken ct = default)
@@ -39,17 +40,19 @@ public sealed class DashboardService : IDashboardService
 
         var seasonId = session.CurrentSeasonId;
 
-        var seasonTask    = _seasonCatalog.FindByIdAsync(seasonId, ct);
-        var calendarTask  = _calendarProvider.GetDatedCalendarAsync(seasonId, ct);
-        var standingsTask = _seasonDetailsService.GetTeamStandingsAsync(seasonId, ct);
-        var entriesTask   = _seasonEntryCatalog.GetBySeasonIdAsync(seasonId, ct);
+        var seasonTask       = _seasonCatalog.FindByIdAsync(seasonId, ct);
+        var calendarTask     = _calendarProvider.GetDatedCalendarAsync(seasonId, ct);
+        var championshipTask = _championshipService.GetSnapshotAsync(gameId, ct);
+        var entriesTask      = _seasonEntryCatalog.GetBySeasonIdAsync(seasonId, ct);
 
-        await Task.WhenAll(seasonTask, calendarTask, standingsTask, entriesTask);
+        await Task.WhenAll(seasonTask, calendarTask, championshipTask, entriesTask);
 
-        var season    = await seasonTask;
-        var calendar  = await calendarTask;
-        var standings = await standingsTask;
-        var entries   = await entriesTask;
+        var season       = await seasonTask;
+        var calendar     = await calendarTask;
+        var championship = await championshipTask;
+        var entries      = await entriesTask;
+
+        var standings = championship.TeamStandings;
 
         // Context
         var context = new DashboardContextVm(
@@ -104,23 +107,31 @@ public sealed class DashboardService : IDashboardService
                 FormTrend: "=");
         }
 
-        // Drivers (real names + points; stub rating/morale)
+        // Drivers — names from entries, points/position from championship standings
         var myEntry = entries.FirstOrDefault(e => e.TeamId == session.TeamId);
         var driverVms = new List<DriverDashboardVm>();
 
         if (myEntry is not null)
         {
             var assignments = await _driverAssignmentCatalog.GetByEntryIdAsync(myEntry.Id, ct);
+            var driverStandings = championship.DriverStandings;
 
             foreach (var a in assignments.Take(3))
             {
+                var driverName = a.DriverName ?? "Unknown Driver";
+
+                // Match driver in championship standings by PageId or name
+                var driverRow = driverStandings.FirstOrDefault(d =>
+                    (a.PageId.HasValue && d.PageId == a.PageId) ||
+                    string.Equals(d.DriverName, driverName, StringComparison.OrdinalIgnoreCase));
+
                 driverVms.Add(new DriverDashboardVm(
-                    Name: a.DriverName ?? "Unknown Driver",
+                    Name: driverName,
                     Rating: 72,
                     Morale: 80,
                     ContractEndDisplay: "N/A",
-                    Points: a.Points,
-                    ChampionshipPosition: a.Position));
+                    Points: driverRow?.Points ?? 0,
+                    ChampionshipPosition: driverRow is not null ? $"P{driverRow.Rank}" : null));
             }
         }
 

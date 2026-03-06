@@ -1,4 +1,5 @@
 using GrandPrixTycoon.App.Infrastructure;
+using GrandPrixTycoon.Application.Championship;
 using GrandPrixTycoon.Application.Countries;
 using GrandPrixTycoon.Application.Drivers;
 using GrandPrixTycoon.Application.Entries;
@@ -17,6 +18,7 @@ using GrandPrixTycoon.Application.Seasons;
 using GrandPrixTycoon.Application.Series;
 using GrandPrixTycoon.Application.Teams;
 using GrandPrixTycoon.Application.Tracks;
+using GrandPrixTycoon.Infrastructure.Championship;
 using GrandPrixTycoon.Infrastructure.Contracts;
 using GrandPrixTycoon.Infrastructure.Countries;
 using GrandPrixTycoon.Infrastructure.Drivers;
@@ -152,14 +154,23 @@ namespace GrandPrixTycoon.App
 
             builder.Services.AddSingleton<ICurrentGameSession, CurrentGameSession>();
 
+            builder.Services.AddSingleton<IChampionshipRepository>(sp =>
+                new SqliteChampionshipRepository(sp.GetRequiredService<SqliteGameStateDatabase>()));
+
+            builder.Services.AddSingleton<IChampionshipService>(sp => new ChampionshipService(
+                sp.GetRequiredService<IChampionshipRepository>(),
+                sp.GetRequiredService<IGameSessionService>(),
+                sp.GetRequiredService<ISeasonDetailsService>(),
+                sp.GetRequiredService<ISeasonCalendarProvider>()));
+
             builder.Services.AddSingleton<IDashboardService>(sp => new DashboardService(
                 sp.GetRequiredService<IGameSessionService>(),
                 sp.GetRequiredService<ISeasonCatalog>(),
-                sp.GetRequiredService<ISeasonDetailsService>(),
                 sp.GetRequiredService<ISeasonEntryCatalog>(),
                 sp.GetRequiredService<IDriverAssignmentCatalog>(),
                 sp.GetRequiredService<IContractManagementService>(),
-                sp.GetRequiredService<ISeasonCalendarProvider>()));
+                sp.GetRequiredService<ISeasonCalendarProvider>(),
+                sp.GetRequiredService<IChampionshipService>()));
 
             builder.Services.AddSingleton<IRosterService>(sp => new RosterService(
                 sp.GetRequiredService<IGameSessionService>(),

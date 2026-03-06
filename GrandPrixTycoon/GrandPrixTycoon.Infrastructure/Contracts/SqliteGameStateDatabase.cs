@@ -125,6 +125,25 @@ CREATE TABLE IF NOT EXISTS inbox_items (
     deep_link TEXT,
     created_at TEXT NOT NULL,
     is_read INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS championship_completed_races (
+    round INTEGER PRIMARY KEY,
+    race_id INTEGER NOT NULL,
+    race_name TEXT NOT NULL,
+    completed_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS championship_driver_results (
+    round INTEGER NOT NULL REFERENCES championship_completed_races(round) ON DELETE CASCADE,
+    driver_page_id INTEGER,
+    driver_name TEXT NOT NULL,
+    team_id INTEGER,
+    team_name TEXT NOT NULL,
+    finish_position INTEGER NOT NULL,
+    points_awarded REAL NOT NULL,
+    is_classified INTEGER NOT NULL,
+    PRIMARY KEY (round, driver_name)
 );";
 
             await using var cmd = new SqliteCommand(ddl, connection);

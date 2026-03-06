@@ -1,22 +1,125 @@
 @page "/dashboard/{GameId:guid}/standings"
 @layout InGameLayout
+@using GrandPrixTycoon.Application.Championship
+@using GrandPrixTycoon.Application.Game
+@inject IChampionshipService ChampionshipService
+@inject ICurrentGameSession CurrentSession
 
-<MudText Typo="Typo.h6" Class="mb-3">Standings</MudText>
-
-<MudAlert Severity="Severity.Info" Class="mb-4">
-    Live championship standings for drivers and constructors will be shown here in a future milestone.
-</MudAlert>
-
-<MudPaper Elevation="1" Style="border-radius: 12px; padding: 16px;">
-    <MudText Typo="Typo.subtitle2" Color="Color.Secondary"
-             Style="text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; font-weight: 700;">
-        Coming Soon
+@if (_isLoading)
+{
+    <MudStack Spacing="2">
+        <MudSkeleton Height="40px" Animation="Animation.Wave" Style="border-radius: 12px;" />
+        @for (var i = 0; i < 8; i++)
+        {
+            <MudSkeleton Height="36px" Animation="Animation.Wave" Style="border-radius: 8px;" />
+        }
+    </MudStack>
+}
+else if (_snapshot is null)
+{
+    <MudPaper Class="pa-8" Elevation="1" Style="border-radius: 12px;">
+        <MudStack AlignItems="AlignItems.Center" Spacing="2">
+            <MudIcon Icon="@Icons.Material.Filled.EmojiEvents" Size="Size.Large" Color="Color.Secondary" />
+            <MudText Typo="Typo.body1" Align="Align.Center" Color="Color.Secondary">
+                Championship data unavailable.
+            </MudText>
+        </MudStack>
+    </MudPaper>
+}
+else
+{
+    <MudText Typo="Typo.caption" Color="Color.Secondary" Class="mb-3"
+             Style="text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600;">
+        @_snapshot.CompletedRounds of @_snapshot.TotalRounds rounds completed
     </MudText>
-    <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mt-2">
-        Driver and constructor championship tables, points gap visualisation, and historical trend charts will be shown here.
-    </MudText>
-</MudPaper>
+
+    @* ── Driver Championship ── *@
+    <MudText Typo="Typo.h6" Class="mb-2">Drivers' Championship</MudText>
+
+    <MudPaper Elevation="1" Style="border-radius: 12px; overflow: hidden;" Class="mb-6">
+        <MudSimpleTable Dense="true" Hover="true" Striped="true" Style="font-size: 13px;">
+            <thead>
+                <tr>
+                    <th style="width:40px">#</th>
+                    <th>Driver</th>
+                    <th style="text-align:right">Pts</th>
+                    <th style="text-align:right">W</th>
+                    <th style="text-align:right">Pod</th>
+                    <th style="text-align:right">Fin</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var d in _snapshot.DriverStandings)
+                {
+                    <tr>
+                        <td>@d.Rank</td>
+                        <td>@d.DriverName</td>
+                        <td style="text-align:right">@d.Points</td>
+                        <td style="text-align:right">@d.Wins</td>
+                        <td style="text-align:right">@d.Podiums</td>
+                        <td style="text-align:right">@d.Finishes</td>
+                    </tr>
+                }
+            </tbody>
+        </MudSimpleTable>
+    </MudPaper>
+
+    @* ── Constructors' Championship ── *@
+    <MudText Typo="Typo.h6" Class="mb-2">Constructors' Championship</MudText>
+
+    <MudPaper Elevation="1" Style="border-radius: 12px; overflow: hidden;">
+        <MudSimpleTable Dense="true" Hover="true" Striped="true" Style="font-size: 13px;">
+            <thead>
+                <tr>
+                    <th style="width:40px">#</th>
+                    <th>Team</th>
+                    <th style="text-align:right">Pts</th>
+                    <th style="text-align:right">W</th>
+                    <th style="text-align:right">Pod</th>
+                    <th style="text-align:right">Fin</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var t in _snapshot.TeamStandings)
+                {
+                    var isMyTeam = string.Equals(t.TeamName, _myTeamName, StringComparison.OrdinalIgnoreCase);
+                    <tr style="@(isMyTeam ? "font-weight:700; background: var(--mud-palette-primary-lighten) !important;" : "")">
+                        <td>@t.Rank</td>
+                        <td>@t.TeamName</td>
+                        <td style="text-align:right">@t.Points</td>
+                        <td style="text-align:right">@t.Wins</td>
+                        <td style="text-align:right">@t.Podiums</td>
+                        <td style="text-align:right">@t.Finishes</td>
+                    </tr>
+                }
+            </tbody>
+        </MudSimpleTable>
+    </MudPaper>
+}
 
 @code {
     [Parameter] public Guid GameId { get; set; }
+
+    private ChampionshipSnapshot? _snapshot;
+    private bool _isLoading = true;
+    private string? _myTeamName;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            if (CurrentSession.IsSet)
+                _myTeamName = CurrentSession.TeamName;
+
+            _snapshot = await ChampionshipService.GetSnapshotAsync(GameId);
+        }
+        catch
+        {
+            _snapshot = null;
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
 }
