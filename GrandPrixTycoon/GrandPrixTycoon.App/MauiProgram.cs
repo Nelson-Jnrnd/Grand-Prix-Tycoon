@@ -121,10 +121,19 @@ namespace GrandPrixTycoon.App
             builder.Services.AddSingleton<ISeasonDetailsService>(sp =>
                 new SqliteSeasonDetailsService(sp.GetRequiredService<MauiDriverDatabaseSource>().DatabasePath));
 
+            builder.Services.AddSingleton<ISimulatedCalendarGenerator, SimulatedCalendarGenerator>();
+
             builder.Services.AddSingleton<ISeasonCalendarProvider>(sp =>
-                new MockSeasonCalendarProvider(
+                new CalendarResolver(
                     sp.GetRequiredService<ISeasonCatalog>(),
-                    sp.GetRequiredService<ISeasonDetailsService>()));
+                    sp.GetRequiredService<ISeasonDetailsService>(),
+                    sp.GetRequiredService<ISimulatedCalendarGenerator>()));
+
+            builder.Services.AddSingleton<ITimeProgressionService>(sp =>
+                new TimeProgressionService(
+                    sp.GetRequiredService<IGameSessionService>(),
+                    sp.GetRequiredService<ISeasonCalendarProvider>(),
+                    sp.GetRequiredService<ISeasonCatalog>()));
 
             builder.Services.AddSingleton<IRaceDetailsService>(sp =>
                 new SqliteRaceDetailsService(sp.GetRequiredService<MauiDriverDatabaseSource>().DatabasePath));

@@ -59,30 +59,32 @@ public sealed class DashboardService : IDashboardService
             session.CurrentDate,
             session.Status.ToString());
 
-        // Next Event — find first race on or after the current date
+        // Next Event — find first race after the current completed round
         NextEventVm? nextEvent = null;
-        if (calendar.Count > 0)
+        if (calendar.Count > 0 && session.Phase != Domain.Game.SeasonPhase.PostSeason)
         {
             var totalRounds = calendar.Count;
             var currentDate = session.CurrentDate;
 
             var nextCalItem = calendar
                 .OrderBy(c => c.Round)
-                .FirstOrDefault(c => c.Date.HasValue && c.Date.Value >= currentDate)
-                ?? calendar.MaxBy(c => c.Round)!;
+                .FirstOrDefault(c => c.Round > session.CurrentRound);
 
-            int? daysAway = nextCalItem.Date.HasValue
-                ? nextCalItem.Date.Value.DayNumber - currentDate.DayNumber
-                : null;
+            if (nextCalItem is not null)
+            {
+                int? daysAway = nextCalItem.Date.HasValue
+                    ? nextCalItem.Date.Value.DayNumber - currentDate.DayNumber
+                    : null;
 
-            nextEvent = new NextEventVm(
-                nextCalItem.RaceName,
-                nextCalItem.TrackName,
-                nextCalItem.Country,
-                nextCalItem.Locality,
-                nextCalItem.Round,
-                totalRounds,
-                daysAway);
+                nextEvent = new NextEventVm(
+                    nextCalItem.RaceName,
+                    nextCalItem.TrackName,
+                    nextCalItem.Country,
+                    nextCalItem.Locality,
+                    nextCalItem.Round,
+                    totalRounds,
+                    daysAway);
+            }
         }
 
         // Team Snapshot

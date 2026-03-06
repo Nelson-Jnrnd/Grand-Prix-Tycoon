@@ -159,6 +159,8 @@ public sealed class JsonGameSessionRepository : IGameSessionRepository
         CurrentDate = session.CurrentDate,
         CurrentSeasonId = session.CurrentSeasonId,
         Status = session.Status,
+        Phase = session.Phase,
+        CurrentRound = session.CurrentRound,
         CreatedAt = session.CreatedAt,
         LastPlayedAt = session.LastPlayedAt
     };
@@ -175,5 +177,7 @@ public sealed class JsonGameSessionRepository : IGameSessionRepository
             record.CurrentSeasonId,
             record.Status,
             record.CreatedAt,
-            record.LastPlayedAt);
+            record.LastPlayedAt,
+            record.Phase,
+            record.CurrentRound);
 }

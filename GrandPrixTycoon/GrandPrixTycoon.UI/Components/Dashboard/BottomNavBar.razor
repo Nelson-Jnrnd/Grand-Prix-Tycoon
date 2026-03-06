@@ -165,6 +165,7 @@
 
     private void ExecuteAdvance()
     {
-        Navigation.NavigateTo(Navigation.Uri, forceLoad: false);
+        if (CurrentGame.IsSet)
+            Navigation.NavigateTo($"/dashboard/{CurrentGame.GameId}", forceLoad: true);
     }
 }

@@ -1,34 +1,58 @@
+@using GrandPrixTycoon.Application.Game
+@using GrandPrixTycoon.Domain.Racing
+@inject ITimeProgressionService ProgressionService
+@inject ICurrentGameSession CurrentGame
+@inject NavigationManager Navigation
+
 <MudDialog @bind-Visible="_visible" Options="_options">
     <TitleContent>
         <MudText Typo="Typo.h6">Advance to Next Event</MudText>
     </TitleContent>
     <DialogContent>
-        <MudStack Spacing="3">
-            <MudText Typo="Typo.body2" Color="Color.Secondary">
-                Advancing will simulate time to the next race weekend. The following will be processed:
-            </MudText>
-            <MudStack Spacing="1">
-                <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
-                    <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Color="Color.Success" Size="Size.Small" />
-                    <MudText Typo="Typo.body2">R&amp;D projects progress</MudText>
-                </MudStack>
-                <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
-                    <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Color="Color.Success" Size="Size.Small" />
-                    <MudText Typo="Typo.body2">Contract deadlines checked</MudText>
-                </MudStack>
-                <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
-                    <MudIcon Icon="@Icons.Material.Filled.Info" Color="Color.Info" Size="Size.Small" />
-                    <MudText Typo="Typo.body2">Inbox messages delivered</MudText>
-                </MudStack>
+        @if (_isLoading)
+        {
+            <MudStack AlignItems="AlignItems.Center" Class="py-4">
+                <MudProgressCircular Indeterminate="true" Size="Size.Small" />
             </MudStack>
-            <MudAlert Severity="Severity.Info" Dense="true">
-                Race simulation is not yet implemented. This will advance the calendar only.
-            </MudAlert>
-        </MudStack>
+        }
+        else if (_nextEvent is null)
+        {
+            <MudStack Spacing="2">
+                <MudText Typo="Typo.body2" Color="Color.Secondary">
+                    No more events remaining this season.
+                </MudText>
+            </MudStack>
+        }
+        else
+        {
+            <MudStack Spacing="3">
+                <MudStack Spacing="1">
+                    <MudText Typo="Typo.subtitle1" Style="font-weight: 700;">
+                        @_nextEvent.Name
+                    </MudText>
+                    <MudText Typo="Typo.body2" Color="Color.Secondary">
+                        @FormatEventDescription(_nextEvent)
+                    </MudText>
+                    <MudText Typo="Typo.caption" Color="Color.Tertiary">
+                        @_nextEvent.Date.ToString("dddd, MMMM d, yyyy")
+                    </MudText>
+                </MudStack>
+                <MudAlert Severity="Severity.Info" Dense="true">
+                    Race simulation is not yet implemented. This will advance the calendar only.
+                </MudAlert>
+            </MudStack>
+        }
     </DialogContent>
     <DialogActions>
-        <MudButton Variant="Variant.Text" OnClick="Cancel">Cancel</MudButton>
-        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="Confirm">
+        <MudButton Variant="Variant.Text" OnClick="Cancel" Disabled="_isAdvancing">Cancel</MudButton>
+        <MudButton Variant="Variant.Filled"
+                   Color="Color.Primary"
+                   OnClick="Advance"
+                   Disabled="@(_nextEvent is null || _isAdvancing)">
+            @if (_isAdvancing)
+            {
+                <MudProgressCircular Indeterminate="true" Size="Size.Small" Class="mr-2" />
+            }
             Advance
         </MudButton>
     </DialogActions>
@@ -38,6 +62,9 @@
     [Parameter] public EventCallback OnConfirmed { get; set; }
 
     private bool _visible;
+    private bool _isLoading;
+    private bool _isAdvancing;
+    private SeasonEvent? _nextEvent;
 
     private readonly DialogOptions _options = new()
     {
@@ -47,17 +74,61 @@
         CloseOnEscapeKey = true
     };
 
-    public Task ShowAsync()
+    public async Task ShowAsync()
     {
         _visible = true;
-        return Task.CompletedTask;
+        _isLoading = true;
+        _nextEvent = null;
+        StateHasChanged();
+
+        if (CurrentGame.IsSet)
+        {
+            try
+            {
+                var progress = await ProgressionService.GetProgressAsync(CurrentGame.GameId);
+                _nextEvent = progress.NextEvent;
+            }
+            catch
+            {
+                // Non-fatal: show "no events" state
+            }
+        }
+
+        _isLoading = false;
+        StateHasChanged();
     }
 
     private void Cancel() => _visible = false;
 
-    private async Task Confirm()
+    private async Task Advance()
     {
-        _visible = false;
-        await OnConfirmed.InvokeAsync();
+        if (!CurrentGame.IsSet || _nextEvent is null)
+            return;
+
+        _isAdvancing = true;
+        StateHasChanged();
+
+        try
+        {
+            await ProgressionService.AdvanceAsync(CurrentGame.GameId);
+            _visible = false;
+            await OnConfirmed.InvokeAsync();
+        }
+        catch
+        {
+            // TODO: show error feedback
+        }
+        finally
+        {
+            _isAdvancing = false;
+        }
     }
+
+    private static string FormatEventDescription(SeasonEvent e) => e.Type switch
+    {
+        SeasonEventType.SeasonStart => "The season is about to begin. Finalize your preparations.",
+        SeasonEventType.RaceWeekend => e.Round.HasValue ? $"Round {e.Round}" : "Race Weekend",
+        SeasonEventType.SeasonEnd => "The season has concluded. Review your results.",
+        _ => ""
+    };
 }

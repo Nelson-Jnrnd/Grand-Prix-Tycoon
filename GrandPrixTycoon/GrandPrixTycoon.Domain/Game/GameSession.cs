@@ -16,7 +16,9 @@ public sealed class GameSession
         int currentSeasonId,
         GameStatus status,
         DateTimeOffset createdAt,
-        DateTimeOffset lastPlayedAt)
+        DateTimeOffset lastPlayedAt,
+        SeasonPhase phase = SeasonPhase.PreSeason,
+        int currentRound = 0)
     {
         Id = id == Guid.Empty ? Guid.NewGuid() : id;
         Name = string.IsNullOrWhiteSpace(name)
@@ -31,6 +33,8 @@ public sealed class GameSession
         Status = status;
         CreatedAt = createdAt;
         LastPlayedAt = lastPlayedAt;
+        Phase = phase;
+        CurrentRound = currentRound;
     }
 
     public Guid Id { get; }
@@ -45,6 +49,10 @@ public sealed class GameSession
     // Game time tracking
     public DateOnly CurrentDate { get; private set; }
     public int CurrentSeasonId { get; private set; }
+
+    // Season progression
+    public SeasonPhase Phase { get; private set; }
+    public int CurrentRound { get; private set; }
 
     // Session metadata
     public GameStatus Status { get; private set; }
@@ -78,6 +86,30 @@ public sealed class GameSession
     /// </summary>
     public void MarkAsPlayed()
     {
+        LastPlayedAt = DateTimeOffset.UtcNow;
+    }
+
+    /// <summary>
+    /// Transitions the season to a new phase.
+    /// </summary>
+    public void SetPhase(SeasonPhase phase)
+    {
+        if (phase <= Phase)
+            throw new ArgumentException($"Cannot transition from {Phase} to {phase}.", nameof(phase));
+
+        Phase = phase;
+        LastPlayedAt = DateTimeOffset.UtcNow;
+    }
+
+    /// <summary>
+    /// Marks a race round as completed.
+    /// </summary>
+    public void CompleteRound(int round)
+    {
+        if (round <= CurrentRound)
+            throw new ArgumentException($"Round {round} is not after current round {CurrentRound}.", nameof(round));
+
+        CurrentRound = round;
         LastPlayedAt = DateTimeOffset.UtcNow;
     }
 
