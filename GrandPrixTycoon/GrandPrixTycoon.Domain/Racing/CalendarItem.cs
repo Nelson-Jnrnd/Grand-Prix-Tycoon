@@ -7,5 +7,6 @@ namespace GrandPrixTycoon.Domain.Racing
         int? TrackId,
         string? TrackName,
         string? Country,
-        string? Locality);
+        string? Locality,
+        DateOnly? Date = null);
 }

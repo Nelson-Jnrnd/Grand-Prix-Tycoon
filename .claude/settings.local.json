@@ -10,7 +10,10 @@
       "Bash(powershell -Command:*)",
       "Bash(dotnet test:*)",
       "Bash(findstr:*)",
-      "WebFetch(domain:mudblazor.com)"
+      "WebFetch(domain:mudblazor.com)",
+      "Bash(xargs grep -l \"CREATE TABLE\\\\|schema\\\\|races\\\\|seasons\")",
+      "Bash(xargs grep -l \"race_date\\\\|raceDate\\\\|race_datetime\\\\|race_time\")",
+      "Bash(dotnet restore)"
     ]
   }
 }

@@ -1,22 +1,122 @@
 @page "/dashboard/{GameId:guid}/calendar"
 @layout InGameLayout
+@using GrandPrixTycoon.Application.Game
+@using GrandPrixTycoon.Domain.Racing
+@implements IDisposable
+@inject IGameSessionService GameSessionService
+@inject ISeasonCalendarProvider CalendarProvider
 
-<MudText Typo="Typo.h6" Class="mb-3">Calendar</MudText>
-
-<MudAlert Severity="Severity.Info" Class="mb-4">
-    The full race calendar and session scheduling will be available in a future milestone.
-</MudAlert>
-
-<MudPaper Elevation="1" Style="border-radius: 12px; padding: 16px;">
-    <MudText Typo="Typo.subtitle2" Color="Color.Secondary"
-             Style="text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; font-weight: 700;">
-        Coming Soon
+@if (_isLoading)
+{
+    <MudStack Spacing="2">
+        <MudSkeleton Height="40px" Animation="Animation.Wave" Style="border-radius: 12px;" />
+        @for (var i = 0; i < 6; i++)
+        {
+            <MudSkeleton Height="36px" Animation="Animation.Wave" Style="border-radius: 8px;" />
+        }
+    </MudStack>
+}
+else if (_calendar.Count == 0)
+{
+    <MudPaper Class="pa-8" Elevation="1" Style="border-radius: 12px;">
+        <MudStack AlignItems="AlignItems.Center" Spacing="2">
+            <MudIcon Icon="@Icons.Material.Filled.CalendarMonth" Size="Size.Large" Color="Color.Secondary" />
+            <MudText Typo="Typo.body1" Align="Align.Center" Color="Color.Secondary">
+                No races found for this season.
+            </MudText>
+        </MudStack>
+    </MudPaper>
+}
+else
+{
+    <MudText Typo="Typo.h6" Class="mb-1">Season Calendar</MudText>
+    <MudText Typo="Typo.caption" Color="Color.Secondary" Class="mb-3">
+        @_currentDate.ToString("MMM d, yyyy") &bull; @_calendar.Count rounds
     </MudText>
-    <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mt-2">
-        Season calendar, round-by-round schedule, and race weekend management will be shown here.
-    </MudText>
-</MudPaper>
+
+    <MudSimpleTable Dense="true" Hover="true" Style="border-radius: 12px; overflow: hidden;">
+        <thead>
+            <tr>
+                <th style="width: 50px;">Rd</th>
+                <th style="width: 100px;">Date</th>
+                <th>Race</th>
+                <th>Location</th>
+                <th style="width: 90px;">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in _calendar)
+            {
+                var isPast = item.Date.HasValue && item.Date.Value < _currentDate;
+                var isNext = item == _nextRace;
+                <tr style="@(isNext ? "font-weight: 700; background: var(--mud-palette-primary-lighten);" : isPast ? "opacity: 0.55;" : "")">
+                    <td>@item.Round</td>
+                    <td>@(item.Date?.ToString("MMM d") ?? "TBD")</td>
+                    <td>@item.RaceName</td>
+                    <td>@FormatLocation(item)</td>
+                    <td>
+                        @if (isNext)
+                        {
+                            <MudChip T="string" Size="Size.Small" Color="Color.Primary"
+                                     Style="height: 22px; font-size: 11px; font-weight: 600;">
+                                Next
+                            </MudChip>
+                        }
+                        else if (isPast)
+                        {
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">Done</MudText>
+                        }
+                        else
+                        {
+                            <MudText Typo="Typo.caption">Upcoming</MudText>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </MudSimpleTable>
+}
 
 @code {
     [Parameter] public Guid GameId { get; set; }
+
+    private readonly CancellationTokenSource _cts = new();
+    private bool _isLoading = true;
+    private IReadOnlyList<CalendarItem> _calendar = [];
+    private DateOnly _currentDate;
+    private CalendarItem? _nextRace;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var session = await GameSessionService.GetByIdAsync(GameId, _cts.Token);
+            if (session is null) { _isLoading = false; return; }
+
+            _currentDate = session.CurrentDate;
+            _calendar = await CalendarProvider.GetDatedCalendarAsync(session.CurrentSeasonId, _cts.Token);
+
+            _nextRace = _calendar
+                .OrderBy(c => c.Round)
+                .FirstOrDefault(c => c.Date.HasValue && c.Date.Value >= _currentDate);
+        }
+        finally
+        {
+            if (!_cts.IsCancellationRequested)
+                _isLoading = false;
+        }
+    }
+
+    private static string FormatLocation(CalendarItem item)
+    {
+        var parts = new[] { item.Locality, item.Country }
+            .Where(s => !string.IsNullOrEmpty(s));
+        return string.Join(", ", parts);
+    }
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
+    }
 }

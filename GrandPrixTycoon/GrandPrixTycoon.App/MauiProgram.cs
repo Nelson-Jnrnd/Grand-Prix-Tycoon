@@ -121,6 +121,11 @@ namespace GrandPrixTycoon.App
             builder.Services.AddSingleton<ISeasonDetailsService>(sp =>
                 new SqliteSeasonDetailsService(sp.GetRequiredService<MauiDriverDatabaseSource>().DatabasePath));
 
+            builder.Services.AddSingleton<ISeasonCalendarProvider>(sp =>
+                new MockSeasonCalendarProvider(
+                    sp.GetRequiredService<ISeasonCatalog>(),
+                    sp.GetRequiredService<ISeasonDetailsService>()));
+
             builder.Services.AddSingleton<IRaceDetailsService>(sp =>
                 new SqliteRaceDetailsService(sp.GetRequiredService<MauiDriverDatabaseSource>().DatabasePath));
 
@@ -144,7 +149,8 @@ namespace GrandPrixTycoon.App
                 sp.GetRequiredService<ISeasonDetailsService>(),
                 sp.GetRequiredService<ISeasonEntryCatalog>(),
                 sp.GetRequiredService<IDriverAssignmentCatalog>(),
-                sp.GetRequiredService<IContractManagementService>()));
+                sp.GetRequiredService<IContractManagementService>(),
+                sp.GetRequiredService<ISeasonCalendarProvider>()));
 
             builder.Services.AddSingleton<IRosterService>(sp => new RosterService(
                 sp.GetRequiredService<IGameSessionService>(),

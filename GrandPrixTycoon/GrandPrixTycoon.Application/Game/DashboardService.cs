@@ -12,6 +12,7 @@ public sealed class DashboardService : IDashboardService
     private readonly ISeasonEntryCatalog _seasonEntryCatalog;
     private readonly IDriverAssignmentCatalog _driverAssignmentCatalog;
     private readonly IContractManagementService _contractService;
+    private readonly ISeasonCalendarProvider _calendarProvider;
 
     public DashboardService(
         IGameSessionService sessionService,
@@ -19,7 +20,8 @@ public sealed class DashboardService : IDashboardService
         ISeasonDetailsService seasonDetailsService,
         ISeasonEntryCatalog seasonEntryCatalog,
         IDriverAssignmentCatalog driverAssignmentCatalog,
-        IContractManagementService contractService)
+        IContractManagementService contractService,
+        ISeasonCalendarProvider calendarProvider)
     {
         _sessionService = sessionService ?? throw new ArgumentNullException(nameof(sessionService));
         _seasonCatalog = seasonCatalog ?? throw new ArgumentNullException(nameof(seasonCatalog));
@@ -27,6 +29,7 @@ public sealed class DashboardService : IDashboardService
         _seasonEntryCatalog = seasonEntryCatalog ?? throw new ArgumentNullException(nameof(seasonEntryCatalog));
         _driverAssignmentCatalog = driverAssignmentCatalog ?? throw new ArgumentNullException(nameof(driverAssignmentCatalog));
         _contractService = contractService ?? throw new ArgumentNullException(nameof(contractService));
+        _calendarProvider = calendarProvider ?? throw new ArgumentNullException(nameof(calendarProvider));
     }
 
     public async Task<DashboardViewModel> GetDashboardAsync(Guid gameId, CancellationToken ct = default)
@@ -37,7 +40,7 @@ public sealed class DashboardService : IDashboardService
         var seasonId = session.CurrentSeasonId;
 
         var seasonTask    = _seasonCatalog.FindByIdAsync(seasonId, ct);
-        var calendarTask  = _seasonDetailsService.GetCalendarAsync(seasonId, ct);
+        var calendarTask  = _calendarProvider.GetDatedCalendarAsync(seasonId, ct);
         var standingsTask = _seasonDetailsService.GetTeamStandingsAsync(seasonId, ct);
         var entriesTask   = _seasonEntryCatalog.GetBySeasonIdAsync(seasonId, ct);
 
@@ -56,22 +59,21 @@ public sealed class DashboardService : IDashboardService
             session.CurrentDate,
             session.Status.ToString());
 
-        // Next Event
-        // Race entities have no Date field; estimate round from day-of-year fraction.
+        // Next Event — find first race on or after the current date
         NextEventVm? nextEvent = null;
         if (calendar.Count > 0)
         {
             var totalRounds = calendar.Count;
-            var dayOfYear = session.CurrentDate.DayOfYear;
-            var daysInYear = DateTime.IsLeapYear(session.CurrentDate.Year) ? 366 : 365;
-            var fraction = (double)dayOfYear / daysInYear;
-            var estimatedRound = (int)Math.Ceiling(fraction * totalRounds);
-            estimatedRound = Math.Clamp(estimatedRound, 1, totalRounds);
+            var currentDate = session.CurrentDate;
 
             var nextCalItem = calendar
                 .OrderBy(c => c.Round)
-                .FirstOrDefault(c => c.Round >= estimatedRound)
+                .FirstOrDefault(c => c.Date.HasValue && c.Date.Value >= currentDate)
                 ?? calendar.MaxBy(c => c.Round)!;
+
+            int? daysAway = nextCalItem.Date.HasValue
+                ? nextCalItem.Date.Value.DayNumber - currentDate.DayNumber
+                : null;
 
             nextEvent = new NextEventVm(
                 nextCalItem.RaceName,
@@ -80,7 +82,7 @@ public sealed class DashboardService : IDashboardService
                 nextCalItem.Locality,
                 nextCalItem.Round,
                 totalRounds,
-                DaysAway: null);
+                daysAway);
         }
 
         // Team Snapshot
