@@ -1,0 +1,10 @@
+/* Sticky CTA bar — stays visible just above the fixed bottom nav (56px tall).
+   When content is short the button sits in normal flow; when the page scrolls
+   the button sticks in place so it is never hidden behind the nav bar. */
+.race-cta {
+    position: sticky;
+    bottom: 64px; /* 56px nav bar + 8px breathing room */
+    z-index: 5;
+    padding: 12px 0 4px;
+    background: var(--mud-palette-background);
+}

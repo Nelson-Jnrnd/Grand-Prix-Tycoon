@@ -1,0 +1,255 @@
+@page "/dashboard/{GameId:guid}/race/{Round:int}"
+@layout InGameLayout
+@using GrandPrixTycoon.Application.Game
+@using GrandPrixTycoon.Application.Game.RaceWeekend
+@using GrandPrixTycoon.Domain.RaceWeekend
+@inject IRaceWeekendService RaceWeekendService
+@inject ICurrentGameSession CurrentSession
+@inject NavigationManager Navigation
+
+@if (_isLoading)
+{
+    <MudStack Spacing="2">
+        <MudSkeleton Height="60px" Animation="Animation.Wave" Style="border-radius: 12px;" />
+        @for (var i = 0; i < 6; i++)
+        {
+            <MudSkeleton Height="36px" Animation="Animation.Wave" Style="border-radius: 8px;" />
+        }
+    </MudStack>
+}
+else if (_error is not null)
+{
+    <MudPaper Class="pa-8" Elevation="1" Style="border-radius: 12px;">
+        <MudStack AlignItems="AlignItems.Center" Spacing="2">
+            <MudIcon Icon="@Icons.Material.Filled.Error" Size="Size.Large" Color="Color.Error" />
+            <MudText Typo="Typo.body1" Align="Align.Center" Color="Color.Error">
+                @_error
+            </MudText>
+            <MudButton Variant="Variant.Text" Color="Color.Primary"
+                       Href="@($"/dashboard/{GameId}")">
+                Back to Dashboard
+            </MudButton>
+        </MudStack>
+    </MudPaper>
+}
+else if (_result is not null && _context is not null)
+{
+    @* ── Results State ── *@
+    <MudText Typo="Typo.h5" Class="mb-1">@_context.RaceName</MudText>
+    <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-4">
+        Round @_context.Round
+        @if (_context.TrackName is not null)
+        {
+            <text> &mdash; @_context.TrackName</text>
+        }
+        @if (_context.Locality is not null || _context.Country is not null)
+        {
+            <text> &mdash; @(string.Join(", ", new[] { _context.Locality, _context.Country }.Where(s => s is not null)))</text>
+        }
+    </MudText>
+
+    @* ── Qualifying Grid ── *@
+    <MudText Typo="Typo.h6" Class="mb-2">Qualifying</MudText>
+    <MudPaper Elevation="1" Style="border-radius: 12px; overflow: hidden;" Class="mb-6">
+        <MudSimpleTable Dense="true" Hover="true" Striped="true" Style="font-size: 13px;">
+            <thead>
+                <tr>
+                    <th style="width:40px">Pos</th>
+                    <th>Driver</th>
+                    <th>Team</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var q in _result.Qualifying.Grid)
+                {
+                    var isMyTeam = IsPlayerTeam(q.TeamId, q.TeamName);
+                    <tr style="@(isMyTeam ? "font-weight:700; background: var(--mud-palette-primary-lighten) !important;" : "")">
+                        <td>@q.GridPosition</td>
+                        <td>@q.DriverName</td>
+                        <td>@q.TeamName</td>
+                    </tr>
+                }
+            </tbody>
+        </MudSimpleTable>
+    </MudPaper>
+
+    @* ── Race Classification ── *@
+    <MudText Typo="Typo.h6" Class="mb-2">Race Classification</MudText>
+    <MudPaper Elevation="1" Style="border-radius: 12px; overflow: hidden;" Class="mb-6">
+        <MudSimpleTable Dense="true" Hover="true" Striped="true" Style="font-size: 13px;">
+            <thead>
+                <tr>
+                    <th style="width:40px">Pos</th>
+                    <th>Driver</th>
+                    <th>Team</th>
+                    <th style="text-align:right">Pts</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in _result.Race.Results)
+                {
+                    var isMyTeam = IsPlayerTeam(r.TeamId, r.TeamName);
+                    <tr style="@(isMyTeam ? "font-weight:700; background: var(--mud-palette-primary-lighten) !important;" : "")">
+                        <td>@r.FinishPosition</td>
+                        <td>@r.DriverName</td>
+                        <td>@r.TeamName</td>
+                        <td style="text-align:right">@(r.PointsAwarded > 0 ? r.PointsAwarded.ToString("0") : "")</td>
+                    </tr>
+                }
+            </tbody>
+        </MudSimpleTable>
+    </MudPaper>
+
+    <div class="race-cta">
+        <MudButton Variant="Variant.Filled"
+                   Color="Color.Primary"
+                   FullWidth="true"
+                   Size="Size.Large"
+                   OnClick="Finalize"
+                   Disabled="_isFinalizing">
+            @if (_isFinalizing)
+            {
+                <MudProgressCircular Indeterminate="true" Size="Size.Small" Class="mr-2" />
+            }
+            Continue
+        </MudButton>
+    </div>
+}
+else if (_context is not null)
+{
+    @* ── Pre-Race State ── *@
+    <MudText Typo="Typo.h5" Class="mb-1">@_context.RaceName</MudText>
+    <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-1">
+        Round @_context.Round
+        @if (_context.TrackName is not null)
+        {
+            <text> &mdash; @_context.TrackName</text>
+        }
+    </MudText>
+    @if (_context.Locality is not null || _context.Country is not null)
+    {
+        <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-1">
+            @(string.Join(", ", new[] { _context.Locality, _context.Country }.Where(s => s is not null)))
+        </MudText>
+    }
+    <MudText Typo="Typo.caption" Color="Color.Tertiary" Class="mb-4">
+        @_context.RaceDate.ToString("dddd, MMMM d, yyyy")
+    </MudText>
+
+    @* ── Entrants ── *@
+    <MudText Typo="Typo.h6" Class="mb-2">Entrants</MudText>
+    <MudPaper Elevation="1" Style="border-radius: 12px; overflow: hidden;" Class="mb-6">
+        <MudSimpleTable Dense="true" Hover="true" Striped="true" Style="font-size: 13px;">
+            <thead>
+                <tr>
+                    <th style="width:50px">No.</th>
+                    <th>Team</th>
+                    <th>Drivers</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var entry in _context.Entries)
+                {
+                    var isMyTeam = IsPlayerTeam(entry.TeamId, entry.TeamDisplayName);
+                    <tr style="@(isMyTeam ? "font-weight:700; background: var(--mud-palette-primary-lighten) !important;" : "")">
+                        <td>@(entry.CarNumber ?? "—")</td>
+                        <td>@entry.TeamDisplayName</td>
+                        <td>@string.Join(", ", entry.Drivers.Select(d => d.DriverName))</td>
+                    </tr>
+                }
+            </tbody>
+        </MudSimpleTable>
+    </MudPaper>
+
+    <div class="race-cta">
+        <MudButton Variant="Variant.Filled"
+                   Color="Color.Primary"
+                   FullWidth="true"
+                   Size="Size.Large"
+                   OnClick="Simulate"
+                   Disabled="_isSimulating">
+            @if (_isSimulating)
+            {
+                <MudProgressCircular Indeterminate="true" Size="Size.Small" Class="mr-2" />
+            }
+            Simulate Weekend
+        </MudButton>
+    </div>
+}
+
+@code {
+    [Parameter] public Guid GameId { get; set; }
+    [Parameter] public int Round { get; set; }
+
+    private bool _isLoading = true;
+    private bool _isSimulating;
+    private bool _isFinalizing;
+    private string? _error;
+
+    private RaceWeekendContext? _context;
+    private RaceWeekendResult? _result;
+
+    private string? _playerTeamName;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            if (CurrentSession.IsSet)
+                _playerTeamName = CurrentSession.TeamName;
+
+            _context = await RaceWeekendService.GetContextAsync(GameId, Round);
+        }
+        catch (Exception ex)
+        {
+            _error = ex.Message;
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private async Task Simulate()
+    {
+        if (_isSimulating) return;
+
+        _isSimulating = true;
+        StateHasChanged();
+
+        try
+        {
+            _result = await RaceWeekendService.SimulateAsync(GameId, Round);
+        }
+        catch (Exception ex)
+        {
+            _error = ex.Message;
+        }
+        finally
+        {
+            _isSimulating = false;
+        }
+    }
+
+    private async Task Finalize()
+    {
+        if (_isFinalizing || _result is null) return;
+
+        _isFinalizing = true;
+        StateHasChanged();
+
+        try
+        {
+            await RaceWeekendService.FinalizeAsync(GameId, _result);
+            Navigation.NavigateTo($"/dashboard/{GameId}", forceLoad: true);
+        }
+        catch (Exception ex)
+        {
+            _error = ex.Message;
+            _isFinalizing = false;
+        }
+    }
+
+    private bool IsPlayerTeam(int? teamId, string teamName) =>
+        string.Equals(_playerTeamName, teamName, StringComparison.OrdinalIgnoreCase);
+}

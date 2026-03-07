@@ -37,9 +37,18 @@
                         @_nextEvent.Date.ToString("dddd, MMMM d, yyyy")
                     </MudText>
                 </MudStack>
-                <MudAlert Severity="Severity.Info" Dense="true">
-                    Race simulation is not yet implemented. This will advance the calendar only.
-                </MudAlert>
+                @if (_nextEvent.Type == SeasonEventType.RaceWeekend)
+                {
+                    <MudAlert Severity="Severity.Info" Dense="true">
+                        Proceed to the race weekend to simulate qualifying and the race.
+                    </MudAlert>
+                }
+                else
+                {
+                    <MudAlert Severity="Severity.Info" Dense="true">
+                        This will advance the calendar to the next event.
+                    </MudAlert>
+                }
             </MudStack>
         }
     </DialogContent>
@@ -53,7 +62,7 @@
             {
                 <MudProgressCircular Indeterminate="true" Size="Size.Small" Class="mr-2" />
             }
-            Advance
+            @(_nextEvent?.Type == SeasonEventType.RaceWeekend ? "Go to Race Weekend" : "Advance")
         </MudButton>
     </DialogActions>
 </MudDialog>
@@ -104,6 +113,15 @@
     {
         if (!CurrentGame.IsSet || _nextEvent is null)
             return;
+
+        // Race weekends navigate to the dedicated race weekend page
+        if (_nextEvent.Type == SeasonEventType.RaceWeekend && _nextEvent.Round.HasValue)
+        {
+            _visible = false;
+            Navigation.NavigateTo(
+                $"/dashboard/{CurrentGame.GameId}/race/{_nextEvent.Round.Value}");
+            return;
+        }
 
         _isAdvancing = true;
         StateHasChanged();

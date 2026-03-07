@@ -1,0 +1,16 @@
+using GrandPrixTycoon.Domain.Racing;
+
+namespace GrandPrixTycoon.Application.Game.RaceWeekend;
+
+/// <summary>
+/// Pre-race context for a race weekend: the race identity, location, and all entrants.
+/// </summary>
+public sealed record RaceWeekendContext(
+    int Round,
+    int RaceId,
+    string RaceName,
+    string? TrackName,
+    string? Country,
+    string? Locality,
+    DateOnly RaceDate,
+    IReadOnlyList<EntryWithDrivers> Entries);

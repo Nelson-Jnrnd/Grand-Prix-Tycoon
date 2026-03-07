@@ -4,6 +4,7 @@ using GrandPrixTycoon.Application.Countries;
 using GrandPrixTycoon.Application.Drivers;
 using GrandPrixTycoon.Application.Entries;
 using GrandPrixTycoon.Application.Game;
+using GrandPrixTycoon.Application.Game.RaceWeekend;
 using GrandPrixTycoon.Application.Game.Contracts;
 using GrandPrixTycoon.Application.Game.Inbox;
 using GrandPrixTycoon.Application.Game.Negotiations;
@@ -162,6 +163,14 @@ namespace GrandPrixTycoon.App
                 sp.GetRequiredService<IGameSessionService>(),
                 sp.GetRequiredService<ISeasonDetailsService>(),
                 sp.GetRequiredService<ISeasonCalendarProvider>()));
+
+            builder.Services.AddSingleton<IRaceWeekendResolver, PlaceholderRaceWeekendResolver>();
+            builder.Services.AddSingleton<IRaceWeekendService>(sp => new RaceWeekendService(
+                sp.GetRequiredService<IGameSessionService>(),
+                sp.GetRequiredService<ISeasonCalendarProvider>(),
+                sp.GetRequiredService<ISeasonDetailsService>(),
+                sp.GetRequiredService<IRaceWeekendResolver>(),
+                sp.GetRequiredService<IChampionshipService>()));
 
             builder.Services.AddSingleton<IDashboardService>(sp => new DashboardService(
                 sp.GetRequiredService<IGameSessionService>(),

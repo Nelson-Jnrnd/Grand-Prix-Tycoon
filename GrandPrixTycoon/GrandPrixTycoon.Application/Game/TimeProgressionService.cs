@@ -43,8 +43,9 @@ public sealed class TimeProgressionService : ITimeProgressionService
                 session.SetPhase(SeasonPhase.InSeason);
                 break;
             case SeasonEventType.RaceWeekend:
-                session.CompleteRound(nextEvent.Round!.Value);
-                break;
+                throw new InvalidOperationException(
+                    "Race weekends must be resolved through the race weekend pipeline. " +
+                    "Use IRaceWeekendService instead.");
             case SeasonEventType.SeasonEnd:
                 session.SetPhase(SeasonPhase.PostSeason);
                 break;
