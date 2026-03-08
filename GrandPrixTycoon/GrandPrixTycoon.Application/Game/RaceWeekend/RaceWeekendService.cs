@@ -1,4 +1,5 @@
 using GrandPrixTycoon.Application.Championship;
+using GrandPrixTycoon.Application.Game.Finance;
 using GrandPrixTycoon.Application.Game.Rules;
 using GrandPrixTycoon.Application.Seasons;
 using GrandPrixTycoon.Domain.ChampionshipRules;
@@ -21,6 +22,7 @@ public sealed class RaceWeekendService : IRaceWeekendService
     private readonly IChampionshipRulesResolver _rulesResolver;
     private readonly IResultScorer _scorer;
     private readonly ISeasonCatalog _seasonCatalog;
+    private readonly IFinanceService _financeService;
 
     public RaceWeekendService(
         IGameSessionService sessionService,
@@ -30,7 +32,8 @@ public sealed class RaceWeekendService : IRaceWeekendService
         IChampionshipService championshipService,
         IChampionshipRulesResolver rulesResolver,
         IResultScorer scorer,
-        ISeasonCatalog seasonCatalog)
+        ISeasonCatalog seasonCatalog,
+        IFinanceService financeService)
     {
         _sessionService = sessionService ?? throw new ArgumentNullException(nameof(sessionService));
         _calendarProvider = calendarProvider ?? throw new ArgumentNullException(nameof(calendarProvider));
@@ -40,6 +43,7 @@ public sealed class RaceWeekendService : IRaceWeekendService
         _rulesResolver = rulesResolver ?? throw new ArgumentNullException(nameof(rulesResolver));
         _scorer = scorer ?? throw new ArgumentNullException(nameof(scorer));
         _seasonCatalog = seasonCatalog ?? throw new ArgumentNullException(nameof(seasonCatalog));
+        _financeService = financeService ?? throw new ArgumentNullException(nameof(financeService));
     }
 
     public async Task<RaceWeekendContext> GetContextAsync(Guid gameId, int round, CancellationToken ct = default)
@@ -119,12 +123,19 @@ public sealed class RaceWeekendService : IRaceWeekendService
 
         await _championshipService.ApplyRaceResultAsync(gameId, payload, ct);
 
+        // Process race weekend financial costs for all teams
+        await _financeService.ProcessRaceWeekendCostsAsync(gameId, result.Round, result.RaceName, ct);
+
         // Advance session date and complete the round
         var calendarItem = await FindCalendarItemAsync(session.CurrentSeasonId, result.Round, ct);
         var raceDate = calendarItem.Date ?? session.CurrentDate;
+        var previousDate = session.CurrentDate;
 
         if (raceDate > session.CurrentDate)
             session.AdvanceTo(raceDate);
+
+        // Process monthly financial obligations for any months crossed by date advance
+        await _financeService.ProcessMonthlyObligationsAsync(gameId, previousDate, session.CurrentDate, ct);
 
         session.CompleteRound(result.Round);
         await _sessionService.UpdateAsync(session, ct);

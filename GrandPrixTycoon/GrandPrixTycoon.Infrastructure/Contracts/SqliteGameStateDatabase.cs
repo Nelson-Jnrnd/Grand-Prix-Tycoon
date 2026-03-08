@@ -144,6 +144,37 @@ CREATE TABLE IF NOT EXISTS championship_driver_results (
     points_awarded REAL NOT NULL,
     is_classified INTEGER NOT NULL,
     PRIMARY KEY (round, driver_name)
+);
+
+CREATE TABLE IF NOT EXISTS finance_state (
+    team_id INTEGER PRIMARY KEY,
+    treasury REAL NOT NULL,
+    season_budget REAL NOT NULL,
+    last_processed_month INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS finance_transactions (
+    id TEXT PRIMARY KEY,
+    team_id INTEGER NOT NULL,
+    date TEXT NOT NULL,
+    amount REAL NOT NULL,
+    category INTEGER NOT NULL,
+    description TEXT NOT NULL,
+    reference_id TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_finance_transactions_team_date
+    ON finance_transactions(team_id, date DESC);
+
+CREATE TABLE IF NOT EXISTS finance_obligations (
+    id TEXT PRIMARY KEY,
+    team_id INTEGER NOT NULL,
+    name TEXT NOT NULL,
+    monthly_amount REAL NOT NULL,
+    category INTEGER NOT NULL,
+    start_date TEXT NOT NULL,
+    end_date TEXT,
+    is_active INTEGER NOT NULL DEFAULT 1
 );";
 
             await using var cmd = new SqliteCommand(ddl, connection);

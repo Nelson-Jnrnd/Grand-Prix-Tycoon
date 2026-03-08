@@ -1,6 +1,7 @@
 using GrandPrixTycoon.Application.Championship;
 using GrandPrixTycoon.Application.Entries;
 using GrandPrixTycoon.Application.Game.Contracts;
+using GrandPrixTycoon.Application.Game.Finance;
 using GrandPrixTycoon.Application.Seasons;
 
 namespace GrandPrixTycoon.Application.Game;
@@ -14,6 +15,7 @@ public sealed class DashboardService : IDashboardService
     private readonly IContractManagementService _contractService;
     private readonly ISeasonCalendarProvider _calendarProvider;
     private readonly IChampionshipService _championshipService;
+    private readonly IFinanceService _financeService;
 
     public DashboardService(
         IGameSessionService sessionService,
@@ -22,7 +24,8 @@ public sealed class DashboardService : IDashboardService
         IDriverAssignmentCatalog driverAssignmentCatalog,
         IContractManagementService contractService,
         ISeasonCalendarProvider calendarProvider,
-        IChampionshipService championshipService)
+        IChampionshipService championshipService,
+        IFinanceService financeService)
     {
         _sessionService = sessionService ?? throw new ArgumentNullException(nameof(sessionService));
         _seasonCatalog = seasonCatalog ?? throw new ArgumentNullException(nameof(seasonCatalog));
@@ -31,6 +34,7 @@ public sealed class DashboardService : IDashboardService
         _contractService = contractService ?? throw new ArgumentNullException(nameof(contractService));
         _calendarProvider = calendarProvider ?? throw new ArgumentNullException(nameof(calendarProvider));
         _championshipService = championshipService ?? throw new ArgumentNullException(nameof(championshipService));
+        _financeService = financeService ?? throw new ArgumentNullException(nameof(financeService));
     }
 
     public async Task<DashboardViewModel> GetDashboardAsync(Guid gameId, CancellationToken ct = default)
@@ -145,11 +149,16 @@ public sealed class DashboardService : IDashboardService
             new("Gearbox Reliability", 28, "Drivetrain")
         };
 
-        // Finances (stub)
-        var finances = new FinanceSummaryVm(
-            BalanceDisplay: "$12.4M",
-            ForecastArrow: "down",
-            BudgetSpentDisplay: "42% of season budget");
+        // Finances
+        FinanceSummaryVm finances;
+        try
+        {
+            finances = await _financeService.GetSummaryAsync(gameId, ct);
+        }
+        catch
+        {
+            finances = new FinanceSummaryVm("$0", "flat", "No data");
+        }
 
         // Action Items — derived from real contract expiry data
         var actionItems = new List<ActionItemVm>();

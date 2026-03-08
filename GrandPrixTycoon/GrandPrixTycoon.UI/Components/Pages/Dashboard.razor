@@ -2,12 +2,14 @@
 @layout InGameLayout
 @using GrandPrixTycoon.Application.Game
 @using GrandPrixTycoon.Application.Game.Contracts
+@using GrandPrixTycoon.Application.Game.Finance
 @using GrandPrixTycoon.UI.Components.Dashboard
 @implements IDisposable
 @inject IGameSessionService GameSessionService
 @inject IDashboardService DashboardService
 @inject ICurrentGameSession CurrentGame
 @inject IContractSeedService ContractSeedService
+@inject IFinanceSeedService FinanceSeedService
 @inject NavigationManager Navigation
 
 @if (_isLoading)
@@ -288,6 +290,7 @@ else
             await GameSessionService.UpdateAsync(session, _cts.Token);
 
             await ContractSeedService.SeedIfEmptyAsync(session, _cts.Token);
+            await FinanceSeedService.SeedIfEmptyAsync(session, _cts.Token);
 
             _vm = await DashboardService.GetDashboardAsync(GameId, _cts.Token);
         }

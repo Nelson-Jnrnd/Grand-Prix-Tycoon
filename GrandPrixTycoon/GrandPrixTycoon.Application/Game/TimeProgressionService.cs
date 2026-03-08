@@ -1,3 +1,4 @@
+using GrandPrixTycoon.Application.Game.Finance;
 using GrandPrixTycoon.Application.Seasons;
 using GrandPrixTycoon.Domain.Game;
 using GrandPrixTycoon.Domain.Racing;
@@ -12,15 +13,18 @@ public sealed class TimeProgressionService : ITimeProgressionService
     private readonly IGameSessionService _sessionService;
     private readonly ISeasonCalendarProvider _calendarProvider;
     private readonly ISeasonCatalog _seasonCatalog;
+    private readonly IFinanceService _financeService;
 
     public TimeProgressionService(
         IGameSessionService sessionService,
         ISeasonCalendarProvider calendarProvider,
-        ISeasonCatalog seasonCatalog)
+        ISeasonCatalog seasonCatalog,
+        IFinanceService financeService)
     {
         _sessionService = sessionService ?? throw new ArgumentNullException(nameof(sessionService));
         _calendarProvider = calendarProvider ?? throw new ArgumentNullException(nameof(calendarProvider));
         _seasonCatalog = seasonCatalog ?? throw new ArgumentNullException(nameof(seasonCatalog));
+        _financeService = financeService ?? throw new ArgumentNullException(nameof(financeService));
     }
 
     public async Task<AdvanceResult?> AdvanceAsync(Guid gameId, CancellationToken ct = default)
@@ -36,6 +40,10 @@ public sealed class TimeProgressionService : ITimeProgressionService
 
         var previousDate = session.CurrentDate;
         session.AdvanceTo(nextEvent.Date);
+
+        // Process monthly financial obligations for any months crossed
+        await _financeService.ProcessMonthlyObligationsAsync(gameId, previousDate, session.CurrentDate, ct)
+            .ConfigureAwait(false);
 
         switch (nextEvent.Type)
         {

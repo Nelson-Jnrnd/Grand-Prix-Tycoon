@@ -1,22 +1,231 @@
 @page "/dashboard/{GameId:guid}/finances"
 @layout InGameLayout
+@using GrandPrixTycoon.Application.Game.Finance
+@using GrandPrixTycoon.Domain.Management.Finance
+@using GrandPrixTycoon.UI.Components.Dashboard
+@inject IFinanceService FinanceService
 
-<MudText Typo="Typo.h6" Class="mb-3">Finances</MudText>
+@if (_isLoading)
+{
+    <MudStack Spacing="2">
+        <MudSkeleton Height="110px" Animation="Animation.Wave" Style="border-radius: 12px;" />
+        <MudSkeleton Height="80px" Animation="Animation.Wave" Style="border-radius: 12px;" />
+        <MudSkeleton Height="140px" Animation="Animation.Wave" Style="border-radius: 12px;" />
+        <MudSkeleton Height="180px" Animation="Animation.Wave" Style="border-radius: 12px;" />
+    </MudStack>
+}
+else if (_vm is null)
+{
+    <MudAlert Severity="Severity.Warning" Class="mb-4">
+        Finance data is not yet available. Try advancing the season to initialize finances.
+    </MudAlert>
+}
+else
+{
+    var vm = _vm;
 
-<MudAlert Severity="Severity.Info" Class="mb-4">
-    Full financial management, budget tracking, and sponsor contracts will be available in a future milestone.
-</MudAlert>
+    @* ── Treasury Header ─────────────────────────────────────────────── *@
+    <MudPaper Elevation="2" Class="mb-3"
+              Style="@TreasuryHeaderStyle(vm.Health)">
+        <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Start">
+            <MudStack Spacing="0">
+                <MudText Typo="Typo.h4" Style="color: white; font-weight: 800; line-height: 1.1;">
+                    @vm.TreasuryDisplay
+                </MudText>
+                <MudText Typo="Typo.caption" Style="color: rgba(255,255,255,0.75);">
+                    Available Treasury
+                </MudText>
+            </MudStack>
+            <MudChip T="string" Size="Size.Small"
+                     Style="@HealthChipStyle(vm.Health)">
+                @HealthLabel(vm.Health)
+            </MudChip>
+        </MudStack>
 
-<MudPaper Elevation="1" Style="border-radius: 12px; padding: 16px;">
-    <MudText Typo="Typo.subtitle2" Color="Color.Secondary"
-             Style="text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; font-weight: 700;">
-        Coming Soon
-    </MudText>
-    <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mt-2">
-        Budget overview, income and expenditure breakdown, sponsor objectives, and cost cap status will be shown here.
-    </MudText>
-</MudPaper>
+        <MudStack Spacing="1" Class="mt-3">
+            <MudStack Row="true" Justify="Justify.SpaceBetween">
+                <MudText Typo="Typo.caption" Style="color: rgba(255,255,255,0.75);">Budget Used</MudText>
+                <MudText Typo="Typo.caption" Style="color: rgba(255,255,255,0.9); font-weight: 600;">
+                    @vm.BudgetSpentPercent%
+                </MudText>
+            </MudStack>
+            <MudProgressLinear Value="@vm.BudgetSpentPercent" Max="100"
+                               Color="Color.Default" Rounded="true"
+                               Style="height: 6px; background: rgba(255,255,255,0.2);" />
+        </MudStack>
+    </MudPaper>
+
+    @* ── Monthly Cash Flow ────────────────────────────────────────── *@
+    <DashboardCard Title="Monthly Cash Flow">
+        <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Style="padding-top: 4px;">
+            <MudStack Spacing="0">
+                <MudText Typo="Typo.h5" Style="font-weight: 800; line-height: 1.1;"
+                         Color="@(vm.MonthlyNetFlow > 0 ? Color.Success : vm.MonthlyNetFlow < 0 ? Color.Error : Color.Default)">
+                    @vm.MonthlyNetDisplay
+                </MudText>
+                <MudText Typo="Typo.caption" Color="Color.Secondary">Net monthly flow</MudText>
+            </MudStack>
+            <MudStack AlignItems="AlignItems.End" Spacing="0">
+                @if (vm.MonthlyNetFlow > 0)
+                {
+                    <MudIcon Icon="@Icons.Material.Filled.TrendingUp" Color="Color.Success" Size="Size.Medium" />
+                }
+                else if (vm.MonthlyNetFlow < 0)
+                {
+                    <MudIcon Icon="@Icons.Material.Filled.TrendingDown" Color="Color.Error" Size="Size.Medium" />
+                }
+                else
+                {
+                    <MudIcon Icon="@Icons.Material.Filled.TrendingFlat" Color="Color.Default" Size="Size.Medium" />
+                }
+            </MudStack>
+        </MudStack>
+    </DashboardCard>
+
+    @* ── Recurring Obligations ────────────────────────────────────── *@
+    @if (vm.Obligations.Count > 0)
+    {
+        <DashboardCard Title="Recurring Obligations">
+            @foreach (var (ob, idx) in vm.Obligations.Select((x, i) => (x, i)))
+            {
+                <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center"
+                          Style="@($"padding: 8px 0;{(idx < vm.Obligations.Count - 1 ? " border-bottom: 1px solid var(--mud-palette-lines-default);" : "")}")">
+                    <MudStack Spacing="0" Style="min-width: 0;">
+                        <MudText Typo="Typo.body2" Style="font-weight: 600;">@ob.Name</MudText>
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">@ob.Category</MudText>
+                    </MudStack>
+                    <MudText Typo="Typo.body2" Style="font-weight: 600; flex-shrink: 0;"
+                             Color="@(ob.IsIncome ? Color.Success : Color.Error)">
+                        @ob.MonthlyDisplay
+                    </MudText>
+                </MudStack>
+            }
+        </DashboardCard>
+    }
+
+    @* ── Spending by Category ─────────────────────────────────────── *@
+    @if (vm.CategorySummaries.Count > 0)
+    {
+        <DashboardCard Title="Season Totals by Category">
+            @foreach (var (cat, idx) in vm.CategorySummaries.Select((x, i) => (x, i)))
+            {
+                <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center"
+                          Style="@($"padding: 6px 0;{(idx < vm.CategorySummaries.Count - 1 ? " border-bottom: 1px solid var(--mud-palette-lines-default);" : "")}")">
+                    <MudText Typo="Typo.body2" Color="Color.Secondary">@cat.CategoryName</MudText>
+                    <MudText Typo="Typo.body2" Style="font-weight: 500;"
+                             Color="@(cat.Total > 0 ? Color.Success : cat.Total < 0 ? Color.Error : Color.Default)">
+                        @cat.TotalDisplay
+                    </MudText>
+                </MudStack>
+            }
+        </DashboardCard>
+    }
+
+    @* ── Recent Transactions ──────────────────────────────────────── *@
+    @if (vm.RecentTransactions.Count > 0)
+    {
+        <DashboardCard Title="Recent Transactions">
+            @foreach (var (tx, idx) in vm.RecentTransactions.Select((x, i) => (x, i)))
+            {
+                <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center"
+                          Style="@($"padding: 8px 0;{(idx < vm.RecentTransactions.Count - 1 ? " border-bottom: 1px solid var(--mud-palette-lines-default);" : "")}")">
+                    <MudStack Spacing="0" Style="min-width: 0; flex: 1;">
+                        <MudText Typo="Typo.body2" Style="font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                            @tx.Description
+                        </MudText>
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">
+                            @tx.Date.ToString("MMM d") &bull; @tx.Category
+                        </MudText>
+                    </MudStack>
+                    <MudText Typo="Typo.body2" Style="font-weight: 600; flex-shrink: 0; margin-left: 12px;"
+                             Color="@(tx.IsIncome ? Color.Success : Color.Error)">
+                        @tx.AmountDisplay
+                    </MudText>
+                </MudStack>
+            }
+        </DashboardCard>
+    }
+    else
+    {
+        <DashboardCard Title="Recent Transactions">
+            <MudText Typo="Typo.body2" Color="Color.Secondary" Class="py-2">
+                No transactions recorded yet. Advance the season to process financial activity.
+            </MudText>
+        </DashboardCard>
+    }
+
+    @* ── Financial Health Warning ─────────────────────────────────── *@
+    @if (vm.Health is FinancialHealth.Warning)
+    {
+        <MudAlert Severity="Severity.Warning" Class="mt-2" Dense="true">
+            Your financial position is strained. Consider reducing development spending or renegotiating contracts.
+        </MudAlert>
+    }
+    else if (vm.Health is FinancialHealth.Critical)
+    {
+        <MudAlert Severity="Severity.Error" Class="mt-2" Dense="true">
+            Financial crisis! Your team is at risk of insolvency. Immediate cost reduction is needed.
+        </MudAlert>
+    }
+    else if (vm.Health is FinancialHealth.Failed)
+    {
+        <MudAlert Severity="Severity.Error" Class="mt-2" Dense="true">
+            Your team is insolvent. You can no longer sustain operations.
+        </MudAlert>
+    }
+}
 
 @code {
     [Parameter] public Guid GameId { get; set; }
+
+    private bool _isLoading = true;
+    private FinancePageViewModel? _vm;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _vm = await FinanceService.GetFinancePageAsync(GameId);
+        }
+        catch
+        {
+            _vm = null;
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private static string TreasuryHeaderStyle(FinancialHealth health)
+    {
+        var gradient = health switch
+        {
+            FinancialHealth.Failed => "linear-gradient(135deg, #B71C1C 0%, #880E4F 100%)",
+            FinancialHealth.Critical => "linear-gradient(135deg, #BF360C 0%, #E65100 100%)",
+            FinancialHealth.Warning => "linear-gradient(135deg, #E65100 0%, #F57F17 100%)",
+            _ => "linear-gradient(135deg, #1B5E20 0%, #2E7D32 100%)"
+        };
+        return $"background: {gradient}; border-radius: 12px; padding: 16px;";
+    }
+
+    private static string HealthChipStyle(FinancialHealth health)
+    {
+        var (bg, color) = health switch
+        {
+            FinancialHealth.Failed => ("rgba(255,255,255,0.25)", "white"),
+            FinancialHealth.Critical => ("rgba(255,255,255,0.25)", "white"),
+            FinancialHealth.Warning => ("rgba(255,255,255,0.25)", "white"),
+            _ => ("rgba(255,255,255,0.18)", "white")
+        };
+        return $"background: {bg}; color: {color}; font-weight: 600; height: 24px;";
+    }
+
+    private static string HealthLabel(FinancialHealth health) => health switch
+    {
+        FinancialHealth.Failed => "INSOLVENT",
+        FinancialHealth.Critical => "CRITICAL",
+        FinancialHealth.Warning => "WARNING",
+        _ => "HEALTHY"
+    };
 }
