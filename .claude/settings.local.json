@@ -13,7 +13,19 @@
       "WebFetch(domain:mudblazor.com)",
       "Bash(xargs grep -l \"CREATE TABLE\\\\|schema\\\\|races\\\\|seasons\")",
       "Bash(xargs grep -l \"race_date\\\\|raceDate\\\\|race_datetime\\\\|race_time\")",
-      "Bash(dotnet restore)"
+      "Bash(dotnet restore)",
+      "Bash(xargs grep -l \"EntryWithDrivers\\\\|DriverResultEntry\")",
+      "Bash(powershell.exe -Command \"Add-Type -Path \\(Get-ChildItem -Path ''C:\\\\Users\\\\nelson.jeanrena\\\\.nuget\\\\packages\\\\microsoft.data.sqlite.core'' -Recurse -Filter ''Microsoft.Data.Sqlite.dll'' | Select-Object -First 1\\).FullName; Add-Type -Path \\(Get-ChildItem -Path ''C:\\\\Users\\\\nelson.jeanrena\\\\.nuget\\\\packages\\\\sqlitepclraw.core'' -Recurse -Filter ''SQLitePCLRaw.core.dll'' | Select-Object -First 1\\).FullName\")",
+      "Bash(powershell.exe -NoProfile -Command \"Get-ChildItem -Path ''C:\\\\Users\\\\nelson.jeanrena\\\\.nuget\\\\packages'' -Recurse -Filter ''sqlite3.exe'' -ErrorAction SilentlyContinue | Select-Object -First 3 -ExpandProperty FullName\")",
+      "Bash(powershell.exe -NoProfile -Command \"where.exe sqlite3 2>$null; Get-Command sqlite3 -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source\")",
+      "Bash(powershell.exe -NoProfile -Command \"python -c \"\"import sqlite3; conn = sqlite3.connect\\(''C:/Users/nelson.jeanrena/source/private/Grand-Prix-Tycoon/GrandPrixTycoon/GrandPrixTycoon.App/Resources/Raw/data/fia_drivers.sqlite''\\); c = conn.cursor\\(\\); c.execute\\(''SELECT id, name, tier, region FROM series ORDER BY id''\\); [print\\(r\\) for r in c.fetchall\\(\\)]; conn.close\\(\\)\"\"\")",
+      "Bash(powershell.exe -NoProfile -Command \"[System.Text.Encoding]::UTF8.GetString\\([System.IO.File]::ReadAllBytes\\(''C:\\\\Users\\\\nelson.jeanrena\\\\source\\\\private\\\\Grand-Prix-Tycoon\\\\GrandPrixTycoon\\\\GrandPrixTycoon.App\\\\Resources\\\\Raw\\\\data\\\\fia_drivers.sqlite''\\)\\) | Select-String -Pattern ''Formula|IndyCar|World Championship'' -AllMatches | ForEach-Object { $_.Matches.Value } | Select-Object -First 20\")",
+      "Bash(powershell.exe -NoProfile -Command \"[System.IO.File]::ReadAllBytes\\(''C:\\\\Users\\\\nelson.jeanrena\\\\source\\\\private\\\\Grand-Prix-Tycoon\\\\GrandPrixTycoon\\\\GrandPrixTycoon.App\\\\Resources\\\\Raw\\\\data\\\\fia_drivers.sqlite''\\).Length\")",
+      "Bash(powershell.exe -NoProfile -Command \"$bytes = [System.IO.File]::ReadAllBytes\\(''C:\\\\Users\\\\nelson.jeanrena\\\\source\\\\private\\\\Grand-Prix-Tycoon\\\\GrandPrixTycoon\\\\GrandPrixTycoon.App\\\\Resources\\\\Raw\\\\data\\\\fia_drivers.sqlite''\\); $text = [System.Text.Encoding]::UTF8.GetString\\($bytes, 0, [Math]::Min\\(200000, $bytes.Length\\)\\); $matches = [regex]::Matches\\($text, ''[A-Z][a-zA-Z ]+\\(?:Championship|Series|Formula|Prix|Grand|IndyCar\\)''\\); foreach\\($m in $matches\\) { $m.Value }\")",
+      "Bash(powershell.exe -NoProfile -Command -)",
+      "Bash(echo '$bytes = [System.IO.File]::ReadAllBytes\\(\"\"C:\\\\Users\\\\nelson.jeanrena\\\\source\\\\private\\\\Grand-Prix-Tycoon\\\\GrandPrixTycoon\\\\GrandPrixTycoon.App\\\\Resources\\\\Raw\\\\data\\\\fia_drivers.sqlite\"\"\\); $text = [System.Text.Encoding]::UTF8.GetString\\($bytes\\); $matches = [regex]::Matches\\($text, \"\"\\(?:Formula \\(?:One|1|Two|2|Three|3|E|4\\)|IndyCar|FIA Formula\\)[^\\\\\\\\x00]{0,30}\"\"\\); $seen = @{}; foreach\\($m in $matches\\) { $v = $m.Value -replace \"\"[^a-zA-Z0-9 ]\"\",\"\"\"\"; if \\(-not $seen[$v]\\) { $seen[$v] = $true; Write-Host $v } }')",
+      "Bash(powershell.exe -NoProfile -Command \"Add-Type -AssemblyName ''System.Data''; [System.Reflection.Assembly]::LoadWithPartialName\\(''System.Data.SQLite''\\) 2>$null; [void][System.Reflection.Assembly]::LoadFrom\\(''C:\\\\Users\\\\nelson.jeanrena\\\\.nuget\\\\packages\\\\microsoft.data.sqlite.core\\\\9.0.3\\\\lib\\\\net8.0\\\\Microsoft.Data.Sqlite.dll''\\) 2>$null; Get-ChildItem ''C:\\\\Users\\\\nelson.jeanrena\\\\.nuget\\\\packages\\\\microsoft.data.sqlite*'' -Recurse -Filter ''*.dll'' 2>$null | Select-Object -First 5 -ExpandProperty FullName\")",
+      "Bash(xargs grep -l \"RaceWeekendResult\\\\|AdvanceResult\")"
     ]
   }
 }

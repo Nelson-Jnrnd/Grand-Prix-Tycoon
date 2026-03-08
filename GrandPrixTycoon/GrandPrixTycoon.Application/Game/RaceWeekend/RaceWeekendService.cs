@@ -1,5 +1,7 @@
 using GrandPrixTycoon.Application.Championship;
+using GrandPrixTycoon.Application.Game.Rules;
 using GrandPrixTycoon.Application.Seasons;
+using GrandPrixTycoon.Domain.ChampionshipRules;
 using GrandPrixTycoon.Domain.Racing;
 using GrandPrixTycoon.Domain.RaceWeekend;
 
@@ -7,7 +9,7 @@ namespace GrandPrixTycoon.Application.Game.RaceWeekend;
 
 /// <summary>
 /// Orchestrates the race weekend pipeline by coordinating context loading,
-/// result resolution, championship application, and session state updates.
+/// result resolution, rules-based scoring, championship application, and session state updates.
 /// </summary>
 public sealed class RaceWeekendService : IRaceWeekendService
 {
@@ -16,19 +18,28 @@ public sealed class RaceWeekendService : IRaceWeekendService
     private readonly ISeasonDetailsService _seasonDetailsService;
     private readonly IRaceWeekendResolver _resolver;
     private readonly IChampionshipService _championshipService;
+    private readonly IChampionshipRulesResolver _rulesResolver;
+    private readonly IResultScorer _scorer;
+    private readonly ISeasonCatalog _seasonCatalog;
 
     public RaceWeekendService(
         IGameSessionService sessionService,
         ISeasonCalendarProvider calendarProvider,
         ISeasonDetailsService seasonDetailsService,
         IRaceWeekendResolver resolver,
-        IChampionshipService championshipService)
+        IChampionshipService championshipService,
+        IChampionshipRulesResolver rulesResolver,
+        IResultScorer scorer,
+        ISeasonCatalog seasonCatalog)
     {
         _sessionService = sessionService ?? throw new ArgumentNullException(nameof(sessionService));
         _calendarProvider = calendarProvider ?? throw new ArgumentNullException(nameof(calendarProvider));
         _seasonDetailsService = seasonDetailsService ?? throw new ArgumentNullException(nameof(seasonDetailsService));
         _resolver = resolver ?? throw new ArgumentNullException(nameof(resolver));
         _championshipService = championshipService ?? throw new ArgumentNullException(nameof(championshipService));
+        _rulesResolver = rulesResolver ?? throw new ArgumentNullException(nameof(rulesResolver));
+        _scorer = scorer ?? throw new ArgumentNullException(nameof(scorer));
+        _seasonCatalog = seasonCatalog ?? throw new ArgumentNullException(nameof(seasonCatalog));
     }
 
     public async Task<RaceWeekendContext> GetContextAsync(Guid gameId, int round, CancellationToken ct = default)
@@ -55,17 +66,42 @@ public sealed class RaceWeekendService : IRaceWeekendService
             entries);
     }
 
+    /// <summary>
+    /// Resolves qualifying and race positions, then applies championship scoring rules.
+    /// Returns a fully scored result ready for display and finalization.
+    /// </summary>
     public async Task<RaceWeekendResult> SimulateAsync(Guid gameId, int round, CancellationToken ct = default)
     {
         var context = await GetContextAsync(gameId, round, ct);
-        return _resolver.Resolve(context.Round, context.RaceId, context.RaceName, context.Entries);
+        var rawResult = _resolver.Resolve(context.Round, context.RaceId, context.RaceName, context.Entries);
+
+        // Apply championship scoring rules so the returned result is display-ready
+        var session = await _sessionService.GetByIdAsync(gameId, ct)
+            ?? throw new InvalidOperationException($"Game session {gameId} not found.");
+
+        var season = await _seasonCatalog.FindByIdAsync(session.CurrentSeasonId, ct);
+        var seasonYear = season?.Year ?? 0;
+
+        var rules = await _rulesResolver.ResolveAsync(session.SeriesId, seasonYear, round, ct);
+        if (rules is null)
+            return rawResult;
+
+        var scoredRace = _scorer.Score(rawResult.Race, SessionType.FeatureRace, rules);
+        return rawResult with { Race = scoredRace };
     }
 
+    /// <summary>
+    /// Commits a scored result to the championship state, advances the session date,
+    /// and marks the round complete. The result must have been produced by <see cref="SimulateAsync"/>.
+    /// </summary>
     public async Task FinalizeAsync(Guid gameId, RaceWeekendResult result, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(result);
 
-        // Convert race classification to the championship payload format
+        var session = await _sessionService.GetByIdAsync(gameId, ct)
+            ?? throw new InvalidOperationException($"Game session {gameId} not found.");
+
+        // result.Race already has points scored from SimulateAsync — forward directly
         var driverEntries = result.Race.Results.Select(r => new DriverResultEntry(
             r.DriverPageId,
             r.DriverName,
@@ -81,13 +117,9 @@ public sealed class RaceWeekendService : IRaceWeekendService
             result.RaceName,
             driverEntries);
 
-        // Apply results to championship state
         await _championshipService.ApplyRaceResultAsync(gameId, payload, ct);
 
         // Advance session date and complete the round
-        var session = await _sessionService.GetByIdAsync(gameId, ct)
-            ?? throw new InvalidOperationException($"Game session {gameId} not found.");
-
         var calendarItem = await FindCalendarItemAsync(session.CurrentSeasonId, result.Round, ct);
         var raceDate = calendarItem.Date ?? session.CurrentDate;
 

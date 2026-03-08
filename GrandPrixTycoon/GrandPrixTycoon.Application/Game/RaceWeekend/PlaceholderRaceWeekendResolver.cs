@@ -5,7 +5,7 @@ namespace GrandPrixTycoon.Application.Game.RaceWeekend;
 
 /// <summary>
 /// Placeholder resolver that randomly shuffles entrants for qualifying and race positions.
-/// All drivers are classified. Points awarded per the standard F1 table.
+/// All drivers are classified. Points are left at 0 — scoring is handled by IResultScorer.
 /// </summary>
 public sealed class PlaceholderRaceWeekendResolver : IRaceWeekendResolver
 {
@@ -73,7 +73,7 @@ public sealed class PlaceholderRaceWeekendResolver : IRaceWeekendResolver
                 d.TeamId,
                 d.TeamName,
                 FinishPosition: position,
-                PointsAwarded: F1PointsTable.ForPosition(position),
+                PointsAwarded: 0m,
                 IsClassified: true);
         }).ToList();
     }
