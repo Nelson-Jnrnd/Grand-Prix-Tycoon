@@ -1,0 +1,79 @@
+@using GrandPrixTycoon.Application.Game.Staff
+
+<MudDialog>
+    <TitleContent>
+        <MudText Typo="Typo.h6">Hire @Candidate?.Name</MudText>
+    </TitleContent>
+    <DialogContent>
+        @if (Candidate is not null)
+        {
+            <MudStack Spacing="3">
+                <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
+                    <MudAvatar Size="Size.Medium" Color="Color.Primary"
+                               Style="font-size: 16px; font-weight: 700;">
+                        @Candidate.OverallRating
+                    </MudAvatar>
+                    <MudStack Spacing="0">
+                        <MudText Typo="Typo.subtitle2">@Candidate.RoleDisplay</MudText>
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">
+                            Age @Candidate.Age &bull; @Candidate.Nationality
+                        </MudText>
+                    </MudStack>
+                </MudStack>
+
+                <MudDivider />
+
+                <MudSelect T="int" Label="Contract Duration" @bind-Value="_durationYears"
+                           Variant="Variant.Outlined" Dense="true">
+                    <MudSelectItem T="int" Value="1">1 Year</MudSelectItem>
+                    <MudSelectItem T="int" Value="2">2 Years</MudSelectItem>
+                    <MudSelectItem T="int" Value="3">3 Years</MudSelectItem>
+                </MudSelect>
+
+                <MudNumericField T="decimal" Label="Annual Salary ($)" @bind-Value="_annualSalary"
+                                 Variant="Variant.Outlined"
+                                 Min="0" Format="N0" />
+
+                <MudAlert Severity="Severity.Info" Dense="true">
+                    Monthly cost: @FormatMonthlyCost()
+                </MudAlert>
+            </MudStack>
+        }
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">Cancel</MudButton>
+        <MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="Confirm">
+            Confirm Hire
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance MudDialog { get; set; } = default!;
+    [Parameter] public StaffCandidateVm? Candidate { get; set; }
+
+    private int _durationYears = 2;
+    private decimal _annualSalary;
+
+    protected override void OnParametersSet()
+    {
+        if (Candidate is not null)
+            _annualSalary = Candidate.EstimatedSalary;
+    }
+
+    private string FormatMonthlyCost()
+    {
+        var monthly = _annualSalary / 12m;
+        if (monthly >= 1_000_000) return $"${monthly / 1_000_000:F2}M / mo";
+        if (monthly >= 1_000) return $"${monthly / 1_000:F0}K / mo";
+        return $"${monthly:F0} / mo";
+    }
+
+    private void Cancel() => MudDialog.Cancel();
+
+    private void Confirm()
+    {
+        var result = new HireStaffRequest(Candidate!.StaffId, _durationYears, _annualSalary);
+        MudDialog.Close(DialogResult.Ok(result));
+    }
+}

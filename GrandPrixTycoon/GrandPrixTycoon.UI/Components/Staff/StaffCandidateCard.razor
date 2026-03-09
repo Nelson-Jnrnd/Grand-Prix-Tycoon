@@ -1,0 +1,37 @@
+@using GrandPrixTycoon.Application.Game.Staff
+
+<MudPaper Elevation="0" Class="mb-2"
+          Style="border: 1px solid var(--mud-palette-lines-default); border-radius: 10px; padding: 12px 16px;">
+    <MudStack Row="true" AlignItems="AlignItems.Start" Spacing="3">
+        <MudAvatar Size="Size.Medium" Color="@_ratingColor"
+                   Style="font-size: 16px; font-weight: 700; flex-shrink: 0;">
+            @Candidate.OverallRating
+        </MudAvatar>
+        <MudStack Spacing="1" Style="flex: 1; min-width: 0;">
+            <MudText Typo="Typo.subtitle2" Style="font-weight: 600;">@Candidate.Name</MudText>
+            <MudText Typo="Typo.caption" Color="Color.Secondary">
+                @Candidate.RoleDisplay &bull; Age @Candidate.Age &bull; @Candidate.Nationality
+            </MudText>
+            <MudText Typo="Typo.caption" Style="font-weight: 600; font-size: 11px;" Class="mt-1">
+                Est. @Candidate.EstimatedSalaryDisplay
+            </MudText>
+        </MudStack>
+        <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small"
+                   OnClick="@(() => OnHireClicked.InvokeAsync(Candidate))"
+                   Style="flex-shrink: 0;">
+            Hire
+        </MudButton>
+    </MudStack>
+</MudPaper>
+
+@code {
+    [Parameter, EditorRequired] public StaffCandidateVm Candidate { get; set; } = default!;
+    [Parameter] public EventCallback<StaffCandidateVm> OnHireClicked { get; set; }
+
+    private Color _ratingColor => Candidate.OverallRating switch
+    {
+        >= 75 => Color.Success,
+        >= 55 => Color.Primary,
+        _ => Color.Warning
+    };
+}

@@ -1,0 +1,74 @@
+@using GrandPrixTycoon.Application.Game.Staff
+@using GrandPrixTycoon.Application.Game.Contracts
+
+<a href="@_href" style="text-decoration: none; display: block;">
+    <MudPaper Elevation="0" Class="mb-2"
+              Style="border: 1px solid var(--mud-palette-lines-default); border-radius: 10px; padding: 12px 16px;">
+        <MudStack Row="true" AlignItems="AlignItems.Start" Spacing="3">
+            <MudAvatar Size="Size.Medium" Color="@_ratingColor"
+                       Style="font-size: 16px; font-weight: 700; flex-shrink: 0;">
+                @Slot.OverallRating
+            </MudAvatar>
+            <MudStack Spacing="1" Style="flex: 1; min-width: 0;">
+                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+                    <MudText Typo="Typo.subtitle2" Style="font-weight: 600;">@Slot.Name</MudText>
+                    @if (Slot.ContractRisk >= ContractRisk.Medium)
+                    {
+                        <MudChip T="string" Size="Size.Small"
+                                 Color="@(Slot.ContractRisk == ContractRisk.High ? Color.Error : Color.Warning)"
+                                 Style="height: 18px; font-size: 9px;">
+                            @(Slot.ContractRisk == ContractRisk.High ? "RISK" : "EXPIRING")
+                        </MudChip>
+                    }
+                </MudStack>
+                <MudText Typo="Typo.caption" Color="Color.Secondary">@Slot.RoleDisplay</MudText>
+                <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center" Class="mt-1">
+                    @if (Slot.SalaryDisplay is not null)
+                    {
+                        <MudText Typo="Typo.caption" Style="font-weight: 600; font-size: 11px;">@Slot.SalaryDisplay</MudText>
+                    }
+                    @if (Slot.DaysUntilContractExpiry.HasValue)
+                    {
+                        <MudText Typo="Typo.caption" Color="@_expiryColor">@_expiryText</MudText>
+                    }
+                </MudStack>
+            </MudStack>
+            <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small"
+                     Color="Color.Secondary" Style="margin-top: 8px;" />
+        </MudStack>
+    </MudPaper>
+</a>
+
+@code {
+    [Parameter, EditorRequired] public StaffSlotVm Slot { get; set; } = default!;
+    [Parameter, EditorRequired] public string GameId { get; set; } = string.Empty;
+
+    private string _href => $"/dashboard/{GameId}/staff/{Slot.StaffId}";
+
+    private Color _ratingColor => Slot.OverallRating switch
+    {
+        >= 75 => Color.Success,
+        >= 55 => Color.Primary,
+        _ => Color.Warning
+    };
+
+    private Color _expiryColor => Slot.ContractRisk switch
+    {
+        ContractRisk.High => Color.Error,
+        ContractRisk.Medium => Color.Warning,
+        _ => Color.Secondary
+    };
+
+    private string _expiryText
+    {
+        get
+        {
+            var days = Slot.DaysUntilContractExpiry ?? 0;
+            if (days < 0) return "Expired";
+            if (days == 0) return "Expires today";
+            if (days < 30) return $"{days}d left";
+            if (days < 365) return $"{days / 30}mo left";
+            return $"{days / 365}yr left";
+        }
+    }
+}

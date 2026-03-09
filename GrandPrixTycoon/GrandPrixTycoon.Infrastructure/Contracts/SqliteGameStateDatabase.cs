@@ -175,7 +175,23 @@ CREATE TABLE IF NOT EXISTS finance_obligations (
     start_date TEXT NOT NULL,
     end_date TEXT,
     is_active INTEGER NOT NULL DEFAULT 1
-);";
+);
+
+CREATE TABLE IF NOT EXISTS staff_members (
+    id TEXT PRIMARY KEY,
+    team_id INTEGER NOT NULL,
+    first_name TEXT NOT NULL,
+    last_name TEXT NOT NULL,
+    date_of_birth TEXT NOT NULL,
+    nationality TEXT NOT NULL,
+    gender INTEGER NOT NULL,
+    role INTEGER NOT NULL,
+    core_skills_json TEXT NOT NULL,
+    domain_skills_json TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_staff_members_team
+    ON staff_members(team_id);";
 
             await using var cmd = new SqliteCommand(ddl, connection);
             await cmd.ExecuteNonQueryAsync(ct).ConfigureAwait(false);

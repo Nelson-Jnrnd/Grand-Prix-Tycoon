@@ -1,0 +1,45 @@
+@using GrandPrixTycoon.Application.Game.Staff
+@using GrandPrixTycoon.Application.Game.Contracts
+
+<a href="@_href" style="text-decoration: none; display: block;">
+    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2"
+              Style="padding: 8px 0; border-bottom: 1px solid var(--mud-palette-lines-default);">
+        <MudAvatar Size="Size.Small" Color="@_ratingColor" Style="font-size: 12px; font-weight: 700; flex-shrink: 0; width: 36px; height: 36px;">
+            @Slot.OverallRating
+        </MudAvatar>
+        <MudStack Spacing="0" Style="flex: 1; min-width: 0;">
+            <MudText Typo="Typo.body2" Style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                @Slot.Name
+            </MudText>
+            <MudText Typo="Typo.caption" Color="Color.Secondary">@Slot.RoleDisplay</MudText>
+        </MudStack>
+        <MudStack AlignItems="AlignItems.End" Spacing="0" Style="flex-shrink: 0;">
+            @if (Slot.SalaryDisplay is not null)
+            {
+                <MudText Typo="Typo.caption" Style="font-weight: 600; font-size: 11px;">@Slot.SalaryDisplay</MudText>
+            }
+            @if (Slot.ContractRisk >= ContractRisk.Medium)
+            {
+                <MudChip T="string" Size="Size.Small" Color="@(Slot.ContractRisk == ContractRisk.High ? Color.Error : Color.Warning)"
+                         Style="height: 18px; font-size: 9px; margin: 2px 0 0 0;">
+                    @(Slot.ContractRisk == ContractRisk.High ? "HIGH RISK" : "EXPIRING")
+                </MudChip>
+            }
+        </MudStack>
+        <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" Color="Color.Secondary" />
+    </MudStack>
+</a>
+
+@code {
+    [Parameter, EditorRequired] public StaffSlotVm Slot { get; set; } = default!;
+    [Parameter, EditorRequired] public string GameId { get; set; } = string.Empty;
+
+    private string _href => $"/dashboard/{GameId}/staff/{Slot.StaffId}";
+
+    private Color _ratingColor => Slot.OverallRating switch
+    {
+        >= 75 => Color.Success,
+        >= 55 => Color.Primary,
+        _ => Color.Warning
+    };
+}

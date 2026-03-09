@@ -1,0 +1,159 @@
+@page "/dashboard/{GameId:guid}/staff/candidates"
+@layout InGameLayout
+@using GrandPrixTycoon.Application.Game.Staff
+@using GrandPrixTycoon.Domain.Management.Personnel
+@using GrandPrixTycoon.UI.Components.Staff
+@inject IStaffService StaffService
+@inject IDialogService DialogService
+@inject NavigationManager Nav
+@implements IDisposable
+
+<MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="mb-3">
+    <MudText Typo="Typo.h6">Staff Candidates</MudText>
+    <MudButton Variant="Variant.Text" Size="Size.Small"
+               StartIcon="@Icons.Material.Filled.ArrowBack"
+               Href="@($"/dashboard/{GameId}/staff")">
+        Back
+    </MudButton>
+</MudStack>
+
+@* ── Filters ───────────────────────────────────────────────────── *@
+<MudStack Row="true" Spacing="2" Class="mb-3">
+    <MudSelect T="string" Label="Role" @bind-Value="_selectedRole"
+               Variant="Variant.Outlined" Dense="true" Style="max-width: 200px;">
+        <MudSelectItem T="string" Value="@("All")">All Roles</MudSelectItem>
+        <MudSelectItem T="string" Value="@("TeamPrincipal")">Team Principal</MudSelectItem>
+        <MudSelectItem T="string" Value="@("TechnicalDirector")">Technical Director</MudSelectItem>
+        <MudSelectItem T="string" Value="@("ChiefEngineer")">Chief Engineer</MudSelectItem>
+        <MudSelectItem T="string" Value="@("SportingDirector")">Sporting Director</MudSelectItem>
+        <MudSelectItem T="string" Value="@("TalentScout")">Talent Scout</MudSelectItem>
+    </MudSelect>
+    <MudSelect T="string" Label="Sort" @bind-Value="_sortBy"
+               Variant="Variant.Outlined" Dense="true" Style="max-width: 160px;">
+        <MudSelectItem T="string" Value="@("rating")">Rating ↓</MudSelectItem>
+        <MudSelectItem T="string" Value="@("salary")">Salary ↑</MudSelectItem>
+        <MudSelectItem T="string" Value="@("age")">Age ↑</MudSelectItem>
+    </MudSelect>
+</MudStack>
+
+@if (_loading)
+{
+    <MudStack>
+        <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="80px" Class="mb-2" Style="border-radius: 10px;" />
+        <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="80px" Class="mb-2" Style="border-radius: 10px;" />
+        <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="80px" Class="mb-2" Style="border-radius: 10px;" />
+    </MudStack>
+}
+else if (_candidates is not null)
+{
+    @if (_filteredCandidates.Count == 0)
+    {
+        <MudAlert Severity="Severity.Info">No candidates available for the selected role.</MudAlert>
+    }
+    else
+    {
+        <MudText Typo="Typo.caption" Color="Color.Secondary" Class="mb-2">
+            @_filteredCandidates.Count candidate(s) available
+        </MudText>
+
+        @foreach (var candidate in _filteredCandidates)
+        {
+            <StaffCandidateCard Candidate="@candidate" OnHireClicked="@HandleHireClicked" />
+        }
+    }
+}
+else if (_error is not null)
+{
+    <MudAlert Severity="Severity.Error">@_error</MudAlert>
+}
+
+@code {
+    [Parameter] public Guid GameId { get; set; }
+
+    [SupplyParameterFromQuery(Name = "role")]
+    public string? RoleQuery { get; set; }
+
+    private IReadOnlyList<StaffCandidateVm>? _candidates;
+    private bool _loading = true;
+    private string? _error;
+    private string _selectedRole = "All";
+    private string _sortBy = "rating";
+    private readonly CancellationTokenSource _cts = new();
+
+    private List<StaffCandidateVm> _filteredCandidates
+    {
+        get
+        {
+            if (_candidates is null) return [];
+            var filtered = _candidates.AsEnumerable();
+            if (_selectedRole != "All" && Enum.TryParse<StaffRole>(_selectedRole, out var role))
+                filtered = filtered.Where(c => c.Role == role);
+
+            filtered = _sortBy switch
+            {
+                "salary" => filtered.OrderBy(c => c.EstimatedSalary),
+                "age" => filtered.OrderBy(c => c.Age),
+                _ => filtered.OrderByDescending(c => c.OverallRating)
+            };
+
+            return filtered.ToList();
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!string.IsNullOrEmpty(RoleQuery) && Enum.TryParse<StaffRole>(RoleQuery, out _))
+            _selectedRole = RoleQuery;
+
+        try
+        {
+            _candidates = await StaffService.GetCandidatesAsync(GameId, ct: _cts.Token);
+        }
+        catch (Exception ex)
+        {
+            _error = $"Failed to load candidates: {ex.Message}";
+        }
+        finally
+        {
+            if (!_cts.IsCancellationRequested)
+                _loading = false;
+        }
+    }
+
+    private async Task HandleHireClicked(StaffCandidateVm candidate)
+    {
+        var parameters = new DialogParameters<HireConfirmDialog>
+        {
+            { x => x.Candidate, candidate }
+        };
+        var options = new DialogOptions
+        {
+            Position = DialogPosition.BottomCenter,
+            FullWidth = true,
+            MaxWidth = MaxWidth.Small
+        };
+
+        var dialog = await DialogService.ShowAsync<HireConfirmDialog>("Hire Staff", parameters, options);
+        var result = await dialog.Result;
+
+        if (result is not null && !result.Canceled && result.Data is HireStaffRequest request)
+        {
+            try
+            {
+                await StaffService.HireStaffAsync(GameId, request, _cts.Token);
+                Nav.NavigateTo($"/dashboard/{GameId}/staff");
+            }
+            catch (Exception ex)
+            {
+                _error = $"Failed to hire: {ex.Message}";
+                StateHasChanged();
+            }
+        }
+    }
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
+    }
+}

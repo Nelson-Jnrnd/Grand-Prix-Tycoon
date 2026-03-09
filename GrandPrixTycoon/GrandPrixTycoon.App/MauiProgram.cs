@@ -12,6 +12,7 @@ using GrandPrixTycoon.Application.Game.Contracts;
 using GrandPrixTycoon.Application.Game.Inbox;
 using GrandPrixTycoon.Application.Game.Negotiations;
 using GrandPrixTycoon.Application.Game.Roster;
+using GrandPrixTycoon.Application.Game.Staff;
 using GrandPrixTycoon.Application.Inbox;
 using GrandPrixTycoon.Application.Negotiations;
 using GrandPrixTycoon.Application.Personnel;
@@ -37,6 +38,7 @@ using GrandPrixTycoon.Infrastructure.Results;
 using GrandPrixTycoon.Infrastructure.Seasons;
 using GrandPrixTycoon.Infrastructure.Series;
 using GrandPrixTycoon.Infrastructure.Teams;
+using GrandPrixTycoon.Infrastructure.Staff;
 using GrandPrixTycoon.Infrastructure.Tracks;
 using Microsoft.Extensions.Logging;
 using MudBlazor.Services;
@@ -240,6 +242,24 @@ namespace GrandPrixTycoon.App
                 sp.GetRequiredService<IContractManagementService>(),
                 sp.GetRequiredService<IInboxService>(),
                 sp.GetRequiredService<IGameSessionService>()));
+
+            // Staff
+            builder.Services.AddSingleton<IStaffRepository>(sp =>
+                new SqliteStaffRepository(sp.GetRequiredService<SqliteGameStateDatabase>()));
+
+            builder.Services.AddSingleton<IStaffSeedService>(sp => new StaffSeedService(
+                sp.GetRequiredService<IStaffRepository>(),
+                sp.GetRequiredService<IContractRepository>(),
+                sp.GetRequiredService<IFinanceRepository>(),
+                sp.GetRequiredService<ISeasonEntryCatalog>(),
+                sp.GetRequiredService<ISeriesSlugResolver>()));
+
+            builder.Services.AddSingleton<IStaffService>(sp => new StaffService(
+                sp.GetRequiredService<IStaffRepository>(),
+                sp.GetRequiredService<IContractRepository>(),
+                sp.GetRequiredService<IFinanceRepository>(),
+                sp.GetRequiredService<IGameSessionService>(),
+                sp.GetRequiredService<ISeriesSlugResolver>()));
 
             return builder.Build();
         }

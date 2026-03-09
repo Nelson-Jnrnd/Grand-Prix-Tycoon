@@ -3,6 +3,7 @@
 @using GrandPrixTycoon.Application.Game
 @using GrandPrixTycoon.Application.Game.Contracts
 @using GrandPrixTycoon.Application.Game.Finance
+@using GrandPrixTycoon.Application.Game.Staff
 @using GrandPrixTycoon.UI.Components.Dashboard
 @implements IDisposable
 @inject IGameSessionService GameSessionService
@@ -10,6 +11,7 @@
 @inject ICurrentGameSession CurrentGame
 @inject IContractSeedService ContractSeedService
 @inject IFinanceSeedService FinanceSeedService
+@inject IStaffSeedService StaffSeedService
 @inject NavigationManager Navigation
 
 @if (_isLoading)
@@ -291,6 +293,7 @@ else
 
             await ContractSeedService.SeedIfEmptyAsync(session, _cts.Token);
             await FinanceSeedService.SeedIfEmptyAsync(session, _cts.Token);
+            await StaffSeedService.SeedIfEmptyAsync(session, _cts.Token);
 
             _vm = await DashboardService.GetDashboardAsync(GameId, _cts.Token);
         }

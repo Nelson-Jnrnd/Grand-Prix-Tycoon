@@ -1,0 +1,124 @@
+@page "/dashboard/{GameId:guid}/staff"
+@layout InGameLayout
+@using GrandPrixTycoon.Application.Game
+@using GrandPrixTycoon.Application.Game.Staff
+@using GrandPrixTycoon.Application.Game.Contracts
+@using GrandPrixTycoon.UI.Components.Dashboard
+@using GrandPrixTycoon.UI.Components.Staff
+@inject IStaffService StaffService
+@inject ICurrentGameSession CurrentGame
+@implements IDisposable
+
+<MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="mb-3">
+    <MudText Typo="Typo.h6">Staff</MudText>
+    <MudButton Variant="Variant.Outlined" Size="Size.Small"
+               StartIcon="@Icons.Material.Filled.PersonSearch"
+               Href="@($"/dashboard/{GameId}/staff/candidates")">
+        Candidates
+    </MudButton>
+</MudStack>
+
+@if (_loading)
+{
+    <MudStack>
+        <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="90px" Class="mb-2" Style="border-radius: 10px;" />
+        <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="90px" Class="mb-2" Style="border-radius: 10px;" />
+        <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="90px" Class="mb-2" Style="border-radius: 10px;" />
+    </MudStack>
+}
+else if (_overview is not null)
+{
+    @if (_overview.TotalMonthlyStaffCostDisplay is not null)
+    {
+        <MudPaper Elevation="0" Class="mb-3"
+                  Style="border: 1px solid var(--mud-palette-lines-default); border-radius: 10px; padding: 12px 16px;">
+            <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+                <MudStack Spacing="0">
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">Total Staff Costs</MudText>
+                    <MudText Typo="Typo.subtitle2" Style="font-weight: 700;">@_overview.TotalMonthlyStaffCostDisplay</MudText>
+                </MudStack>
+                <MudStack Row="true" Spacing="1">
+                    <StatChip Label="Filled" Value="@_overview.FilledSlots.Count.ToString()" />
+                    @if (_overview.VacantRoles.Count > 0)
+                    {
+                        <StatChip Label="Vacant" Value="@_overview.VacantRoles.Count.ToString()" Severity="Warning" />
+                    }
+                </MudStack>
+            </MudStack>
+        </MudPaper>
+    }
+
+    <DashboardCard Title="Key Staff" Subtitle="@($"{_overview.FilledSlots.Count} position(s) filled")">
+        @if (_overview.FilledSlots.Count == 0)
+        {
+            <MudText Typo="Typo.body2" Color="Color.Secondary">No staff members on the team.</MudText>
+        }
+        else
+        {
+            @foreach (var slot in _overview.FilledSlots)
+            {
+                <StaffSlotCard Slot="@slot" GameId="@GameId.ToString()" />
+            }
+        }
+    </DashboardCard>
+
+    @if (_overview.VacantRoles.Count > 0)
+    {
+        <DashboardCard Title="Vacant Positions" Subtitle="@($"{_overview.VacantRoles.Count} unfilled")">
+            @foreach (var role in _overview.VacantRoles)
+            {
+                <MudPaper Elevation="0" Class="mb-2"
+                          Style="border: 1px dashed var(--mud-palette-lines-default); border-radius: 10px; padding: 12px 16px;">
+                    <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+                        <MudStack Spacing="0">
+                            <MudText Typo="Typo.body2" Style="font-weight: 600;">
+                                @GrandPrixTycoon.Application.Game.Staff.StaffRoleDisplay.ToDisplayString(role)
+                            </MudText>
+                            <MudText Typo="Typo.caption" Color="Color.Warning">Position unfilled</MudText>
+                        </MudStack>
+                        <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small"
+                                   Href="@($"/dashboard/{GameId}/staff/candidates?role={role}")">
+                            Browse
+                        </MudButton>
+                    </MudStack>
+                </MudPaper>
+            }
+        </DashboardCard>
+    }
+}
+else if (_error is not null)
+{
+    <MudAlert Severity="Severity.Error">@_error</MudAlert>
+}
+
+@code {
+    [Parameter] public Guid GameId { get; set; }
+
+    private StaffOverviewViewModel? _overview;
+    private bool _loading = true;
+    private string? _error;
+    private readonly CancellationTokenSource _cts = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _overview = await StaffService.GetStaffOverviewAsync(GameId, _cts.Token);
+        }
+        catch (Exception ex)
+        {
+            _error = $"Failed to load staff: {ex.Message}";
+        }
+        finally
+        {
+            if (!_cts.IsCancellationRequested)
+                _loading = false;
+        }
+    }
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
+    }
+}

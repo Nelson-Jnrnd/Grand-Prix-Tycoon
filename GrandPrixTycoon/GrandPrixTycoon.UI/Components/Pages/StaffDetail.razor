@@ -1,0 +1,147 @@
+@page "/dashboard/{GameId:guid}/staff/{StaffId:guid}"
+@layout InGameLayout
+@using GrandPrixTycoon.Application.Game.Staff
+@using GrandPrixTycoon.Application.Game.Contracts
+@using GrandPrixTycoon.UI.Components.Dashboard
+@using GrandPrixTycoon.UI.Components.Staff
+@inject IStaffService StaffService
+@inject NavigationManager Nav
+@implements IDisposable
+
+@if (_loading)
+{
+    <MudStack>
+        <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="120px" Class="mb-3" Style="border-radius: 12px;" />
+        <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="200px" Class="mb-3" Style="border-radius: 12px;" />
+        <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="200px" Style="border-radius: 12px;" />
+    </MudStack>
+}
+else if (_detail is not null)
+{
+    @* ── Header ─────────────────────────────────────────────────────── *@
+    <MudPaper Elevation="2" Class="mb-3"
+              Style="background: linear-gradient(135deg, #1565C0 0%, #0D47A1 100%); border-radius: 12px; padding: 16px;">
+        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="3">
+            <MudAvatar Size="Size.Large" Style="background: rgba(255,255,255,0.2); color: white; font-size: 22px; font-weight: 800;">
+                @_detail.OverallRating
+            </MudAvatar>
+            <MudStack Spacing="0">
+                <MudText Typo="Typo.h6" Style="color: white; font-weight: 700; line-height: 1.2;">
+                    @_detail.FirstName @_detail.LastName
+                </MudText>
+                <MudText Typo="Typo.caption" Style="color: rgba(255,255,255,0.75);">
+                    @_detail.RoleDisplay &bull; Age @_detail.Age &bull; @_detail.Nationality
+                </MudText>
+            </MudStack>
+        </MudStack>
+    </MudPaper>
+
+    @* ── Contract Info ──────────────────────────────────────────────── *@
+    <DashboardCard Title="Contract">
+        @if (_detail.ContractId.HasValue)
+        {
+            <MudStack Spacing="1">
+                <TwoColumnRow Label="Salary" Value="@(_detail.SalaryDisplay ?? "N/A")" />
+                <TwoColumnRow Label="Expires In" Value="@_expiryText" />
+                <TwoColumnRow Label="Status" Value="@_detail.ContractRisk.ToString()" />
+            </MudStack>
+            <MudStack Row="true" Spacing="2" Class="mt-3">
+                <MudButton Variant="Variant.Outlined" Size="Size.Small"
+                           Href="@($"/dashboard/{GameId}/contracts/{_detail.ContractId}")">
+                    View Contract
+                </MudButton>
+                <MudButton Variant="Variant.Outlined" Size="Size.Small" Color="Color.Warning"
+                           Href="@($"/dashboard/{GameId}/staff/candidates?role={_detail.Role}")">
+                    Replace
+                </MudButton>
+            </MudStack>
+        }
+        else
+        {
+            <MudText Typo="Typo.body2" Color="Color.Secondary">No active contract.</MudText>
+        }
+    </DashboardCard>
+
+    @* ── Core Skills ───────────────────────────────────────────────── *@
+    <DashboardCard Title="Core Skills">
+        @foreach (var (skill, value) in _detail.CoreSkills.OrderByDescending(kv => kv.Value))
+        {
+            <SkillBar Label="@FormatSkillName(skill)" Value="@value" />
+        }
+    </DashboardCard>
+
+    @* ── Domain Skills ─────────────────────────────────────────────── *@
+    <DashboardCard Title="Domain Skills">
+        @foreach (var (skill, value) in _detail.DomainSkills.OrderByDescending(kv => kv.Value))
+        {
+            <SkillBar Label="@FormatSkillName(skill)" Value="@value" />
+        }
+    </DashboardCard>
+}
+else if (_error is not null)
+{
+    <MudAlert Severity="Severity.Error">@_error</MudAlert>
+}
+else
+{
+    <MudAlert Severity="Severity.Warning">Staff member not found.</MudAlert>
+}
+
+@code {
+    [Parameter] public Guid GameId { get; set; }
+    [Parameter] public Guid StaffId { get; set; }
+
+    private StaffDetailViewModel? _detail;
+    private bool _loading = true;
+    private string? _error;
+    private readonly CancellationTokenSource _cts = new();
+
+    private string _expiryText
+    {
+        get
+        {
+            var days = _detail?.DaysUntilContractExpiry ?? 0;
+            if (days < 0) return "Expired";
+            if (days == 0) return "Today";
+            if (days < 30) return $"{days} days";
+            if (days < 365) return $"{days / 30} months";
+            return $"{days / 365} years";
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _detail = await StaffService.GetStaffDetailAsync(GameId, StaffId, _cts.Token);
+        }
+        catch (Exception ex)
+        {
+            _error = $"Failed to load staff detail: {ex.Message}";
+        }
+        finally
+        {
+            if (!_cts.IsCancellationRequested)
+                _loading = false;
+        }
+    }
+
+    private static string FormatSkillName(string enumName)
+    {
+        // Insert spaces before uppercase letters: "VehicleDynamics" -> "Vehicle Dynamics"
+        var chars = new List<char>();
+        for (int i = 0; i < enumName.Length; i++)
+        {
+            if (i > 0 && char.IsUpper(enumName[i]) && char.IsLower(enumName[i - 1]))
+                chars.Add(' ');
+            chars.Add(enumName[i]);
+        }
+        return new string(chars.ToArray());
+    }
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
+    }
+}

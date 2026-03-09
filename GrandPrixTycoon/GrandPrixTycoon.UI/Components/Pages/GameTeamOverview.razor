@@ -2,15 +2,19 @@
 @layout InGameLayout
 @using GrandPrixTycoon.Application.Game.Roster
 @using GrandPrixTycoon.Application.Game.Contracts
+@using GrandPrixTycoon.Application.Game.Staff
 @using GrandPrixTycoon.UI.Components.Dashboard
 @using GrandPrixTycoon.UI.Components.Roster
+@using GrandPrixTycoon.UI.Components.Staff
 @inject IRosterService RosterService
 @inject IContractManagementService ContractService
+@inject IStaffService StaffService
 
 <MudText Typo="Typo.h6" Class="mb-3">Team</MudText>
 
 @if (_loading)
 {
+    <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="120px" Class="mb-3" Style="border-radius: 12px;" />
     <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="120px" Class="mb-3" Style="border-radius: 12px;" />
     <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="100px" Style="border-radius: 12px;" />
 }
@@ -34,6 +38,29 @@ else
         else
         {
             <MudText Typo="Typo.body2" Color="Color.Secondary">No contracts found.</MudText>
+        }
+    </DashboardCard>
+
+    <DashboardCard Title="Key Staff"
+                   Subtitle="@_staffSubtitle"
+                   FooterText="View Staff"
+                   FooterHref="@($"/dashboard/{GameId}/staff")">
+        @if (_staffOverview is not null && _staffOverview.FilledSlots.Count > 0)
+        {
+            @foreach (var slot in _staffOverview.FilledSlots.Take(3))
+            {
+                <StaffSlotRow Slot="@slot" GameId="@GameId.ToString()" />
+            }
+            @if (_staffOverview.VacantRoles.Count > 0)
+            {
+                <MudAlert Dense="true" Severity="Severity.Warning" Class="mt-2">
+                    @_staffOverview.VacantRoles.Count vacant position(s)
+                </MudAlert>
+            }
+        }
+        else
+        {
+            <MudText Typo="Typo.body2" Color="Color.Secondary">No staff members.</MudText>
         }
     </DashboardCard>
 
@@ -61,6 +88,7 @@ else
 
     private RosterViewModel? _roster;
     private ContractIndexViewModel? _contracts;
+    private StaffOverviewViewModel? _staffOverview;
     private bool _loading = true;
 
     private int _expiringCount => _contracts?.EmployeeContracts.Count(c => c.DaysUntilExpiry <= 90) ?? 0;
@@ -68,6 +96,9 @@ else
 
     private string _rosterSubtitle => _roster is null ? string.Empty
         : $"{_roster.Drivers.Count} driver(s), {_roster.KeyStaff.Count} staff";
+
+    private string _staffSubtitle => _staffOverview is null ? string.Empty
+        : $"{_staffOverview.FilledSlots.Count} filled, {_staffOverview.VacantRoles.Count} vacant";
 
     private string _contractSubtitle => _contracts is null ? string.Empty
         : $"{_contracts.EmployeeContracts.Count} active";
@@ -78,9 +109,11 @@ else
         {
             var rosterTask = RosterService.GetTeamRosterAsync(GameId);
             var contractsTask = ContractService.GetContractsForTeamAsync(GameId);
-            await Task.WhenAll(rosterTask, contractsTask);
+            var staffTask = StaffService.GetStaffOverviewAsync(GameId);
+            await Task.WhenAll(rosterTask, contractsTask, staffTask);
             _roster = await rosterTask;
             _contracts = await contractsTask;
+            _staffOverview = await staffTask;
         }
         catch
         {
