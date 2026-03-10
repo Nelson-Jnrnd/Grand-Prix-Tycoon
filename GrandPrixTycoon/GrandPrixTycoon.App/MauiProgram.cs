@@ -38,6 +38,8 @@ using GrandPrixTycoon.Infrastructure.Results;
 using GrandPrixTycoon.Infrastructure.Seasons;
 using GrandPrixTycoon.Infrastructure.Series;
 using GrandPrixTycoon.Infrastructure.Teams;
+using GrandPrixTycoon.Application.Game.Car;
+using GrandPrixTycoon.Infrastructure.Car;
 using GrandPrixTycoon.Infrastructure.Staff;
 using GrandPrixTycoon.Infrastructure.Tracks;
 using Microsoft.Extensions.Logging;
@@ -158,7 +160,8 @@ namespace GrandPrixTycoon.App
                     sp.GetRequiredService<IGameSessionService>(),
                     sp.GetRequiredService<ISeasonCalendarProvider>(),
                     sp.GetRequiredService<ISeasonCatalog>(),
-                    sp.GetRequiredService<IFinanceService>()));
+                    sp.GetRequiredService<IFinanceService>(),
+                    sp.GetRequiredService<ICarDevelopmentService>()));
 
             builder.Services.AddSingleton<IRaceDetailsService>(sp =>
                 new SqliteRaceDetailsService(sp.GetRequiredService<MauiDriverDatabaseSource>().DatabasePath));
@@ -215,7 +218,8 @@ namespace GrandPrixTycoon.App
                 sp.GetRequiredService<IContractManagementService>(),
                 sp.GetRequiredService<ISeasonCalendarProvider>(),
                 sp.GetRequiredService<IChampionshipService>(),
-                sp.GetRequiredService<IFinanceService>()));
+                sp.GetRequiredService<IFinanceService>(),
+                sp.GetRequiredService<ICarDevelopmentService>()));
 
             builder.Services.AddSingleton<IRosterService>(sp => new RosterService(
                 sp.GetRequiredService<IGameSessionService>(),
@@ -259,6 +263,22 @@ namespace GrandPrixTycoon.App
                 sp.GetRequiredService<IContractRepository>(),
                 sp.GetRequiredService<IFinanceRepository>(),
                 sp.GetRequiredService<IGameSessionService>(),
+                sp.GetRequiredService<ISeriesSlugResolver>()));
+
+            // Car & Development
+            builder.Services.AddSingleton<ICarRepository>(sp =>
+                new SqliteCarRepository(sp.GetRequiredService<SqliteGameStateDatabase>()));
+
+            builder.Services.AddSingleton<ICarSeedService>(sp => new CarSeedService(
+                sp.GetRequiredService<ICarRepository>(),
+                sp.GetRequiredService<ISeasonEntryCatalog>(),
+                sp.GetRequiredService<ISeriesSlugResolver>()));
+
+            builder.Services.AddSingleton<ICarDevelopmentService>(sp => new CarDevelopmentService(
+                sp.GetRequiredService<ICarRepository>(),
+                sp.GetRequiredService<IStaffRepository>(),
+                sp.GetRequiredService<IGameSessionService>(),
+                sp.GetRequiredService<IFinanceService>(),
                 sp.GetRequiredService<ISeriesSlugResolver>()));
 
             return builder.Build();

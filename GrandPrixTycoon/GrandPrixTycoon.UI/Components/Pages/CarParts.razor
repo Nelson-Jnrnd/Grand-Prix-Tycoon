@@ -1,22 +1,139 @@
 @page "/dashboard/{GameId:guid}/car"
 @layout InGameLayout
+@using GrandPrixTycoon.Application.Game.Car
+@using GrandPrixTycoon.UI.Components.Dashboard
+@inject ICarDevelopmentService CarDevService
 
-<MudText Typo="Typo.h6" Class="mb-3">Car &amp; Parts</MudText>
+@if (_isLoading)
+{
+    <MudStack Spacing="2">
+        <MudSkeleton Height="80px" Animation="Animation.Wave" Style="border-radius: 12px;" />
+        <MudSkeleton Height="200px" Animation="Animation.Wave" Style="border-radius: 12px;" />
+        <MudSkeleton Height="240px" Animation="Animation.Wave" Style="border-radius: 12px;" />
+        <MudSkeleton Height="200px" Animation="Animation.Wave" Style="border-radius: 12px;" />
+    </MudStack>
+}
+else if (_error is not null)
+{
+    <MudAlert Severity="Severity.Warning">@_error</MudAlert>
+}
+else if (_vm is not null)
+{
+    var vm = _vm;
 
-<MudAlert Severity="Severity.Info" Class="mb-4">
-    Car development, part specifications, and reliability management will be available in a future milestone.
-</MudAlert>
+    @* ── Performance Header ─────────────────────────────────────────────── *@
+    <MudPaper Elevation="2" Class="mb-3" Style="border-radius: 12px; padding: 16px;">
+        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="3">
+            <MudStack Spacing="0">
+                <MudText Typo="Typo.h3" Style="font-weight: 800; line-height: 1;">
+                    @vm.OverallRating
+                </MudText>
+                <MudText Typo="Typo.caption" Color="Color.Secondary">Overall Rating</MudText>
+            </MudStack>
+            <MudDivider Vertical="true" FlexItem="true" />
+            <MudStack Spacing="0">
+                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+                    <MudText Typo="Typo.h5" Style="font-weight: 700; line-height: 1;"
+                             Color="@(vm.ReliabilityRating >= 70 ? Color.Success
+                                       : vm.ReliabilityRating >= 50 ? Color.Primary
+                                       : Color.Warning)">
+                        @vm.ReliabilityRating
+                    </MudText>
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">Reliability</MudText>
+                </MudStack>
+            </MudStack>
+        </MudStack>
+    </MudPaper>
 
-<MudPaper Elevation="1" Style="border-radius: 12px; padding: 16px;">
-    <MudText Typo="Typo.subtitle2" Color="Color.Secondary"
-             Style="text-transform: uppercase; font-size: 11px; letter-spacing: 0.5px; font-weight: 700;">
-        Coming Soon
-    </MudText>
-    <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mt-2">
-        Detailed car performance attributes, component condition, and part replacement will be managed here.
-    </MudText>
-</MudPaper>
+    @* ── Attribute Groups ───────────────────────────────────────────────── *@
+    @foreach (var group in vm.Attributes.GroupBy(a => a.GroupLabel))
+    {
+        <DashboardCard Title="@group.Key">
+            @foreach (var attr in group)
+            {
+                <MiniProgressRow Label="@attr.Name"
+                                 Value="@((double)attr.Value)"
+                                 Severity="@(attr.Value >= 70 ? "Success"
+                                             : attr.Value >= 45 ? "Primary"
+                                             : "Warning")" />
+            }
+        </DashboardCard>
+    }
+
+    @* ── Installed Parts ────────────────────────────────────────────────── *@
+    <DashboardCard Title="Installed Parts"
+                   FooterText="Develop parts"
+                   FooterHref="@($"/dashboard/{GameId}/rnd")">
+        <MudSimpleTable Dense="true" Hover="true" Style="overflow-x: auto;">
+            <thead>
+                <tr>
+                    <th><MudText Typo="Typo.caption" Style="font-weight: 700;">Part</MudText></th>
+                    <th><MudText Typo="Typo.caption" Style="font-weight: 700;">Ver</MudText></th>
+                    <th><MudText Typo="Typo.caption" Style="font-weight: 700;">Perf</MudText></th>
+                    <th><MudText Typo="Typo.caption" Style="font-weight: 700;">Rel</MudText></th>
+                    <th><MudText Typo="Typo.caption" Style="font-weight: 700;">Since</MudText></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var part in vm.Parts)
+                {
+                    <tr>
+                        <td>
+                            <MudText Typo="Typo.body2" Style="font-weight: 600;">
+                                @part.CategoryDisplay
+                            </MudText>
+                        </td>
+                        <td>
+                            <MudText Typo="Typo.body2">Mk@part.Version</MudText>
+                        </td>
+                        <td>
+                            <MudText Typo="Typo.body2"
+                                     Color="@(part.OverallContribution >= 65 ? Color.Success
+                                               : part.OverallContribution >= 45 ? Color.Default
+                                               : Color.Warning)">
+                                @part.OverallContribution
+                            </MudText>
+                        </td>
+                        <td>
+                            <MudText Typo="Typo.body2"
+                                     Color="@(part.ReliabilityRating >= 70 ? Color.Success
+                                               : part.ReliabilityRating >= 50 ? Color.Default
+                                               : Color.Warning)">
+                                @part.ReliabilityRating
+                            </MudText>
+                        </td>
+                        <td>
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                @part.IntroducedDisplay
+                            </MudText>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </MudSimpleTable>
+    </DashboardCard>
+}
 
 @code {
     [Parameter] public Guid GameId { get; set; }
+
+    private bool _isLoading = true;
+    private CarOverviewVm? _vm;
+    private string? _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _vm = await CarDevService.GetCarOverviewAsync(GameId);
+        }
+        catch (Exception ex)
+        {
+            _error = $"Could not load car data: {ex.Message}";
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
 }

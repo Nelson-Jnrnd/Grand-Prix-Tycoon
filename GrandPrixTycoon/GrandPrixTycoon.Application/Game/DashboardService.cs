@@ -1,5 +1,6 @@
 using GrandPrixTycoon.Application.Championship;
 using GrandPrixTycoon.Application.Entries;
+using GrandPrixTycoon.Application.Game.Car;
 using GrandPrixTycoon.Application.Game.Contracts;
 using GrandPrixTycoon.Application.Game.Finance;
 using GrandPrixTycoon.Application.Seasons;
@@ -16,6 +17,7 @@ public sealed class DashboardService : IDashboardService
     private readonly ISeasonCalendarProvider _calendarProvider;
     private readonly IChampionshipService _championshipService;
     private readonly IFinanceService _financeService;
+    private readonly ICarDevelopmentService _carDevelopmentService;
 
     public DashboardService(
         IGameSessionService sessionService,
@@ -25,7 +27,8 @@ public sealed class DashboardService : IDashboardService
         IContractManagementService contractService,
         ISeasonCalendarProvider calendarProvider,
         IChampionshipService championshipService,
-        IFinanceService financeService)
+        IFinanceService financeService,
+        ICarDevelopmentService carDevelopmentService)
     {
         _sessionService = sessionService ?? throw new ArgumentNullException(nameof(sessionService));
         _seasonCatalog = seasonCatalog ?? throw new ArgumentNullException(nameof(seasonCatalog));
@@ -35,6 +38,7 @@ public sealed class DashboardService : IDashboardService
         _calendarProvider = calendarProvider ?? throw new ArgumentNullException(nameof(calendarProvider));
         _championshipService = championshipService ?? throw new ArgumentNullException(nameof(championshipService));
         _financeService = financeService ?? throw new ArgumentNullException(nameof(financeService));
+        _carDevelopmentService = carDevelopmentService ?? throw new ArgumentNullException(nameof(carDevelopmentService));
     }
 
     public async Task<DashboardViewModel> GetDashboardAsync(Guid gameId, CancellationToken ct = default)
@@ -124,7 +128,6 @@ public sealed class DashboardService : IDashboardService
             {
                 var driverName = a.DriverName ?? "Unknown Driver";
 
-                // Match driver in championship standings by PageId or name
                 var driverRow = driverStandings.FirstOrDefault(d =>
                     (a.PageId.HasValue && d.PageId == a.PageId) ||
                     string.Equals(d.DriverName, driverName, StringComparison.OrdinalIgnoreCase));
@@ -139,15 +142,33 @@ public sealed class DashboardService : IDashboardService
             }
         }
 
-        // Car Status (stub)
-        var carStatus = new CarStatusVm(68, 71, 65, 83, 74);
-
-        // R&D Projects (stub)
-        var rdProjects = new List<RdProjectVm>
+        // Car Status — real data from car development service
+        CarStatusVm carStatus;
+        IReadOnlyList<RdProjectVm> rdProjects;
+        try
         {
-            new("Aero Package Update", 63, "Aero"),
-            new("Gearbox Reliability", 28, "Drivetrain")
-        };
+            var carOverview = await _carDevelopmentService.GetCarOverviewAsync(gameId, ct);
+            var topAttr    = carOverview.Attributes.OrderByDescending(a => a.Value).FirstOrDefault();
+            var bottomAttr = carOverview.Attributes.OrderBy(a => a.Value).FirstOrDefault();
+
+            carStatus = new CarStatusVm(
+                carOverview.OverallRating,
+                carOverview.ReliabilityRating,
+                topAttr?.Value ?? 0,
+                topAttr?.Name ?? "N/A",
+                bottomAttr?.Value ?? 0,
+                bottomAttr?.Name ?? "N/A");
+
+            var devPage = await _carDevelopmentService.GetDevelopmentPageAsync(gameId, ct);
+            rdProjects = devPage.ActiveProjects
+                .Select(p => new RdProjectVm(p.Name, p.ProgressPercent, p.AreaDisplay))
+                .ToList<RdProjectVm>();
+        }
+        catch
+        {
+            carStatus  = new CarStatusVm(0, 0, 0, "N/A", 0, "N/A");
+            rdProjects = [];
+        }
 
         // Finances
         FinanceSummaryVm finances;

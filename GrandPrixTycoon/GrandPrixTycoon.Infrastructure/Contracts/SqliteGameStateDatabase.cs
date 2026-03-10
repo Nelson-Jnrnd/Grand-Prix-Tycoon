@@ -191,7 +191,42 @@ CREATE TABLE IF NOT EXISTS staff_members (
 );
 
 CREATE INDEX IF NOT EXISTS idx_staff_members_team
-    ON staff_members(team_id);";
+    ON staff_members(team_id);
+
+CREATE TABLE IF NOT EXISTS car_parts (
+    id TEXT PRIMARY KEY,
+    team_id INTEGER NOT NULL,
+    category INTEGER NOT NULL,
+    version INTEGER NOT NULL,
+    name TEXT NOT NULL,
+    attribute_contributions_json TEXT NOT NULL,
+    reliability_rating INTEGER NOT NULL,
+    introduced_date TEXT NOT NULL,
+    origin_project_id TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_car_parts_team
+    ON car_parts(team_id);
+
+CREATE TABLE IF NOT EXISTS development_projects (
+    id TEXT PRIMARY KEY,
+    team_id INTEGER NOT NULL,
+    name TEXT NOT NULL,
+    target_part_category INTEGER,
+    area INTEGER NOT NULL,
+    start_date TEXT NOT NULL,
+    expected_completion_date TEXT NOT NULL,
+    actual_completion_date TEXT,
+    estimated_cost REAL NOT NULL,
+    actual_cost_so_far REAL NOT NULL,
+    expected_gain INTEGER NOT NULL,
+    actual_gain INTEGER,
+    status INTEGER NOT NULL,
+    capacity_cost INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_development_projects_team_status
+    ON development_projects(team_id, status);";
 
             await using var cmd = new SqliteCommand(ddl, connection);
             await cmd.ExecuteNonQueryAsync(ct).ConfigureAwait(false);

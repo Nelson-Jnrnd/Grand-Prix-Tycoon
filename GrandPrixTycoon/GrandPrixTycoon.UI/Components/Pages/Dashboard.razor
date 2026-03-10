@@ -3,6 +3,7 @@
 @using GrandPrixTycoon.Application.Game
 @using GrandPrixTycoon.Application.Game.Contracts
 @using GrandPrixTycoon.Application.Game.Finance
+@using GrandPrixTycoon.Application.Game.Car
 @using GrandPrixTycoon.Application.Game.Staff
 @using GrandPrixTycoon.UI.Components.Dashboard
 @implements IDisposable
@@ -12,6 +13,7 @@
 @inject IContractSeedService ContractSeedService
 @inject IFinanceSeedService FinanceSeedService
 @inject IStaffSeedService StaffSeedService
+@inject ICarSeedService CarSeedService
 @inject NavigationManager Navigation
 
 @if (_isLoading)
@@ -192,15 +194,15 @@ else
             </MudText>
             <MudStack Spacing="0">
                 <MudText Typo="Typo.caption" Color="Color.Secondary">Overall Rating</MudText>
-                <MudText Typo="Typo.caption" Color="Color.Warning">Stub data</MudText>
             </MudStack>
         </MudStack>
-        <MiniProgressRow Label="Downforce" Value="@((double)vm.CarStatus.Downforce)" />
-        <MiniProgressRow Label="Top Speed" Value="@((double)vm.CarStatus.TopSpeed)" />
         <MiniProgressRow Label="Reliability"
                          Value="@((double)vm.CarStatus.Reliability)"
-                         Severity="@(vm.CarStatus.Reliability >= 80 ? "Success" : vm.CarStatus.Reliability >= 60 ? "Primary" : "Warning")" />
-        <MiniProgressRow Label="Tyre Wear" Value="@((double)vm.CarStatus.TyreWear)" />
+                         Severity="@(vm.CarStatus.Reliability >= 70 ? "Success" : vm.CarStatus.Reliability >= 50 ? "Primary" : "Warning")" />
+        <TwoColumnRow Label="@($"Best: {vm.CarStatus.TopAttributeName}")"
+                      Value="@vm.CarStatus.TopAttributeValue.ToString()" />
+        <TwoColumnRow Label="@($"Weakest: {vm.CarStatus.BottomAttributeName}")"
+                      Value="@vm.CarStatus.BottomAttributeValue.ToString()" />
     </DashboardCard>
 
     @* ── 7. R&D ────────────────────────────────────────────────────── *@
@@ -294,6 +296,7 @@ else
             await ContractSeedService.SeedIfEmptyAsync(session, _cts.Token);
             await FinanceSeedService.SeedIfEmptyAsync(session, _cts.Token);
             await StaffSeedService.SeedIfEmptyAsync(session, _cts.Token);
+            await CarSeedService.SeedIfEmptyAsync(session, _cts.Token);
 
             _vm = await DashboardService.GetDashboardAsync(GameId, _cts.Token);
         }

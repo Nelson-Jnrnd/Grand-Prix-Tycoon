@@ -38,10 +38,11 @@ public sealed record DriverDashboardVm(
 
 public sealed record CarStatusVm(
     int OverallRating,
-    int Downforce,
-    int TopSpeed,
     int Reliability,
-    int TyreWear);
+    int TopAttributeValue,
+    string TopAttributeName,
+    int BottomAttributeValue,
+    string BottomAttributeName);
 
 public sealed record RdProjectVm(
     string Name,

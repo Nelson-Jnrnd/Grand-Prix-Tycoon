@@ -1,3 +1,4 @@
+using GrandPrixTycoon.Application.Game.Car;
 using GrandPrixTycoon.Application.Game.Finance;
 using GrandPrixTycoon.Application.Seasons;
 using GrandPrixTycoon.Domain.Game;
@@ -14,17 +15,20 @@ public sealed class TimeProgressionService : ITimeProgressionService
     private readonly ISeasonCalendarProvider _calendarProvider;
     private readonly ISeasonCatalog _seasonCatalog;
     private readonly IFinanceService _financeService;
+    private readonly ICarDevelopmentService _carDevelopmentService;
 
     public TimeProgressionService(
         IGameSessionService sessionService,
         ISeasonCalendarProvider calendarProvider,
         ISeasonCatalog seasonCatalog,
-        IFinanceService financeService)
+        IFinanceService financeService,
+        ICarDevelopmentService carDevelopmentService)
     {
         _sessionService = sessionService ?? throw new ArgumentNullException(nameof(sessionService));
         _calendarProvider = calendarProvider ?? throw new ArgumentNullException(nameof(calendarProvider));
         _seasonCatalog = seasonCatalog ?? throw new ArgumentNullException(nameof(seasonCatalog));
         _financeService = financeService ?? throw new ArgumentNullException(nameof(financeService));
+        _carDevelopmentService = carDevelopmentService ?? throw new ArgumentNullException(nameof(carDevelopmentService));
     }
 
     public async Task<AdvanceResult?> AdvanceAsync(Guid gameId, CancellationToken ct = default)
@@ -43,6 +47,10 @@ public sealed class TimeProgressionService : ITimeProgressionService
 
         // Process monthly financial obligations for any months crossed
         await _financeService.ProcessMonthlyObligationsAsync(gameId, previousDate, session.CurrentDate, ct)
+            .ConfigureAwait(false);
+
+        // Progress development projects — complete any that are now due
+        await _carDevelopmentService.ProcessDevelopmentProgressAsync(gameId, previousDate, session.CurrentDate, ct)
             .ConfigureAwait(false);
 
         switch (nextEvent.Type)
