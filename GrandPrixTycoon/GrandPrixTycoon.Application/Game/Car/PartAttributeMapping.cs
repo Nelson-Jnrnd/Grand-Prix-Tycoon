@@ -31,24 +31,27 @@ public static class PartAttributeMapping
         },
         [PartCategory.FrontWing] = new Dictionary<CarAttribute, double>
         {
+            // Turn-in initiates corner entry; front wing provides apex and high-speed load
             [CarAttribute.TurnInResponse]      = 0.40,
-            [CarAttribute.LowSpeedCornering]   = 0.30,
-            [CarAttribute.MediumSpeedCornering]= 0.20,
-            [CarAttribute.DragEfficiency]      = 0.10,
+            [CarAttribute.MediumSpeedCornering]= 0.25,
+            [CarAttribute.LowSpeedCornering]   = 0.20,
+            [CarAttribute.HighSpeedCornering]  = 0.15,
         },
         [PartCategory.RearWing] = new Dictionary<CarAttribute, double>
         {
+            // Rear wing: high-speed stability and cornering primary; drag efficiency is the tradeoff
             [CarAttribute.HighSpeedStability]  = 0.30,
-            [CarAttribute.Traction]            = 0.20,
-            [CarAttribute.DragEfficiency]      = 0.30,
-            [CarAttribute.HighSpeedCornering]  = 0.10,
+            [CarAttribute.HighSpeedCornering]  = 0.25,
+            [CarAttribute.DragEfficiency]      = 0.25,
+            [CarAttribute.MediumSpeedCornering]= 0.20,
         },
         [PartCategory.Floor] = new Dictionary<CarAttribute, double>
         {
+            // Floor / underbody: downforce platform for high-speed cornering and ground-effect stability
             [CarAttribute.MediumSpeedCornering] = 0.30,
             [CarAttribute.HighSpeedCornering]   = 0.30,
-            [CarAttribute.EntryStability]       = 0.20,
-            [CarAttribute.TireManagement]       = 0.10,
+            [CarAttribute.HighSpeedStability]   = 0.25,
+            [CarAttribute.TireManagement]       = 0.15,
         },
         [PartCategory.Sidepods] = new Dictionary<CarAttribute, double>
         {
@@ -58,10 +61,12 @@ public static class PartAttributeMapping
         },
         [PartCategory.Suspension] = new Dictionary<CarAttribute, double>
         {
-            [CarAttribute.SetupWindow]       = 0.30,
-            [CarAttribute.TireManagement]    = 0.30,
-            [CarAttribute.LowSpeedCornering] = 0.20,
-            [CarAttribute.EntryStability]    = 0.10,
+            // Suspension: geometry defines setup window; rear suspension drives traction on corner exit
+            [CarAttribute.SetupWindow]       = 0.25,
+            [CarAttribute.TireManagement]    = 0.25,
+            [CarAttribute.Traction]          = 0.20,
+            [CarAttribute.LowSpeedCornering] = 0.15,
+            [CarAttribute.EntryStability]    = 0.15,
         },
         [PartCategory.PowerUnit] = new Dictionary<CarAttribute, double>
         {
@@ -71,9 +76,10 @@ public static class PartAttributeMapping
         },
         [PartCategory.Gearbox] = new Dictionary<CarAttribute, double>
         {
-            [CarAttribute.Traction]    = 0.30,
-            [CarAttribute.Reliability] = 0.30,
-            [CarAttribute.PowerOutput] = 0.10,
+            // Differential controls corner-exit traction; gearbox durability and setup flexibility
+            [CarAttribute.Traction]    = 0.40,
+            [CarAttribute.Reliability] = 0.35,
+            [CarAttribute.SetupWindow] = 0.25,
         },
         [PartCategory.Cooling] = new Dictionary<CarAttribute, double>
         {
@@ -83,7 +89,8 @@ public static class PartAttributeMapping
         },
         [PartCategory.Brakes] = new Dictionary<CarAttribute, double>
         {
-            [CarAttribute.EntryStability]    = 0.30,
+            // Braking is primarily about corner entry; brake balance affects tyre loads and hairpin entries
+            [CarAttribute.EntryStability]    = 0.50,
             [CarAttribute.LowSpeedCornering] = 0.20,
             [CarAttribute.TireManagement]    = 0.20,
             [CarAttribute.Reliability]       = 0.10,

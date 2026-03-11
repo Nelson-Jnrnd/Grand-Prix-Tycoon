@@ -25,7 +25,9 @@
       "Bash(powershell.exe -NoProfile -Command -)",
       "Bash(echo '$bytes = [System.IO.File]::ReadAllBytes\\(\"\"C:\\\\Users\\\\nelson.jeanrena\\\\source\\\\private\\\\Grand-Prix-Tycoon\\\\GrandPrixTycoon\\\\GrandPrixTycoon.App\\\\Resources\\\\Raw\\\\data\\\\fia_drivers.sqlite\"\"\\); $text = [System.Text.Encoding]::UTF8.GetString\\($bytes\\); $matches = [regex]::Matches\\($text, \"\"\\(?:Formula \\(?:One|1|Two|2|Three|3|E|4\\)|IndyCar|FIA Formula\\)[^\\\\\\\\x00]{0,30}\"\"\\); $seen = @{}; foreach\\($m in $matches\\) { $v = $m.Value -replace \"\"[^a-zA-Z0-9 ]\"\",\"\"\"\"; if \\(-not $seen[$v]\\) { $seen[$v] = $true; Write-Host $v } }')",
       "Bash(powershell.exe -NoProfile -Command \"Add-Type -AssemblyName ''System.Data''; [System.Reflection.Assembly]::LoadWithPartialName\\(''System.Data.SQLite''\\) 2>$null; [void][System.Reflection.Assembly]::LoadFrom\\(''C:\\\\Users\\\\nelson.jeanrena\\\\.nuget\\\\packages\\\\microsoft.data.sqlite.core\\\\9.0.3\\\\lib\\\\net8.0\\\\Microsoft.Data.Sqlite.dll''\\) 2>$null; Get-ChildItem ''C:\\\\Users\\\\nelson.jeanrena\\\\.nuget\\\\packages\\\\microsoft.data.sqlite*'' -Recurse -Filter ''*.dll'' 2>$null | Select-Object -First 5 -ExpandProperty FullName\")",
-      "Bash(xargs grep -l \"RaceWeekendResult\\\\|AdvanceResult\")"
+      "Bash(xargs grep -l \"RaceWeekendResult\\\\|AdvanceResult\")",
+      "Bash(xargs grep -l \"class SkillSet\\\\|record SkillSet\")",
+      "Bash(xargs grep -l \"SkillSet\")"
     ]
   }
 }

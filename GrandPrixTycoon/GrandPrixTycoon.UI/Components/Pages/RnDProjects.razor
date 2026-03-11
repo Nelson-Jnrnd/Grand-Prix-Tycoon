@@ -7,7 +7,8 @@
 @if (_isLoading)
 {
     <MudStack Spacing="2">
-        <MudSkeleton Height="70px" Animation="Animation.Wave" Style="border-radius: 12px;" />
+        <MudSkeleton Height="44px" Animation="Animation.Wave" Style="border-radius: 12px;" />
+        <MudSkeleton Height="90px" Animation="Animation.Wave" Style="border-radius: 12px;" />
         <MudSkeleton Height="160px" Animation="Animation.Wave" Style="border-radius: 12px;" />
         <MudSkeleton Height="200px" Animation="Animation.Wave" Style="border-radius: 12px;" />
     </MudStack>
@@ -20,7 +21,10 @@ else if (_vm is not null)
 {
     var vm = _vm;
 
-    @* ── Capacity Header ────────────────────────────────────────────────── *@
+    @* ── Tab Navigation ─────────────────────────────────────────────────── *@
+    <CarDevNavTabs GameId="@GameId" ActiveTab="rnd" />
+
+    @* ── Capacity Header ─────────────────────────────────────────────────── *@
     <MudPaper Elevation="1" Class="mb-3" Style="border-radius: 12px; padding: 16px;">
         <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="mb-2">
             <MudText Typo="Typo.subtitle1" Style="font-weight: 700;">Development Capacity</MudText>
@@ -33,16 +37,23 @@ else if (_vm is not null)
                            Color="@(vm.AvailableCapacity > 0 ? Color.Primary : Color.Warning)"
                            Rounded="true"
                            Style="height: 8px;" />
+
+        @* Series and staff context *@
+        <MudStack Row="true" Justify="Justify.SpaceBetween" Class="mt-1">
+            <MudText Typo="Typo.caption" Color="Color.Secondary">
+                Max @vm.MaxParallelProjects project@(vm.MaxParallelProjects == 1 ? "" : "s") in parallel
+            </MudText>
+            @if (vm.StaffCapacityBonus > 0)
+            {
+                <MudText Typo="Typo.caption" Color="Color.Secondary">
+                    +@vm.StaffCapacityBonus capacity from staff
+                </MudText>
+            }
+        </MudStack>
         @if (vm.IsSpecSeries)
         {
-            <MudText Typo="Typo.caption" Color="Color.Secondary" Class="mt-1">
-                Spec series — hardware development is restricted
-            </MudText>
-        }
-        else
-        {
-            <MudText Typo="Typo.caption" Color="Color.Secondary" Class="mt-1">
-                @vm.AvailableCapacity capacity point@(vm.AvailableCapacity == 1 ? "" : "s") available
+            <MudText Typo="Typo.caption" Color="Color.Warning" Class="mt-1">
+                Spec series — hardware development restricted
             </MudText>
         }
     </MudPaper>
@@ -52,7 +63,7 @@ else if (_vm is not null)
         @if (vm.ActiveProjects.Count == 0)
         {
             <MudText Typo="Typo.body2" Color="Color.Secondary" Class="py-2">
-                No active development projects. Launch one below.
+                No active development projects.
             </MudText>
         }
         else
@@ -105,7 +116,7 @@ else if (_vm is not null)
         }
     </DashboardCard>
 
-    @* ── Launch New Project ──────────────────────────────────────────────── *@
+    @* ── Launch New Project ───────────────────────────────────────────────── *@
     @if (vm.LaunchOptions.Count > 0)
     {
         <DashboardCard Title="Start New Project">
@@ -117,39 +128,42 @@ else if (_vm is not null)
             }
             else
             {
-                @foreach (var option in vm.LaunchOptions.Where(o => o.CapacityCost <= vm.AvailableCapacity))
-                {
-                    <MudPaper Elevation="0" Class="mb-2 pa-3"
-                              Style="border: 1px solid var(--mud-palette-lines-default); border-radius: 8px;">
-                        <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center">
-                            <MudStack Spacing="0" Style="flex: 1; min-width: 0;">
-                                <MudText Typo="Typo.body2" Style="font-weight: 600;">
-                                    @option.Name
-                                </MudText>
-                                <MudText Typo="Typo.caption" Color="Color.Secondary">
-                                    @option.Description
-                                </MudText>
-                                <MudText Typo="Typo.caption" Color="Color.Secondary">
-                                    @option.EstimatedDurationDays days &bull;
-                                    @option.EstimatedCostDisplay &bull;
-                                    Cap: @option.CapacityCost &bull;
-                                    Expected: +@option.ExpectedGain
-                                </MudText>
-                            </MudStack>
-                            <MudButton Size="Size.Small" Variant="Variant.Filled"
-                                       Color="Color.Primary" Class="ml-2"
-                                       OnClick="@(() => LaunchProjectAsync(option))">
-                                Start
-                            </MudButton>
-                        </MudStack>
-                    </MudPaper>
-                }
-
-                @if (!vm.LaunchOptions.Any(o => o.CapacityCost <= vm.AvailableCapacity))
+                var affordable = vm.LaunchOptions.Where(o => o.CapacityCost <= vm.AvailableCapacity).ToList();
+                @if (affordable.Count == 0)
                 {
                     <MudText Typo="Typo.body2" Color="Color.Secondary" Class="py-2">
                         Available capacity is too low for any remaining options.
                     </MudText>
+                }
+                else
+                {
+                    @foreach (var option in affordable)
+                    {
+                        <MudPaper Elevation="0" Class="mb-2 pa-3"
+                                  Style="border: 1px solid var(--mud-palette-lines-default); border-radius: 8px;">
+                            <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center">
+                                <MudStack Spacing="0" Style="flex: 1; min-width: 0;">
+                                    <MudText Typo="Typo.body2" Style="font-weight: 600;">
+                                        @option.Name
+                                    </MudText>
+                                    <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                        @option.Description
+                                    </MudText>
+                                    <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                        @option.EstimatedDurationDays days &bull;
+                                        @option.EstimatedCostDisplay &bull;
+                                        Cap: @option.CapacityCost &bull;
+                                        Expected: +@option.ExpectedGain
+                                    </MudText>
+                                </MudStack>
+                                <MudButton Size="Size.Small" Variant="Variant.Filled"
+                                           Color="Color.Primary" Class="ml-2"
+                                           OnClick="@(() => LaunchProjectAsync(option))">
+                                    Start
+                                </MudButton>
+                            </MudStack>
+                        </MudPaper>
+                    }
                 }
             }
         </DashboardCard>
@@ -172,17 +186,29 @@ else if (_vm is not null)
                         </MudText>
                     </MudStack>
                     <MudStack AlignItems="AlignItems.End" Spacing="0">
-                        <MudText Typo="Typo.body2"
-                                 Color="@(project.StatusDisplay == "Completed" ? Color.Success
-                                          : project.StatusDisplay == "Failed" ? Color.Error
-                                          : Color.Default)"
-                                 Style="font-weight: 600;">
-                            @project.StatusDisplay
-                            @if (project.GainDisplay is not null)
+                        <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center">
+                            <MudText Typo="Typo.body2"
+                                     Color="@(project.StatusDisplay == "Completed" ? Color.Success
+                                              : project.StatusDisplay == "Failed" ? Color.Error
+                                              : Color.Default)"
+                                     Style="font-weight: 600;">
+                                @project.StatusDisplay
+                                @if (project.GainDisplay is not null)
+                                {
+                                    <span> (@project.GainDisplay)</span>
+                                }
+                            </MudText>
+                            @if (project.OutcomeLabel is not null)
                             {
-                                <span> (@project.GainDisplay)</span>
+                                <MudChip T="string" Size="Size.Small"
+                                         Color="@(project.OutcomeLabel == "Exceeded" ? Color.Success
+                                                  : project.OutcomeLabel == "Met" ? Color.Default
+                                                  : Color.Warning)"
+                                         Style="height: 18px; font-size: 10px; margin: 0;">
+                                    @project.OutcomeLabel
+                                </MudChip>
                             }
-                        </MudText>
+                        </MudStack>
                         <MudText Typo="Typo.caption" Color="Color.Secondary">
                             @project.CostDisplay
                         </MudText>

@@ -7,7 +7,9 @@
 @if (_isLoading)
 {
     <MudStack Spacing="2">
+        <MudSkeleton Height="44px" Animation="Animation.Wave" Style="border-radius: 12px;" />
         <MudSkeleton Height="80px" Animation="Animation.Wave" Style="border-radius: 12px;" />
+        <MudSkeleton Height="160px" Animation="Animation.Wave" Style="border-radius: 12px;" />
         <MudSkeleton Height="200px" Animation="Animation.Wave" Style="border-radius: 12px;" />
         <MudSkeleton Height="240px" Animation="Animation.Wave" Style="border-radius: 12px;" />
         <MudSkeleton Height="200px" Animation="Animation.Wave" Style="border-radius: 12px;" />
@@ -19,7 +21,13 @@ else if (_error is not null)
 }
 else if (_vm is not null)
 {
-    var vm = _vm;
+    var vm       = _vm;
+    var sorted   = vm.Attributes.OrderByDescending(a => a.Value).ToList();
+    var strengths  = sorted.Take(3).ToList();
+    var weaknesses = sorted.TakeLast(3).Reverse().ToList();
+
+    @* ── Tab Navigation ─────────────────────────────────────────────────── *@
+    <CarDevNavTabs GameId="@GameId" ActiveTab="car" />
 
     @* ── Performance Header ─────────────────────────────────────────────── *@
     <MudPaper Elevation="2" Class="mb-3" Style="border-radius: 12px; padding: 16px;">
@@ -43,6 +51,33 @@ else if (_vm is not null)
                 </MudStack>
             </MudStack>
         </MudStack>
+    </MudPaper>
+
+    @* ── Car Character & Strengths/Weaknesses ───────────────────────────── *@
+    <MudPaper Elevation="1" Class="mb-3" Style="border-radius: 12px; padding: 16px;">
+        <MudText Typo="Typo.subtitle2" Style="font-weight: 700; margin-bottom: 8px;">
+            @GetCharacterLabel(vm.OverallRating, vm.Attributes)
+        </MudText>
+        <MudGrid Spacing="2">
+            <MudItem xs="6">
+                <MudText Typo="Typo.caption" Color="Color.Success" Style="font-weight: 700;">
+                    ▲ Strengths
+                </MudText>
+                @foreach (var a in strengths)
+                {
+                    <TwoColumnRow Label="@a.Name" Value="@a.Value.ToString()" />
+                }
+            </MudItem>
+            <MudItem xs="6">
+                <MudText Typo="Typo.caption" Color="Color.Warning" Style="font-weight: 700;">
+                    ▼ Weaknesses
+                </MudText>
+                @foreach (var a in weaknesses)
+                {
+                    <TwoColumnRow Label="@a.Name" Value="@a.Value.ToString()" />
+                }
+            </MudItem>
+        </MudGrid>
     </MudPaper>
 
     @* ── Attribute Groups ───────────────────────────────────────────────── *@
@@ -135,5 +170,25 @@ else if (_vm is not null)
         {
             _isLoading = false;
         }
+    }
+
+    private static string GetCharacterLabel(int overall, IReadOnlyList<CarAttributeVm> attrs)
+    {
+        if (attrs.Count == 0) return "No car data";
+        var paceAvg = attrs.Where(a => a.GroupLabel == "Pace")
+                           .Select(a => a.Value).DefaultIfEmpty(0).Average();
+        var mgmtAvg = attrs.Where(a => a.GroupLabel == "Management")
+                           .Select(a => a.Value).DefaultIfEmpty(0).Average();
+        var condAvg = attrs.Where(a => a.GroupLabel == "Conditional")
+                           .Select(a => a.Value).DefaultIfEmpty(0).Average();
+        var dominant = new[] { ("raw pace", paceAvg), ("tyre management", mgmtAvg), ("versatility", condAvg) }
+                           .OrderByDescending(x => x.Item2).First().Item1;
+        return overall switch
+        {
+            >= 75 => $"Strong car — {dominant} is the standout area",
+            >= 60 => $"Solid midfield car — best in {dominant}",
+            >= 45 => $"Developing car — {dominant} leads the package",
+            _     => $"Backmarker car — focus on {dominant} improvement"
+        };
     }
 }

@@ -113,7 +113,8 @@ public sealed class CarDevelopmentService : ICarDevelopmentService
                 p.Status.ToString(),
                 p.ActualGain is > 0 ? $"+{p.ActualGain}" : null,
                 p.ActualCompletionDate?.ToString("MMM d, yyyy") ?? "",
-                FormatCurrency(-p.ActualCostSoFar)))
+                FormatCurrency(-p.ActualCostSoFar),
+                ComputeOutcomeLabel(p)))
             .ToList();
 
         var launchOptions = BuildLaunchOptions(profile, slug);
@@ -121,6 +122,8 @@ public sealed class CarDevelopmentService : ICarDevelopmentService
         return new DevelopmentPageVm(
             totalCapacity, usedCapacity, availableCapacity,
             profile.IsSpecSeries,
+            profile.MaxParallelProjects,
+            Math.Max(0, totalCapacity - profile.BaseCapacity),
             activeVms, historyVms, launchOptions);
     }
 
@@ -257,6 +260,13 @@ public sealed class CarDevelopmentService : ICarDevelopmentService
                             gameId, teamId, project.TargetPartCategory.Value,
                             actualGain, project.Id, currentDate, ct).ConfigureAwait(false);
                     }
+                    else
+                    {
+                        // Area-based program: improve the weakest part in the area's scope
+                        await ApplyAreaUpgradeAsync(
+                            gameId, teamId, project.Area,
+                            actualGain, project.Id, currentDate, ct).ConfigureAwait(false);
+                    }
                 }
 
                 // Remaining 70% cost on completion
@@ -369,6 +379,51 @@ public sealed class CarDevelopmentService : ICarDevelopmentService
 
         await _carRepository.AddPartAsync(gameId, newPart, ct).ConfigureAwait(false);
     }
+
+    /// <summary>
+    /// For area-based programs (no TargetPartCategory): upgrades the weakest part
+    /// in the area's relevant categories. This focuses the program's benefit on the
+    /// area's bottleneck and keeps a traceable part-version record.
+    /// </summary>
+    private async Task ApplyAreaUpgradeAsync(
+        Guid gameId, int teamId, DevelopmentArea area,
+        int gainAmount, Guid projectId, DateOnly currentDate, CancellationToken ct)
+    {
+        var relevantCategories = GetAreaCategories(area);
+        if (relevantCategories.Count == 0) return;
+
+        var teamParts = await _carRepository
+            .GetPartsForTeamAsync(gameId, teamId, ct).ConfigureAwait(false);
+
+        var weakest = teamParts
+            .Where(p => relevantCategories.Contains(p.Category))
+            .OrderBy(p => p.OverallContribution)
+            .FirstOrDefault();
+
+        if (weakest is null) return;
+
+        // Area programs are slightly less targeted than part-specific ones
+        var areaGain = Math.Max(1, gainAmount - 1);
+        await ApplyUpgradeToPartAsync(
+            gameId, teamId, weakest.Category,
+            areaGain, projectId, currentDate, ct).ConfigureAwait(false);
+    }
+
+    private static IReadOnlyList<PartCategory> GetAreaCategories(DevelopmentArea area) => area switch
+    {
+        DevelopmentArea.Aerodynamics => [PartCategory.FrontWing, PartCategory.RearWing,
+                                         PartCategory.Floor, PartCategory.Sidepods],
+        DevelopmentArea.Mechanical   => [PartCategory.Suspension, PartCategory.Brakes,
+                                         PartCategory.Steering, PartCategory.Chassis],
+        DevelopmentArea.Powertrain   => [PartCategory.PowerUnit, PartCategory.Gearbox,
+                                         PartCategory.Cooling],
+        DevelopmentArea.Reliability  => [PartCategory.Chassis, PartCategory.PowerUnit,
+                                         PartCategory.Gearbox, PartCategory.Cooling,
+                                         PartCategory.Brakes],
+        DevelopmentArea.Setup        => [PartCategory.Suspension, PartCategory.Steering,
+                                         PartCategory.Chassis],
+        _                            => []
+    };
 
     private static List<LaunchOptionVm> BuildLaunchOptions(SeriesDevelopmentProfile profile, string? slug)
     {
@@ -498,6 +553,12 @@ public sealed class CarDevelopmentService : ICarDevelopmentService
         CarAttribute.EnergyDeployment => "Conditional",
         _                             => "Pace"
     };
+
+    private static string? ComputeOutcomeLabel(DevelopmentProject p) =>
+        p.Status != ProjectStatus.Completed || p.ActualGain is null ? null :
+        p.ActualGain.Value >= (int)(p.ExpectedGain * 1.1) ? "Exceeded" :
+        p.ActualGain.Value >= (int)(p.ExpectedGain * 0.8) ? "Met" :
+        "Underperformed";
 
     private static string FormatCurrency(decimal amount)
     {

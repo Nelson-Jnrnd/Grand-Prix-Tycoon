@@ -33,6 +33,8 @@ public sealed record DevelopmentPageVm(
     int UsedCapacity,
     int AvailableCapacity,
     bool IsSpecSeries,
+    int MaxParallelProjects,
+    int StaffCapacityBonus,
     IReadOnlyList<ActiveProjectVm> ActiveProjects,
     IReadOnlyList<CompletedProjectVm> CompletedProjects,
     IReadOnlyList<LaunchOptionVm> LaunchOptions);
@@ -54,7 +56,8 @@ public sealed record CompletedProjectVm(
     string StatusDisplay,
     string? GainDisplay,
     string CompletedDateDisplay,
-    string CostDisplay);
+    string CostDisplay,
+    string? OutcomeLabel);   // "Exceeded" / "Met" / "Underperformed" / null (failed/cancelled)
 
 public sealed record LaunchOptionVm(
     PartCategory? TargetPartCategory,

@@ -49,8 +49,9 @@ public sealed class TimeProgressionService : ITimeProgressionService
         await _financeService.ProcessMonthlyObligationsAsync(gameId, previousDate, session.CurrentDate, ct)
             .ConfigureAwait(false);
 
-        // Progress development projects — complete any that are now due
-        await _carDevelopmentService.ProcessDevelopmentProgressAsync(gameId, previousDate, session.CurrentDate, ct)
+        // Progress development projects — complete any that became due in this advance
+        await _carDevelopmentService
+            .ProcessDevelopmentProgressAsync(gameId, previousDate, session.CurrentDate, ct)
             .ConfigureAwait(false);
 
         switch (nextEvent.Type)
