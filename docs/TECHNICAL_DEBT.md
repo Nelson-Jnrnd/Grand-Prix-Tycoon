@@ -788,3 +788,12 @@ Championship season state debt changed materially:
 * result amendments remain an explicit deferred item instead of an undocumented missing behavior
 * team-result inputs are now supported by contract, but current race-weekend flow still derives them from driver points; this remains an acceptable but visible simplification
 * lightweight automated coverage now includes championship application and validation, but correction/replay scenarios and full season-finalization integration still need broader tests
+
+## Weekend Boundary Note (2026-03-12)
+
+Weekend-pipeline debt changed materially:
+
+* the old raw/scored/debrief overload around weekend results has been reduced; resolver output is now raw and officialization is explicit
+* race-weekend finance no longer depends on implicit session-date reads, but completion-stage recovery is still only first-pass
+* sprint/multi-race weekend support is safer at the contract level, but the live resolver/officalization path still only produces qualifying + feature-race sessions today
+* weekend completion failure is no longer silent, but progression-stage failure currently blocks automatic retry rather than providing a richer resume flow

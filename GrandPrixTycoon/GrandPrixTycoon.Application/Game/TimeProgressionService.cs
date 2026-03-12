@@ -4,6 +4,7 @@ using GrandPrixTycoon.Application.Game.Car;
 using GrandPrixTycoon.Application.Game.Contracts;
 using GrandPrixTycoon.Application.Game.Finance;
 using GrandPrixTycoon.Application.Game.Inbox;
+using GrandPrixTycoon.Application.Game.RaceWeekend;
 using GrandPrixTycoon.Application.Seasons;
 using GrandPrixTycoon.Domain.Management.Car;
 using GrandPrixTycoon.Domain.Management.Finance;
@@ -100,6 +101,50 @@ public sealed class TimeProgressionService : ITimeProgressionService
 
         return await AdvanceToCheckpointAsync(gameId, session, checkpoint, isPostRaceFinalize: true, ct)
             .ConfigureAwait(false);
+    }
+
+    public async Task<RaceWeekendPreparationResult> PrepareRaceWeekendAsync(
+        Guid gameId,
+        int round,
+        CancellationToken ct = default)
+    {
+        var session = await _sessionService.GetByIdAsync(gameId, ct).ConfigureAwait(false)
+            ?? throw new InvalidOperationException($"Game session {gameId} not found.");
+
+        var championship = await _championshipService.GetSnapshotAsync(gameId, ct).ConfigureAwait(false);
+        var expectedRound = championship.NextRound ?? (championship.CurrentRound + 1);
+        if (round != expectedRound)
+        {
+            throw new InvalidOperationException(
+                $"Requested round {round} but the next expected round is {expectedRound}.");
+        }
+
+        var (events, _) = await BuildTimelineAsync(session, ct).ConfigureAwait(false);
+        var checkpoint = _checkpointPlanner.BuildBlockingTimeline(events)
+            .FirstOrDefault(c => c.Type == TimeCheckpointType.RaceWeekend && c.Round == round)
+            ?? throw new InvalidOperationException($"No race weekend checkpoint found for round {round}.");
+
+        if (session.CurrentDate == checkpoint.Date)
+        {
+            return new RaceWeekendPreparationResult(
+                round,
+                checkpoint.RaceId ?? 0,
+                checkpoint.DisplayName,
+                checkpoint.Date,
+                null,
+                AlreadyPrepared: true);
+        }
+
+        var advance = await AdvanceToCheckpointAsync(gameId, session, checkpoint, isPostRaceFinalize: false, ct)
+            .ConfigureAwait(false);
+
+        return new RaceWeekendPreparationResult(
+            round,
+            checkpoint.RaceId ?? 0,
+            checkpoint.DisplayName,
+            checkpoint.Date,
+            advance,
+            AlreadyPrepared: false);
     }
 
     public async Task<SeasonProgressInfo> GetProgressAsync(Guid gameId, CancellationToken ct = default)

@@ -878,3 +878,17 @@ Current architecture update:
 * `RaceWeekendService.FinalizeAsync` now submits an official round result to Layer 2 and no longer advances `GameSession.CurrentRound` itself
 * `GameSession.CurrentRound` is now treated as a synchronized projection of championship state rather than an independent sporting source of truth
 * season finalization is explicit via `IChampionshipService.FinalizeSeasonAsync`, and `SeasonTransitionService` now consumes championship summary data
+
+## Weekend Boundary Update (2026-03-12)
+
+Weekend pipeline architecture is now more explicitly staged.
+
+Current architecture update:
+
+* `IRaceWeekendResolver` now returns `RawWeekendOutcome` with session-oriented raw outputs and no points fields
+* `WeekendResultOfficializer` now sits between resolver output and championship ingestion, producing `OfficialWeekendResult`
+* `AdvanceConfirmSheet` now calls `TimeProgressionService.PrepareRaceWeekendAsync` before opening the race page, so crossed pre-race checkpoints are processed before weekend simulation
+* `RaceWeekendService.FinalizeAsync` now returns `WeekendCompletionResult` and coordinates staged completion instead of exposing only side effects
+* `SqliteRaceWeekendCompletionRepository` persists weekend completion stage state for visibility and guarded retry behavior
+* event-based finance now uses explicit `RaceWeekendFinanceRequest` date/reference data instead of implicitly reading `GameSession.CurrentDate`
+* `RaceWeekendPage.razor` now uses official processed team results for debrief presentation rather than recomputing constructor points from unofficial session data

@@ -967,3 +967,34 @@ Standings, completed/remaining rounds, race access sequencing, and season-end sp
 
 * official round application and season-state projection
 * non-sequential round rejection
+
+---
+
+## Entry 027 â€” Weekend pipeline boundaries strengthened
+
+**Area:** Weekend resolution / orchestration / debrief  
+**Status:** Implemented
+
+### What changed
+
+The weekend pipeline now has explicit raw, official, and completion stages instead of one overloaded result object.
+
+Implemented changes:
+
+* `IRaceWeekendResolver` now returns `RawWeekendOutcome` with session-oriented raw results and no points fields
+* `WeekendResultOfficializer` now converts raw weekend output into `OfficialWeekendResult` and the championship payload
+* race weekend entry now goes through `TimeProgressionService.PrepareRaceWeekendAsync` before the race page opens
+* `RaceWeekendService.FinalizeAsync` now returns a `WeekendCompletionResult` envelope and coordinates championship apply, finance effects, and post-race progression as staged work
+* race-weekend finance now uses explicit event date/reference input and idempotent transaction references
+* `SqliteRaceWeekendCompletionRepository` now persists weekend completion stage state for retry/recovery visibility
+* `RaceWeekendPage.razor` now reads debrief team points from authoritative official results instead of recomputing them from unofficial session data
+
+### What this delivers
+
+Resolver replacement is now cleaner: Step 8-facing simulation internals are less coupled to championship, finance, and UI consumers.
+
+### What remains / next step
+
+* live session production still only emits qualifying + feature-race data even though the contract is now safer for richer formats
+* progression-stage failure is now explicit, but still conservative: it blocks silent retry rather than providing a richer resume workflow
+* long-lived persisted post-weekend read models are still deferred; the authoritative immediate source is the completion envelope

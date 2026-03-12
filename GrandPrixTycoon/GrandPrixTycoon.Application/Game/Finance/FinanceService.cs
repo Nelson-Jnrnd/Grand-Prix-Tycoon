@@ -1,4 +1,5 @@
 using GrandPrixTycoon.Application.Finance;
+using GrandPrixTycoon.Application.Game.RaceWeekend;
 using GrandPrixTycoon.Application.Game.Rules;
 using GrandPrixTycoon.Domain.Management.Finance;
 
@@ -169,32 +170,63 @@ public sealed class FinanceService : IFinanceService
         return netChange;
     }
 
-    public async Task ProcessRaceWeekendCostsAsync(
-        Guid gameId, int round, string raceName, CancellationToken ct = default)
+    public async Task<RaceWeekendFinanceEffect> ProcessRaceWeekendAsync(
+        Guid gameId,
+        RaceWeekendFinanceRequest request,
+        CancellationToken ct = default)
     {
+        ArgumentNullException.ThrowIfNull(request);
+
         var session = await _sessionService.GetByIdAsync(gameId, ct).ConfigureAwait(false)
             ?? throw new InvalidOperationException($"Game session {gameId} not found.");
 
         var slug = await _slugResolver.ResolveSlugAsync(session.SeriesId, ct).ConfigureAwait(false);
         var profile = SeriesEconomyProfiles.GetProfile(slug);
         var states = await _financeRepository.GetAllStatesAsync(gameId, ct).ConfigureAwait(false);
+        var referenceId = $"race-weekend:{request.Round}:{request.RaceId}";
+        var playerNetChange = 0m;
+        var transactionsRecorded = 0;
 
         foreach (var state in states)
         {
+            if (await _financeRepository
+                    .ExistsTransactionAsync(
+                        gameId,
+                        state.TeamId,
+                        TransactionCategory.RaceWeekendCost,
+                        referenceId,
+                        ct)
+                    .ConfigureAwait(false))
+            {
+                continue;
+            }
+
             var cost = -profile.RaceWeekendCostPerEvent;
             var tx = new FinancialTransaction(
                 Guid.NewGuid(),
                 state.TeamId,
-                session.CurrentDate,
+                request.EventDate,
                 cost,
                 TransactionCategory.RaceWeekendCost,
-                $"Race weekend — R{round} {raceName}",
-                ReferenceId: round.ToString());
+                $"Race weekend — R{request.Round} {request.RaceName}",
+                ReferenceId: referenceId);
 
             await _financeRepository.AddTransactionAsync(gameId, tx, ct).ConfigureAwait(false);
             state.ApplyTransaction(cost);
             await _financeRepository.UpsertStateAsync(gameId, state, ct).ConfigureAwait(false);
+            transactionsRecorded++;
+
+            if (state.TeamId == session.TeamId)
+                playerNetChange += cost;
         }
+
+        return new RaceWeekendFinanceEffect(
+            request.Round,
+            request.RaceId,
+            request.EventDate,
+            transactionsRecorded,
+            playerNetChange,
+            FormatCurrency(playerNetChange));
     }
 
     public async Task RecordTransactionAsync(

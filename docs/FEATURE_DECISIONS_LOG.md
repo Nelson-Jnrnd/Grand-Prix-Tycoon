@@ -1019,3 +1019,25 @@ The most important current locked themes are:
 * race simulation built later on top of those foundations
 
 This file should be updated whenever a major design direction is agreed, changed, or deliberately deferred.
+
+---
+
+## 9.8 Weekend pipeline contract split
+
+**Status:** Locked
+
+**Decision**
+Weekend resolution must be split into:
+
+* raw resolver output
+* official sporting result
+* staged weekend completion side effects
+
+**Why**
+This keeps resolver replacement clean and prevents championship, finance, and UI from depending on unofficial or placeholder-shaped data.
+
+**Implications**
+
+* resolvers must not return points-bearing official results
+* UI/debrief must read official processed results or completion envelopes, not raw resolver data
+* race-weekend side effects must use explicit completion inputs with ordering/idempotency rules

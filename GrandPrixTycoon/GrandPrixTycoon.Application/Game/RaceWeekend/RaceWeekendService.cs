@@ -3,9 +3,9 @@ using GrandPrixTycoon.Application.Game;
 using GrandPrixTycoon.Application.Game.Finance;
 using GrandPrixTycoon.Application.Game.Rules;
 using GrandPrixTycoon.Application.Seasons;
+using System.Text.Json;
 using GrandPrixTycoon.Domain.ChampionshipRules;
 using GrandPrixTycoon.Domain.Racing;
-using GrandPrixTycoon.Domain.RaceWeekend;
 
 namespace GrandPrixTycoon.Application.Game.RaceWeekend;
 
@@ -22,10 +22,13 @@ public sealed class RaceWeekendService : IRaceWeekendService
     private readonly IRaceWeekendResolver _resolver;
     private readonly IChampionshipService _championshipService;
     private readonly IChampionshipRulesResolver _rulesResolver;
-    private readonly IResultScorer _scorer;
+    private readonly IWeekendResultOfficializer _officializer;
     private readonly ISeasonCatalog _seasonCatalog;
     private readonly IFinanceService _financeService;
     private readonly ITimeProgressionService _timeProgressionService;
+    private readonly IRaceWeekendCompletionRepository _completionRepository;
+
+    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
     public RaceWeekendService(
         IGameSessionService sessionService,
@@ -35,10 +38,11 @@ public sealed class RaceWeekendService : IRaceWeekendService
         IRaceWeekendResolver resolver,
         IChampionshipService championshipService,
         IChampionshipRulesResolver rulesResolver,
-        IResultScorer scorer,
+        IWeekendResultOfficializer officializer,
         ISeasonCatalog seasonCatalog,
         IFinanceService financeService,
-        ITimeProgressionService timeProgressionService)
+        ITimeProgressionService timeProgressionService,
+        IRaceWeekendCompletionRepository completionRepository)
     {
         _sessionService = sessionService ?? throw new ArgumentNullException(nameof(sessionService));
         _calendarProvider = calendarProvider ?? throw new ArgumentNullException(nameof(calendarProvider));
@@ -47,10 +51,11 @@ public sealed class RaceWeekendService : IRaceWeekendService
         _resolver = resolver ?? throw new ArgumentNullException(nameof(resolver));
         _championshipService = championshipService ?? throw new ArgumentNullException(nameof(championshipService));
         _rulesResolver = rulesResolver ?? throw new ArgumentNullException(nameof(rulesResolver));
-        _scorer = scorer ?? throw new ArgumentNullException(nameof(scorer));
+        _officializer = officializer ?? throw new ArgumentNullException(nameof(officializer));
         _seasonCatalog = seasonCatalog ?? throw new ArgumentNullException(nameof(seasonCatalog));
         _financeService = financeService ?? throw new ArgumentNullException(nameof(financeService));
         _timeProgressionService = timeProgressionService ?? throw new ArgumentNullException(nameof(timeProgressionService));
+        _completionRepository = completionRepository ?? throw new ArgumentNullException(nameof(completionRepository));
     }
 
     public async Task<RaceWeekendContext> GetContextAsync(Guid gameId, int round, CancellationToken ct = default)
@@ -85,7 +90,7 @@ public sealed class RaceWeekendService : IRaceWeekendService
     /// Resolves qualifying and race positions, then applies championship scoring rules.
     /// Returns a fully scored result ready for display and finalization.
     /// </summary>
-    public async Task<RaceWeekendResult> SimulateAsync(Guid gameId, int round, CancellationToken ct = default)
+    public async Task<OfficialWeekendResult> SimulateAsync(Guid gameId, int round, CancellationToken ct = default)
     {
         var context = await GetContextAsync(gameId, round, ct);
         var simulationContext = await _simulationContextFactory
@@ -102,67 +107,175 @@ public sealed class RaceWeekendService : IRaceWeekendService
 
         var rules = await _rulesResolver.ResolveAsync(session.SeriesId, seasonYear, round, ct);
         if (rules is null)
-            return rawResult;
+            throw new InvalidOperationException($"No rules profile is configured for series {session.SeriesId}, year {seasonYear}, round {round}.");
 
-        var scoredRace = _scorer.Score(rawResult.Race, SessionType.FeatureRace, rules);
-        return rawResult with { Race = scoredRace };
+        return _officializer.Officialize(rawResult, rules, session.CurrentSeasonId, nameof(RaceWeekendService));
     }
 
     /// <summary>
     /// Commits a scored result to the championship state, advances the session date,
     /// and marks the round complete. The result must have been produced by <see cref="SimulateAsync"/>.
     /// </summary>
-    public async Task FinalizeAsync(Guid gameId, RaceWeekendResult result, CancellationToken ct = default)
+    public async Task<WeekendCompletionResult> FinalizeAsync(Guid gameId, OfficialWeekendResult result, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(result);
 
         var session = await _sessionService.GetByIdAsync(gameId, ct)
             ?? throw new InvalidOperationException($"Game session {gameId} not found.");
 
-        // result.Race already has points scored from SimulateAsync — forward directly
-        var driverEntries = result.Race.Results.Select(r => new OfficialDriverResultEntry(
-            r.DriverPageId,
-            r.DriverName,
-            r.TeamId,
-            r.TeamName,
-            r.FinishPosition,
-            r.PointsAwarded,
-            r.IsClassified)).ToList();
-
-        var teamEntries = result.Race.Results
-            .GroupBy(r => (r.TeamId, r.TeamName))
-            .Select(g => new OfficialTeamResultEntry(
-                g.Key.TeamId,
-                g.Key.TeamName,
-                ChampionshipPosition: 0,
-                PointsAwarded: g.Sum(x => x.PointsAwarded)))
-            .OrderByDescending(r => r.PointsAwarded)
-            .ThenBy(r => r.TeamName)
-            .Select((r, index) => r with { ChampionshipPosition = index + 1 })
-            .ToList();
-
-        var payload = new OfficialRoundResult(
-            session.CurrentSeasonId,
-            result.Round,
-            result.RaceId,
-            result.RaceName,
-            OfficialRoundResultStatus.Official,
-            1,
-            nameof(RaceWeekendService),
-            driverEntries,
-            teamEntries);
-
-        await _championshipService.ApplyOfficialRoundResultAsync(gameId, payload, ct);
-
-        // Process race weekend financial costs for all teams
-        await _financeService.ProcessRaceWeekendCostsAsync(gameId, result.Round, result.RaceName, ct);
-
         var calendarItem = await FindCalendarItemAsync(session.CurrentSeasonId, result.Round, ct);
         var raceDate = calendarItem.Date ?? session.CurrentDate;
+        var state = await _completionRepository.GetAsync(gameId, result.Round, ct).ConfigureAwait(false)
+            ?? new RaceWeekendCompletionState(
+                result.Round,
+                result.RaceId,
+                result.RaceName,
+                RaceWeekendCompletionStage.None,
+                RaceWeekendFailureStage.None,
+                null,
+                null,
+                null,
+                null,
+                DateTimeOffset.UtcNow);
+        var resumeFromStage = state.Stage;
 
-        await _timeProgressionService
-            .AdvanceAfterRaceWeekendAsync(gameId, result.Round, raceDate, ct)
-            .ConfigureAwait(false);
+        if (state.Stage == RaceWeekendCompletionStage.Failed &&
+            state.FailureStage == RaceWeekendFailureStage.Progression)
+        {
+            throw new InvalidOperationException(
+                "Weekend progression previously failed after championship/finance stages. Manual recovery is required before retrying finalize.");
+        }
+
+        state = state with
+        {
+            RaceId = result.RaceId,
+            RaceName = result.RaceName,
+            Stage = state.Stage < RaceWeekendCompletionStage.Officialized ? RaceWeekendCompletionStage.Officialized : state.Stage,
+            FailureStage = RaceWeekendFailureStage.None,
+            FailureMessage = null,
+            OfficialWeekendJson = state.OfficialWeekendJson ?? JsonSerializer.Serialize(result, JsonOptions),
+            UpdatedAt = DateTimeOffset.UtcNow
+        };
+        await _completionRepository.UpsertAsync(gameId, state, ct).ConfigureAwait(false);
+
+        if (state.Stage < RaceWeekendCompletionStage.ChampionshipApplied)
+        {
+            await _championshipService
+                .ApplyOfficialRoundResultAsync(gameId, result.ChampionshipResult, ct)
+                .ConfigureAwait(false);
+
+            state = state with
+            {
+                Stage = RaceWeekendCompletionStage.ChampionshipApplied,
+                UpdatedAt = DateTimeOffset.UtcNow
+            };
+            await _completionRepository.UpsertAsync(gameId, state, ct).ConfigureAwait(false);
+        }
+
+        RaceWeekendFinanceEffect financeEffect;
+        if (state.Stage < RaceWeekendCompletionStage.FinanceApplied)
+        {
+            try
+            {
+                financeEffect = await _financeService
+                    .ProcessRaceWeekendAsync(
+                        gameId,
+                        new RaceWeekendFinanceRequest(result.Round, result.RaceId, result.RaceName, raceDate),
+                        ct)
+                    .ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                state = state with
+                {
+                    Stage = RaceWeekendCompletionStage.Failed,
+                    FailureStage = RaceWeekendFailureStage.Finance,
+                    FailureMessage = ex.Message,
+                    UpdatedAt = DateTimeOffset.UtcNow
+                };
+                await _completionRepository.UpsertAsync(gameId, state, ct).ConfigureAwait(false);
+                throw;
+            }
+
+            state = state with
+            {
+                Stage = RaceWeekendCompletionStage.FinanceApplied,
+                FinanceEffectJson = JsonSerializer.Serialize(financeEffect, JsonOptions),
+                FailureStage = RaceWeekendFailureStage.None,
+                FailureMessage = null,
+                UpdatedAt = DateTimeOffset.UtcNow
+            };
+            await _completionRepository.UpsertAsync(gameId, state, ct).ConfigureAwait(false);
+        }
+        else
+        {
+            financeEffect = DeserializeRequired<RaceWeekendFinanceEffect>(
+                state.FinanceEffectJson,
+                "Stored finance effect is missing for an already-applied weekend.");
+        }
+
+        AdvanceResult postRaceAdvance;
+        if (state.Stage < RaceWeekendCompletionStage.Completed)
+        {
+            state = state with
+            {
+                Stage = RaceWeekendCompletionStage.ProgressionStarted,
+                UpdatedAt = DateTimeOffset.UtcNow
+            };
+            await _completionRepository.UpsertAsync(gameId, state, ct).ConfigureAwait(false);
+
+            try
+            {
+                postRaceAdvance = await _timeProgressionService
+                    .AdvanceAfterRaceWeekendAsync(gameId, result.Round, raceDate, ct)
+                    .ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                state = state with
+                {
+                    Stage = RaceWeekendCompletionStage.Failed,
+                    FailureStage = RaceWeekendFailureStage.Progression,
+                    FailureMessage = ex.Message,
+                    UpdatedAt = DateTimeOffset.UtcNow
+                };
+                await _completionRepository.UpsertAsync(gameId, state, ct).ConfigureAwait(false);
+                throw;
+            }
+
+            state = state with
+            {
+                Stage = RaceWeekendCompletionStage.Completed,
+                PostRaceAdvanceJson = JsonSerializer.Serialize(postRaceAdvance, JsonOptions),
+                FailureStage = RaceWeekendFailureStage.None,
+                FailureMessage = null,
+                UpdatedAt = DateTimeOffset.UtcNow
+            };
+            await _completionRepository.UpsertAsync(gameId, state, ct).ConfigureAwait(false);
+        }
+        else
+        {
+            postRaceAdvance = DeserializeRequired<AdvanceResult>(
+                state.PostRaceAdvanceJson,
+                "Stored post-race advance result is missing for a completed weekend.");
+        }
+
+        var snapshot = await _championshipService.GetSnapshotAsync(gameId, ct).ConfigureAwait(false);
+        return new WeekendCompletionResult(
+            result,
+            snapshot,
+            financeEffect,
+            postRaceAdvance,
+            WasRecovered: resumeFromStage >= RaceWeekendCompletionStage.ChampionshipApplied);
+    }
+
+    private static T DeserializeRequired<T>(string? json, string errorMessage)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+            throw new InvalidOperationException(errorMessage);
+
+        return JsonSerializer.Deserialize<T>(json, JsonOptions)
+            ?? throw new InvalidOperationException(errorMessage);
     }
 
     private async Task<CalendarItem> FindCalendarItemAsync(int seasonId, int round, CancellationToken ct)

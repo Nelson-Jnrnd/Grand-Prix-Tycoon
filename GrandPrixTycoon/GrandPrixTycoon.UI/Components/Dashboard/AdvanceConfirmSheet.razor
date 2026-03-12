@@ -118,10 +118,29 @@
         // Race weekends navigate to the dedicated race weekend page
         if (_nextEvent.Type == SeasonEventType.RaceWeekend && _nextEvent.Round.HasValue)
         {
-            _visible = false;
-            Navigation.NavigateTo(
-                $"/dashboard/{CurrentGame.GameId}/race/{_nextEvent.Round.Value}");
-            return;
+            _isAdvancing = true;
+            StateHasChanged();
+
+            try
+            {
+                var preparation = await ProgressionService
+                    .PrepareRaceWeekendAsync(CurrentGame.GameId, _nextEvent.Round.Value);
+                if (preparation.PreparationAdvance is not null)
+                    ShowAdvanceSummary(preparation.PreparationAdvance);
+
+                _visible = false;
+                Navigation.NavigateTo(
+                    $"/dashboard/{CurrentGame.GameId}/race/{_nextEvent.Round.Value}");
+                return;
+            }
+            catch
+            {
+                // TODO: show error feedback
+            }
+            finally
+            {
+                _isAdvancing = false;
+            }
         }
 
         _isAdvancing = true;

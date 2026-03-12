@@ -126,6 +126,35 @@ public sealed class SqliteFinanceRepository : IFinanceRepository
         return results;
     }
 
+    public async Task<bool> ExistsTransactionAsync(
+        Guid gameId,
+        int teamId,
+        TransactionCategory category,
+        string referenceId,
+        CancellationToken ct = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(referenceId);
+
+        await _db.EnsureCreatedAsync(gameId, ct).ConfigureAwait(false);
+        await using var connection = OpenConnection(gameId);
+        await connection.OpenAsync(ct).ConfigureAwait(false);
+
+        const string sql = @"
+            SELECT COUNT(1)
+            FROM finance_transactions
+            WHERE team_id = @teamId
+              AND category = @category
+              AND reference_id = @referenceId";
+
+        await using var cmd = new SqliteCommand(sql, connection);
+        cmd.Parameters.AddWithValue("@teamId", teamId);
+        cmd.Parameters.AddWithValue("@category", (int)category);
+        cmd.Parameters.AddWithValue("@referenceId", referenceId);
+
+        var count = Convert.ToInt32(await cmd.ExecuteScalarAsync(ct).ConfigureAwait(false));
+        return count > 0;
+    }
+
     public async Task AddObligationAsync(Guid gameId, RecurringObligation obligation, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(obligation);

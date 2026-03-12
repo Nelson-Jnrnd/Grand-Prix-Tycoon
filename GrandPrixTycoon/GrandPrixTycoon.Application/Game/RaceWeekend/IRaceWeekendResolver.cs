@@ -1,6 +1,3 @@
-using GrandPrixTycoon.Domain.RaceWeekend;
-using GrandPrixTycoon.Domain.Racing;
-
 namespace GrandPrixTycoon.Application.Game.RaceWeekend;
 
 /// <summary>
@@ -9,5 +6,5 @@ namespace GrandPrixTycoon.Application.Game.RaceWeekend;
 /// </summary>
 public interface IRaceWeekendResolver
 {
-    RaceWeekendResult Resolve(RaceWeekendSimulationContext context);
+    RawWeekendOutcome Resolve(RaceWeekendSimulationContext context);
 }

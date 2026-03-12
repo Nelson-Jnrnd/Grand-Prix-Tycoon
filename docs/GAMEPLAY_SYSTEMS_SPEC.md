@@ -1269,3 +1269,13 @@ Current behavior update:
 * standings remain derived projections, but they are now derived from authoritative official round records and explicit season-state metadata
 * result amendments/corrections are explicitly unsupported in v1 rather than silently ambiguous
 * future season-end systems now have a championship season summary contract to consume
+
+## Weekend Pipeline Update (2026-03-12)
+
+Sporting resolution behavior is now more explicitly staged:
+
+* race weekend entry now goes through a progression-owned prepare step instead of pure UI navigation
+* resolver output is now raw/session-oriented and no longer carries scored points as part of the resolver contract
+* official scoring/interpretation is now produced by a dedicated officialization step before championship apply
+* post-weekend debrief now uses official processed team/driver results rather than recomputing points in the UI
+* weekend completion now returns a richer envelope that includes official sporting output, finance effect summary, and post-race progression outcome

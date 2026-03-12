@@ -211,6 +211,9 @@ CREATE TABLE IF NOT EXISTS finance_transactions (
 CREATE INDEX IF NOT EXISTS idx_finance_transactions_team_date
     ON finance_transactions(team_id, date DESC);
 
+CREATE INDEX IF NOT EXISTS idx_finance_transactions_reference
+    ON finance_transactions(team_id, category, reference_id);
+
 CREATE TABLE IF NOT EXISTS finance_obligations (
     id TEXT PRIMARY KEY,
     team_id INTEGER NOT NULL,
@@ -271,7 +274,20 @@ CREATE TABLE IF NOT EXISTS development_projects (
 );
 
 CREATE INDEX IF NOT EXISTS idx_development_projects_team_status
-    ON development_projects(team_id, status);";
+    ON development_projects(team_id, status);
+
+CREATE TABLE IF NOT EXISTS race_weekend_completions (
+    round INTEGER PRIMARY KEY,
+    race_id INTEGER NOT NULL,
+    race_name TEXT NOT NULL,
+    stage INTEGER NOT NULL,
+    failure_stage INTEGER NOT NULL,
+    failure_message TEXT,
+    official_weekend_json TEXT,
+    finance_effect_json TEXT,
+    post_race_advance_json TEXT,
+    updated_at TEXT NOT NULL
+);";
 
             await using var cmd = new SqliteCommand(ddl, connection);
             await cmd.ExecuteNonQueryAsync(ct).ConfigureAwait(false);

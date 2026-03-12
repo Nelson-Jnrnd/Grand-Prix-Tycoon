@@ -1,5 +1,3 @@
-using GrandPrixTycoon.Domain.RaceWeekend;
-
 namespace GrandPrixTycoon.Application.Game.RaceWeekend;
 
 /// <summary>
@@ -15,10 +13,10 @@ public interface IRaceWeekendService
     /// <summary>
     /// Resolves qualifying and race results for the given round.
     /// </summary>
-    Task<RaceWeekendResult> SimulateAsync(Guid gameId, int round, CancellationToken ct = default);
+    Task<OfficialWeekendResult> SimulateAsync(Guid gameId, int round, CancellationToken ct = default);
 
     /// <summary>
-    /// Applies results to the championship, advances the session date, and completes the round.
+    /// Applies the official weekend result, runs downstream side effects, and returns the authoritative completion envelope.
     /// </summary>
-    Task FinalizeAsync(Guid gameId, RaceWeekendResult result, CancellationToken ct = default);
+    Task<WeekendCompletionResult> FinalizeAsync(Guid gameId, OfficialWeekendResult result, CancellationToken ct = default);
 }

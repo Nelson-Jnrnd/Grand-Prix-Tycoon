@@ -1,5 +1,3 @@
-using GrandPrixTycoon.Domain.RaceWeekend;
-
 namespace GrandPrixTycoon.Application.Game.RaceWeekend;
 
 public sealed class AdvancedRaceWeekendResolver : IRaceWeekendResolver
@@ -11,7 +9,7 @@ public sealed class AdvancedRaceWeekendResolver : IRaceWeekendResolver
         _bridge = bridge ?? throw new ArgumentNullException(nameof(bridge));
     }
 
-    public RaceWeekendResult Resolve(RaceWeekendSimulationContext context)
+    public RawWeekendOutcome Resolve(RaceWeekendSimulationContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
 
@@ -23,15 +21,28 @@ public sealed class AdvancedRaceWeekendResolver : IRaceWeekendResolver
             .ToDictionary(x => DriverKey(x.DriverPageId), x => x.GridPosition);
         var classification = BuildRace(context, bridge, gridByDriver);
 
-        return new RaceWeekendResult(
+        return new RawWeekendOutcome(
             context.Weekend.Round,
             context.Weekend.RaceId,
             context.Weekend.RaceName,
-            new QualifyingResult(qualifying),
-            new RaceClassification(classification));
+            nameof(AdvancedRaceWeekendResolver),
+            [
+                new RawSessionResult(
+                    Domain.ChampionshipRules.SessionType.Qualifying,
+                    "Qualifying",
+                    WeekendSessionResultKind.Grid,
+                    qualifying,
+                    []),
+                new RawSessionResult(
+                    Domain.ChampionshipRules.SessionType.FeatureRace,
+                    "Race",
+                    WeekendSessionResultKind.Classification,
+                    [],
+                    classification)
+            ]);
     }
 
-    private static IReadOnlyList<QualifyingEntry> BuildQualifying(
+    private static IReadOnlyList<RawQualifyingEntry> BuildQualifying(
         RaceWeekendSimulationContext context,
         SimulationBridgeResult bridge)
     {
@@ -46,7 +57,7 @@ public sealed class AdvancedRaceWeekendResolver : IRaceWeekendResolver
             .OrderByDescending(x => x.Score)
             .ThenBy(x => x.Entrant.TeamName, StringComparer.OrdinalIgnoreCase)
             .ThenBy(x => x.Entrant.DriverName, StringComparer.OrdinalIgnoreCase)
-            .Select((x, index) => new QualifyingEntry(
+            .Select((x, index) => new RawQualifyingEntry(
                 x.Entrant.DriverPageId,
                 x.Entrant.DriverName,
                 x.Entrant.TeamId,
@@ -55,7 +66,7 @@ public sealed class AdvancedRaceWeekendResolver : IRaceWeekendResolver
             .ToList();
     }
 
-    private static IReadOnlyList<RaceClassificationEntry> BuildRace(
+    private static IReadOnlyList<RawClassificationEntry> BuildRace(
         RaceWeekendSimulationContext context,
         SimulationBridgeResult bridge,
         IReadOnlyDictionary<string, int> gridByDriver)
@@ -110,30 +121,28 @@ public sealed class AdvancedRaceWeekendResolver : IRaceWeekendResolver
             .ThenBy(x => x.Profile.Entrant.DriverName, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
-        var results = new List<RaceClassificationEntry>(bridge.Entrants.Count);
+        var results = new List<RawClassificationEntry>(bridge.Entrants.Count);
         var position = 1;
 
         foreach (var finisher in orderedFinishers)
         {
-            results.Add(new RaceClassificationEntry(
+            results.Add(new RawClassificationEntry(
                 finisher.Profile.Entrant.DriverPageId,
                 finisher.Profile.Entrant.DriverName,
                 finisher.Profile.Entrant.TeamId,
                 finisher.Profile.Entrant.TeamName,
                 FinishPosition: position++,
-                PointsAwarded: 0m,
                 IsClassified: true));
         }
 
         foreach (var dnf in orderedDnfs)
         {
-            results.Add(new RaceClassificationEntry(
+            results.Add(new RawClassificationEntry(
                 dnf.Profile.Entrant.DriverPageId,
                 dnf.Profile.Entrant.DriverName,
                 dnf.Profile.Entrant.TeamId,
                 dnf.Profile.Entrant.TeamName,
                 FinishPosition: position++,
-                PointsAwarded: 0m,
                 IsClassified: false));
         }
 

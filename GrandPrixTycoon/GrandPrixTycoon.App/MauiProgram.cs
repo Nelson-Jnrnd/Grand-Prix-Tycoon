@@ -33,6 +33,7 @@ using GrandPrixTycoon.Infrastructure.Game;
 using GrandPrixTycoon.Infrastructure.Inbox;
 using GrandPrixTycoon.Infrastructure.Negotiations;
 using GrandPrixTycoon.Infrastructure.Personnel;
+using GrandPrixTycoon.Infrastructure.RaceWeekend;
 using GrandPrixTycoon.Infrastructure.Races;
 using GrandPrixTycoon.Infrastructure.Results;
 using GrandPrixTycoon.Infrastructure.Seasons;
@@ -206,12 +207,15 @@ namespace GrandPrixTycoon.App
                 new ChampionshipRulesResolver(sp.GetRequiredService<ISeriesSlugResolver>()));
 
             builder.Services.AddSingleton<IResultScorer, ResultScorer>();
+            builder.Services.AddSingleton<IWeekendResultOfficializer, WeekendResultOfficializer>();
 
             builder.Services.AddSingleton<ITrackDemandProfileProvider, TrackDemandProfileProvider>();
             builder.Services.AddSingleton<IDriverPerformanceProfileFactory, DriverPerformanceProfileFactory>();
             builder.Services.AddSingleton<IRaceWeekendSimulationContextFactory, RaceWeekendSimulationContextFactory>();
             builder.Services.AddSingleton<IRaceWeekendSimulationBridge, RaceWeekendSimulationBridge>();
             builder.Services.AddSingleton<IRaceWeekendResolver, AdvancedRaceWeekendResolver>();
+            builder.Services.AddSingleton<IRaceWeekendCompletionRepository>(sp =>
+                new SqliteRaceWeekendCompletionRepository(sp.GetRequiredService<SqliteGameStateDatabase>()));
             builder.Services.AddSingleton<IRaceWeekendService>(sp => new RaceWeekendService(
                 sp.GetRequiredService<IGameSessionService>(),
                 sp.GetRequiredService<ISeasonCalendarProvider>(),
@@ -220,10 +224,11 @@ namespace GrandPrixTycoon.App
                 sp.GetRequiredService<IRaceWeekendResolver>(),
                 sp.GetRequiredService<IChampionshipService>(),
                 sp.GetRequiredService<IChampionshipRulesResolver>(),
-                sp.GetRequiredService<IResultScorer>(),
+                sp.GetRequiredService<IWeekendResultOfficializer>(),
                 sp.GetRequiredService<ISeasonCatalog>(),
                 sp.GetRequiredService<IFinanceService>(),
-                sp.GetRequiredService<ITimeProgressionService>()));
+                sp.GetRequiredService<ITimeProgressionService>(),
+                sp.GetRequiredService<IRaceWeekendCompletionRepository>()));
 
             builder.Services.AddSingleton<IDashboardService>(sp => new DashboardService(
                 sp.GetRequiredService<IGameSessionService>(),

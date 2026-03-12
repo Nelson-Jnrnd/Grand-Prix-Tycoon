@@ -21,6 +21,14 @@ public interface ITimeProgressionService
         CancellationToken ct = default);
 
     /// <summary>
+    /// Advances to the requested race weekend checkpoint and processes all earlier crossed checkpoints.
+    /// </summary>
+    Task<RaceWeekend.RaceWeekendPreparationResult> PrepareRaceWeekendAsync(
+        Guid gameId,
+        int round,
+        CancellationToken ct = default);
+
+    /// <summary>
     /// Gets the current season progress information for display.
     /// </summary>
     Task<SeasonProgressInfo> GetProgressAsync(Guid gameId, CancellationToken ct = default);

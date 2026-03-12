@@ -1,4 +1,3 @@
-using GrandPrixTycoon.Domain.RaceWeekend;
 using GrandPrixTycoon.Domain.Racing;
 
 namespace GrandPrixTycoon.Application.Game.RaceWeekend;
@@ -9,7 +8,7 @@ namespace GrandPrixTycoon.Application.Game.RaceWeekend;
 /// </summary>
 public sealed class PlaceholderRaceWeekendResolver : IRaceWeekendResolver
 {
-    public RaceWeekendResult Resolve(RaceWeekendSimulationContext context)
+    public RawWeekendOutcome Resolve(RaceWeekendSimulationContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
 
@@ -19,12 +18,25 @@ public sealed class PlaceholderRaceWeekendResolver : IRaceWeekendResolver
         var qualifyingGrid = ShuffleAndBuildQualifying(drivers);
         var raceClassification = ShuffleAndBuildRace(drivers);
 
-        return new RaceWeekendResult(
+        return new RawWeekendOutcome(
             weekend.Round,
             weekend.RaceId,
             weekend.RaceName,
-            new QualifyingResult(qualifyingGrid),
-            new RaceClassification(raceClassification));
+            nameof(PlaceholderRaceWeekendResolver),
+            [
+                new RawSessionResult(
+                    Domain.ChampionshipRules.SessionType.Qualifying,
+                    "Qualifying",
+                    WeekendSessionResultKind.Grid,
+                    qualifyingGrid,
+                    []),
+                new RawSessionResult(
+                    Domain.ChampionshipRules.SessionType.FeatureRace,
+                    "Race",
+                    WeekendSessionResultKind.Classification,
+                    [],
+                    raceClassification)
+            ]);
     }
 
     private static List<(long? PageId, string Name, int? TeamId, string TeamName)> FlattenDrivers(
@@ -43,13 +55,13 @@ public sealed class PlaceholderRaceWeekendResolver : IRaceWeekendResolver
         return drivers;
     }
 
-    private static IReadOnlyList<QualifyingEntry> ShuffleAndBuildQualifying(
+    private static IReadOnlyList<RawQualifyingEntry> ShuffleAndBuildQualifying(
         List<(long? PageId, string Name, int? TeamId, string TeamName)> drivers)
     {
         var shuffled = new List<(long? PageId, string Name, int? TeamId, string TeamName)>(drivers);
         Shuffle(shuffled);
 
-        return shuffled.Select((d, i) => new QualifyingEntry(
+        return shuffled.Select((d, i) => new RawQualifyingEntry(
             d.PageId,
             d.Name,
             d.TeamId,
@@ -57,7 +69,7 @@ public sealed class PlaceholderRaceWeekendResolver : IRaceWeekendResolver
             GridPosition: i + 1)).ToList();
     }
 
-    private static IReadOnlyList<RaceClassificationEntry> ShuffleAndBuildRace(
+    private static IReadOnlyList<RawClassificationEntry> ShuffleAndBuildRace(
         List<(long? PageId, string Name, int? TeamId, string TeamName)> drivers)
     {
         var shuffled = new List<(long? PageId, string Name, int? TeamId, string TeamName)>(drivers);
@@ -66,13 +78,12 @@ public sealed class PlaceholderRaceWeekendResolver : IRaceWeekendResolver
         return shuffled.Select((d, i) =>
         {
             var position = i + 1;
-            return new RaceClassificationEntry(
+            return new RawClassificationEntry(
                 d.PageId,
                 d.Name,
                 d.TeamId,
                 d.TeamName,
                 FinishPosition: position,
-                PointsAwarded: 0m,
                 IsClassified: true);
         }).ToList();
     }

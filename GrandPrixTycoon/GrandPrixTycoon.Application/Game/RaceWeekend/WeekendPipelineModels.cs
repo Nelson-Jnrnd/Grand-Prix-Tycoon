@@ -1,0 +1,124 @@
+using System.Text.Json.Serialization;
+using GrandPrixTycoon.Application.Championship;
+using GrandPrixTycoon.Domain.ChampionshipRules;
+using GrandPrixTycoon.Domain.RaceWeekend;
+
+namespace GrandPrixTycoon.Application.Game.RaceWeekend;
+
+public enum WeekendSessionResultKind
+{
+    Grid = 0,
+    Classification = 1
+}
+
+public enum RaceWeekendCompletionStage
+{
+    None = 0,
+    Officialized = 1,
+    ChampionshipApplied = 2,
+    FinanceApplied = 3,
+    ProgressionStarted = 4,
+    Completed = 5,
+    Failed = 6
+}
+
+public enum RaceWeekendFailureStage
+{
+    None = 0,
+    Championship = 1,
+    Finance = 2,
+    Progression = 3
+}
+
+public sealed record RawQualifyingEntry(
+    long? DriverPageId,
+    string DriverName,
+    int? TeamId,
+    string TeamName,
+    int GridPosition);
+
+public sealed record RawClassificationEntry(
+    long? DriverPageId,
+    string DriverName,
+    int? TeamId,
+    string TeamName,
+    int FinishPosition,
+    bool IsClassified);
+
+public sealed record RawSessionResult(
+    SessionType SessionType,
+    string SessionName,
+    WeekendSessionResultKind Kind,
+    IReadOnlyList<RawQualifyingEntry> Grid,
+    IReadOnlyList<RawClassificationEntry> Classification);
+
+public sealed record RawWeekendOutcome(
+    int Round,
+    int RaceId,
+    string RaceName,
+    string Resolver,
+    IReadOnlyList<RawSessionResult> Sessions);
+
+public sealed record OfficialSessionResult(
+    SessionType SessionType,
+    string SessionName,
+    WeekendSessionResultKind Kind,
+    IReadOnlyList<QualifyingEntry> Grid,
+    IReadOnlyList<RaceClassificationEntry> Classification);
+
+public sealed record OfficialWeekendResult(
+    int Round,
+    int RaceId,
+    string RaceName,
+    IReadOnlyList<OfficialSessionResult> Sessions,
+    OfficialRoundResult ChampionshipResult)
+{
+    [JsonIgnore]
+    public OfficialSessionResult? QualifyingSession =>
+        Sessions.FirstOrDefault(s => s.SessionType == SessionType.Qualifying);
+
+    [JsonIgnore]
+    public OfficialSessionResult? FeatureRaceSession =>
+        Sessions.FirstOrDefault(s => s.SessionType == SessionType.FeatureRace);
+}
+
+public sealed record RaceWeekendFinanceRequest(
+    int Round,
+    int RaceId,
+    string RaceName,
+    DateOnly EventDate);
+
+public sealed record RaceWeekendFinanceEffect(
+    int Round,
+    int RaceId,
+    DateOnly EventDate,
+    int TransactionsRecorded,
+    decimal PlayerTeamNetChange,
+    string PlayerTeamNetChangeDisplay);
+
+public sealed record WeekendCompletionResult(
+    OfficialWeekendResult OfficialWeekend,
+    ChampionshipSnapshot ChampionshipSnapshot,
+    RaceWeekendFinanceEffect FinanceEffect,
+    AdvanceResult PostRaceAdvance,
+    bool WasRecovered);
+
+public sealed record RaceWeekendPreparationResult(
+    int Round,
+    int RaceId,
+    string RaceName,
+    DateOnly RaceDate,
+    AdvanceResult? PreparationAdvance,
+    bool AlreadyPrepared);
+
+public sealed record RaceWeekendCompletionState(
+    int Round,
+    int RaceId,
+    string RaceName,
+    RaceWeekendCompletionStage Stage,
+    RaceWeekendFailureStage FailureStage,
+    string? FailureMessage,
+    string? OfficialWeekendJson,
+    string? FinanceEffectJson,
+    string? PostRaceAdvanceJson,
+    DateTimeOffset? UpdatedAt);

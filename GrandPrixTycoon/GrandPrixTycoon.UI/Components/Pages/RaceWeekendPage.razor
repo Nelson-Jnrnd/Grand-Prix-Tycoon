@@ -62,7 +62,7 @@ else if (_finalized && _result is not null && _context is not null)
                 </tr>
             </thead>
             <tbody>
-                @foreach (var r in _result.Race.Results)
+                @foreach (var r in RaceResults)
                 {
                     var isMyTeam = IsPlayerTeam(r.TeamId, r.TeamName);
                     <tr style="@(isMyTeam ? "font-weight:700; background: var(--mud-palette-primary-lighten) !important;" : "")">
@@ -193,7 +193,7 @@ else if (_result is not null && _context is not null)
                 </tr>
             </thead>
             <tbody>
-                @foreach (var q in _result.Qualifying.Grid)
+                @foreach (var q in QualifyingGrid)
                 {
                     var isMyTeam = IsPlayerTeam(q.TeamId, q.TeamName);
                     <tr style="@(isMyTeam ? "font-weight:700; background: var(--mud-palette-primary-lighten) !important;" : "")">
@@ -219,7 +219,7 @@ else if (_result is not null && _context is not null)
                 </tr>
             </thead>
             <tbody>
-                @foreach (var r in _result.Race.Results)
+                @foreach (var r in RaceResults)
                 {
                     var isMyTeam = IsPlayerTeam(r.TeamId, r.TeamName);
                     <tr style="@(isMyTeam ? "font-weight:700; background: var(--mud-palette-primary-lighten) !important;" : "")">
@@ -344,7 +344,8 @@ else if (_context is not null)
     private string? _error;
 
     private RaceWeekendContext? _context;
-    private RaceWeekendResult? _result;
+    private OfficialWeekendResult? _result;
+    private WeekendCompletionResult? _completion;
     private ChampionshipSnapshot? _snapshot;
 
     private string? _playerTeamName;
@@ -398,8 +399,9 @@ else if (_context is not null)
 
         try
         {
-            await RaceWeekendService.FinalizeAsync(GameId, _result);
-            _snapshot = await ChampionshipService.GetSnapshotAsync(GameId);
+            _completion = await RaceWeekendService.FinalizeAsync(GameId, _result);
+            _result = _completion.OfficialWeekend;
+            _snapshot = _completion.ChampionshipSnapshot;
             _finalized = true;
         }
         catch (Exception ex)
@@ -411,10 +413,16 @@ else if (_context is not null)
 
     private IReadOnlyList<(string TeamName, decimal Points)> TeamPointsThisRound =>
         _result is null ? [] :
-        [.. _result.Race.Results
-            .GroupBy(r => r.TeamName, StringComparer.OrdinalIgnoreCase)
-            .Select(g => (TeamName: g.Key, Points: g.Sum(r => r.IsClassified ? r.PointsAwarded : 0m)))
-            .OrderByDescending(t => t.Points)];
+        [.. _result.ChampionshipResult.TeamResults
+            .Select(r => (TeamName: r.TeamName, Points: r.PointsAwarded))
+            .OrderByDescending(t => t.Points)
+            .ThenBy(t => t.TeamName, StringComparer.OrdinalIgnoreCase)];
+
+    private IReadOnlyList<RaceClassificationEntry> RaceResults =>
+        _result?.FeatureRaceSession?.Classification ?? [];
+
+    private IReadOnlyList<QualifyingEntry> QualifyingGrid =>
+        _result?.QualifyingSession?.Grid ?? [];
 
     private bool IsPlayerTeam(int? teamId, string teamName) =>
         string.Equals(_playerTeamName, teamName, StringComparison.OrdinalIgnoreCase);
