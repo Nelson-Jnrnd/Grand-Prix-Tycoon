@@ -33,5 +33,16 @@ public sealed class RecurringObligation
 
     public bool IsIncome => MonthlyAmount > 0;
 
+    public bool IsActiveOn(DateOnly date)
+    {
+        if (!IsActive)
+            return false;
+
+        if (date < StartDate)
+            return false;
+
+        return EndDate is null || date <= EndDate.Value;
+    }
+
     public void Deactivate() => IsActive = false;
 }

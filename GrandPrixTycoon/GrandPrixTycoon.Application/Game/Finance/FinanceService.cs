@@ -88,44 +88,85 @@ public sealed class FinanceService : IFinanceService
             Obligations: obligations.Select(MapObligation).ToList());
     }
 
-    public async Task ProcessMonthlyObligationsAsync(
-        Guid gameId, DateOnly previousDate, DateOnly currentDate, CancellationToken ct = default)
+    public async Task<FinanceAdvanceSummary> ProcessCheckpointAsync(
+        Guid gameId,
+        DateOnly previousDate,
+        TimeCheckpoint checkpoint,
+        CancellationToken ct = default)
+    {
+        if (checkpoint.Type != TimeCheckpointType.MonthBoundary &&
+            checkpoint.Type != TimeCheckpointType.FinancialFailureGate)
+        {
+            return await BuildAdvanceSummaryAsync(gameId, 0m, ct).ConfigureAwait(false);
+        }
+
+        decimal netChange = 0m;
+
+        if (checkpoint.Type == TimeCheckpointType.MonthBoundary)
+        {
+            netChange = await ProcessMonthlyObligationsAsync(gameId, checkpoint.Date, ct)
+                .ConfigureAwait(false);
+        }
+
+        var summary = await BuildAdvanceSummaryAsync(gameId, netChange, ct).ConfigureAwait(false);
+
+        return checkpoint.Type == TimeCheckpointType.FinancialFailureGate
+            ? summary with { NetChange = 0m, NetChangeDisplay = FormatCurrency(0m) }
+            : summary;
+    }
+
+    private async Task<decimal> ProcessMonthlyObligationsAsync(
+        Guid gameId,
+        DateOnly checkpointDate,
+        CancellationToken ct = default)
     {
         var states = await _financeRepository.GetAllStatesAsync(gameId, ct).ConfigureAwait(false);
-        if (states.Count == 0) return;
+        if (states.Count == 0)
+            return 0m;
+
+        var monthKey = checkpointDate.Year * 100 + checkpointDate.Month;
+        var netChange = 0m;
 
         foreach (var state in states)
         {
             var obligations = await _financeRepository.GetActiveObligationsAsync(gameId, state.TeamId, ct).ConfigureAwait(false);
-            if (obligations.Count == 0) continue;
-
-            // Target month within the season year (1-12)
-            var targetMonth = currentDate.Month;
-
-            // Process each unprocessed month
-            for (int month = state.LastProcessedMonth + 1; month <= targetMonth; month++)
+            if (obligations.Count == 0)
             {
-                foreach (var obligation in obligations)
+                if (state.LastProcessedMonthKey < monthKey)
                 {
-                    if (!obligation.IsActive) continue;
-
-                    var tx = new FinancialTransaction(
-                        Guid.NewGuid(),
-                        state.TeamId,
-                        currentDate,
-                        obligation.MonthlyAmount,
-                        obligation.Category,
-                        $"{obligation.Name}");
-
-                    await _financeRepository.AddTransactionAsync(gameId, tx, ct).ConfigureAwait(false);
-                    state.ApplyTransaction(obligation.MonthlyAmount);
+                    state.MarkMonthProcessed(checkpointDate);
+                    await _financeRepository.UpsertStateAsync(gameId, state, ct).ConfigureAwait(false);
                 }
 
-                state.MarkMonthProcessed(month);
+                continue;
             }
 
+            if (state.LastProcessedMonthKey >= monthKey)
+                continue;
+
+            foreach (var obligation in obligations)
+            {
+                if (!obligation.IsActiveOn(checkpointDate))
+                    continue;
+
+                var tx = new FinancialTransaction(
+                    Guid.NewGuid(),
+                    state.TeamId,
+                    checkpointDate,
+                    obligation.MonthlyAmount,
+                    obligation.Category,
+                    $"{obligation.Name} ({checkpointDate:MMM yyyy})");
+
+                await _financeRepository.AddTransactionAsync(gameId, tx, ct).ConfigureAwait(false);
+                state.ApplyTransaction(obligation.MonthlyAmount);
+                netChange += obligation.MonthlyAmount;
+            }
+
+            state.MarkMonthProcessed(checkpointDate);
             await _financeRepository.UpsertStateAsync(gameId, state, ct).ConfigureAwait(false);
         }
+
+        return netChange;
     }
 
     public async Task ProcessRaceWeekendCostsAsync(
@@ -172,6 +213,23 @@ public sealed class FinanceService : IFinanceService
         await _financeRepository.AddTransactionAsync(gameId, tx, ct).ConfigureAwait(false);
         state.ApplyTransaction(amount);
         await _financeRepository.UpsertStateAsync(gameId, state, ct).ConfigureAwait(false);
+    }
+
+    private async Task<FinanceAdvanceSummary> BuildAdvanceSummaryAsync(
+        Guid gameId,
+        decimal netChange,
+        CancellationToken ct)
+    {
+        var session = await _sessionService.GetByIdAsync(gameId, ct).ConfigureAwait(false)
+            ?? throw new InvalidOperationException($"Game session {gameId} not found.");
+
+        var state = await _financeRepository.GetStateAsync(gameId, session.TeamId, ct).ConfigureAwait(false)
+            ?? throw new InvalidOperationException($"No finance state for team {session.TeamId}.");
+
+        return new FinanceAdvanceSummary(
+            netChange,
+            FormatCurrency(netChange),
+            state.Health);
     }
 
     private static TransactionVm MapTransaction(FinancialTransaction tx) => new(

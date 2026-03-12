@@ -149,6 +149,8 @@ namespace GrandPrixTycoon.App
                 sp.GetRequiredService<IGameSessionService>(),
                 sp.GetRequiredService<ISeriesSlugResolver>()));
 
+            builder.Services.AddSingleton<TimeCheckpointPlanner>();
+
             builder.Services.AddSingleton<IFinanceSeedService>(sp => new FinanceSeedService(
                 sp.GetRequiredService<IFinanceRepository>(),
                 sp.GetRequiredService<ISeasonEntryCatalog>(),
@@ -161,7 +163,13 @@ namespace GrandPrixTycoon.App
                     sp.GetRequiredService<ISeasonCalendarProvider>(),
                     sp.GetRequiredService<ISeasonCatalog>(),
                     sp.GetRequiredService<IFinanceService>(),
-                    sp.GetRequiredService<ICarDevelopmentService>()));
+                    sp.GetRequiredService<ICarDevelopmentService>(),
+                    sp.GetRequiredService<Application.Game.IContractTimeProcessor>(),
+                    sp.GetRequiredService<ISeasonTransitionService>(),
+                    sp.GetRequiredService<IContractRepository>(),
+                    sp.GetRequiredService<ICarRepository>(),
+                    sp.GetRequiredService<IInboxService>(),
+                    sp.GetRequiredService<TimeCheckpointPlanner>()));
 
             builder.Services.AddSingleton<IRaceDetailsService>(sp =>
                 new SqliteRaceDetailsService(sp.GetRequiredService<MauiDriverDatabaseSource>().DatabasePath));
@@ -213,7 +221,8 @@ namespace GrandPrixTycoon.App
                 sp.GetRequiredService<IChampionshipRulesResolver>(),
                 sp.GetRequiredService<IResultScorer>(),
                 sp.GetRequiredService<ISeasonCatalog>(),
-                sp.GetRequiredService<IFinanceService>()));
+                sp.GetRequiredService<IFinanceService>(),
+                sp.GetRequiredService<ITimeProgressionService>()));
 
             builder.Services.AddSingleton<IDashboardService>(sp => new DashboardService(
                 sp.GetRequiredService<IGameSessionService>(),
@@ -233,6 +242,17 @@ namespace GrandPrixTycoon.App
             builder.Services.AddSingleton<IContractManagementService>(sp => new ContractManagementService(
                 sp.GetRequiredService<IGameSessionService>(),
                 sp.GetRequiredService<IContractRepository>()));
+
+            builder.Services.AddSingleton<Application.Game.IContractTimeProcessor>(sp => new ContractTimeProcessor(
+                sp.GetRequiredService<IGameSessionService>(),
+                sp.GetRequiredService<IContractRepository>(),
+                sp.GetRequiredService<IFinanceRepository>(),
+                sp.GetRequiredService<IStaffRepository>(),
+                sp.GetRequiredService<IInboxService>()));
+
+            builder.Services.AddSingleton<ISeasonTransitionService>(sp => new SeasonTransitionService(
+                sp.GetRequiredService<IGameSessionService>(),
+                sp.GetRequiredService<IInboxService>()));
 
             builder.Services.AddSingleton<IContractSeedService>(sp => new ContractSeedService(
                 sp.GetRequiredService<IContractRepository>(),

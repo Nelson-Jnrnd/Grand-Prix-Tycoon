@@ -3,6 +3,7 @@
 @inject ITimeProgressionService ProgressionService
 @inject ICurrentGameSession CurrentGame
 @inject NavigationManager Navigation
+@inject ISnackbar Snackbar
 
 <MudDialog @bind-Visible="_visible" Options="_options">
     <TitleContent>
@@ -128,7 +129,8 @@
 
         try
         {
-            await ProgressionService.AdvanceAsync(CurrentGame.GameId);
+            var result = await ProgressionService.AdvanceAsync(CurrentGame.GameId);
+            ShowAdvanceSummary(result);
             _visible = false;
             await OnConfirmed.InvokeAsync();
         }
@@ -149,4 +151,38 @@
         SeasonEventType.SeasonEnd => "The season has concluded. Review your results.",
         _ => ""
     };
+
+    private void ShowAdvanceSummary(AdvanceResult? result)
+    {
+        if (result is null)
+        {
+            Snackbar.Add("No further checkpoints remain this season.", Severity.Info);
+            return;
+        }
+
+        var summaryParts = new List<string>();
+
+        if (result.CompletedProjects.Count > 0)
+            summaryParts.Add($"{result.CompletedProjects.Count} project complete");
+
+        if (result.ContractAlerts.Count > 0)
+            summaryParts.Add($"{result.ContractAlerts.Count} contract update");
+
+        if (result.FinanceSummary.NetChange != 0m)
+            summaryParts.Add($"finance {result.FinanceSummary.NetChangeDisplay}");
+
+        var summary = summaryParts.Count > 0
+            ? string.Join(", ", summaryParts)
+            : "No major side effects";
+
+        var severity = result.Warnings.Any(w => w.Severity == "Error")
+            ? Severity.Error
+            : result.Warnings.Count > 0 || result.PlayerFinancialHealth != Domain.Management.Finance.FinancialHealth.Healthy
+                ? Severity.Warning
+                : Severity.Success;
+
+        Snackbar.Add(
+            $"{result.ReachedCheckpoint.DisplayName}: {summary}.",
+            severity);
+    }
 }

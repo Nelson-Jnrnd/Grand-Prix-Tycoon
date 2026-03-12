@@ -887,3 +887,43 @@ Weekend results are no longer pure random shuffles. Car-track fit, lightweight d
 * decide whether to expose any post-weekend simulation detail in the UI
 * deepen the driver model when player-facing driver systems are ready
 * add/finish durable automated test coverage once the sandbox/tooling path for the new test project is resolved cleanly
+
+---
+
+## Entry 025 â€” Layer 1 strengthened: checkpoint-driven time progression
+
+**Area:** Core season progression / orchestration
+**Status:** Implemented
+
+### What changed
+
+The time progression layer was refactored into a checkpoint-driven orchestrator.
+
+Implemented changes:
+
+* `TimeProgressionService` now owns canonical date advancement for both standard progression and post-race progression
+* explicit `TimeCheckpoint` / `TimeCheckpointType` models were added for season start, month boundaries, contract deadlines, project completions, race weekends, financial review, and season end
+* recurring finance now processes on explicit month-boundary checkpoints with year-safe month tracking
+* `RaceWeekendService.FinalizeAsync` no longer advances the session date itself; it delegates post-race progression back to `TimeProgressionService`
+* development completion and contract expiry now participate in date-driven progression
+* `AdvanceResult` now carries processed checkpoint summaries, finance summary, completed projects, contract alerts, warnings, and navigation/debrief hints
+* the advance UI now surfaces a lightweight outcome summary after non-race advances
+
+### What this delivers
+
+Layer 1 is now a stronger management backbone rather than only a race-calendar jump service.
+Between-event progression can now surface financial pressure, completed development work, expired contracts, and season-end warnings through one deterministic path.
+
+### What remains / next step
+
+* season transition is still first-pass only; it provides closure/warnings but not full next-season carryover
+* financial failure now surfaces warnings and inbox items, but not a full dismissal/game-over flow
+* contract expiry is enforced, but deeper renewal/extension automation is still limited
+
+### Testing
+
+`GrandPrixTycoon.Tests` now includes orchestration coverage for:
+
+* crossed-checkpoint time progression
+* race weekend finalize delegating date progression
+* existing Step 8 bridge/resolver checks

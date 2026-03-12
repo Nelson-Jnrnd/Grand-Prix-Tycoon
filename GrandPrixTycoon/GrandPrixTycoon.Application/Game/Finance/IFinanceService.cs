@@ -1,16 +1,15 @@
 using GrandPrixTycoon.Domain.Management.Finance;
+using GrandPrixTycoon.Application.Game;
 
 namespace GrandPrixTycoon.Application.Game.Finance;
 
-public interface IFinanceService
+public interface IFinanceService : IFinanceTimeProcessor
 {
     Task<FinanceSummaryVm> GetSummaryAsync(Guid gameId, CancellationToken ct = default);
 
     Task<FinanceSnapshotVm> GetSnapshotAsync(Guid gameId, CancellationToken ct = default);
 
     Task<FinancePageViewModel> GetFinancePageAsync(Guid gameId, CancellationToken ct = default);
-
-    Task ProcessMonthlyObligationsAsync(Guid gameId, DateOnly previousDate, DateOnly currentDate, CancellationToken ct = default);
 
     Task ProcessRaceWeekendCostsAsync(Guid gameId, int round, string raceName, CancellationToken ct = default);
 

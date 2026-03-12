@@ -282,16 +282,31 @@ public sealed class CarDevelopmentService : ICarDevelopmentService
         await _carRepository.UpdateProjectAsync(gameId, project, ct).ConfigureAwait(false);
     }
 
-    public async Task ProcessDevelopmentProgressAsync(
-        Guid gameId, DateOnly previousDate, DateOnly currentDate, CancellationToken ct = default)
+    public async Task<IReadOnlyList<CompletedProjectAdvanceItem>> ProcessCheckpointAsync(
+        Guid gameId,
+        DateOnly previousDate,
+        TimeCheckpoint checkpoint,
+        CancellationToken ct = default)
+    {
+        if (checkpoint.Type != TimeCheckpointType.ProjectCompletion)
+            return [];
+
+        return await ProcessDevelopmentProgressAsync(gameId, checkpoint.Date, ct).ConfigureAwait(false);
+    }
+
+    private async Task<IReadOnlyList<CompletedProjectAdvanceItem>> ProcessDevelopmentProgressAsync(
+        Guid gameId,
+        DateOnly checkpointDate,
+        CancellationToken ct = default)
     {
         var allActive = await _carRepository.GetAllActiveProjectsAsync(gameId, ct)
             .ConfigureAwait(false);
 
         if (allActive.Count == 0)
-            return;
+            return [];
 
-        var rng = new Random(HashCode.Combine(gameId, currentDate.DayNumber));
+        var rng = new Random(HashCode.Combine(gameId, checkpointDate.DayNumber));
+        var completedItems = new List<CompletedProjectAdvanceItem>();
 
         foreach (var teamGroup in allActive.GroupBy(p => p.TeamId))
         {
@@ -304,7 +319,7 @@ public sealed class CarDevelopmentService : ICarDevelopmentService
 
             foreach (var project in teamGroup)
             {
-                if (!project.IsDue(currentDate))
+                if (!project.IsDue(checkpointDate))
                     continue;
 
                 var staffModifier = ComputeStaffModifier(project.Area, td, ce);
@@ -317,23 +332,23 @@ public sealed class CarDevelopmentService : ICarDevelopmentService
 
                 if (actualGain <= 0)
                 {
-                    project.Fail(currentDate);
+                    project.Fail(checkpointDate);
                 }
                 else
                 {
-                    project.Complete(actualGain, currentDate);
+                    project.Complete(actualGain, checkpointDate);
 
                     if (project.TargetPartCategory.HasValue)
                     {
                         await ApplyUpgradeToPartAsync(
                             gameId, teamId, project.TargetPartCategory.Value,
-                            actualGain, project.Id, currentDate, ct).ConfigureAwait(false);
+                            actualGain, project.Id, checkpointDate, ct).ConfigureAwait(false);
                     }
                     else
                     {
                         await ApplyAreaUpgradeAsync(
                             gameId, teamId, project.Area,
-                            actualGain, project.Id, currentDate, ct).ConfigureAwait(false);
+                            actualGain, project.Id, checkpointDate, ct).ConfigureAwait(false);
                     }
                 }
 
@@ -349,8 +364,17 @@ public sealed class CarDevelopmentService : ICarDevelopmentService
                     TransactionCategory.DevelopmentSpending,
                     $"R&D: {project.Name} ({project.Status.ToString().ToLowerInvariant()})",
                     ct).ConfigureAwait(false);
+
+                completedItems.Add(new CompletedProjectAdvanceItem(
+                    project.Id,
+                    project.Name,
+                    project.Status.ToString(),
+                    project.ActualCompletionDate ?? checkpointDate,
+                    project.ActualGain));
             }
         }
+
+        return completedItems;
     }
 
     public async Task<int> GetAvailableCapacityAsync(Guid gameId, CancellationToken ct = default)

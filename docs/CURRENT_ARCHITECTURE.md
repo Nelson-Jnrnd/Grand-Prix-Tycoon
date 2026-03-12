@@ -852,3 +852,15 @@ Current architecture update:
 * the application layer owns grouped car summaries, launch availability, blocked project reasons, and recent upgrade visibility
 * `ICarRepository` / `SqliteCarRepository` now expose part history for upgrade comparisons
 * the remaining major follow-up is simulation integration and deeper staff influence, not the basic UI connection
+
+## Layer 1 Update (2026-03-12)
+
+Calendar / time progression is no longer only a thin next-event jump service.
+
+Current architecture update:
+
+* `TimeProgressionService` now expands crossed date ranges into ordered checkpoints and owns canonical date advancement
+* month-boundary finance, contract expiry, project completion, and financial review now run as explicit checkpoint processors
+* `RaceWeekendService.FinalizeAsync` no longer advances session date directly; it delegates post-race progression back into `TimeProgressionService`
+* `AdvanceResult` is now a richer UI-facing contract rather than only previous/new date plus event
+* `GrandPrixTycoon.Tests` now exists as a lightweight executable test harness and covers Step 8 bridge behavior plus key Layer 1 orchestration paths

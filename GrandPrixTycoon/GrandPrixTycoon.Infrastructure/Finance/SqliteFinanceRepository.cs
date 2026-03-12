@@ -71,7 +71,7 @@ public sealed class SqliteFinanceRepository : IFinanceRepository
         cmd.Parameters.AddWithValue("@teamId", state.TeamId);
         cmd.Parameters.AddWithValue("@treasury", (double)state.Treasury);
         cmd.Parameters.AddWithValue("@seasonBudget", (double)state.SeasonBudget);
-        cmd.Parameters.AddWithValue("@lastProcessedMonth", state.LastProcessedMonth);
+        cmd.Parameters.AddWithValue("@lastProcessedMonth", state.LastProcessedMonthKey);
         await cmd.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
     }
 

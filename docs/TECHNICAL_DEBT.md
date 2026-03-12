@@ -768,3 +768,13 @@ The most important near-term architectural priorities are:
 * **Wire staff contribution hooks** into development calculations
 * **Keep placeholder resolver isolated** — do not couple future systems to its output assumptions
 * **Keep documentation synchronized** with code after each major pass
+
+## Layer 1 Note (2026-03-12)
+
+Layer 1 has now been strengthened with checkpoint-driven orchestration and a lightweight automated test harness.
+
+Updated debt picture:
+
+* the repo no longer has zero automated coverage, but finance persistence, contract expiry integration, and season transition still need broader tests
+* financial failure now surfaces warnings and inbox items through time progression, but it is still only a first-pass consequence model
+* season-end handling is stronger than before, but it is not yet a full multi-season transition system

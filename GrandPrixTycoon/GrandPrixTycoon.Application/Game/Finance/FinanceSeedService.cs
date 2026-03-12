@@ -51,7 +51,8 @@ public sealed class FinanceSeedService : IFinanceSeedService
             var sponsorMonthly = profile.GetSponsorMonthly(tier);
 
             // Create initial finance state
-            var state = new TeamFinanceState(teamId, budget, budget, lastProcessedMonth: 0);
+            var initialMonthKey = session.CurrentDate.Year * 100 + session.CurrentDate.Month;
+            var state = new TeamFinanceState(teamId, budget, budget, initialMonthKey);
             await _financeRepository.UpsertStateAsync(session.Id, state, ct).ConfigureAwait(false);
 
             // Recurring obligation: sponsor income

@@ -5,14 +5,14 @@ public sealed class TeamFinanceState
     public int TeamId { get; }
     public decimal Treasury { get; private set; }
     public decimal SeasonBudget { get; }
-    public int LastProcessedMonth { get; private set; }
+    public int LastProcessedMonthKey { get; private set; }
 
-    public TeamFinanceState(int teamId, decimal treasury, decimal seasonBudget, int lastProcessedMonth)
+    public TeamFinanceState(int teamId, decimal treasury, decimal seasonBudget, int lastProcessedMonthKey)
     {
         TeamId = teamId;
         Treasury = treasury;
         SeasonBudget = seasonBudget;
-        LastProcessedMonth = lastProcessedMonth;
+        LastProcessedMonthKey = lastProcessedMonthKey;
     }
 
     public void ApplyTransaction(decimal amount)
@@ -20,12 +20,17 @@ public sealed class TeamFinanceState
         Treasury += amount;
     }
 
-    public void MarkMonthProcessed(int month)
+    public void MarkMonthProcessed(DateOnly monthBoundary)
     {
-        if (month <= LastProcessedMonth)
-            throw new ArgumentException($"Month {month} already processed (last: {LastProcessedMonth}).", nameof(month));
+        var monthKey = monthBoundary.Year * 100 + monthBoundary.Month;
+        if (monthKey <= LastProcessedMonthKey)
+        {
+            throw new ArgumentException(
+                $"Month {monthKey} already processed (last: {LastProcessedMonthKey}).",
+                nameof(monthBoundary));
+        }
 
-        LastProcessedMonth = month;
+        LastProcessedMonthKey = monthKey;
     }
 
     public decimal BudgetRemainingPercent =>

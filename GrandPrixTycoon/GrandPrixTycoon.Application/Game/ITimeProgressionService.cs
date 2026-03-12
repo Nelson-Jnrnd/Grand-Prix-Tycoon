@@ -12,6 +12,15 @@ public interface ITimeProgressionService
     Task<AdvanceResult?> AdvanceAsync(Guid gameId, CancellationToken ct = default);
 
     /// <summary>
+    /// Applies date-driven checkpoint processing after a race weekend has been finalized.
+    /// </summary>
+    Task<AdvanceResult> AdvanceAfterRaceWeekendAsync(
+        Guid gameId,
+        int round,
+        DateOnly raceDate,
+        CancellationToken ct = default);
+
+    /// <summary>
     /// Gets the current season progress information for display.
     /// </summary>
     Task<SeasonProgressInfo> GetProgressAsync(Guid gameId, CancellationToken ct = default);

@@ -1,12 +1,16 @@
 using GrandPrixTycoon.Application.Championship;
+using GrandPrixTycoon.Application.Contracts;
 using GrandPrixTycoon.Application.Game;
+using GrandPrixTycoon.Application.Game.Car;
 using GrandPrixTycoon.Application.Game.Finance;
+using GrandPrixTycoon.Application.Game.Inbox;
 using GrandPrixTycoon.Application.Game.RaceWeekend;
 using GrandPrixTycoon.Application.Game.Rules;
 using GrandPrixTycoon.Application.Seasons;
 using GrandPrixTycoon.Domain.ChampionshipRules;
 using GrandPrixTycoon.Domain.Game;
 using GrandPrixTycoon.Domain.Management.Car;
+using GrandPrixTycoon.Domain.Management.Contracts;
 using GrandPrixTycoon.Domain.Management.Finance;
 using GrandPrixTycoon.Domain.RaceWeekend;
 using GrandPrixTycoon.Domain.Racing;
@@ -23,7 +27,9 @@ internal static class TestRunner
             ("Bridge prefers power car on Monza", BridgePrefersPowerCarOnPowerTrackAsync),
             ("Track profile provider falls back to generic profile", TrackProfileProviderFallsBackAsync),
             ("Advanced resolver is deterministic", AdvancedResolverIsDeterministicAsync),
-            ("RaceWeekendService simulate path scores results", RaceWeekendServiceSimulateScoresAsync)
+            ("RaceWeekendService simulate path scores results", RaceWeekendServiceSimulateScoresAsync),
+            ("Time progression processes crossed checkpoints in order", TimeProgressionProcessesCrossedCheckpointsAsync),
+            ("Race weekend finalize delegates date progression", RaceWeekendFinalizeDelegatesTimeProgressionAsync)
         };
 
         foreach (var (name, run) in tests)
@@ -124,7 +130,9 @@ internal static class TestRunner
         var first = resolver.Resolve(context);
         var second = resolver.Resolve(context);
 
-        Assert(first == second, "Expected resolver output to be deterministic for the same simulation context.");
+        Assert(
+            SerializeWeekendResult(first) == SerializeWeekendResult(second),
+            "Expected resolver output to be deterministic for the same simulation context.");
 
         return Task.CompletedTask;
     }
@@ -135,60 +143,164 @@ internal static class TestRunner
         var session = new GameSession(
             gameId,
             "Test Save",
-            seriesId: 1,
-            seriesName: "Formula Test",
-            teamId: 10,
-            teamName: "Team A",
-            currentDate: new DateOnly(2026, 5, 1),
-            currentSeasonId: 2026,
-            status: GameStatus.Active,
-            createdAt: DateTimeOffset.UtcNow,
-            lastPlayedAt: DateTimeOffset.UtcNow,
-            phase: SeasonPhase.InSeason,
-            currentRound: 0);
+            1,
+            "Formula Test",
+            10,
+            "Team A",
+            new DateOnly(2026, 5, 1),
+            2026,
+            GameStatus.Active,
+            DateTimeOffset.UtcNow,
+            DateTimeOffset.UtcNow,
+            SeasonPhase.InSeason,
+            0);
 
         var weekend = new RaceWeekendContext(
-            Round: 1,
-            RaceId: 101,
-            RaceName: "British Grand Prix",
-            TrackName: "Silverstone",
-            Country: "United Kingdom",
-            Locality: "Silverstone",
-            RaceDate: new DateOnly(2026, 5, 10),
-            Entries:
+            1,
+            101,
+            "British Grand Prix",
+            "Silverstone",
+            "United Kingdom",
+            "Silverstone",
+            new DateOnly(2026, 5, 10),
             [
                 new EntryWithDrivers(1, "11", 10, "Team A", [new EntryDriverInfo(1, "Driver One", null)]),
                 new EntryWithDrivers(2, "22", 20, "Team B", [new EntryDriverInfo(2, "Driver Two", null)])
             ]);
 
-        var simulationContext = BuildContext(
-            raceId: 101,
-            raceName: "British Grand Prix",
-            trackName: "Silverstone",
-            [
-                BuildEntrant(1, "Driver One", 10, "Team A", BalancedSnapshot(10)),
-                BuildEntrant(2, "Driver Two", 20, "Team B", PowerSnapshot(20))
-            ],
-            round: 1,
-            baseWeekend: weekend);
-
         var service = new RaceWeekendService(
             new StubGameSessionService(session),
-            new StubSeasonCalendarProvider([new CalendarItem(101, 1, "British Grand Prix", null, "Silverstone", "United Kingdom", "Silverstone", new DateOnly(2026, 5, 10))]),
+            new StubSeasonCalendarProvider([
+                new CalendarItem(101, 1, "British Grand Prix", null, "Silverstone", "United Kingdom", "Silverstone", new DateOnly(2026, 5, 10))
+            ]),
             new StubSeasonDetailsService(weekend.Entries),
-            new StubSimulationContextFactory(simulationContext),
+            new StubSimulationContextFactory(BuildContext(
+                101,
+                "British Grand Prix",
+                "Silverstone",
+                [
+                    BuildEntrant(1, "Driver One", 10, "Team A", BalancedSnapshot(10)),
+                    BuildEntrant(2, "Driver Two", 20, "Team B", PowerSnapshot(20))
+                ],
+                baseWeekend: weekend)),
             new AdvancedRaceWeekendResolver(new RaceWeekendSimulationBridge()),
             new StubChampionshipService(),
             new StubRulesResolver(),
             new ResultScorer(),
             new StubSeasonCatalog(new Season(2026, 1, "Formula Test", 2026)),
-            new StubFinanceService());
+            new StubFinanceService(),
+            new StubTimeProgressionService());
 
         var result = await service.SimulateAsync(gameId, 1).ConfigureAwait(false);
 
         Assert(result.Race.Results.Count == 2, "Expected two race results.");
         Assert(result.Race.Results[0].PointsAwarded > 0m, "Expected the race winner to receive points.");
         Assert(result.Race.Results[1].PointsAwarded == 0m, "Expected second place to score zero in the two-point test profile.");
+    }
+
+    private static async Task TimeProgressionProcessesCrossedCheckpointsAsync()
+    {
+        var gameId = Guid.NewGuid();
+        var session = new GameSession(
+            gameId,
+            "Checkpoint Save",
+            1,
+            "Formula Test",
+            10,
+            "Team A",
+            new DateOnly(2026, 1, 1),
+            2026,
+            GameStatus.Active,
+            DateTimeOffset.UtcNow,
+            DateTimeOffset.UtcNow);
+
+        var service = new TimeProgressionService(
+            new StubGameSessionService(session),
+            new StubSeasonCalendarProvider([
+                new CalendarItem(101, 1, "Test Grand Prix", null, "Test Track", "Testland", "Test City", new DateOnly(2026, 3, 17))
+            ]),
+            new StubSeasonCatalog(new Season(2026, 1, "Formula Test", 2026)),
+            new StubFinanceService { Health = FinancialHealth.Warning },
+            new StubDevelopmentProcessor([
+                new CompletedProjectAdvanceItem(Guid.NewGuid(), "Floor Upgrade", "Completed", new DateOnly(2026, 2, 15), 5)
+            ]),
+            new StubContractProcessor([
+                new ContractAdvanceAlert(Guid.NewGuid(), "Alex Chief", "Chief Engineer", new DateOnly(2026, 2, 20), "Contract expired.", true)
+            ]),
+            new StubSeasonTransitionService(),
+            new StubContractRepository([
+                new Contract(10, "Team A", null, "Alex Chief", "Chief Engineer", new DateOnly(2025, 1, 1), new DateOnly(2026, 2, 20), 120_000m)
+            ]),
+            new StubCarRepository([
+                new DevelopmentProject(Guid.NewGuid(), 10, "Floor Upgrade", PartCategory.Floor, DevelopmentArea.Aerodynamics, new DateOnly(2026, 1, 5), new DateOnly(2026, 2, 15), 100_000m, 5, 1)
+            ]),
+            new StubInboxService(),
+            new TimeCheckpointPlanner());
+
+        var result = await service.AdvanceAsync(gameId).ConfigureAwait(false);
+
+        Assert(result is not null, "Expected an advance result.");
+        Assert(result!.ReachedCheckpoint.Type == TimeCheckpointType.SeasonStart, "Expected season start to be the reached checkpoint.");
+        Assert(result.NewDate == new DateOnly(2026, 3, 10), $"Expected season start date, got {result.NewDate}.");
+        Assert(result.ProcessedCheckpoints.Count == 6, $"Expected six processed checkpoints, got {result.ProcessedCheckpoints.Count}.");
+        Assert(result.CompletedProjects.Count == 1, "Expected one completed project.");
+        Assert(result.ContractAlerts.Count == 1, "Expected one contract alert.");
+        Assert(result.PlayerFinancialHealth == FinancialHealth.Warning, "Expected warning financial health.");
+        Assert(result.Warnings.Count == 1, "Expected one financial warning.");
+        Assert(session.Phase == SeasonPhase.InSeason, "Expected session phase to advance to InSeason.");
+    }
+
+    private static async Task RaceWeekendFinalizeDelegatesTimeProgressionAsync()
+    {
+        var gameId = Guid.NewGuid();
+        var session = new GameSession(
+            gameId,
+            "Finalize Save",
+            1,
+            "Formula Test",
+            10,
+            "Team A",
+            new DateOnly(2026, 5, 1),
+            2026,
+            GameStatus.Active,
+            DateTimeOffset.UtcNow,
+            DateTimeOffset.UtcNow,
+            SeasonPhase.InSeason,
+            0);
+
+        var progression = new StubTimeProgressionService();
+        var service = new RaceWeekendService(
+            new StubGameSessionService(session),
+            new StubSeasonCalendarProvider([
+                new CalendarItem(101, 1, "British Grand Prix", null, "Silverstone", "United Kingdom", "Silverstone", new DateOnly(2026, 5, 10))
+            ]),
+            new StubSeasonDetailsService([
+                new EntryWithDrivers(1, "11", 10, "Team A", [new EntryDriverInfo(1, "Driver One", null)]),
+                new EntryWithDrivers(2, "22", 20, "Team B", [new EntryDriverInfo(2, "Driver Two", null)])
+            ]),
+            new StubSimulationContextFactory(BuildContext(
+                101,
+                "British Grand Prix",
+                "Silverstone",
+                [
+                    BuildEntrant(1, "Driver One", 10, "Team A", BalancedSnapshot(10)),
+                    BuildEntrant(2, "Driver Two", 20, "Team B", PowerSnapshot(20))
+                ])),
+            new AdvancedRaceWeekendResolver(new RaceWeekendSimulationBridge()),
+            new StubChampionshipService(),
+            new StubRulesResolver(),
+            new ResultScorer(),
+            new StubSeasonCatalog(new Season(2026, 1, "Formula Test", 2026)),
+            new StubFinanceService(),
+            progression);
+
+        var simulated = await service.SimulateAsync(gameId, 1).ConfigureAwait(false);
+        await service.FinalizeAsync(gameId, simulated).ConfigureAwait(false);
+
+        Assert(session.CurrentRound == 1, "Expected finalize to complete the current round.");
+        Assert(progression.AdvanceAfterRaceWeekendCalls == 1, "Expected finalize to delegate post-race progression.");
+        Assert(progression.LastAdvancedRound == 1, "Expected delegated progression to target the finalized round.");
+        Assert(progression.LastAdvancedRaceDate == new DateOnly(2026, 5, 10), "Expected delegated progression to use the race date.");
     }
 
     private static RaceWeekendSimulationContext BuildContext(
@@ -200,21 +312,21 @@ internal static class TestRunner
         RaceWeekendContext? baseWeekend = null)
     {
         var weekend = baseWeekend ?? new RaceWeekendContext(
-            Round: round,
-            RaceId: raceId,
-            RaceName: raceName,
-            TrackName: trackName,
-            Country: "Country",
-            Locality: "Locality",
-            RaceDate: new DateOnly(2026, 1, 1),
-            Entries: []);
+            round,
+            raceId,
+            raceName,
+            trackName,
+            "Country",
+            "Locality",
+            new DateOnly(2026, 1, 1),
+            []);
 
         return new RaceWeekendSimulationContext(
             Guid.Parse("11111111-1111-1111-1111-111111111111"),
             weekend,
             new TrackDemandProfileProvider().GetProfile(weekend),
             entrants,
-            StableRandom.Seed("test", raceId, raceName, trackName, round));
+            HashCode.Combine(raceId, raceName, trackName, round));
     }
 
     private static SimulationEntrant BuildEntrant(
@@ -305,6 +417,16 @@ internal static class TestRunner
             throw new InvalidOperationException(message);
     }
 
+    private static string SerializeWeekendResult(RaceWeekendResult result)
+    {
+        var qualifying = string.Join("|", result.Qualifying.Grid.Select(g =>
+            $"{g.DriverName}:{g.GridPosition}:{g.TeamName}"));
+        var race = string.Join("|", result.Race.Results.Select(r =>
+            $"{r.DriverName}:{r.FinishPosition}:{r.TeamName}:{r.IsClassified}:{r.PointsAwarded}"));
+
+        return $"{qualifying}##{race}";
+    }
+
     private sealed class StubGameSessionService : IGameSessionService
     {
         private readonly GameSession _session;
@@ -369,10 +491,7 @@ internal static class TestRunner
 
         public StubSimulationContextFactory(RaceWeekendSimulationContext context) => _context = context;
 
-        public Task<RaceWeekendSimulationContext> CreateAsync(
-            Guid gameId,
-            RaceWeekendContext weekend,
-            CancellationToken ct = default) =>
+        public Task<RaceWeekendSimulationContext> CreateAsync(Guid gameId, RaceWeekendContext weekend, CancellationToken ct = default) =>
             Task.FromResult(_context);
     }
 
@@ -391,9 +510,9 @@ internal static class TestRunner
         {
             var rules = new ResolvedRoundRules(
                 new WeekendFormat("standard", "Standard", []),
-                new Dictionary<SessionType, ScoringProfile>
+                new Dictionary<GrandPrixTycoon.Domain.ChampionshipRules.SessionType, ScoringProfile>
                 {
-                    [SessionType.FeatureRace] = new("feature", "Feature", [25m, 0m])
+                    [GrandPrixTycoon.Domain.ChampionshipRules.SessionType.FeatureRace] = new("feature", "Feature", [25m, 0m])
                 });
 
             return Task.FromResult<ResolvedRoundRules?>(rules);
@@ -418,22 +537,174 @@ internal static class TestRunner
 
     private sealed class StubFinanceService : IFinanceService
     {
-        public Task<FinanceSnapshotVm> GetSnapshotAsync(Guid gameId, CancellationToken ct = default) =>
-            throw new NotSupportedException();
+        public FinancialHealth Health { get; set; } = FinancialHealth.Healthy;
 
         public Task<FinanceSummaryVm> GetSummaryAsync(Guid gameId, CancellationToken ct = default) =>
+            throw new NotSupportedException();
+
+        public Task<FinanceSnapshotVm> GetSnapshotAsync(Guid gameId, CancellationToken ct = default) =>
             throw new NotSupportedException();
 
         public Task<FinancePageViewModel> GetFinancePageAsync(Guid gameId, CancellationToken ct = default) =>
             throw new NotSupportedException();
 
-        public Task RecordTransactionAsync(Guid gameId, int teamId, decimal amount, TransactionCategory category, string description, CancellationToken ct = default) =>
-            Task.CompletedTask;
-
-        public Task ProcessMonthlyObligationsAsync(Guid gameId, DateOnly previousDate, DateOnly currentDate, CancellationToken ct = default) =>
-            Task.CompletedTask;
+        public Task<FinanceAdvanceSummary> ProcessCheckpointAsync(Guid gameId, DateOnly previousDate, TimeCheckpoint checkpoint, CancellationToken ct = default)
+        {
+            var netChange = checkpoint.Type == TimeCheckpointType.MonthBoundary ? 100_000m : 0m;
+            return Task.FromResult(new FinanceAdvanceSummary(netChange, netChange.ToString("0"), Health));
+        }
 
         public Task ProcessRaceWeekendCostsAsync(Guid gameId, int round, string raceName, CancellationToken ct = default) =>
             Task.CompletedTask;
+
+        public Task RecordTransactionAsync(Guid gameId, int teamId, decimal amount, TransactionCategory category, string description, CancellationToken ct = default) =>
+            Task.CompletedTask;
+    }
+
+    private sealed class StubDevelopmentProcessor : IDevelopmentTimeProcessor
+    {
+        private readonly IReadOnlyList<CompletedProjectAdvanceItem> _items;
+
+        public StubDevelopmentProcessor(IReadOnlyList<CompletedProjectAdvanceItem> items) => _items = items;
+
+        public Task<IReadOnlyList<CompletedProjectAdvanceItem>> ProcessCheckpointAsync(Guid gameId, DateOnly previousDate, TimeCheckpoint checkpoint, CancellationToken ct = default) =>
+            Task.FromResult(checkpoint.Type == TimeCheckpointType.ProjectCompletion ? _items : (IReadOnlyList<CompletedProjectAdvanceItem>)[]);
+    }
+
+    private sealed class StubContractProcessor : IContractTimeProcessor
+    {
+        private readonly IReadOnlyList<ContractAdvanceAlert> _alerts;
+
+        public StubContractProcessor(IReadOnlyList<ContractAdvanceAlert> alerts) => _alerts = alerts;
+
+        public Task<IReadOnlyList<ContractAdvanceAlert>> ProcessCheckpointAsync(Guid gameId, DateOnly previousDate, TimeCheckpoint checkpoint, CancellationToken ct = default) =>
+            Task.FromResult(checkpoint.Type == TimeCheckpointType.ContractDeadline ? _alerts : (IReadOnlyList<ContractAdvanceAlert>)[]);
+    }
+
+    private sealed class StubSeasonTransitionService : ISeasonTransitionService
+    {
+        public Task<IReadOnlyList<AdvanceWarning>> ProcessSeasonEndAsync(Guid gameId, DateOnly checkpointDate, CancellationToken ct = default) =>
+            Task.FromResult<IReadOnlyList<AdvanceWarning>>([]);
+    }
+
+    private sealed class StubContractRepository : IContractRepository
+    {
+        private readonly List<Contract> _contracts;
+
+        public StubContractRepository(IReadOnlyList<Contract> contracts) => _contracts = contracts.ToList();
+
+        public Task<Contract?> GetByIdAsync(Guid gameId, Guid contractId, CancellationToken ct = default) =>
+            Task.FromResult(_contracts.FirstOrDefault(c => c.Id == contractId));
+
+        public Task<IReadOnlyList<Contract>> GetByTeamIdAsync(Guid gameId, int teamId, CancellationToken ct = default) =>
+            Task.FromResult<IReadOnlyList<Contract>>(_contracts.Where(c => c.TeamId == teamId).ToList());
+
+        public Task<IReadOnlyList<Contract>> GetAllAsync(Guid gameId, CancellationToken ct = default) =>
+            Task.FromResult<IReadOnlyList<Contract>>(_contracts);
+
+        public Task AddAsync(Guid gameId, Contract contract, CancellationToken ct = default)
+        {
+            _contracts.Add(contract);
+            return Task.CompletedTask;
+        }
+
+        public Task UpdateAsync(Guid gameId, Contract contract, CancellationToken ct = default) => Task.CompletedTask;
+
+        public Task DeleteAsync(Guid gameId, Guid contractId, CancellationToken ct = default)
+        {
+            _contracts.RemoveAll(c => c.Id == contractId);
+            return Task.CompletedTask;
+        }
+    }
+
+    private sealed class StubCarRepository : ICarRepository
+    {
+        private readonly IReadOnlyList<DevelopmentProject> _projects;
+
+        public StubCarRepository(IReadOnlyList<DevelopmentProject> projects) => _projects = projects;
+
+        public Task<IReadOnlyList<PartSpec>> GetPartsForTeamAsync(Guid gameId, int teamId, CancellationToken ct = default) =>
+            Task.FromResult<IReadOnlyList<PartSpec>>([]);
+
+        public Task<IReadOnlyList<PartSpec>> GetPartHistoryForTeamAsync(Guid gameId, int teamId, CancellationToken ct = default) =>
+            Task.FromResult<IReadOnlyList<PartSpec>>([]);
+
+        public Task<IReadOnlyList<PartSpec>> GetAllPartsAsync(Guid gameId, CancellationToken ct = default) =>
+            Task.FromResult<IReadOnlyList<PartSpec>>([]);
+
+        public Task AddPartAsync(Guid gameId, PartSpec part, CancellationToken ct = default) => Task.CompletedTask;
+
+        public Task UpdatePartAsync(Guid gameId, PartSpec part, CancellationToken ct = default) => Task.CompletedTask;
+
+        public Task<IReadOnlyList<DevelopmentProject>> GetProjectsForTeamAsync(Guid gameId, int teamId, ProjectStatus? statusFilter = null, CancellationToken ct = default)
+        {
+            var query = _projects.Where(p => p.TeamId == teamId);
+            if (statusFilter.HasValue)
+                query = query.Where(p => p.Status == statusFilter.Value);
+
+            return Task.FromResult<IReadOnlyList<DevelopmentProject>>(query.ToList());
+        }
+
+        public Task<IReadOnlyList<DevelopmentProject>> GetAllActiveProjectsAsync(Guid gameId, CancellationToken ct = default) =>
+            Task.FromResult<IReadOnlyList<DevelopmentProject>>(_projects.Where(p => p.Status == ProjectStatus.Active).ToList());
+
+        public Task<DevelopmentProject?> GetProjectByIdAsync(Guid gameId, Guid projectId, CancellationToken ct = default) =>
+            Task.FromResult(_projects.FirstOrDefault(p => p.Id == projectId));
+
+        public Task AddProjectAsync(Guid gameId, DevelopmentProject project, CancellationToken ct = default) => Task.CompletedTask;
+
+        public Task UpdateProjectAsync(Guid gameId, DevelopmentProject project, CancellationToken ct = default) => Task.CompletedTask;
+    }
+
+    private sealed class StubInboxService : IInboxService
+    {
+        public Task<InboxIndexVm> GetInboxAsync(Guid gameId, CancellationToken ct = default) =>
+            throw new NotSupportedException();
+
+        public Task<int> GetUnreadCountAsync(Guid gameId, CancellationToken ct = default) =>
+            Task.FromResult(0);
+
+        public Task MarkReadAsync(Guid gameId, Guid itemId, CancellationToken ct = default) => Task.CompletedTask;
+
+        public Task MarkAllReadAsync(Guid gameId, CancellationToken ct = default) => Task.CompletedTask;
+
+        public Task AddItemAsync(Guid gameId, int teamId, string title, string body, string severity, string? deepLinkSegment = null, CancellationToken ct = default) =>
+            Task.CompletedTask;
+    }
+
+    private sealed class StubTimeProgressionService : ITimeProgressionService
+    {
+        public int AdvanceAfterRaceWeekendCalls { get; private set; }
+        public int LastAdvancedRound { get; private set; }
+        public DateOnly LastAdvancedRaceDate { get; private set; }
+
+        public Task<AdvanceResult?> AdvanceAsync(Guid gameId, CancellationToken ct = default) =>
+            throw new NotSupportedException();
+
+        public Task<AdvanceResult> AdvanceAfterRaceWeekendAsync(Guid gameId, int round, DateOnly raceDate, CancellationToken ct = default)
+        {
+            AdvanceAfterRaceWeekendCalls++;
+            LastAdvancedRound = round;
+            LastAdvancedRaceDate = raceDate;
+
+            var checkpoint = new TimeCheckpoint(TimeCheckpointType.RaceWeekend, raceDate, $"Round {round}", true, Round: round);
+            var eventModel = new SeasonEvent(SeasonEventType.RaceWeekend, raceDate, $"Round {round}", round, null, true);
+
+            return Task.FromResult(new AdvanceResult(
+                eventModel,
+                raceDate,
+                raceDate,
+                checkpoint,
+                [],
+                new FinanceAdvanceSummary(0m, "0", FinancialHealth.Healthy),
+                [],
+                [],
+                [],
+                false,
+                false));
+        }
+
+        public Task<SeasonProgressInfo> GetProgressAsync(Guid gameId, CancellationToken ct = default) =>
+            throw new NotSupportedException();
     }
 }
