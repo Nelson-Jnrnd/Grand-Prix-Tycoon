@@ -40,6 +40,20 @@ public sealed class FinanceService : IFinanceService
             BudgetSpentDisplay: $"{budgetSpent}% of season budget");
     }
 
+    public async Task<FinanceSnapshotVm> GetSnapshotAsync(Guid gameId, CancellationToken ct = default)
+    {
+        var session = await _sessionService.GetByIdAsync(gameId, ct).ConfigureAwait(false)
+            ?? throw new InvalidOperationException($"Game session {gameId} not found.");
+
+        var state = await _financeRepository.GetStateAsync(gameId, session.TeamId, ct).ConfigureAwait(false)
+            ?? throw new InvalidOperationException($"No finance state for team {session.TeamId}.");
+
+        return new FinanceSnapshotVm(
+            state.Treasury,
+            FormatCurrency(state.Treasury),
+            state.Health);
+    }
+
     public async Task<FinancePageViewModel> GetFinancePageAsync(Guid gameId, CancellationToken ct = default)
     {
         var session = await _sessionService.GetByIdAsync(gameId, ct).ConfigureAwait(false)

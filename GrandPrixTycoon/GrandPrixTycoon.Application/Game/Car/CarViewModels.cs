@@ -2,19 +2,44 @@ using GrandPrixTycoon.Domain.Management.Car;
 
 namespace GrandPrixTycoon.Application.Game.Car;
 
-// ── Car overview page (/car) ─────────────────────────────────────────────────
-
 public sealed record CarOverviewVm(
     int OverallRating,
     int ReliabilityRating,
+    string ProfileSummary,
+    string StrengthsSummary,
+    string WeaknessesSummary,
+    IReadOnlyList<CarInsightVm> Strengths,
+    IReadOnlyList<CarInsightVm> Weaknesses,
+    IReadOnlyList<CarAreaSummaryVm> Areas,
     IReadOnlyList<CarAttributeVm> Attributes,
+    IReadOnlyList<RecentUpgradeVm> RecentUpgrades,
     IReadOnlyList<PartSummaryVm> Parts);
 
 public sealed record CarAttributeVm(
     string Name,
     CarAttribute Attribute,
     int Value,
-    string GroupLabel);   // "Pace", "Management", "Conditional"
+    string GroupLabel);
+
+public sealed record CarAreaSummaryVm(
+    string Name,
+    int AverageValue,
+    string Summary,
+    IReadOnlyList<CarAttributeVm> Attributes);
+
+public sealed record CarInsightVm(
+    string Label,
+    int Value,
+    string Summary);
+
+public sealed record RecentUpgradeVm(
+    Guid ProjectId,
+    string ProjectName,
+    string TargetDisplay,
+    string CompletedDateDisplay,
+    string GainDisplay,
+    string OutcomeLabel,
+    string ImpactSummary);
 
 public sealed record PartSummaryVm(
     Guid PartId,
@@ -24,17 +49,20 @@ public sealed record PartSummaryVm(
     int Version,
     int OverallContribution,
     int ReliabilityRating,
-    string IntroducedDisplay);
-
-// ── Development page (/rnd) ──────────────────────────────────────────────────
+    string IntroducedDisplay,
+    bool IsLatestUpgrade,
+    string? DeltaDisplay,
+    string? SourceProjectName);
 
 public sealed record DevelopmentPageVm(
+    string TreasuryDisplay,
     int TotalCapacity,
     int UsedCapacity,
     int AvailableCapacity,
     bool IsSpecSeries,
     int MaxParallelProjects,
     int StaffCapacityBonus,
+    string? CapacityWarning,
     IReadOnlyList<ActiveProjectVm> ActiveProjects,
     IReadOnlyList<CompletedProjectVm> CompletedProjects,
     IReadOnlyList<LaunchOptionVm> LaunchOptions);
@@ -57,17 +85,24 @@ public sealed record CompletedProjectVm(
     string? GainDisplay,
     string CompletedDateDisplay,
     string CostDisplay,
-    string? OutcomeLabel);   // "Exceeded" / "Met" / "Underperformed" / null (failed/cancelled)
+    string? OutcomeLabel);
 
 public sealed record LaunchOptionVm(
     PartCategory? TargetPartCategory,
     DevelopmentArea Area,
+    string AreaDisplay,
+    string? TargetPartDisplay,
     string Name,
     string Description,
     int EstimatedDurationDays,
-    string EstimatedCostDisplay,
+    string UpfrontCostDisplay,
+    string TotalCostDisplay,
+    string ProjectedCompletionDisplay,
     int ExpectedGain,
-    int CapacityCost);
+    int CapacityCost,
+    bool CanLaunch,
+    IReadOnlyList<string> BlockedReasons,
+    IReadOnlyList<string> Tags);
 
 public sealed record LaunchProjectRequest(
     PartCategory? TargetPartCategory,

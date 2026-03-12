@@ -198,11 +198,16 @@ namespace GrandPrixTycoon.App
 
             builder.Services.AddSingleton<IResultScorer, ResultScorer>();
 
-            builder.Services.AddSingleton<IRaceWeekendResolver, PlaceholderRaceWeekendResolver>();
+            builder.Services.AddSingleton<ITrackDemandProfileProvider, TrackDemandProfileProvider>();
+            builder.Services.AddSingleton<IDriverPerformanceProfileFactory, DriverPerformanceProfileFactory>();
+            builder.Services.AddSingleton<IRaceWeekendSimulationContextFactory, RaceWeekendSimulationContextFactory>();
+            builder.Services.AddSingleton<IRaceWeekendSimulationBridge, RaceWeekendSimulationBridge>();
+            builder.Services.AddSingleton<IRaceWeekendResolver, AdvancedRaceWeekendResolver>();
             builder.Services.AddSingleton<IRaceWeekendService>(sp => new RaceWeekendService(
                 sp.GetRequiredService<IGameSessionService>(),
                 sp.GetRequiredService<ISeasonCalendarProvider>(),
                 sp.GetRequiredService<ISeasonDetailsService>(),
+                sp.GetRequiredService<IRaceWeekendSimulationContextFactory>(),
                 sp.GetRequiredService<IRaceWeekendResolver>(),
                 sp.GetRequiredService<IChampionshipService>(),
                 sp.GetRequiredService<IChampionshipRulesResolver>(),

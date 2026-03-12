@@ -9,21 +9,20 @@ namespace GrandPrixTycoon.Application.Game.RaceWeekend;
 /// </summary>
 public sealed class PlaceholderRaceWeekendResolver : IRaceWeekendResolver
 {
-    public RaceWeekendResult Resolve(
-        int round,
-        int raceId,
-        string raceName,
-        IReadOnlyList<EntryWithDrivers> entries)
+    public RaceWeekendResult Resolve(RaceWeekendSimulationContext context)
     {
-        var drivers = FlattenDrivers(entries);
+        ArgumentNullException.ThrowIfNull(context);
+
+        var weekend = context.Weekend;
+        var drivers = FlattenDrivers(weekend.Entries);
 
         var qualifyingGrid = ShuffleAndBuildQualifying(drivers);
         var raceClassification = ShuffleAndBuildRace(drivers);
 
         return new RaceWeekendResult(
-            round,
-            raceId,
-            raceName,
+            weekend.Round,
+            weekend.RaceId,
+            weekend.RaceName,
             new QualifyingResult(qualifyingGrid),
             new RaceClassification(raceClassification));
     }

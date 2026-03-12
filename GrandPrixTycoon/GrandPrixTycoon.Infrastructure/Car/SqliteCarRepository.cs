@@ -50,6 +50,26 @@ public sealed class SqliteCarRepository : ICarRepository
         return await ReadPartsAsync(cmd, ct).ConfigureAwait(false);
     }
 
+    public async Task<IReadOnlyList<PartSpec>> GetPartHistoryForTeamAsync(
+        Guid gameId, int teamId, CancellationToken ct = default)
+    {
+        await _db.EnsureCreatedAsync(gameId, ct).ConfigureAwait(false);
+        await using var conn = OpenConnection(gameId);
+        await conn.OpenAsync(ct).ConfigureAwait(false);
+
+        const string sql = @"
+            SELECT id, team_id, category, version, name,
+                   attribute_contributions_json, reliability_rating,
+                   introduced_date, origin_project_id
+            FROM car_parts
+            WHERE team_id = @teamId
+            ORDER BY category, version DESC";
+
+        await using var cmd = new SqliteCommand(sql, conn);
+        cmd.Parameters.AddWithValue("@teamId", teamId);
+        return await ReadPartsAsync(cmd, ct).ConfigureAwait(false);
+    }
+
     public async Task<IReadOnlyList<PartSpec>> GetAllPartsAsync(
         Guid gameId, CancellationToken ct = default)
     {

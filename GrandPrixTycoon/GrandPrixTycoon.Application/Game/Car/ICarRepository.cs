@@ -10,6 +10,10 @@ public interface ICarRepository
     Task<IReadOnlyList<PartSpec>> GetPartsForTeamAsync(
         Guid gameId, int teamId, CancellationToken ct = default);
 
+    /// <summary>Returns all part versions for a team.</summary>
+    Task<IReadOnlyList<PartSpec>> GetPartHistoryForTeamAsync(
+        Guid gameId, int teamId, CancellationToken ct = default);
+
     /// <summary>Returns all part records across all teams (used for seed check).</summary>
     Task<IReadOnlyList<PartSpec>> GetAllPartsAsync(
         Guid gameId, CancellationToken ct = default);

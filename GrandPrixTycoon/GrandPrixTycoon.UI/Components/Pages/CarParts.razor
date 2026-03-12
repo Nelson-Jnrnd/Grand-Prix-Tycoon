@@ -8,105 +8,122 @@
 {
     <MudStack Spacing="2">
         <MudSkeleton Height="44px" Animation="Animation.Wave" Style="border-radius: 12px;" />
-        <MudSkeleton Height="80px" Animation="Animation.Wave" Style="border-radius: 12px;" />
-        <MudSkeleton Height="160px" Animation="Animation.Wave" Style="border-radius: 12px;" />
-        <MudSkeleton Height="200px" Animation="Animation.Wave" Style="border-radius: 12px;" />
-        <MudSkeleton Height="240px" Animation="Animation.Wave" Style="border-radius: 12px;" />
-        <MudSkeleton Height="200px" Animation="Animation.Wave" Style="border-radius: 12px;" />
+        <MudSkeleton Height="110px" Animation="Animation.Wave" Style="border-radius: 12px;" />
+        <MudSkeleton Height="120px" Animation="Animation.Wave" Style="border-radius: 12px;" />
+        <MudSkeleton Height="220px" Animation="Animation.Wave" Style="border-radius: 12px;" />
+        <MudSkeleton Height="220px" Animation="Animation.Wave" Style="border-radius: 12px;" />
     </MudStack>
 }
 else if (_error is not null)
 {
     <MudAlert Severity="Severity.Warning">@_error</MudAlert>
 }
-else if (_vm is not null)
+else if (_vm is null)
 {
-    var vm       = _vm;
-    var sorted   = vm.Attributes.OrderByDescending(a => a.Value).ToList();
-    var strengths  = sorted.Take(3).ToList();
-    var weaknesses = sorted.TakeLast(3).Reverse().ToList();
+    <MudAlert Severity="Severity.Info">No car data is available yet.</MudAlert>
+}
+else
+{
+    var vm = _vm;
 
-    @* ── Tab Navigation ─────────────────────────────────────────────────── *@
     <CarDevNavTabs GameId="@GameId" ActiveTab="car" />
 
-    @* ── Performance Header ─────────────────────────────────────────────── *@
     <MudPaper Elevation="2" Class="mb-3" Style="border-radius: 12px; padding: 16px;">
-        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="3">
-            <MudStack Spacing="0">
-                <MudText Typo="Typo.h3" Style="font-weight: 800; line-height: 1;">
-                    @vm.OverallRating
-                </MudText>
-                <MudText Typo="Typo.caption" Color="Color.Secondary">Overall Rating</MudText>
-            </MudStack>
-            <MudDivider Vertical="true" FlexItem="true" />
-            <MudStack Spacing="0">
-                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
-                    <MudText Typo="Typo.h5" Style="font-weight: 700; line-height: 1;"
-                             Color="@(vm.ReliabilityRating >= 70 ? Color.Success
-                                       : vm.ReliabilityRating >= 50 ? Color.Primary
-                                       : Color.Warning)">
-                        @vm.ReliabilityRating
-                    </MudText>
-                    <MudText Typo="Typo.caption" Color="Color.Secondary">Reliability</MudText>
-                </MudStack>
-            </MudStack>
-        </MudStack>
-    </MudPaper>
-
-    @* ── Car Character & Strengths/Weaknesses ───────────────────────────── *@
-    <MudPaper Elevation="1" Class="mb-3" Style="border-radius: 12px; padding: 16px;">
-        <MudText Typo="Typo.subtitle2" Style="font-weight: 700; margin-bottom: 8px;">
-            @GetCharacterLabel(vm.OverallRating, vm.Attributes)
-        </MudText>
         <MudGrid Spacing="2">
-            <MudItem xs="6">
-                <MudText Typo="Typo.caption" Color="Color.Success" Style="font-weight: 700;">
-                    ▲ Strengths
-                </MudText>
-                @foreach (var a in strengths)
-                {
-                    <TwoColumnRow Label="@a.Name" Value="@a.Value.ToString()" />
-                }
+            <MudItem xs="12" sm="8">
+                <MudText Typo="Typo.subtitle2" Color="Color.Secondary">Current Car Profile</MudText>
+                <MudText Typo="Typo.h6" Style="font-weight: 700;">@vm.ProfileSummary</MudText>
             </MudItem>
-            <MudItem xs="6">
-                <MudText Typo="Typo.caption" Color="Color.Warning" Style="font-weight: 700;">
-                    ▼ Weaknesses
+            <MudItem xs="6" sm="2">
+                <MudText Typo="Typo.caption" Color="Color.Secondary">Technical Level</MudText>
+                <MudText Typo="Typo.h4" Style="font-weight: 800;">@vm.OverallRating</MudText>
+            </MudItem>
+            <MudItem xs="6" sm="2">
+                <MudText Typo="Typo.caption" Color="Color.Secondary">Reliability</MudText>
+                <MudText Typo="Typo.h4" Style="font-weight: 800;"
+                         Color="@(vm.ReliabilityRating >= 70 ? Color.Success : vm.ReliabilityRating >= 50 ? Color.Primary : Color.Warning)">
+                    @vm.ReliabilityRating
                 </MudText>
-                @foreach (var a in weaknesses)
-                {
-                    <TwoColumnRow Label="@a.Name" Value="@a.Value.ToString()" />
-                }
             </MudItem>
         </MudGrid>
     </MudPaper>
 
-    @* ── Attribute Groups ───────────────────────────────────────────────── *@
-    @foreach (var group in vm.Attributes.GroupBy(a => a.GroupLabel))
+    <MudGrid Spacing="2" Class="mb-1">
+        <MudItem xs="12" md="6">
+            <DashboardCard Title="Strengths" Subtitle="@vm.StrengthsSummary">
+                @foreach (var item in vm.Strengths)
+                {
+                    <MudStack Class="mb-2">
+                        <TwoColumnRow Label="@item.Label" Value="@item.Value.ToString()" />
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">@item.Summary</MudText>
+                    </MudStack>
+                }
+            </DashboardCard>
+        </MudItem>
+        <MudItem xs="12" md="6">
+            <DashboardCard Title="Weaknesses" Subtitle="@vm.WeaknessesSummary">
+                @foreach (var item in vm.Weaknesses)
+                {
+                    <MudStack Class="mb-2">
+                        <TwoColumnRow Label="@item.Label" Value="@item.Value.ToString()" />
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">@item.Summary</MudText>
+                    </MudStack>
+                }
+            </DashboardCard>
+        </MudItem>
+    </MudGrid>
+
+    @if (vm.RecentUpgrades.Count > 0)
     {
-        <DashboardCard Title="@group.Key">
-            @foreach (var attr in group)
+        <DashboardCard Title="Recent Changes" Subtitle="Latest completed work now visible on the car">
+            @foreach (var upgrade in vm.RecentUpgrades)
             {
-                <MiniProgressRow Label="@attr.Name"
-                                 Value="@((double)attr.Value)"
-                                 Severity="@(attr.Value >= 70 ? "Success"
-                                             : attr.Value >= 45 ? "Primary"
-                                             : "Warning")" />
+                <MudPaper Elevation="0" Class="mb-2 pa-3"
+                          Style="border: 1px solid var(--mud-palette-lines-default); border-radius: 8px;">
+                    <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Start">
+                        <MudStack Spacing="0">
+                            <MudText Typo="Typo.body2" Style="font-weight: 700;">@upgrade.ProjectName</MudText>
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                @upgrade.TargetDisplay • @upgrade.CompletedDateDisplay
+                            </MudText>
+                        </MudStack>
+                        <MudChip T="string" Size="Size.Small"
+                                 Color="@(upgrade.OutcomeLabel == "Exceeded" ? Color.Success : upgrade.OutcomeLabel == "Underperformed" ? Color.Warning : Color.Default)">
+                            @upgrade.GainDisplay
+                        </MudChip>
+                    </MudStack>
+                    <MudText Typo="Typo.caption" Color="Color.Secondary" Class="mt-1">
+                        @upgrade.ImpactSummary
+                    </MudText>
+                </MudPaper>
             }
         </DashboardCard>
     }
 
-    @* ── Installed Parts ────────────────────────────────────────────────── *@
+    @foreach (var area in vm.Areas)
+    {
+        <DashboardCard Title="@area.Name" Subtitle="@area.Summary">
+            @foreach (var attr in area.Attributes)
+            {
+                <MiniProgressRow Label="@attr.Name"
+                                 Value="@attr.Value"
+                                 Severity="@(attr.Value >= 70 ? "Success" : attr.Value >= 50 ? "Primary" : "Warning")" />
+            }
+        </DashboardCard>
+    }
+
     <DashboardCard Title="Installed Parts"
-                   FooterText="Develop parts"
+                   Subtitle="Current live specification by category"
+                   FooterText="Review development pipeline"
                    FooterHref="@($"/dashboard/{GameId}/rnd")">
         <MudSimpleTable Dense="true" Hover="true" Style="overflow-x: auto;">
             <thead>
                 <tr>
                     <th><MudText Typo="Typo.caption" Style="font-weight: 700;">Part</MudText></th>
-                    <th><MudText Typo="Typo.caption" Style="font-weight: 700;">Ver</MudText></th>
-                    <th><MudText Typo="Typo.caption" Style="font-weight: 700;">Perf</MudText></th>
-                    <th><MudText Typo="Typo.caption" Style="font-weight: 700;">Rel</MudText></th>
-                    <th><MudText Typo="Typo.caption" Style="font-weight: 700;">Since</MudText></th>
+                    <th><MudText Typo="Typo.caption" Style="font-weight: 700;">Version</MudText></th>
+                    <th><MudText Typo="Typo.caption" Style="font-weight: 700;">Performance</MudText></th>
+                    <th><MudText Typo="Typo.caption" Style="font-weight: 700;">Reliability</MudText></th>
+                    <th><MudText Typo="Typo.caption" Style="font-weight: 700;">Change</MudText></th>
                 </tr>
             </thead>
             <tbody>
@@ -114,32 +131,38 @@ else if (_vm is not null)
                 {
                     <tr>
                         <td>
-                            <MudText Typo="Typo.body2" Style="font-weight: 600;">
-                                @part.CategoryDisplay
-                            </MudText>
+                            <MudStack Spacing="0">
+                                <MudText Typo="Typo.body2" Style="font-weight: 600;">@part.CategoryDisplay</MudText>
+                                @if (!string.IsNullOrWhiteSpace(part.SourceProjectName))
+                                {
+                                    <MudText Typo="Typo.caption" Color="Color.Secondary">@part.SourceProjectName</MudText>
+                                }
+                            </MudStack>
                         </td>
                         <td>
-                            <MudText Typo="Typo.body2">Mk@part.Version</MudText>
+                            <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center">
+                                <MudText Typo="Typo.body2">Mk@part.Version</MudText>
+                                @if (part.IsLatestUpgrade)
+                                {
+                                    <MudChip T="string" Size="Size.Small" Color="Color.Primary">New</MudChip>
+                                }
+                            </MudStack>
                         </td>
                         <td>
                             <MudText Typo="Typo.body2"
-                                     Color="@(part.OverallContribution >= 65 ? Color.Success
-                                               : part.OverallContribution >= 45 ? Color.Default
-                                               : Color.Warning)">
+                                     Color="@(part.OverallContribution >= 65 ? Color.Success : part.OverallContribution >= 45 ? Color.Default : Color.Warning)">
                                 @part.OverallContribution
                             </MudText>
                         </td>
                         <td>
                             <MudText Typo="Typo.body2"
-                                     Color="@(part.ReliabilityRating >= 70 ? Color.Success
-                                               : part.ReliabilityRating >= 50 ? Color.Default
-                                               : Color.Warning)">
+                                     Color="@(part.ReliabilityRating >= 70 ? Color.Success : part.ReliabilityRating >= 50 ? Color.Default : Color.Warning)">
                                 @part.ReliabilityRating
                             </MudText>
                         </td>
                         <td>
-                            <MudText Typo="Typo.caption" Color="Color.Secondary">
-                                @part.IntroducedDisplay
+                            <MudText Typo="Typo.caption" Color="@(part.DeltaDisplay is null ? Color.Secondary : Color.Primary)">
+                                @(part.DeltaDisplay ?? part.IntroducedDisplay)
                             </MudText>
                         </td>
                     </tr>
@@ -170,25 +193,5 @@ else if (_vm is not null)
         {
             _isLoading = false;
         }
-    }
-
-    private static string GetCharacterLabel(int overall, IReadOnlyList<CarAttributeVm> attrs)
-    {
-        if (attrs.Count == 0) return "No car data";
-        var paceAvg = attrs.Where(a => a.GroupLabel == "Pace")
-                           .Select(a => a.Value).DefaultIfEmpty(0).Average();
-        var mgmtAvg = attrs.Where(a => a.GroupLabel == "Management")
-                           .Select(a => a.Value).DefaultIfEmpty(0).Average();
-        var condAvg = attrs.Where(a => a.GroupLabel == "Conditional")
-                           .Select(a => a.Value).DefaultIfEmpty(0).Average();
-        var dominant = new[] { ("raw pace", paceAvg), ("tyre management", mgmtAvg), ("versatility", condAvg) }
-                           .OrderByDescending(x => x.Item2).First().Item1;
-        return overall switch
-        {
-            >= 75 => $"Strong car — {dominant} is the standout area",
-            >= 60 => $"Solid midfield car — best in {dominant}",
-            >= 45 => $"Developing car — {dominant} leads the package",
-            _     => $"Backmarker car — focus on {dominant} improvement"
-        };
     }
 }

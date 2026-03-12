@@ -9,9 +9,5 @@ namespace GrandPrixTycoon.Application.Game.RaceWeekend;
 /// </summary>
 public interface IRaceWeekendResolver
 {
-    RaceWeekendResult Resolve(
-        int round,
-        int raceId,
-        string raceName,
-        IReadOnlyList<EntryWithDrivers> entries);
+    RaceWeekendResult Resolve(RaceWeekendSimulationContext context);
 }

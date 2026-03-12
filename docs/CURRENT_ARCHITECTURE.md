@@ -841,3 +841,14 @@ The project is a 5-layer Clean Architecture (.NET MAUI + Blazor WebView) with:
 **Placeholder / in progress:** Car/R&D UI (Step 7C), placeholder weekend resolver, some dashboard stub values.
 
 **Immediate next target:** Connect `CarParts.razor` and `RnDProjects.razor` to `CarDevelopmentService` (Step 7C).
+
+## Step 7C Update (2026-03-12)
+
+Car / Development UI is no longer a placeholder.
+
+Current architecture update:
+
+* `CarParts.razor` and `RnDProjects.razor` now consume `CarDevelopmentService` view models
+* the application layer owns grouped car summaries, launch availability, blocked project reasons, and recent upgrade visibility
+* `ICarRepository` / `SqliteCarRepository` now expose part history for upgrade comparisons
+* the remaining major follow-up is simulation integration and deeper staff influence, not the basic UI connection

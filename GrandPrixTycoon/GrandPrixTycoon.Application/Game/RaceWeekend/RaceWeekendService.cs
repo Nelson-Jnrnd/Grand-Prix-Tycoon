@@ -17,6 +17,7 @@ public sealed class RaceWeekendService : IRaceWeekendService
     private readonly IGameSessionService _sessionService;
     private readonly ISeasonCalendarProvider _calendarProvider;
     private readonly ISeasonDetailsService _seasonDetailsService;
+    private readonly IRaceWeekendSimulationContextFactory _simulationContextFactory;
     private readonly IRaceWeekendResolver _resolver;
     private readonly IChampionshipService _championshipService;
     private readonly IChampionshipRulesResolver _rulesResolver;
@@ -28,6 +29,7 @@ public sealed class RaceWeekendService : IRaceWeekendService
         IGameSessionService sessionService,
         ISeasonCalendarProvider calendarProvider,
         ISeasonDetailsService seasonDetailsService,
+        IRaceWeekendSimulationContextFactory simulationContextFactory,
         IRaceWeekendResolver resolver,
         IChampionshipService championshipService,
         IChampionshipRulesResolver rulesResolver,
@@ -38,6 +40,7 @@ public sealed class RaceWeekendService : IRaceWeekendService
         _sessionService = sessionService ?? throw new ArgumentNullException(nameof(sessionService));
         _calendarProvider = calendarProvider ?? throw new ArgumentNullException(nameof(calendarProvider));
         _seasonDetailsService = seasonDetailsService ?? throw new ArgumentNullException(nameof(seasonDetailsService));
+        _simulationContextFactory = simulationContextFactory ?? throw new ArgumentNullException(nameof(simulationContextFactory));
         _resolver = resolver ?? throw new ArgumentNullException(nameof(resolver));
         _championshipService = championshipService ?? throw new ArgumentNullException(nameof(championshipService));
         _rulesResolver = rulesResolver ?? throw new ArgumentNullException(nameof(rulesResolver));
@@ -77,7 +80,10 @@ public sealed class RaceWeekendService : IRaceWeekendService
     public async Task<RaceWeekendResult> SimulateAsync(Guid gameId, int round, CancellationToken ct = default)
     {
         var context = await GetContextAsync(gameId, round, ct);
-        var rawResult = _resolver.Resolve(context.Round, context.RaceId, context.RaceName, context.Entries);
+        var simulationContext = await _simulationContextFactory
+            .CreateAsync(gameId, context, ct)
+            .ConfigureAwait(false);
+        var rawResult = _resolver.Resolve(simulationContext);
 
         // Apply championship scoring rules so the returned result is display-ready
         var session = await _sessionService.GetByIdAsync(gameId, ct)

@@ -804,3 +804,86 @@ The current state can be summarized as:
 * finance and staff foundations are fully designed conceptually
 * the car development direction is locked and split into manageable substeps
 * project continuity documents are now being created to preserve progress and reduce future context loss
+
+## Entry 022 — Step 7C completed: Car / Development UI and management flow implemented
+
+**Area:** Technical / car development
+**Status:** Implemented
+
+### What was implemented
+
+The placeholder car and R&D pages were replaced with backend-driven management screens:
+
+* **Application:** `CarDevelopmentService` now produces player-facing car summaries, grouped technical areas, treasury-aware launch options, blocked launch reasons, and recent upgrade visibility
+* **Application support:** `FinanceService` exposes a focused finance snapshot for development availability checks; `ICarRepository` / `SqliteCarRepository` now expose part history for upgrade-delta summaries
+* **UI:** `CarParts.razor` now shows the live car profile, strengths, weaknesses, grouped areas, recent upgrades, and installed part context; `RnDProjects.razor` now shows active projects, project history, launchable opportunities, blocked opportunities, and snackbar feedback
+
+### What this delivers
+
+The car/development layer is now a usable management pillar. Players can inspect the car, understand weak points, launch projects, see why projects are blocked, and observe completed development work on the car profile.
+
+### What remains / next step
+
+* Staff influence formulas still need deeper integration beyond the current capacity/quality hooks
+* Effective minisector formulas still need design for Step 8
+* Automated test coverage is still missing
+
+---
+
+## Entry 023 — Step 8 simulation bridge feature spec defined
+
+**Area:** Advanced simulation / feature design
+**Status:** Design Locked
+
+### What changed
+
+A dedicated Step 8 simulation bridge specification was written in `docs/STEP_8_SIMULATION_BRIDGE_SPEC.md`.
+
+### Defined design direction
+
+* a dedicated bridge layer will sit between `CarSnapshot` and the future advanced `IRaceWeekendResolver` implementation
+* track behavior will use curated `TrackDemandProfile` data built from minisectors rather than inferred track character
+* the bridge will map car attributes into event-specific entry/apex/exit/straight effectiveness using weighted formulas
+* `SetupWindow`, `TireManagement`, and `Reliability` are defined as extraction/sustainability modifiers rather than simple raw pace stats
+* Step 8 is now explicitly split into bridge foundations, advanced resolver replacement, reliability/extraction pass, and later driver integration
+
+### Why it matters
+
+This closes the main design gap between the implemented car model and the planned advanced race simulation without overloading `CarPerformanceCalculator` or the placeholder resolver.
+
+### What remains / next step
+
+* implement Step 8A bridge foundations
+* define the first curated track-demand dataset
+* begin the first advanced resolver pass behind `IRaceWeekendResolver`
+
+---
+
+## Entry 024 — Step 8 first pass implemented: simulation bridge + advanced resolver
+
+**Area:** Advanced simulation / race weekend resolution
+**Status:** Implemented (first pass)
+
+### What changed
+
+The placeholder weekend shuffle was replaced in the application layer with a first-pass Step 8 simulation flow.
+
+### What was implemented
+
+* a dedicated simulation context and bridge layer in `GrandPrixTycoon.Application/Game/RaceWeekend`
+* curated track-demand profiles with race-id, track-name, and generic fallback behavior
+* lightweight internal driver-performance profiles used only by race simulation
+* weighted minisector-based qualifying and race pace derivation from current car attributes
+* setup-window extraction, tire-retention, and reliability/retirement hooks in the first-pass resolver
+* DI wiring switched from `PlaceholderRaceWeekendResolver` to `AdvancedRaceWeekendResolver`
+
+### What this delivers
+
+Weekend results are no longer pure random shuffles. Car-track fit, lightweight driver differentiation, and reliability pressure now influence qualifying and race classification while preserving the existing rules-engine and championship pipeline.
+
+### What remains / next step
+
+* deepen the curated track-demand dataset beyond the first heuristic/profile pass
+* decide whether to expose any post-weekend simulation detail in the UI
+* deepen the driver model when player-facing driver systems are ready
+* add/finish durable automated test coverage once the sandbox/tooling path for the new test project is resolved cleanly

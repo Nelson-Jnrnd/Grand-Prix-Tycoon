@@ -2,6 +2,11 @@ using GrandPrixTycoon.Domain.Management.Finance;
 
 namespace GrandPrixTycoon.Application.Game.Finance;
 
+public sealed record FinanceSnapshotVm(
+    decimal Treasury,
+    string TreasuryDisplay,
+    FinancialHealth Health);
+
 public sealed record FinancePageViewModel(
     decimal Treasury,
     string TreasuryDisplay,
