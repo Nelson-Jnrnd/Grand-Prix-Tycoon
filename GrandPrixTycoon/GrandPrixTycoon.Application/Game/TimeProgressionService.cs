@@ -1,4 +1,5 @@
 using GrandPrixTycoon.Application.Contracts;
+using GrandPrixTycoon.Application.Championship;
 using GrandPrixTycoon.Application.Game.Car;
 using GrandPrixTycoon.Application.Game.Contracts;
 using GrandPrixTycoon.Application.Game.Finance;
@@ -17,6 +18,7 @@ namespace GrandPrixTycoon.Application.Game;
 public sealed class TimeProgressionService : ITimeProgressionService
 {
     private readonly IGameSessionService _sessionService;
+    private readonly IChampionshipService _championshipService;
     private readonly ISeasonCalendarProvider _calendarProvider;
     private readonly ISeasonCatalog _seasonCatalog;
     private readonly IFinanceTimeProcessor _financeProcessor;
@@ -30,6 +32,7 @@ public sealed class TimeProgressionService : ITimeProgressionService
 
     public TimeProgressionService(
         IGameSessionService sessionService,
+        IChampionshipService championshipService,
         ISeasonCalendarProvider calendarProvider,
         ISeasonCatalog seasonCatalog,
         IFinanceTimeProcessor financeProcessor,
@@ -42,6 +45,7 @@ public sealed class TimeProgressionService : ITimeProgressionService
         TimeCheckpointPlanner checkpointPlanner)
     {
         _sessionService = sessionService ?? throw new ArgumentNullException(nameof(sessionService));
+        _championshipService = championshipService ?? throw new ArgumentNullException(nameof(championshipService));
         _calendarProvider = calendarProvider ?? throw new ArgumentNullException(nameof(calendarProvider));
         _seasonCatalog = seasonCatalog ?? throw new ArgumentNullException(nameof(seasonCatalog));
         _financeProcessor = financeProcessor ?? throw new ArgumentNullException(nameof(financeProcessor));
@@ -102,6 +106,7 @@ public sealed class TimeProgressionService : ITimeProgressionService
     {
         var session = await _sessionService.GetByIdAsync(gameId, ct).ConfigureAwait(false)
             ?? throw new InvalidOperationException($"Game session {gameId} not found.");
+        var championship = await _championshipService.GetSnapshotAsync(gameId, ct).ConfigureAwait(false);
 
         var (events, totalRounds) = await BuildTimelineAsync(session, ct).ConfigureAwait(false);
 
@@ -127,7 +132,7 @@ public sealed class TimeProgressionService : ITimeProgressionService
 
         return new SeasonProgressInfo(
             session.Phase,
-            session.CurrentRound,
+            championship.CurrentRound,
             totalRounds,
             session.CurrentDate,
             nextEvent,

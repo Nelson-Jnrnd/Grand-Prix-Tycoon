@@ -1,11 +1,13 @@
 @page "/dashboard/{GameId:guid}/calendar"
 @layout InGameLayout
+@using GrandPrixTycoon.Application.Championship
 @using GrandPrixTycoon.Application.Game
 @using GrandPrixTycoon.Domain.Game
 @using GrandPrixTycoon.Domain.Racing
 @implements IDisposable
 @inject IGameSessionService GameSessionService
 @inject ISeasonCalendarProvider CalendarProvider
+@inject IChampionshipService ChampionshipService
 
 @if (_isLoading)
 {
@@ -48,7 +50,7 @@ else
         <tbody>
             @foreach (var item in _calendar)
             {
-                var isPast = _phase == SeasonPhase.PostSeason || (_phase == SeasonPhase.InSeason && item.Round <= _currentRound);
+                var isPast = _phase == SeasonPhase.PostSeason || _completedRounds.Contains(item.Round);
                 var isNext = item == _nextRace;
                 <tr style="@(isNext ? "font-weight: 700; background: var(--mud-palette-primary-lighten);" : isPast ? "opacity: 0.55;" : "")">
                     <td>@item.Round</td>
@@ -88,6 +90,7 @@ else
     private int _currentRound;
     private SeasonPhase _phase;
     private CalendarItem? _nextRace;
+    private HashSet<int> _completedRounds = [];
 
     protected override async Task OnInitializedAsync()
     {
@@ -97,15 +100,17 @@ else
             if (session is null) { _isLoading = false; return; }
 
             _currentDate = session.CurrentDate;
-            _currentRound = session.CurrentRound;
             _phase = session.Phase;
             _calendar = await CalendarProvider.GetDatedCalendarAsync(session.CurrentSeasonId, _cts.Token);
+            var championship = await ChampionshipService.GetSnapshotAsync(GameId, _cts.Token);
+            _currentRound = championship.CurrentRound;
+            _completedRounds = championship.CompletedRoundNumbers.ToHashSet();
 
-            if (_phase == SeasonPhase.InSeason)
+            if (_phase == SeasonPhase.InSeason && championship.NextRound.HasValue)
             {
                 _nextRace = _calendar
                     .OrderBy(c => c.Round)
-                    .FirstOrDefault(c => c.Round > _currentRound);
+                    .FirstOrDefault(c => c.Round == championship.NextRound.Value);
             }
         }
         finally

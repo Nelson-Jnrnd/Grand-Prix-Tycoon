@@ -11,6 +11,7 @@
   <ItemGroup>
     <ProjectReference Include="..\GrandPrixTycoon.Application\GrandPrixTycoon.Application.csproj" />
     <ProjectReference Include="..\GrandPrixTycoon.Domain\GrandPrixTycoon.Domain.csproj" />
+    <ProjectReference Include="..\GrandPrixTycoon.Infrastructure\GrandPrixTycoon.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

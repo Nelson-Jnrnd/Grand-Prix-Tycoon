@@ -1256,3 +1256,16 @@ The current most important design direction is that each of these systems should
 * integrated with the others through clear state progression
 
 The strongest near-term focus is to keep building the team-management and technical layers so that the later advanced race simulation rests on a strong, coherent management foundation.
+
+## Layer 2 Update (2026-03-12)
+
+Championship season state is now stronger than the original Step 2 implementation.
+
+Current behavior update:
+
+* Layer 2 owns explicit season sporting state, not only standings rows
+* official round application now requires an `OfficialRoundResult` contract with separate driver/team result entries
+* completed rounds, remaining rounds, next round, season completion, and season finalization are exposed through the championship snapshot
+* standings remain derived projections, but they are now derived from authoritative official round records and explicit season-state metadata
+* result amendments/corrections are explicitly unsupported in v1 rather than silently ambiguous
+* future season-end systems now have a championship season summary contract to consume

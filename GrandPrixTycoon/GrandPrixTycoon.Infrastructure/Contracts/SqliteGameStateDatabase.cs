@@ -146,6 +146,51 @@ CREATE TABLE IF NOT EXISTS championship_driver_results (
     PRIMARY KEY (round, driver_name)
 );
 
+CREATE TABLE IF NOT EXISTS championship_season_state (
+    season_id INTEGER PRIMARY KEY,
+    total_rounds INTEGER NOT NULL,
+    current_round INTEGER NOT NULL,
+    completed_rounds INTEGER NOT NULL,
+    status INTEGER NOT NULL,
+    finalized_at TEXT,
+    last_applied_round INTEGER,
+    last_race_id INTEGER,
+    last_race_name TEXT,
+    last_applied_at TEXT
+);
+
+CREATE TABLE IF NOT EXISTS championship_official_rounds (
+    round INTEGER PRIMARY KEY,
+    season_id INTEGER NOT NULL,
+    race_id INTEGER NOT NULL,
+    race_name TEXT NOT NULL,
+    result_status INTEGER NOT NULL,
+    result_version INTEGER NOT NULL,
+    source TEXT NOT NULL,
+    applied_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS championship_official_driver_results (
+    round INTEGER NOT NULL REFERENCES championship_official_rounds(round) ON DELETE CASCADE,
+    driver_page_id INTEGER,
+    driver_name TEXT NOT NULL,
+    team_id INTEGER,
+    team_name TEXT NOT NULL,
+    finish_position INTEGER NOT NULL,
+    points_awarded REAL NOT NULL,
+    is_classified INTEGER NOT NULL,
+    PRIMARY KEY (round, driver_name, team_name)
+);
+
+CREATE TABLE IF NOT EXISTS championship_official_team_results (
+    round INTEGER NOT NULL REFERENCES championship_official_rounds(round) ON DELETE CASCADE,
+    team_id INTEGER,
+    team_name TEXT NOT NULL,
+    championship_position INTEGER NOT NULL,
+    points_awarded REAL NOT NULL,
+    PRIMARY KEY (round, team_name)
+);
+
 CREATE TABLE IF NOT EXISTS finance_state (
     team_id INTEGER PRIMARY KEY,
     treasury REAL NOT NULL,

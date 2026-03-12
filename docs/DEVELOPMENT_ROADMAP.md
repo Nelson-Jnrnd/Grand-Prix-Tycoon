@@ -503,3 +503,16 @@ The project roadmap is structured around progressive layers:
 The current long-term direction is to move from a functional season-management backbone toward a richer team-building and technical-performance simulation, while preserving modularity and avoiding premature overengineering.
 
 The current state: Milestone 1 (season backbone) and Milestone 2 (team management) are complete. Milestone 3 (technical identity) is in progress — the domain and application backend is implemented; the next immediate target is **Step 7C — Car / Development UI**, then the simulation bridge design for Step 8.
+## Layer 2 Note (2026-03-12)
+
+Step 2 should no longer be read as permanently complete just because standings exist.
+
+The championship season state layer has now been strengthened beyond the original Step 2 delivery:
+
+* explicit official-result contracts
+* authoritative season-state persistence
+* unified completed/current/remaining round projection
+* season completion/finalization readiness
+* season summary output for future transition systems
+
+Future work on prize money, expectations, reputation, and multi-season carryover should build on this stronger Layer 2 foundation rather than bypassing it.

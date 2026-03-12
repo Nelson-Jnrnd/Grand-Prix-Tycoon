@@ -58,7 +58,11 @@ public sealed class RaceWeekendService : IRaceWeekendService
         var session = await _sessionService.GetByIdAsync(gameId, ct)
             ?? throw new InvalidOperationException($"Game session {gameId} not found.");
 
-        var expectedRound = session.CurrentRound + 1;
+        var championship = await _championshipService.GetSnapshotAsync(gameId, ct).ConfigureAwait(false);
+        if (championship.IsSeasonComplete)
+            throw new InvalidOperationException("All rounds for the active season already have official results.");
+
+        var expectedRound = championship.NextRound ?? (championship.CurrentRound + 1);
         if (round != expectedRound)
             throw new InvalidOperationException(
                 $"Requested round {round} but the next expected round is {expectedRound}.");
@@ -116,7 +120,7 @@ public sealed class RaceWeekendService : IRaceWeekendService
             ?? throw new InvalidOperationException($"Game session {gameId} not found.");
 
         // result.Race already has points scored from SimulateAsync — forward directly
-        var driverEntries = result.Race.Results.Select(r => new DriverResultEntry(
+        var driverEntries = result.Race.Results.Select(r => new OfficialDriverResultEntry(
             r.DriverPageId,
             r.DriverName,
             r.TeamId,
@@ -125,23 +129,36 @@ public sealed class RaceWeekendService : IRaceWeekendService
             r.PointsAwarded,
             r.IsClassified)).ToList();
 
-        var payload = new RaceResultPayload(
+        var teamEntries = result.Race.Results
+            .GroupBy(r => (r.TeamId, r.TeamName))
+            .Select(g => new OfficialTeamResultEntry(
+                g.Key.TeamId,
+                g.Key.TeamName,
+                ChampionshipPosition: 0,
+                PointsAwarded: g.Sum(x => x.PointsAwarded)))
+            .OrderByDescending(r => r.PointsAwarded)
+            .ThenBy(r => r.TeamName)
+            .Select((r, index) => r with { ChampionshipPosition = index + 1 })
+            .ToList();
+
+        var payload = new OfficialRoundResult(
+            session.CurrentSeasonId,
             result.Round,
             result.RaceId,
             result.RaceName,
-            driverEntries);
+            OfficialRoundResultStatus.Official,
+            1,
+            nameof(RaceWeekendService),
+            driverEntries,
+            teamEntries);
 
-        await _championshipService.ApplyRaceResultAsync(gameId, payload, ct);
+        await _championshipService.ApplyOfficialRoundResultAsync(gameId, payload, ct);
 
         // Process race weekend financial costs for all teams
         await _financeService.ProcessRaceWeekendCostsAsync(gameId, result.Round, result.RaceName, ct);
 
-        // Mark the round complete before date-driven post-weekend progression runs.
         var calendarItem = await FindCalendarItemAsync(session.CurrentSeasonId, result.Round, ct);
         var raceDate = calendarItem.Date ?? session.CurrentDate;
-
-        session.CompleteRound(result.Round);
-        await _sessionService.UpdateAsync(session, ct);
 
         await _timeProgressionService
             .AdvanceAfterRaceWeekendAsync(gameId, result.Round, raceDate, ct)

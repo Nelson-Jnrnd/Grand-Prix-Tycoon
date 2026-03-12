@@ -72,14 +72,14 @@ public sealed class DashboardService : IDashboardService
 
         // Next Event — find first race after the current completed round
         NextEventVm? nextEvent = null;
-        if (calendar.Count > 0 && session.Phase != Domain.Game.SeasonPhase.PostSeason)
+        if (calendar.Count > 0 && session.Phase != Domain.Game.SeasonPhase.PostSeason && !championship.IsSeasonComplete)
         {
             var totalRounds = calendar.Count;
             var currentDate = session.CurrentDate;
 
             var nextCalItem = calendar
                 .OrderBy(c => c.Round)
-                .FirstOrDefault(c => c.Round > session.CurrentRound);
+                .FirstOrDefault(c => c.Round == championship.NextRound);
 
             if (nextCalItem is not null)
             {

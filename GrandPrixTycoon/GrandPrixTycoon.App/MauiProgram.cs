@@ -160,6 +160,7 @@ namespace GrandPrixTycoon.App
             builder.Services.AddSingleton<ITimeProgressionService>(sp =>
                 new TimeProgressionService(
                     sp.GetRequiredService<IGameSessionService>(),
+                    sp.GetRequiredService<IChampionshipService>(),
                     sp.GetRequiredService<ISeasonCalendarProvider>(),
                     sp.GetRequiredService<ISeasonCatalog>(),
                     sp.GetRequiredService<IFinanceService>(),
@@ -252,7 +253,8 @@ namespace GrandPrixTycoon.App
 
             builder.Services.AddSingleton<ISeasonTransitionService>(sp => new SeasonTransitionService(
                 sp.GetRequiredService<IGameSessionService>(),
-                sp.GetRequiredService<IInboxService>()));
+                sp.GetRequiredService<IInboxService>(),
+                sp.GetRequiredService<IChampionshipService>()));
 
             builder.Services.AddSingleton<IContractSeedService>(sp => new ContractSeedService(
                 sp.GetRequiredService<IContractRepository>(),

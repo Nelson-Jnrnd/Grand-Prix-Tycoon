@@ -11,8 +11,18 @@ public interface IChampionshipService
     Task<ChampionshipSnapshot> GetSnapshotAsync(Guid gameId, CancellationToken ct = default);
 
     /// <summary>
-    /// Applies a completed race result to the championship state.
-    /// Throws if the round has already been completed.
+    /// Applies an official scored round result to the championship state.
+    /// Throws if the round is invalid, already applied, or uses an unsupported amendment flow.
+     /// </summary>
+    Task ApplyOfficialRoundResultAsync(Guid gameId, OfficialRoundResult payload, CancellationToken ct = default);
+
+    /// <summary>
+    /// Finalizes the active season once all rounds have official results.
     /// </summary>
-    Task ApplyRaceResultAsync(Guid gameId, RaceResultPayload payload, CancellationToken ct = default);
+    Task FinalizeSeasonAsync(Guid gameId, CancellationToken ct = default);
+
+    /// <summary>
+    /// Gets a season-end facing summary derived from the authoritative championship state.
+    /// </summary>
+    Task<ChampionshipSeasonSummary> GetSeasonSummaryAsync(Guid gameId, CancellationToken ct = default);
 }

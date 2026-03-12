@@ -927,3 +927,43 @@ Between-event progression can now surface financial pressure, completed developm
 * crossed-checkpoint time progression
 * race weekend finalize delegating date progression
 * existing Step 8 bridge/resolver checks
+
+---
+
+## Entry 026 — Layer 2 strengthened: championship season state backbone
+
+**Area:** Sporting state / season backbone  
+**Status:** Implemented
+
+### What changed
+
+The championship layer was upgraded from a thin standings ledger to an authoritative season-state backbone.
+
+Implemented changes:
+
+* explicit official-result contracts (`OfficialRoundResult`, driver/team result entries)
+* explicit season-state model (`ChampionshipSeasonState`, season status, last applied round, season summary)
+* SQLite persistence for official rounds, official driver results, official team results, and season state
+* legacy migration path from the old `championship_completed_races` / `championship_driver_results` tables
+* season progress/read-model expansion (`CurrentRound`, `RemainingRounds`, `NextRound`, completion/finalization flags, round summaries)
+* championship validation now enforces season match, calendar match, sequential round application, and no amendment support in v1
+* `RaceWeekendService` now submits an official round result to the championship layer instead of pushing a thin race payload
+* season finalization is now explicit and season transition consumes championship summary data
+
+### What this delivers
+
+Layer 2 is now the authoritative sporting source of truth for the active save.
+Standings, completed/remaining rounds, race access sequencing, and season-end sporting summaries are now derived from one championship backbone instead of split assumptions between standings tables and `GameSession.CurrentRound`.
+
+### What remains / next step
+
+* result amendments/corrections are still explicitly unsupported in v1
+* team-result scoring is still aggregated from driver points in current race-weekend flow, though the contract now supports explicit team-result inputs
+* prize money, expectations, reputation, and next-season initialization still need to consume the new championship summary contracts
+
+### Testing
+
+`GrandPrixTycoon.Tests` now includes Layer 2 coverage for:
+
+* official round application and season-state projection
+* non-sequential round rejection

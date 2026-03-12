@@ -778,3 +778,13 @@ Updated debt picture:
 * the repo no longer has zero automated coverage, but finance persistence, contract expiry integration, and season transition still need broader tests
 * financial failure now surfaces warnings and inbox items through time progression, but it is still only a first-pass consequence model
 * season-end handling is stronger than before, but it is not yet a full multi-season transition system
+
+## Layer 2 Note (2026-03-12)
+
+Championship season state debt changed materially:
+
+* the old split between standings storage assumptions and `GameSession.CurrentRound` has been reduced; championship state is now authoritative and the session round is synchronized as a projection
+* the old championship tables are now legacy migration debt rather than the live architecture
+* result amendments remain an explicit deferred item instead of an undocumented missing behavior
+* team-result inputs are now supported by contract, but current race-weekend flow still derives them from driver points; this remains an acceptable but visible simplification
+* lightweight automated coverage now includes championship application and validation, but correction/replay scenarios and full season-finalization integration still need broader tests

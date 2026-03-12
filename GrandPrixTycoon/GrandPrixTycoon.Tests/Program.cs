@@ -14,6 +14,8 @@ using GrandPrixTycoon.Domain.Management.Contracts;
 using GrandPrixTycoon.Domain.Management.Finance;
 using GrandPrixTycoon.Domain.RaceWeekend;
 using GrandPrixTycoon.Domain.Racing;
+using GrandPrixTycoon.Infrastructure.Championship;
+using GrandPrixTycoon.Infrastructure.Contracts;
 
 return await TestRunner.RunAsync();
 
@@ -29,7 +31,9 @@ internal static class TestRunner
             ("Advanced resolver is deterministic", AdvancedResolverIsDeterministicAsync),
             ("RaceWeekendService simulate path scores results", RaceWeekendServiceSimulateScoresAsync),
             ("Time progression processes crossed checkpoints in order", TimeProgressionProcessesCrossedCheckpointsAsync),
-            ("Race weekend finalize delegates date progression", RaceWeekendFinalizeDelegatesTimeProgressionAsync)
+            ("Race weekend finalize delegates date progression", RaceWeekendFinalizeDelegatesTimeProgressionAsync),
+            ("Championship service applies official round and projects season state", ChampionshipServiceAppliesOfficialRoundAsync),
+            ("Championship service rejects non sequential round application", ChampionshipServiceRejectsNonSequentialRoundAsync)
         };
 
         foreach (var (name, run) in tests)
@@ -216,6 +220,7 @@ internal static class TestRunner
 
         var service = new TimeProgressionService(
             new StubGameSessionService(session),
+            new StubChampionshipService(session),
             new StubSeasonCalendarProvider([
                 new CalendarItem(101, 1, "Test Grand Prix", null, "Test Track", "Testland", "Test City", new DateOnly(2026, 3, 17))
             ]),
@@ -287,7 +292,7 @@ internal static class TestRunner
                     BuildEntrant(2, "Driver Two", 20, "Team B", PowerSnapshot(20))
                 ])),
             new AdvancedRaceWeekendResolver(new RaceWeekendSimulationBridge()),
-            new StubChampionshipService(),
+            new StubChampionshipService(session),
             new StubRulesResolver(),
             new ResultScorer(),
             new StubSeasonCatalog(new Season(2026, 1, "Formula Test", 2026)),
@@ -301,6 +306,139 @@ internal static class TestRunner
         Assert(progression.AdvanceAfterRaceWeekendCalls == 1, "Expected finalize to delegate post-race progression.");
         Assert(progression.LastAdvancedRound == 1, "Expected delegated progression to target the finalized round.");
         Assert(progression.LastAdvancedRaceDate == new DateOnly(2026, 5, 10), "Expected delegated progression to use the race date.");
+    }
+
+    private static async Task ChampionshipServiceAppliesOfficialRoundAsync()
+    {
+        var tempDir = Path.Combine(Path.GetTempPath(), $"gpt_championship_{Guid.NewGuid():N}");
+        Directory.CreateDirectory(tempDir);
+
+        try
+        {
+            var gameId = Guid.NewGuid();
+            var session = new GameSession(
+                gameId,
+                "Championship Save",
+                1,
+                "Formula Test",
+                10,
+                "Team A",
+                new DateOnly(2026, 1, 1),
+                2026,
+                GameStatus.Active,
+                DateTimeOffset.UtcNow,
+                DateTimeOffset.UtcNow,
+                SeasonPhase.InSeason,
+                0);
+
+            var entries = new List<EntryWithDrivers>
+            {
+                new(1, "11", 10, "Team A", [new EntryDriverInfo(1, "Driver One", null)]),
+                new(2, "22", 20, "Team B", [new EntryDriverInfo(2, "Driver Two", null)])
+            };
+
+            var calendar = new List<CalendarItem>
+            {
+                new(101, 1, "British Grand Prix", null, "Silverstone", "United Kingdom", "Silverstone", new DateOnly(2026, 5, 10)),
+                new(102, 2, "Italian Grand Prix", null, "Monza", "Italy", "Monza", new DateOnly(2026, 5, 24))
+            };
+
+            var service = new ChampionshipService(
+                new SqliteChampionshipRepository(new SqliteGameStateDatabase(tempDir)),
+                new StubGameSessionService(session),
+                new StubSeasonDetailsService(entries),
+                new StubSeasonCalendarProvider(calendar));
+
+            await service.ApplyOfficialRoundResultAsync(gameId, new OfficialRoundResult(
+                2026,
+                1,
+                101,
+                "British Grand Prix",
+                OfficialRoundResultStatus.Official,
+                1,
+                "Test",
+                [
+                    new OfficialDriverResultEntry(1, "Driver One", 10, "Team A", 1, 25m, true),
+                    new OfficialDriverResultEntry(2, "Driver Two", 20, "Team B", 2, 18m, true)
+                ],
+                [
+                    new OfficialTeamResultEntry(10, "Team A", 1, 25m),
+                    new OfficialTeamResultEntry(20, "Team B", 2, 18m)
+                ])).ConfigureAwait(false);
+
+            var snapshot = await service.GetSnapshotAsync(gameId).ConfigureAwait(false);
+            var summary = await service.GetSeasonSummaryAsync(gameId).ConfigureAwait(false);
+
+            Assert(snapshot.CurrentRound == 1, $"Expected current round 1, got {snapshot.CurrentRound}.");
+            Assert(snapshot.CompletedRounds == 1, $"Expected one completed round, got {snapshot.CompletedRounds}.");
+            Assert(snapshot.RemainingRounds == 1, $"Expected one remaining round, got {snapshot.RemainingRounds}.");
+            Assert(snapshot.NextRound == 2, $"Expected next round 2, got {snapshot.NextRound}.");
+            Assert(snapshot.TeamStandings[0].TeamName == "Team A", "Expected Team A to lead the standings.");
+            Assert(snapshot.DriverStandings[0].DriverName == "Driver One", "Expected Driver One to lead the standings.");
+            Assert(summary.TeamChampion?.TeamName == "Team A", "Expected Team A to be current team leader in season summary.");
+            Assert(session.CurrentRound == 1, "Expected session current round to mirror championship state.");
+        }
+        finally
+        {
+            TryDeleteDirectory(tempDir);
+        }
+    }
+
+    private static async Task ChampionshipServiceRejectsNonSequentialRoundAsync()
+    {
+        var tempDir = Path.Combine(Path.GetTempPath(), $"gpt_championship_{Guid.NewGuid():N}");
+        Directory.CreateDirectory(tempDir);
+
+        try
+        {
+            var gameId = Guid.NewGuid();
+            var session = new GameSession(
+                gameId,
+                "Championship Validation Save",
+                1,
+                "Formula Test",
+                10,
+                "Team A",
+                new DateOnly(2026, 1, 1),
+                2026,
+                GameStatus.Active,
+                DateTimeOffset.UtcNow,
+                DateTimeOffset.UtcNow,
+                SeasonPhase.InSeason,
+                0);
+
+            var service = new ChampionshipService(
+                new SqliteChampionshipRepository(new SqliteGameStateDatabase(tempDir)),
+                new StubGameSessionService(session),
+                new StubSeasonDetailsService([
+                    new EntryWithDrivers(1, "11", 10, "Team A", [new EntryDriverInfo(1, "Driver One", null)])
+                ]),
+                new StubSeasonCalendarProvider([
+                    new CalendarItem(101, 1, "British Grand Prix", null, "Silverstone", "United Kingdom", "Silverstone", new DateOnly(2026, 5, 10)),
+                    new CalendarItem(102, 2, "Italian Grand Prix", null, "Monza", "Italy", "Monza", new DateOnly(2026, 5, 24))
+                ]));
+
+            var ex = await RecordExceptionAsync(() => service.ApplyOfficialRoundResultAsync(gameId, new OfficialRoundResult(
+                2026,
+                2,
+                102,
+                "Italian Grand Prix",
+                OfficialRoundResultStatus.Official,
+                1,
+                "Test",
+                [
+                    new OfficialDriverResultEntry(1, "Driver One", 10, "Team A", 1, 25m, true)
+                ],
+                [
+                    new OfficialTeamResultEntry(10, "Team A", 1, 25m)
+                ]))).ConfigureAwait(false);
+
+            Assert(ex is InvalidOperationException, "Expected non-sequential round application to be rejected.");
+        }
+        finally
+        {
+            TryDeleteDirectory(tempDir);
+        }
     }
 
     private static RaceWeekendSimulationContext BuildContext(
@@ -417,6 +555,32 @@ internal static class TestRunner
             throw new InvalidOperationException(message);
     }
 
+    private static async Task<Exception?> RecordExceptionAsync(Func<Task> action)
+    {
+        try
+        {
+            await action().ConfigureAwait(false);
+            return null;
+        }
+        catch (Exception ex)
+        {
+            return ex;
+        }
+    }
+
+    private static void TryDeleteDirectory(string path)
+    {
+        try
+        {
+            if (Directory.Exists(path))
+                Directory.Delete(path, recursive: true);
+        }
+        catch
+        {
+            // Temp SQLite files can remain locked briefly on Windows; cleanup is best-effort.
+        }
+    }
+
     private static string SerializeWeekendResult(RaceWeekendResult result)
     {
         var qualifying = string.Join("|", result.Qualifying.Grid.Select(g =>
@@ -497,11 +661,68 @@ internal static class TestRunner
 
     private sealed class StubChampionshipService : IChampionshipService
     {
-        public Task ApplyRaceResultAsync(Guid gameId, RaceResultPayload payload, CancellationToken ct = default) =>
-            Task.CompletedTask;
+        private readonly GameSession? _session;
+        private readonly List<OfficialRoundSummary> _rounds = [];
 
-        public Task<ChampionshipSnapshot> GetSnapshotAsync(Guid gameId, CancellationToken ct = default) =>
-            throw new NotSupportedException();
+        public StubChampionshipService(GameSession? session = null)
+        {
+            _session = session;
+        }
+
+        public Task ApplyOfficialRoundResultAsync(Guid gameId, OfficialRoundResult payload, CancellationToken ct = default)
+        {
+            _rounds.Add(new OfficialRoundSummary(
+                payload.Round,
+                payload.RaceId,
+                payload.RaceName,
+                payload.Status,
+                payload.ResultVersion,
+                DateTimeOffset.UtcNow));
+
+            if (_session is not null && payload.Round > _session.CurrentRound)
+                _session.CompleteRound(payload.Round);
+
+            return Task.CompletedTask;
+        }
+
+        public Task FinalizeSeasonAsync(Guid gameId, CancellationToken ct = default) => Task.CompletedTask;
+
+        public Task<ChampionshipSeasonSummary> GetSeasonSummaryAsync(Guid gameId, CancellationToken ct = default) =>
+            Task.FromResult(new ChampionshipSeasonSummary(
+                2026,
+                ChampionshipSeasonStatus.Completed,
+                false,
+                1,
+                _rounds.Count,
+                null,
+                null,
+                [],
+                [],
+                _rounds));
+
+        public Task<ChampionshipSnapshot> GetSnapshotAsync(Guid gameId, CancellationToken ct = default)
+        {
+            var currentRound = _session?.CurrentRound ?? _rounds.LastOrDefault()?.Round ?? 0;
+            var totalRounds = 2;
+            var completed = _rounds.Select(r => r.Round).OrderBy(r => r).ToList();
+            var remaining = Math.Max(totalRounds - completed.Count, 0);
+
+            return Task.FromResult(new ChampionshipSnapshot(
+                2026,
+                completed.Count == 0 ? ChampionshipSeasonStatus.NotStarted : ChampionshipSeasonStatus.InProgress,
+                currentRound,
+                completed.Count,
+                totalRounds,
+                remaining,
+                remaining > 0 ? currentRound + 1 : null,
+                remaining == 0,
+                false,
+                completed,
+                _rounds,
+                _rounds.LastOrDefault(),
+                [],
+                []));
+        }
     }
 
     private sealed class StubRulesResolver : IChampionshipRulesResolver

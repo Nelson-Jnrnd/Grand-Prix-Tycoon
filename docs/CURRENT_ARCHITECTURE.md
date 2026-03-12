@@ -864,3 +864,17 @@ Current architecture update:
 * `RaceWeekendService.FinalizeAsync` no longer advances session date directly; it delegates post-race progression back into `TimeProgressionService`
 * `AdvanceResult` is now a richer UI-facing contract rather than only previous/new date plus event
 * `GrandPrixTycoon.Tests` now exists as a lightweight executable test harness and covers Step 8 bridge behavior plus key Layer 1 orchestration paths
+
+## Layer 2 Update (2026-03-12)
+
+Championship season state is no longer only a standings rebuild over a completed-races marker.
+
+Current architecture update:
+
+* `ChampionshipService` now owns authoritative sporting season state for the active save
+* official result ingestion now uses explicit `OfficialRoundResult` contracts with separate driver/team result payloads
+* `SqliteChampionshipRepository` now persists `championship_season_state`, `championship_official_rounds`, `championship_official_driver_results`, and `championship_official_team_results`
+* the old championship tables remain only as a legacy migration source for existing saves
+* `RaceWeekendService.FinalizeAsync` now submits an official round result to Layer 2 and no longer advances `GameSession.CurrentRound` itself
+* `GameSession.CurrentRound` is now treated as a synchronized projection of championship state rather than an independent sporting source of truth
+* season finalization is explicit via `IChampionshipService.FinalizeSeasonAsync`, and `SeasonTransitionService` now consumes championship summary data
