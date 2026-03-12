@@ -16,6 +16,7 @@ using GrandPrixTycoon.Domain.Racing;
 using GrandPrixTycoon.Infrastructure.Championship;
 using GrandPrixTycoon.Infrastructure.Contracts;
 using GrandPrixTycoon.Infrastructure.RaceWeekend;
+using RulesSessionType = GrandPrixTycoon.Domain.ChampionshipRules.SessionType;
 
 return await TestRunner.RunAsync();
 
@@ -29,7 +30,10 @@ internal static class TestRunner
             ("Bridge prefers power car on Monza", BridgePrefersPowerCarOnPowerTrackAsync),
             ("Track profile provider falls back to generic profile", TrackProfileProviderFallsBackAsync),
             ("Advanced resolver is deterministic", AdvancedResolverIsDeterministicAsync),
+            ("Rules validator accepts configured profiles", RulesValidatorAcceptsConfiguredProfilesAsync),
             ("RaceWeekendService simulate path scores results", RaceWeekendServiceSimulateScoresAsync),
+            ("Officializer accumulates sprint and feature race points", OfficializerAccumulatesChampionshipSessionsAsync),
+            ("Officializer rejects missing required championship session", OfficializerRejectsMissingRequiredSessionAsync),
             ("Time progression processes crossed checkpoints in order", TimeProgressionProcessesCrossedCheckpointsAsync),
             ("Race weekend finalize delegates date progression", RaceWeekendFinalizeDelegatesTimeProgressionAsync),
             ("Championship service applies official round and projects season state", ChampionshipServiceAppliesOfficialRoundAsync),
@@ -190,7 +194,7 @@ internal static class TestRunner
             new AdvancedRaceWeekendResolver(new RaceWeekendSimulationBridge()),
             new StubChampionshipService(),
             new StubRulesResolver(),
-            new WeekendResultOfficializer(new ResultScorer()),
+            CreateOfficializer(),
             new StubSeasonCatalog(new Season(2026, 1, "Formula Test", 2026)),
             new StubFinanceService(),
             new StubTimeProgressionService(),
@@ -202,6 +206,117 @@ internal static class TestRunner
         Assert(classification.Count == 2, "Expected two race results.");
         Assert(classification[0].PointsAwarded > 0m, "Expected the race winner to receive points.");
         Assert(classification[1].PointsAwarded == 0m, "Expected second place to score zero in the two-point test profile.");
+    }
+
+    private static Task RulesValidatorAcceptsConfiguredProfilesAsync()
+    {
+        var validator = new ChampionshipRulesValidator();
+        validator.ValidateConfiguredProfiles();
+        return Task.CompletedTask;
+    }
+
+    private static Task OfficializerAccumulatesChampionshipSessionsAsync()
+    {
+        var officializer = CreateOfficializer();
+        var rules = new ResolvedRoundRules(
+            "f2-2017+",
+            SeriesSlug.F2,
+            2026,
+            1,
+            "f2-standard",
+            WeekendFormats.F2Standard,
+            new Dictionary<RulesSessionType, ScoringProfile>
+            {
+                [RulesSessionType.SprintRace] = ScoringProfiles.F2Sprint,
+                [RulesSessionType.FeatureRace] = ScoringProfiles.F2Feature
+            },
+            new HashSet<RulesSessionType> { RulesSessionType.SprintRace, RulesSessionType.FeatureRace },
+            TeamPointsPolicy.SumAllDrivers,
+            SupportsAmendments: false);
+
+        var raw = new RawWeekendOutcome(
+            1,
+            101,
+            "Sprint Weekend",
+            "TestResolver",
+            [
+                new RawSessionResult(
+                    RulesSessionType.Qualifying,
+                    "Qualifying",
+                    WeekendSessionResultKind.Grid,
+                    [
+                        new RawQualifyingEntry(1, 1, "Driver One", 10, "Team A", 1),
+                        new RawQualifyingEntry(2, 2, "Driver Two", 20, "Team B", 2)
+                    ],
+                    []),
+                new RawSessionResult(
+                    RulesSessionType.SprintRace,
+                    "Sprint Race",
+                    WeekendSessionResultKind.Classification,
+                    [],
+                    [
+                        new RawClassificationEntry(1, 1, "Driver One", 10, "Team A", 1, RawClassificationStatus.Classified, null),
+                        new RawClassificationEntry(2, 2, "Driver Two", 20, "Team B", 2, RawClassificationStatus.Classified, null)
+                    ]),
+                new RawSessionResult(
+                    RulesSessionType.FeatureRace,
+                    "Feature Race",
+                    WeekendSessionResultKind.Classification,
+                    [],
+                    [
+                        new RawClassificationEntry(1, 1, "Driver One", 10, "Team A", 2, RawClassificationStatus.Classified, null),
+                        new RawClassificationEntry(2, 2, "Driver Two", 20, "Team B", 1, RawClassificationStatus.Classified, null)
+                    ])
+            ]);
+
+        var official = officializer.Officialize(raw, rules, 2026, "Test");
+
+        Assert(official.ChampionshipResult.SessionResults.Count == 2, "Expected sprint and feature race championship session results.");
+        Assert(official.ChampionshipResult.DriverResults.Single(r => r.DriverName == "Driver One").PointsAwarded == 28m,
+            "Expected sprint and feature race points to accumulate for Driver One.");
+        Assert(official.ChampionshipResult.DriverResults.Single(r => r.DriverName == "Driver Two").PointsAwarded == 33m,
+            "Expected sprint and feature race points to accumulate for Driver Two.");
+        return Task.CompletedTask;
+    }
+
+    private static Task OfficializerRejectsMissingRequiredSessionAsync()
+    {
+        var officializer = CreateOfficializer();
+        var rules = new ResolvedRoundRules(
+            "f2-2017+",
+            SeriesSlug.F2,
+            2026,
+            1,
+            "f2-standard",
+            WeekendFormats.F2Standard,
+            new Dictionary<RulesSessionType, ScoringProfile>
+            {
+                [RulesSessionType.SprintRace] = ScoringProfiles.F2Sprint,
+                [RulesSessionType.FeatureRace] = ScoringProfiles.F2Feature
+            },
+            new HashSet<RulesSessionType> { RulesSessionType.SprintRace, RulesSessionType.FeatureRace },
+            TeamPointsPolicy.SumAllDrivers,
+            SupportsAmendments: false);
+
+        var raw = new RawWeekendOutcome(
+            1,
+            101,
+            "Incomplete Weekend",
+            "TestResolver",
+            [
+                new RawSessionResult(
+                    RulesSessionType.FeatureRace,
+                    "Feature Race",
+                    WeekendSessionResultKind.Classification,
+                    [],
+                    [
+                        new RawClassificationEntry(1, 1, "Driver One", 10, "Team A", 1, RawClassificationStatus.Classified, null)
+                    ])
+            ]);
+
+        var ex = RecordException(() => officializer.Officialize(raw, rules, 2026, "Test"));
+        Assert(ex is InvalidOperationException, "Expected missing sprint session to be rejected.");
+        return Task.CompletedTask;
     }
 
     private static async Task TimeProgressionProcessesCrossedCheckpointsAsync()
@@ -296,7 +411,7 @@ internal static class TestRunner
             new AdvancedRaceWeekendResolver(new RaceWeekendSimulationBridge()),
             new StubChampionshipService(session),
             new StubRulesResolver(),
-            new WeekendResultOfficializer(new ResultScorer()),
+            CreateOfficializer(),
             new StubSeasonCatalog(new Season(2026, 1, "Formula Test", 2026)),
             new StubFinanceService(),
             progression,
@@ -310,6 +425,7 @@ internal static class TestRunner
         Assert(progression.LastAdvancedRound == 1, "Expected delegated progression to target the finalized round.");
         Assert(progression.LastAdvancedRaceDate == new DateOnly(2026, 5, 10), "Expected delegated progression to use the race date.");
         Assert(completion.OfficialWeekend.ChampionshipResult.TeamResults.Count == 2, "Expected team results in completion envelope.");
+        Assert(completion.ChampionshipApplyResult.TeamDeltas.Count == 2, "Expected authoritative team delta payload in completion envelope.");
     }
 
     private static async Task ChampionshipServiceAppliesOfficialRoundAsync()
@@ -353,14 +469,19 @@ internal static class TestRunner
                 new StubSeasonDetailsService(entries),
                 new StubSeasonCalendarProvider(calendar));
 
-            await service.ApplyOfficialRoundResultAsync(gameId, new OfficialRoundResult(
+            var applyResult = await service.ApplyOfficialRoundResultAsync(gameId, new OfficialRoundResult(
                 2026,
                 1,
                 101,
                 "British Grand Prix",
+                SeriesSlug.F1,
+                "f1-2010-2020",
+                "f1-standard",
+                TeamPointsPolicy.SumAllDrivers,
                 OfficialRoundResultStatus.Official,
                 1,
                 "Test",
+                [],
                 [
                     new OfficialDriverResultEntry(1, "Driver One", 10, "Team A", 1, 25m, true),
                     new OfficialDriverResultEntry(2, "Driver Two", 20, "Team B", 2, 18m, true)
@@ -381,6 +502,7 @@ internal static class TestRunner
             Assert(snapshot.DriverStandings[0].DriverName == "Driver One", "Expected Driver One to lead the standings.");
             Assert(summary.TeamChampion?.TeamName == "Team A", "Expected Team A to be current team leader in season summary.");
             Assert(session.CurrentRound == 1, "Expected session current round to mirror championship state.");
+            Assert(applyResult.DriverDeltas[0].PointsGained == 25m, "Expected driver delta points to match the official round result.");
         }
         finally
         {
@@ -427,9 +549,14 @@ internal static class TestRunner
                 2,
                 102,
                 "Italian Grand Prix",
+                SeriesSlug.F1,
+                "f1-2010-2020",
+                "f1-standard",
+                TeamPointsPolicy.SumAllDrivers,
                 OfficialRoundResultStatus.Official,
                 1,
                 "Test",
+                [],
                 [
                     new OfficialDriverResultEntry(1, "Driver One", 10, "Team A", 1, 25m, true)
                 ],
@@ -553,6 +680,9 @@ internal static class TestRunner
             []);
     }
 
+    private static WeekendResultOfficializer CreateOfficializer() =>
+        new(new ResultScorer(), new ChampionshipRulesValidator());
+
     private static void Assert(bool condition, string message)
     {
         if (!condition)
@@ -564,6 +694,19 @@ internal static class TestRunner
         try
         {
             await action().ConfigureAwait(false);
+            return null;
+        }
+        catch (Exception ex)
+        {
+            return ex;
+        }
+    }
+
+    private static Exception? RecordException(Action action)
+    {
+        try
+        {
+            action();
             return null;
         }
         catch (Exception ex)
@@ -679,8 +822,9 @@ internal static class TestRunner
             _session = session;
         }
 
-        public Task ApplyOfficialRoundResultAsync(Guid gameId, OfficialRoundResult payload, CancellationToken ct = default)
+        public Task<ChampionshipApplyResult> ApplyOfficialRoundResultAsync(Guid gameId, OfficialRoundResult payload, CancellationToken ct = default)
         {
+            var previousSnapshot = GetSnapshotAsync(gameId, ct).GetAwaiter().GetResult();
             _rounds.Add(new OfficialRoundSummary(
                 payload.Round,
                 payload.RaceId,
@@ -692,7 +836,33 @@ internal static class TestRunner
             if (_session is not null && payload.Round > _session.CurrentRound)
                 _session.CompleteRound(payload.Round);
 
-            return Task.CompletedTask;
+            var updatedSnapshot = GetSnapshotAsync(gameId, ct).GetAwaiter().GetResult();
+            return Task.FromResult(new ChampionshipApplyResult(
+                new OfficialRoundSummary(
+                    payload.Round,
+                    payload.RaceId,
+                    payload.RaceName,
+                    payload.Status,
+                    payload.ResultVersion,
+                    DateTimeOffset.UtcNow),
+                previousSnapshot,
+                updatedSnapshot,
+                payload.DriverResults.Select(result => new DriverStandingDelta(
+                    result.DriverPageId,
+                    result.DriverName,
+                    0,
+                    0,
+                    0m,
+                    result.PointsAwarded,
+                    result.PointsAwarded)).ToList(),
+                payload.TeamResults.Select(result => new TeamStandingDelta(
+                    result.TeamId,
+                    result.TeamName,
+                    0,
+                    0,
+                    0m,
+                    result.PointsAwarded,
+                    result.PointsAwarded)).ToList()));
         }
 
         public Task FinalizeSeasonAsync(Guid gameId, CancellationToken ct = default) => Task.CompletedTask;
@@ -740,11 +910,23 @@ internal static class TestRunner
         public Task<ResolvedRoundRules?> ResolveAsync(int seriesId, int seasonYear, int round, CancellationToken ct = default)
         {
             var rules = new ResolvedRoundRules(
-                new WeekendFormat("standard", "Standard", []),
+                "test-profile",
+                SeriesSlug.F1,
+                seasonYear,
+                round,
+                "standard",
+                new WeekendFormat("standard", "Standard",
+                [
+                    new SessionDefinition(GrandPrixTycoon.Domain.ChampionshipRules.SessionType.Qualifying, "Qualifying", false, null),
+                    new SessionDefinition(GrandPrixTycoon.Domain.ChampionshipRules.SessionType.FeatureRace, "Race", true, "feature")
+                ]),
                 new Dictionary<GrandPrixTycoon.Domain.ChampionshipRules.SessionType, ScoringProfile>
                 {
                     [GrandPrixTycoon.Domain.ChampionshipRules.SessionType.FeatureRace] = new("feature", "Feature", [25m, 0m])
-                });
+                },
+                new HashSet<GrandPrixTycoon.Domain.ChampionshipRules.SessionType> { GrandPrixTycoon.Domain.ChampionshipRules.SessionType.FeatureRace },
+                TeamPointsPolicy.SumAllDrivers,
+                SupportsAmendments: false);
 
             return Task.FromResult<ResolvedRoundRules?>(rules);
         }

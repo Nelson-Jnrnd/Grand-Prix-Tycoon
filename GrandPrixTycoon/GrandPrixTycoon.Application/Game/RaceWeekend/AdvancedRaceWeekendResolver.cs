@@ -58,6 +58,7 @@ public sealed class AdvancedRaceWeekendResolver : IRaceWeekendResolver
             .ThenBy(x => x.Entrant.TeamName, StringComparer.OrdinalIgnoreCase)
             .ThenBy(x => x.Entrant.DriverName, StringComparer.OrdinalIgnoreCase)
             .Select((x, index) => new RawQualifyingEntry(
+                x.Entrant.EntryId,
                 x.Entrant.DriverPageId,
                 x.Entrant.DriverName,
                 x.Entrant.TeamId,
@@ -127,23 +128,27 @@ public sealed class AdvancedRaceWeekendResolver : IRaceWeekendResolver
         foreach (var finisher in orderedFinishers)
         {
             results.Add(new RawClassificationEntry(
+                finisher.Profile.Entrant.EntryId,
                 finisher.Profile.Entrant.DriverPageId,
                 finisher.Profile.Entrant.DriverName,
                 finisher.Profile.Entrant.TeamId,
                 finisher.Profile.Entrant.TeamName,
                 FinishPosition: position++,
-                IsClassified: true));
+                Status: RawClassificationStatus.Classified,
+                StatusReason: null));
         }
 
         foreach (var dnf in orderedDnfs)
         {
             results.Add(new RawClassificationEntry(
+                dnf.Profile.Entrant.EntryId,
                 dnf.Profile.Entrant.DriverPageId,
                 dnf.Profile.Entrant.DriverName,
                 dnf.Profile.Entrant.TeamId,
                 dnf.Profile.Entrant.TeamName,
                 FinishPosition: position++,
-                IsClassified: false));
+                Status: RawClassificationStatus.NotClassified,
+                StatusReason: "Retired"));
         }
 
         return results;

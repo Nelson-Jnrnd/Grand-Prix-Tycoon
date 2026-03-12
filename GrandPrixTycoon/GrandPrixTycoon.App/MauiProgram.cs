@@ -202,12 +202,18 @@ namespace GrandPrixTycoon.App
             // Championship Rules Engine
             builder.Services.AddSingleton<ISeriesSlugResolver>(sp =>
                 new SeriesSlugResolver(sp.GetRequiredService<ISeriesCatalog>()));
+            builder.Services.AddSingleton<IChampionshipRulesValidator, ChampionshipRulesValidator>();
 
             builder.Services.AddSingleton<IChampionshipRulesResolver>(sp =>
-                new ChampionshipRulesResolver(sp.GetRequiredService<ISeriesSlugResolver>()));
+                new ChampionshipRulesResolver(
+                    sp.GetRequiredService<ISeriesSlugResolver>(),
+                    sp.GetRequiredService<IChampionshipRulesValidator>()));
 
             builder.Services.AddSingleton<IResultScorer, ResultScorer>();
-            builder.Services.AddSingleton<IWeekendResultOfficializer, WeekendResultOfficializer>();
+            builder.Services.AddSingleton<IWeekendResultOfficializer>(sp =>
+                new WeekendResultOfficializer(
+                    sp.GetRequiredService<IResultScorer>(),
+                    sp.GetRequiredService<IChampionshipRulesValidator>()));
 
             builder.Services.AddSingleton<ITrackDemandProfileProvider, TrackDemandProfileProvider>();
             builder.Services.AddSingleton<IDriverPerformanceProfileFactory, DriverPerformanceProfileFactory>();

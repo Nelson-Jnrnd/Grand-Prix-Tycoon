@@ -1041,3 +1041,29 @@ This keeps resolver replacement clean and prevents championship, finance, and UI
 * resolvers must not return points-bearing official results
 * UI/debrief must read official processed results or completion envelopes, not raw resolver data
 * race-weekend side effects must use explicit completion inputs with ordering/idempotency rules
+
+---
+
+## 9.9 Layer 4 authoritative sporting flow
+
+**Status:** Locked
+
+**Decision**
+Layer 4 must own authoritative sporting interpretation, not only points-by-position scoring.
+
+**Locked direction**
+
+* resolved rules must expose explicit profile/format metadata and team-points policy
+* the officializer must validate raw weekend compatibility against the resolved rules
+* all championship-bearing sessions in a supported format must contribute to the official round result
+* championship apply must return authoritative standings delta/read-model output for debrief consumers
+* unsupported partial formats must fail explicitly instead of silently collapsing to feature-race-only behavior
+
+**Why**
+This keeps sporting truth out of UI and prevents Step 8 resolver changes from silently corrupting standings or round interpretation.
+
+**Implications**
+
+* the official sporting contract is now richer than a thin race classification
+* multi-session support is allowed at the contract layer even if some live resolvers still lag behind
+* correction/amendment workflows remain deferred, but the contract must preserve provenance and version awareness

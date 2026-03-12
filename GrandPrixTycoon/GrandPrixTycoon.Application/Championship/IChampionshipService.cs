@@ -14,7 +14,7 @@ public interface IChampionshipService
     /// Applies an official scored round result to the championship state.
     /// Throws if the round is invalid, already applied, or uses an unsupported amendment flow.
      /// </summary>
-    Task ApplyOfficialRoundResultAsync(Guid gameId, OfficialRoundResult payload, CancellationToken ct = default);
+    Task<ChampionshipApplyResult> ApplyOfficialRoundResultAsync(Guid gameId, OfficialRoundResult payload, CancellationToken ct = default);
 
     /// <summary>
     /// Finalizes the active season once all rounds have official results.

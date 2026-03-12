@@ -1279,3 +1279,18 @@ Sporting resolution behavior is now more explicitly staged:
 * official scoring/interpretation is now produced by a dedicated officialization step before championship apply
 * post-weekend debrief now uses official processed team/driver results rather than recomputing points in the UI
 * weekend completion now returns a richer envelope that includes official sporting output, finance effect summary, and post-race progression outcome
+
+## Layer 4 Update (2026-03-12)
+
+Rules and official-result gameplay behavior is now stronger than the earlier thin Step 4 scorer.
+
+Current behavior update:
+
+* supported rule sets now validate their own profile/config integrity rather than relying on static files staying correct by convention
+* the official-result flow can now aggregate championship points across multiple scored sessions in the same weekend
+* incomplete raw outputs for declared scoring formats now fail clearly instead of silently producing partial championship interpretation
+* post-weekend debrief now has an authoritative standings-impact payload from championship apply rather than only a refreshed standings table
+
+Current limit:
+
+* multi-session scoring is now supported by Layer 4 contracts, but the live resolver still needs richer session output before sprint weekends can complete successfully end-to-end

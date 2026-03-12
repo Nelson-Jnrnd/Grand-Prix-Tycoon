@@ -1,3 +1,4 @@
+using GrandPrixTycoon.Domain.ChampionshipRules;
 using GrandPrixTycoon.Domain.Racing;
 
 namespace GrandPrixTycoon.Application.Championship;
@@ -31,16 +32,53 @@ public sealed record OfficialTeamResultEntry(
     int ChampionshipPosition,
     decimal PointsAwarded);
 
+public sealed record OfficialSessionChampionshipResult(
+    SessionType SessionType,
+    string SessionName,
+    string ScoringProfileKey,
+    IReadOnlyList<OfficialDriverResultEntry> DriverResults,
+    IReadOnlyList<OfficialTeamResultEntry> TeamResults);
+
 public sealed record OfficialRoundResult(
     int SeasonId,
     int Round,
     int RaceId,
     string RaceName,
+    string SeriesSlug,
+    string RulesProfileKey,
+    string WeekendFormatKey,
+    TeamPointsPolicy TeamPointsPolicy,
     OfficialRoundResultStatus Status,
     int ResultVersion,
     string Source,
+    IReadOnlyList<OfficialSessionChampionshipResult> SessionResults,
     IReadOnlyList<OfficialDriverResultEntry> DriverResults,
     IReadOnlyList<OfficialTeamResultEntry> TeamResults);
+
+public sealed record DriverStandingDelta(
+    long? DriverPageId,
+    string DriverName,
+    int PreviousRank,
+    int NewRank,
+    decimal PreviousPoints,
+    decimal NewPoints,
+    decimal PointsGained);
+
+public sealed record TeamStandingDelta(
+    int? TeamId,
+    string TeamName,
+    int PreviousRank,
+    int NewRank,
+    decimal PreviousPoints,
+    decimal NewPoints,
+    decimal PointsGained);
+
+public sealed record ChampionshipApplyResult(
+    OfficialRoundSummary AppliedRound,
+    ChampionshipSnapshot PreviousSnapshot,
+    ChampionshipSnapshot UpdatedSnapshot,
+    IReadOnlyList<DriverStandingDelta> DriverDeltas,
+    IReadOnlyList<TeamStandingDelta> TeamDeltas);
 
 public sealed record OfficialRoundRecord(
     int SeasonId,

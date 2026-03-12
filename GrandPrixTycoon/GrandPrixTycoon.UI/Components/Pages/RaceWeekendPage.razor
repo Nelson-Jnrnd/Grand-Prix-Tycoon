@@ -49,32 +49,34 @@ else if (_finalized && _result is not null && _context is not null)
         }
     </MudText>
 
-    @* ── Driver Points This Round ── *@
-    <MudText Typo="Typo.h6" Class="mb-2">Driver Points</MudText>
-    <MudPaper Elevation="1" Style="border-radius: 12px; overflow: hidden;" Class="mb-4">
-        <MudSimpleTable Dense="true" Hover="true" Striped="true" Style="font-size: 13px;">
-            <thead>
-                <tr>
-                    <th style="width:40px">Pos</th>
-                    <th>Driver</th>
-                    <th>Team</th>
-                    <th style="text-align:right">Pts</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var r in RaceResults)
-                {
-                    var isMyTeam = IsPlayerTeam(r.TeamId, r.TeamName);
-                    <tr style="@(isMyTeam ? "font-weight:700; background: var(--mud-palette-primary-lighten) !important;" : "")">
-                        <td>@(r.IsClassified ? r.FinishPosition.ToString() : "NC")</td>
-                        <td>@r.DriverName</td>
-                        <td>@r.TeamName</td>
-                        <td style="text-align:right">@FormatPoints(r.PointsAwarded, r.IsClassified)</td>
+    @foreach (var session in ClassificationSessions)
+    {
+        <MudText Typo="Typo.h6" Class="mb-2">@session.SessionName</MudText>
+        <MudPaper Elevation="1" Style="border-radius: 12px; overflow: hidden;" Class="mb-4">
+            <MudSimpleTable Dense="true" Hover="true" Striped="true" Style="font-size: 13px;">
+                <thead>
+                    <tr>
+                        <th style="width:40px">Pos</th>
+                        <th>Driver</th>
+                        <th>Team</th>
+                        <th style="text-align:right">Pts</th>
                     </tr>
-                }
-            </tbody>
-        </MudSimpleTable>
-    </MudPaper>
+                </thead>
+                <tbody>
+                    @foreach (var r in session.Classification)
+                    {
+                        var isMyTeam = IsPlayerTeam(r.TeamId, r.TeamName);
+                        <tr style="@(isMyTeam ? "font-weight:700; background: var(--mud-palette-primary-lighten) !important;" : "")">
+                            <td>@(r.IsClassified ? r.FinishPosition.ToString() : "NC")</td>
+                            <td>@r.DriverName</td>
+                            <td>@r.TeamName</td>
+                            <td style="text-align:right">@FormatPoints(r.PointsAwarded, r.IsClassified)</td>
+                        </tr>
+                    }
+                </tbody>
+            </MudSimpleTable>
+        </MudPaper>
+    }
 
     @* ── Constructor Points This Round ── *@
     <MudText Typo="Typo.h6" Class="mb-2">Constructor Points</MudText>
@@ -98,6 +100,56 @@ else if (_finalized && _result is not null && _context is not null)
             </tbody>
         </MudSimpleTable>
     </MudPaper>
+
+    @if (_completion is not null)
+    {
+        <MudText Typo="Typo.h6" Class="mb-2">Driver Standings Change</MudText>
+        <MudPaper Elevation="1" Style="border-radius: 12px; overflow: hidden;" Class="mb-4">
+            <MudSimpleTable Dense="true" Hover="true" Striped="true" Style="font-size: 13px;">
+                <thead>
+                    <tr>
+                        <th>Driver</th>
+                        <th style="text-align:right">Pts Gained</th>
+                        <th style="text-align:right">Rank</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var delta in DriverDeltas)
+                    {
+                        <tr>
+                            <td>@delta.DriverName</td>
+                            <td style="text-align:right">@delta.PointsGained.ToString("0.#")</td>
+                            <td style="text-align:right">@FormatRankDelta(delta.PreviousRank, delta.NewRank)</td>
+                        </tr>
+                    }
+                </tbody>
+            </MudSimpleTable>
+        </MudPaper>
+
+        <MudText Typo="Typo.h6" Class="mb-2">Team Standings Change</MudText>
+        <MudPaper Elevation="1" Style="border-radius: 12px; overflow: hidden;" Class="mb-4">
+            <MudSimpleTable Dense="true" Hover="true" Striped="true" Style="font-size: 13px;">
+                <thead>
+                    <tr>
+                        <th>Team</th>
+                        <th style="text-align:right">Pts Gained</th>
+                        <th style="text-align:right">Rank</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var delta in TeamDeltas)
+                    {
+                        var isMyTeam = IsPlayerTeam(delta.TeamId, delta.TeamName);
+                        <tr style="@(isMyTeam ? "font-weight:700; background: var(--mud-palette-primary-lighten) !important;" : "")">
+                            <td>@delta.TeamName</td>
+                            <td style="text-align:right">@delta.PointsGained.ToString("0.#")</td>
+                            <td style="text-align:right">@FormatRankDelta(delta.PreviousRank, delta.NewRank)</td>
+                        </tr>
+                    }
+                </tbody>
+            </MudSimpleTable>
+        </MudPaper>
+    }
 
     @if (_snapshot is not null)
     {
@@ -181,57 +233,61 @@ else if (_result is not null && _context is not null)
         }
     </MudText>
 
-    @* ── Qualifying Grid ── *@
-    <MudText Typo="Typo.h6" Class="mb-2">Qualifying</MudText>
-    <MudPaper Elevation="1" Style="border-radius: 12px; overflow: hidden;" Class="mb-4">
-        <MudSimpleTable Dense="true" Hover="true" Striped="true" Style="font-size: 13px;">
-            <thead>
-                <tr>
-                    <th style="width:40px">Pos</th>
-                    <th>Driver</th>
-                    <th>Team</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var q in QualifyingGrid)
-                {
-                    var isMyTeam = IsPlayerTeam(q.TeamId, q.TeamName);
-                    <tr style="@(isMyTeam ? "font-weight:700; background: var(--mud-palette-primary-lighten) !important;" : "")">
-                        <td>@q.GridPosition</td>
-                        <td>@q.DriverName</td>
-                        <td>@q.TeamName</td>
+    @foreach (var session in GridSessions)
+    {
+        <MudText Typo="Typo.h6" Class="mb-2">@session.SessionName</MudText>
+        <MudPaper Elevation="1" Style="border-radius: 12px; overflow: hidden;" Class="mb-4">
+            <MudSimpleTable Dense="true" Hover="true" Striped="true" Style="font-size: 13px;">
+                <thead>
+                    <tr>
+                        <th style="width:40px">Pos</th>
+                        <th>Driver</th>
+                        <th>Team</th>
                     </tr>
-                }
-            </tbody>
-        </MudSimpleTable>
-    </MudPaper>
+                </thead>
+                <tbody>
+                    @foreach (var q in session.Grid)
+                    {
+                        var isMyTeam = IsPlayerTeam(q.TeamId, q.TeamName);
+                        <tr style="@(isMyTeam ? "font-weight:700; background: var(--mud-palette-primary-lighten) !important;" : "")">
+                            <td>@q.GridPosition</td>
+                            <td>@q.DriverName</td>
+                            <td>@q.TeamName</td>
+                        </tr>
+                    }
+                </tbody>
+            </MudSimpleTable>
+        </MudPaper>
+    }
 
-    @* ── Race Classification ── *@
-    <MudText Typo="Typo.h6" Class="mb-2">Race Classification</MudText>
-    <MudPaper Elevation="1" Style="border-radius: 12px; overflow: hidden;" Class="mb-4">
-        <MudSimpleTable Dense="true" Hover="true" Striped="true" Style="font-size: 13px;">
-            <thead>
-                <tr>
-                    <th style="width:40px">Pos</th>
-                    <th>Driver</th>
-                    <th>Team</th>
-                    <th style="text-align:right">Pts</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var r in RaceResults)
-                {
-                    var isMyTeam = IsPlayerTeam(r.TeamId, r.TeamName);
-                    <tr style="@(isMyTeam ? "font-weight:700; background: var(--mud-palette-primary-lighten) !important;" : "")">
-                        <td>@(r.IsClassified ? r.FinishPosition.ToString() : "NC")</td>
-                        <td>@r.DriverName</td>
-                        <td>@r.TeamName</td>
-                        <td style="text-align:right">@FormatPoints(r.PointsAwarded, r.IsClassified)</td>
+    @foreach (var session in ClassificationSessions)
+    {
+        <MudText Typo="Typo.h6" Class="mb-2">@session.SessionName</MudText>
+        <MudPaper Elevation="1" Style="border-radius: 12px; overflow: hidden;" Class="mb-4">
+            <MudSimpleTable Dense="true" Hover="true" Striped="true" Style="font-size: 13px;">
+                <thead>
+                    <tr>
+                        <th style="width:40px">Pos</th>
+                        <th>Driver</th>
+                        <th>Team</th>
+                        <th style="text-align:right">Pts</th>
                     </tr>
-                }
-            </tbody>
-        </MudSimpleTable>
-    </MudPaper>
+                </thead>
+                <tbody>
+                    @foreach (var r in session.Classification)
+                    {
+                        var isMyTeam = IsPlayerTeam(r.TeamId, r.TeamName);
+                        <tr style="@(isMyTeam ? "font-weight:700; background: var(--mud-palette-primary-lighten) !important;" : "")">
+                            <td>@(r.IsClassified ? r.FinishPosition.ToString() : "NC")</td>
+                            <td>@r.DriverName</td>
+                            <td>@r.TeamName</td>
+                            <td style="text-align:right">@FormatPoints(r.PointsAwarded, r.IsClassified)</td>
+                        </tr>
+                    }
+                </tbody>
+            </MudSimpleTable>
+        </MudPaper>
+    }
 
     @* ── Constructor Points This Round ── *@
     <MudText Typo="Typo.h6" Class="mb-2">Constructor Points</MudText>
@@ -418,15 +474,32 @@ else if (_context is not null)
             .OrderByDescending(t => t.Points)
             .ThenBy(t => t.TeamName, StringComparer.OrdinalIgnoreCase)];
 
-    private IReadOnlyList<RaceClassificationEntry> RaceResults =>
-        _result?.FeatureRaceSession?.Classification ?? [];
+    private IReadOnlyList<OfficialSessionResult> GridSessions =>
+        _result?.Sessions.Where(s => s.Kind == WeekendSessionResultKind.Grid).ToList() ?? [];
 
-    private IReadOnlyList<QualifyingEntry> QualifyingGrid =>
-        _result?.QualifyingSession?.Grid ?? [];
+    private IReadOnlyList<OfficialSessionResult> ClassificationSessions =>
+        _result?.Sessions.Where(s => s.Kind == WeekendSessionResultKind.Classification).ToList() ?? [];
+
+    private IReadOnlyList<DriverStandingDelta> DriverDeltas =>
+        _completion?.ChampionshipApplyResult.DriverDeltas ?? [];
+
+    private IReadOnlyList<TeamStandingDelta> TeamDeltas =>
+        _completion?.ChampionshipApplyResult.TeamDeltas ?? [];
 
     private bool IsPlayerTeam(int? teamId, string teamName) =>
         string.Equals(_playerTeamName, teamName, StringComparison.OrdinalIgnoreCase);
 
     private static string FormatPoints(decimal points, bool isClassified) =>
         !isClassified ? "—" : points == 0m ? "0" : points.ToString("0.#");
+
+    private static string FormatRankDelta(int previousRank, int newRank)
+    {
+        if (previousRank == newRank)
+            return $"{newRank} (=)";
+
+        if (newRank < previousRank)
+            return $"{newRank} (↑{previousRank - newRank})";
+
+        return $"{newRank} (↓{newRank - previousRank})";
+    }
 }

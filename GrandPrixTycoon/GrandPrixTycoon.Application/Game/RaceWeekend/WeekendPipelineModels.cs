@@ -11,6 +11,12 @@ public enum WeekendSessionResultKind
     Classification = 1
 }
 
+public enum RawClassificationStatus
+{
+    Classified = 0,
+    NotClassified = 1
+}
+
 public enum RaceWeekendCompletionStage
 {
     None = 0,
@@ -31,6 +37,7 @@ public enum RaceWeekendFailureStage
 }
 
 public sealed record RawQualifyingEntry(
+    int EntryId,
     long? DriverPageId,
     string DriverName,
     int? TeamId,
@@ -38,12 +45,17 @@ public sealed record RawQualifyingEntry(
     int GridPosition);
 
 public sealed record RawClassificationEntry(
+    int EntryId,
     long? DriverPageId,
     string DriverName,
     int? TeamId,
     string TeamName,
     int FinishPosition,
-    bool IsClassified);
+    RawClassificationStatus Status,
+    string? StatusReason)
+{
+    public bool IsClassified => Status == RawClassificationStatus.Classified;
+}
 
 public sealed record RawSessionResult(
     SessionType SessionType,
@@ -63,6 +75,8 @@ public sealed record OfficialSessionResult(
     SessionType SessionType,
     string SessionName,
     WeekendSessionResultKind Kind,
+    bool AwardsChampionshipPoints,
+    string? ScoringProfileKey,
     IReadOnlyList<QualifyingEntry> Grid,
     IReadOnlyList<RaceClassificationEntry> Classification);
 
@@ -70,6 +84,10 @@ public sealed record OfficialWeekendResult(
     int Round,
     int RaceId,
     string RaceName,
+    string Resolver,
+    string SeriesSlug,
+    string RulesProfileKey,
+    string WeekendFormatKey,
     IReadOnlyList<OfficialSessionResult> Sessions,
     OfficialRoundResult ChampionshipResult)
 {
@@ -98,6 +116,7 @@ public sealed record RaceWeekendFinanceEffect(
 
 public sealed record WeekendCompletionResult(
     OfficialWeekendResult OfficialWeekend,
+    ChampionshipApplyResult ChampionshipApplyResult,
     ChampionshipSnapshot ChampionshipSnapshot,
     RaceWeekendFinanceEffect FinanceEffect,
     AdvanceResult PostRaceAdvance,
@@ -119,6 +138,7 @@ public sealed record RaceWeekendCompletionState(
     RaceWeekendFailureStage FailureStage,
     string? FailureMessage,
     string? OfficialWeekendJson,
+    string? ChampionshipApplyJson,
     string? FinanceEffectJson,
     string? PostRaceAdvanceJson,
     DateTimeOffset? UpdatedAt);

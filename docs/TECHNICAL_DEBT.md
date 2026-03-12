@@ -797,3 +797,13 @@ Weekend-pipeline debt changed materially:
 * race-weekend finance no longer depends on implicit session-date reads, but completion-stage recovery is still only first-pass
 * sprint/multi-race weekend support is safer at the contract level, but the live resolver/officalization path still only produces qualifying + feature-race sessions today
 * weekend completion failure is no longer silent, but progression-stage failure currently blocks automatic retry rather than providing a richer resume flow
+
+## Layer 4 Note (2026-03-12)
+
+Layer 4 debt changed materially:
+
+* the old feature-race-only sporting shortcut has been reduced; officialization can now accumulate multi-session championship points when the resolver supplies the required sessions
+* rules config is now validator-checked, which reduces silent scoring/profile drift
+* authoritative standings-delta output now exists, which reduces pressure for UI-side sporting inference
+* the main remaining Layer 4 debt is now at the resolver boundary: supported sprint/multi-session rule sets can fail cleanly because the live resolver still emits only qualifying + feature-race output
+* amendment/correction workflows remain explicit deferred debt rather than undocumented behavior

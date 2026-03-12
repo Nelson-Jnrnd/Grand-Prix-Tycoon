@@ -998,3 +998,45 @@ Resolver replacement is now cleaner: Step 8-facing simulation internals are less
 * live session production still only emits qualifying + feature-race data even though the contract is now safer for richer formats
 * progression-stage failure is now explicit, but still conservative: it blocks silent retry rather than providing a richer resume workflow
 * long-lived persisted post-weekend read models are still deferred; the authoritative immediate source is the completion envelope
+
+---
+
+## Entry 028 â€” Layer 4 hardened: official sporting result flow strengthened
+
+**Area:** Rules engine / official sporting flow / debrief  
+**Status:** Implemented
+
+### What changed
+
+Layer 4 was strengthened from a thin scorer into a more authoritative sporting interpretation layer.
+
+Implemented changes:
+
+* rules resolution now carries explicit profile/format metadata, team-points policy, and championship-bearing session support
+* static rules config now has validator-backed integrity checks for weekend formats, scoring profiles, and round overrides
+* raw weekend contracts now carry entrant identity and explicit classification status rather than only position + boolean interpretation
+* `WeekendResultOfficializer` now validates raw output against the resolved rules and can accumulate points across multiple championship-bearing sessions
+* `OfficialRoundResult` now carries rules provenance plus per-session championship contribution breakdown
+* `ChampionshipService.ApplyOfficialRoundResultAsync` now returns an authoritative `ChampionshipApplyResult` with driver/team standings deltas and pre/post snapshots
+* weekend completion persistence now stores championship-apply output for recovery/retry-safe debrief use
+* `RaceWeekendPage.razor` now renders scored sessions generically and surfaces standings movement from the championship-apply contract instead of only inferring impact from refreshed tables
+
+### What this delivers
+
+The sporting interpretation layer is now safer for downstream systems to rely on.
+Sprint and multi-session scoring can be handled authoritatively when the resolver produces the required sessions, and unsupported partial raw outputs now fail explicitly instead of degrading silently.
+
+### What remains / next step
+
+* the live advanced resolver still emits qualifying + feature-race only, so F2/F3/F1 sprint weekends are now validated and will fail until resolver support is added
+* amendment/correction workflows are still deferred beyond contract metadata and explicit rejection
+* constructor/team scoring policy is explicit now, but only the simple sum-of-drivers policy is implemented
+
+### Testing
+
+`GrandPrixTycoon.Tests` now includes Layer 4 coverage for:
+
+* rules-profile validation
+* multi-session officialization and point accumulation
+* rejection of incomplete championship-bearing session output
+* championship apply delta output alongside existing sequencing and orchestration checks

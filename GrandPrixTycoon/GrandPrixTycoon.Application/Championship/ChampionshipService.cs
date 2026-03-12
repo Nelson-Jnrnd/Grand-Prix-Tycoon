@@ -40,7 +40,7 @@ public sealed class ChampionshipService : IChampionshipService
             context.Entries);
     }
 
-    public async Task ApplyOfficialRoundResultAsync(Guid gameId, OfficialRoundResult payload, CancellationToken ct = default)
+    public async Task<ChampionshipApplyResult> ApplyOfficialRoundResultAsync(Guid gameId, OfficialRoundResult payload, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(payload);
 
@@ -55,6 +55,12 @@ public sealed class ChampionshipService : IChampionshipService
 
         var session = await GetSessionAsync(gameId, ct).ConfigureAwait(false);
         var context = await LoadContextAsync(gameId, session, ct).ConfigureAwait(false);
+        var previousSnapshot = BuildSnapshot(
+            context.State,
+            context.Rounds,
+            context.DriverResults,
+            context.TeamResults,
+            context.Entries);
 
         ValidatePayload(payload, session, context);
 
@@ -115,6 +121,29 @@ public sealed class ChampionshipService : IChampionshipService
             ct).ConfigureAwait(false);
 
         await SyncSessionProjectionAsync(session, updatedState.CurrentRound, ct).ConfigureAwait(false);
+
+        var updatedRounds = context.Rounds.Append(roundRecord).OrderBy(r => r.Round).ToList();
+        var updatedDriverResults = context.DriverResults.Concat(driverResults).ToList();
+        var updatedTeamResults = context.TeamResults.Concat(persistedTeamResults).ToList();
+        var updatedSnapshot = BuildSnapshot(
+            updatedState,
+            updatedRounds,
+            updatedDriverResults,
+            updatedTeamResults,
+            context.Entries);
+
+        return new ChampionshipApplyResult(
+            new OfficialRoundSummary(
+                payload.Round,
+                payload.RaceId,
+                payload.RaceName,
+                payload.Status,
+                payload.ResultVersion,
+                roundRecord.AppliedAt),
+            previousSnapshot,
+            updatedSnapshot,
+            BuildDriverDeltas(previousSnapshot, updatedSnapshot, payload.DriverResults),
+            BuildTeamDeltas(previousSnapshot, updatedSnapshot, teamResults));
     }
 
     public async Task FinalizeSeasonAsync(Guid gameId, CancellationToken ct = default)
@@ -356,6 +385,73 @@ public sealed class ChampionshipService : IChampionshipService
             .OrderByDescending(r => r.PointsAwarded)
             .ThenBy(r => r.TeamName)
             .Select((r, index) => r with { ChampionshipPosition = index + 1 })
+            .ToList();
+    }
+
+    private static IReadOnlyList<DriverStandingDelta> BuildDriverDeltas(
+        ChampionshipSnapshot previousSnapshot,
+        ChampionshipSnapshot updatedSnapshot,
+        IReadOnlyList<OfficialDriverResultEntry> roundResults)
+    {
+        var previousByKey = previousSnapshot.DriverStandings.ToDictionary(
+            row => ResolveDriverKey(row.PageId, row.DriverName),
+            StringComparer.OrdinalIgnoreCase);
+        var updatedByKey = updatedSnapshot.DriverStandings.ToDictionary(
+            row => ResolveDriverKey(row.PageId, row.DriverName),
+            StringComparer.OrdinalIgnoreCase);
+        var pointsByDriver = roundResults.ToDictionary(
+            result => ResolveDriverKey(result.DriverPageId, result.DriverName),
+            result => result.PointsAwarded,
+            StringComparer.OrdinalIgnoreCase);
+
+        return updatedSnapshot.DriverStandings
+            .Where(row => pointsByDriver.ContainsKey(ResolveDriverKey(row.PageId, row.DriverName)))
+            .Select(row =>
+            {
+                var key = ResolveDriverKey(row.PageId, row.DriverName);
+                var previous = previousByKey[key];
+                return new DriverStandingDelta(
+                    row.PageId,
+                    row.DriverName,
+                    previous.Rank,
+                    row.Rank,
+                    previous.Points,
+                    row.Points,
+                    pointsByDriver[key]);
+            })
+            .OrderBy(delta => delta.NewRank)
+            .ToList();
+    }
+
+    private static IReadOnlyList<TeamStandingDelta> BuildTeamDeltas(
+        ChampionshipSnapshot previousSnapshot,
+        ChampionshipSnapshot updatedSnapshot,
+        IReadOnlyList<OfficialTeamResultEntry> roundResults)
+    {
+        var previousByKey = previousSnapshot.TeamStandings.ToDictionary(
+            row => ResolveTeamKey(row.TeamId, row.TeamName),
+            StringComparer.OrdinalIgnoreCase);
+        var pointsByTeam = roundResults.ToDictionary(
+            result => ResolveTeamKey(result.TeamId, result.TeamName),
+            result => result.PointsAwarded,
+            StringComparer.OrdinalIgnoreCase);
+
+        return updatedSnapshot.TeamStandings
+            .Where(row => pointsByTeam.ContainsKey(ResolveTeamKey(row.TeamId, row.TeamName)))
+            .Select(row =>
+            {
+                var key = ResolveTeamKey(row.TeamId, row.TeamName);
+                var previous = previousByKey[key];
+                return new TeamStandingDelta(
+                    row.TeamId,
+                    row.TeamName,
+                    previous.Rank,
+                    row.Rank,
+                    previous.Points,
+                    row.Points,
+                    pointsByTeam[key]);
+            })
+            .OrderBy(delta => delta.NewRank)
             .ToList();
     }
 

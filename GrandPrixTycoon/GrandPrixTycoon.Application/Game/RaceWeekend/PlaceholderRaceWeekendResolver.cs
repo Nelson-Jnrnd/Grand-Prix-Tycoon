@@ -39,16 +39,16 @@ public sealed class PlaceholderRaceWeekendResolver : IRaceWeekendResolver
             ]);
     }
 
-    private static List<(long? PageId, string Name, int? TeamId, string TeamName)> FlattenDrivers(
+    private static List<(int EntryId, long? PageId, string Name, int? TeamId, string TeamName)> FlattenDrivers(
         IReadOnlyList<EntryWithDrivers> entries)
     {
-        var drivers = new List<(long? PageId, string Name, int? TeamId, string TeamName)>();
+        var drivers = new List<(int EntryId, long? PageId, string Name, int? TeamId, string TeamName)>();
 
         foreach (var entry in entries)
         {
             foreach (var driver in entry.Drivers)
             {
-                drivers.Add((driver.PageId, driver.DriverName, entry.TeamId, entry.TeamDisplayName));
+                drivers.Add((entry.EntryId, driver.PageId, driver.DriverName, entry.TeamId, entry.TeamDisplayName));
             }
         }
 
@@ -56,12 +56,13 @@ public sealed class PlaceholderRaceWeekendResolver : IRaceWeekendResolver
     }
 
     private static IReadOnlyList<RawQualifyingEntry> ShuffleAndBuildQualifying(
-        List<(long? PageId, string Name, int? TeamId, string TeamName)> drivers)
+        List<(int EntryId, long? PageId, string Name, int? TeamId, string TeamName)> drivers)
     {
-        var shuffled = new List<(long? PageId, string Name, int? TeamId, string TeamName)>(drivers);
+        var shuffled = new List<(int EntryId, long? PageId, string Name, int? TeamId, string TeamName)>(drivers);
         Shuffle(shuffled);
 
         return shuffled.Select((d, i) => new RawQualifyingEntry(
+            d.EntryId,
             d.PageId,
             d.Name,
             d.TeamId,
@@ -70,21 +71,23 @@ public sealed class PlaceholderRaceWeekendResolver : IRaceWeekendResolver
     }
 
     private static IReadOnlyList<RawClassificationEntry> ShuffleAndBuildRace(
-        List<(long? PageId, string Name, int? TeamId, string TeamName)> drivers)
+        List<(int EntryId, long? PageId, string Name, int? TeamId, string TeamName)> drivers)
     {
-        var shuffled = new List<(long? PageId, string Name, int? TeamId, string TeamName)>(drivers);
+        var shuffled = new List<(int EntryId, long? PageId, string Name, int? TeamId, string TeamName)>(drivers);
         Shuffle(shuffled);
 
         return shuffled.Select((d, i) =>
         {
             var position = i + 1;
             return new RawClassificationEntry(
+                d.EntryId,
                 d.PageId,
                 d.Name,
                 d.TeamId,
                 d.TeamName,
                 FinishPosition: position,
-                IsClassified: true);
+                Status: RawClassificationStatus.Classified,
+                StatusReason: null);
         }).ToList();
     }
 

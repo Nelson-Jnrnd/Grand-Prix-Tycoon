@@ -892,3 +892,21 @@ Current architecture update:
 * `SqliteRaceWeekendCompletionRepository` persists weekend completion stage state for visibility and guarded retry behavior
 * event-based finance now uses explicit `RaceWeekendFinanceRequest` date/reference data instead of implicitly reading `GameSession.CurrentDate`
 * `RaceWeekendPage.razor` now uses official processed team results for debrief presentation rather than recomputing constructor points from unofficial session data
+
+## Layer 4 Update (2026-03-12)
+
+Rules and official-result architecture is now stronger than the original Step 4 implementation.
+
+Current architecture update:
+
+* `ResolvedRoundRules` now carries explicit profile/format metadata, championship-bearing session set, team-points policy, and amendment-support flags
+* `ChampionshipRulesValidator` now validates static rules datasets and raw weekend compatibility against the resolved format
+* `WeekendResultOfficializer` now builds per-session championship contribution data and accumulates round totals across all championship-bearing sessions instead of assuming the feature race is the only scoring authority
+* `OfficialRoundResult` now carries rules provenance and per-session championship breakdown alongside round-total driver/team results
+* `ChampionshipService.ApplyOfficialRoundResultAsync` now returns `ChampionshipApplyResult` with pre/post snapshots plus driver/team standings deltas
+* `race_weekend_completions` persistence now stores championship-apply output for recovery-safe debrief use
+* `RaceWeekendPage.razor` now renders scored sessions generically and uses championship-apply deltas as the source for standings movement presentation
+
+Current limit:
+
+* the live advanced resolver still emits only qualifying + feature-race sessions, so Layer 4 is now safer and stricter than the current resolver breadth

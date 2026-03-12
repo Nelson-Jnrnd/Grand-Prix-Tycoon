@@ -284,6 +284,7 @@ CREATE TABLE IF NOT EXISTS race_weekend_completions (
     failure_stage INTEGER NOT NULL,
     failure_message TEXT,
     official_weekend_json TEXT,
+    championship_apply_json TEXT,
     finance_effect_json TEXT,
     post_race_advance_json TEXT,
     updated_at TEXT NOT NULL
@@ -291,6 +292,34 @@ CREATE TABLE IF NOT EXISTS race_weekend_completions (
 
             await using var cmd = new SqliteCommand(ddl, connection);
             await cmd.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
+
+            await EnsureColumnExistsAsync(
+                connection,
+                "race_weekend_completions",
+                "championship_apply_json",
+                "TEXT",
+                ct).ConfigureAwait(false);
+        }
+
+        private static async Task EnsureColumnExistsAsync(
+            SqliteConnection connection,
+            string tableName,
+            string columnName,
+            string columnDefinition,
+            CancellationToken ct)
+        {
+            await using var pragma = new SqliteCommand($"PRAGMA table_info({tableName})", connection);
+            await using var reader = await pragma.ExecuteReaderAsync(ct).ConfigureAwait(false);
+            while (await reader.ReadAsync(ct).ConfigureAwait(false))
+            {
+                if (string.Equals(reader.GetString(1), columnName, StringComparison.OrdinalIgnoreCase))
+                    return;
+            }
+
+            await using var alter = new SqliteCommand(
+                $"ALTER TABLE {tableName} ADD COLUMN {columnName} {columnDefinition}",
+                connection);
+            await alter.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
         }
     }
 }

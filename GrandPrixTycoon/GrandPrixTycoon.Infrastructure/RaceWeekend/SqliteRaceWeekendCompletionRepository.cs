@@ -21,7 +21,7 @@ public sealed class SqliteRaceWeekendCompletionRepository : IRaceWeekendCompleti
 
         const string sql = @"
             SELECT round, race_id, race_name, stage, failure_stage, failure_message,
-                   official_weekend_json, finance_effect_json, post_race_advance_json, updated_at
+                   official_weekend_json, championship_apply_json, finance_effect_json, post_race_advance_json, updated_at
             FROM race_weekend_completions
             WHERE round = @round";
 
@@ -41,7 +41,8 @@ public sealed class SqliteRaceWeekendCompletionRepository : IRaceWeekendCompleti
             reader.IsDBNull(6) ? null : reader.GetString(6),
             reader.IsDBNull(7) ? null : reader.GetString(7),
             reader.IsDBNull(8) ? null : reader.GetString(8),
-            reader.IsDBNull(9) ? null : DateTimeOffset.Parse(reader.GetString(9)));
+            reader.IsDBNull(9) ? null : reader.GetString(9),
+            reader.IsDBNull(10) ? null : DateTimeOffset.Parse(reader.GetString(10)));
     }
 
     public async Task UpsertAsync(Guid gameId, RaceWeekendCompletionState state, CancellationToken ct = default)
@@ -55,10 +56,10 @@ public sealed class SqliteRaceWeekendCompletionRepository : IRaceWeekendCompleti
         const string sql = @"
             INSERT INTO race_weekend_completions
                 (round, race_id, race_name, stage, failure_stage, failure_message,
-                 official_weekend_json, finance_effect_json, post_race_advance_json, updated_at)
+                 official_weekend_json, championship_apply_json, finance_effect_json, post_race_advance_json, updated_at)
             VALUES
                 (@round, @raceId, @raceName, @stage, @failureStage, @failureMessage,
-                 @officialWeekendJson, @financeEffectJson, @postRaceAdvanceJson, @updatedAt)
+                 @officialWeekendJson, @championshipApplyJson, @financeEffectJson, @postRaceAdvanceJson, @updatedAt)
             ON CONFLICT(round) DO UPDATE SET
                 race_id = excluded.race_id,
                 race_name = excluded.race_name,
@@ -66,6 +67,7 @@ public sealed class SqliteRaceWeekendCompletionRepository : IRaceWeekendCompleti
                 failure_stage = excluded.failure_stage,
                 failure_message = excluded.failure_message,
                 official_weekend_json = excluded.official_weekend_json,
+                championship_apply_json = excluded.championship_apply_json,
                 finance_effect_json = excluded.finance_effect_json,
                 post_race_advance_json = excluded.post_race_advance_json,
                 updated_at = excluded.updated_at";
@@ -78,6 +80,7 @@ public sealed class SqliteRaceWeekendCompletionRepository : IRaceWeekendCompleti
         cmd.Parameters.AddWithValue("@failureStage", (int)state.FailureStage);
         cmd.Parameters.AddWithValue("@failureMessage", state.FailureMessage ?? (object)DBNull.Value);
         cmd.Parameters.AddWithValue("@officialWeekendJson", state.OfficialWeekendJson ?? (object)DBNull.Value);
+        cmd.Parameters.AddWithValue("@championshipApplyJson", state.ChampionshipApplyJson ?? (object)DBNull.Value);
         cmd.Parameters.AddWithValue("@financeEffectJson", state.FinanceEffectJson ?? (object)DBNull.Value);
         cmd.Parameters.AddWithValue("@postRaceAdvanceJson", state.PostRaceAdvanceJson ?? (object)DBNull.Value);
         cmd.Parameters.AddWithValue("@updatedAt", state.UpdatedAt?.ToString("o") ?? DateTimeOffset.UtcNow.ToString("o"));

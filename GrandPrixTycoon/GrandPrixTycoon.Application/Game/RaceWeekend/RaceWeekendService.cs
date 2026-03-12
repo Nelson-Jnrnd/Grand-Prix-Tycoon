@@ -136,6 +136,7 @@ public sealed class RaceWeekendService : IRaceWeekendService
                 null,
                 null,
                 null,
+                null,
                 DateTimeOffset.UtcNow);
         var resumeFromStage = state.Stage;
 
@@ -158,18 +159,26 @@ public sealed class RaceWeekendService : IRaceWeekendService
         };
         await _completionRepository.UpsertAsync(gameId, state, ct).ConfigureAwait(false);
 
+        ChampionshipApplyResult applyResult;
         if (state.Stage < RaceWeekendCompletionStage.ChampionshipApplied)
         {
-            await _championshipService
+            applyResult = await _championshipService
                 .ApplyOfficialRoundResultAsync(gameId, result.ChampionshipResult, ct)
                 .ConfigureAwait(false);
 
             state = state with
             {
                 Stage = RaceWeekendCompletionStage.ChampionshipApplied,
+                ChampionshipApplyJson = JsonSerializer.Serialize(applyResult, JsonOptions),
                 UpdatedAt = DateTimeOffset.UtcNow
             };
             await _completionRepository.UpsertAsync(gameId, state, ct).ConfigureAwait(false);
+        }
+        else
+        {
+            applyResult = DeserializeRequired<ChampionshipApplyResult>(
+                state.ChampionshipApplyJson,
+                "Stored championship apply result is missing for an already-applied weekend.");
         }
 
         RaceWeekendFinanceEffect financeEffect;
@@ -263,6 +272,7 @@ public sealed class RaceWeekendService : IRaceWeekendService
         var snapshot = await _championshipService.GetSnapshotAsync(gameId, ct).ConfigureAwait(false);
         return new WeekendCompletionResult(
             result,
+            applyResult,
             snapshot,
             financeEffect,
             postRaceAdvance,
