@@ -910,3 +910,16 @@ Current architecture update:
 Current limit:
 
 * the live advanced resolver still emits only qualifying + feature-race sessions, so Layer 4 is now safer and stricter than the current resolver breadth
+
+## Layer 5 Update (2026-03-12)
+
+Finance is no longer only a ledger plus warning badge.
+
+Current architecture update:
+
+* `FinanceService` now owns richer finance checkpoint outcome contracts, discretionary-spend restriction assessment, and contract-salary obligation synchronization
+* recurring salary obligations now use stable finance reference IDs tied to contract identity rather than fragile name matching
+* development and staff hiring now consume finance-side restriction checks before creating new discretionary commitments
+* finance checkpoint summaries now expose before/after treasury, delta items, restriction state, and operations-failed state for progression/debrief consumers
+* `TimeProgressionService` now marks the save as failed when finance reaches operational failure and blocks further progression/race-weekend entry for failed sessions
+* weekend debrief now displays weekend finance effect details instead of treating weekend operating cost as an invisible side effect

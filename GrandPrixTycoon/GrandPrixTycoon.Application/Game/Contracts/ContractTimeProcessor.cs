@@ -1,8 +1,7 @@
 using GrandPrixTycoon.Application.Contracts;
-using GrandPrixTycoon.Application.Finance;
+using GrandPrixTycoon.Application.Game.Finance;
 using GrandPrixTycoon.Application.Game.Inbox;
 using GrandPrixTycoon.Application.Game.Staff;
-using GrandPrixTycoon.Domain.Management.Finance;
 
 namespace GrandPrixTycoon.Application.Game.Contracts;
 
@@ -10,21 +9,21 @@ public sealed class ContractTimeProcessor : IContractTimeProcessor
 {
     private readonly IGameSessionService _sessionService;
     private readonly IContractRepository _contractRepository;
-    private readonly IFinanceRepository _financeRepository;
     private readonly IStaffRepository _staffRepository;
+    private readonly IFinanceService _financeService;
     private readonly IInboxService _inboxService;
 
     public ContractTimeProcessor(
         IGameSessionService sessionService,
         IContractRepository contractRepository,
-        IFinanceRepository financeRepository,
         IStaffRepository staffRepository,
+        IFinanceService financeService,
         IInboxService inboxService)
     {
         _sessionService = sessionService ?? throw new ArgumentNullException(nameof(sessionService));
         _contractRepository = contractRepository ?? throw new ArgumentNullException(nameof(contractRepository));
-        _financeRepository = financeRepository ?? throw new ArgumentNullException(nameof(financeRepository));
         _staffRepository = staffRepository ?? throw new ArgumentNullException(nameof(staffRepository));
+        _financeService = financeService ?? throw new ArgumentNullException(nameof(financeService));
         _inboxService = inboxService ?? throw new ArgumentNullException(nameof(inboxService));
     }
 
@@ -53,6 +52,8 @@ public sealed class ContractTimeProcessor : IContractTimeProcessor
 
         foreach (var contract in expiredContracts)
         {
+            await _financeService.RemoveContractSalaryObligationAsync(gameId, contract, ct).ConfigureAwait(false);
+
             if (!contract.Role.Contains("Driver", StringComparison.OrdinalIgnoreCase))
             {
                 await ReleaseExpiredStaffMemberAsync(gameId, contract, ct).ConfigureAwait(false);
@@ -100,18 +101,6 @@ public sealed class ContractTimeProcessor : IContractTimeProcessor
         if (member is not null)
         {
             await _staffRepository.UpdateTeamIdAsync(gameId, member.Id, 0, ct).ConfigureAwait(false);
-        }
-
-        var obligations = await _financeRepository.GetActiveObligationsAsync(gameId, contract.TeamId, ct)
-            .ConfigureAwait(false);
-        var roleObligations = obligations.Where(o =>
-            o.Category == TransactionCategory.StaffSalary &&
-            o.Name.Contains(contract.Role, StringComparison.OrdinalIgnoreCase));
-
-        foreach (var obligation in roleObligations)
-        {
-            obligation.Deactivate();
-            await _financeRepository.UpdateObligationAsync(gameId, obligation, ct).ConfigureAwait(false);
         }
     }
 }

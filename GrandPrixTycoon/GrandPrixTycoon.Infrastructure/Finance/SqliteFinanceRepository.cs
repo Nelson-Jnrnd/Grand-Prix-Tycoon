@@ -163,8 +163,8 @@ public sealed class SqliteFinanceRepository : IFinanceRepository
         await connection.OpenAsync(ct).ConfigureAwait(false);
 
         const string sql = @"
-            INSERT INTO finance_obligations (id, team_id, name, monthly_amount, category, start_date, end_date, is_active)
-            VALUES (@id, @teamId, @name, @monthlyAmount, @category, @startDate, @endDate, @isActive)";
+            INSERT INTO finance_obligations (id, team_id, name, monthly_amount, category, start_date, end_date, reference_id, is_active)
+            VALUES (@id, @teamId, @name, @monthlyAmount, @category, @startDate, @endDate, @referenceId, @isActive)";
         await using var cmd = new SqliteCommand(sql, connection);
         cmd.Parameters.AddWithValue("@id", obligation.Id.ToString());
         cmd.Parameters.AddWithValue("@teamId", obligation.TeamId);
@@ -173,6 +173,7 @@ public sealed class SqliteFinanceRepository : IFinanceRepository
         cmd.Parameters.AddWithValue("@category", (int)obligation.Category);
         cmd.Parameters.AddWithValue("@startDate", obligation.StartDate.ToString("yyyy-MM-dd"));
         cmd.Parameters.AddWithValue("@endDate", obligation.EndDate.HasValue ? obligation.EndDate.Value.ToString("yyyy-MM-dd") : DBNull.Value);
+        cmd.Parameters.AddWithValue("@referenceId", obligation.ReferenceId is not null ? obligation.ReferenceId : DBNull.Value);
         cmd.Parameters.AddWithValue("@isActive", obligation.IsActive ? 1 : 0);
         await cmd.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
     }
@@ -185,7 +186,7 @@ public sealed class SqliteFinanceRepository : IFinanceRepository
         await connection.OpenAsync(ct).ConfigureAwait(false);
 
         const string sql = @"
-            SELECT id, team_id, name, monthly_amount, category, start_date, end_date, is_active
+            SELECT id, team_id, name, monthly_amount, category, start_date, end_date, reference_id, is_active
             FROM finance_obligations
             WHERE team_id = @teamId AND is_active = 1
             ORDER BY monthly_amount DESC";
@@ -204,9 +205,47 @@ public sealed class SqliteFinanceRepository : IFinanceRepository
                 (TransactionCategory)reader.GetInt32(4),
                 DateOnly.Parse(reader.GetString(5)),
                 reader.IsDBNull(6) ? null : DateOnly.Parse(reader.GetString(6)),
-                reader.GetInt32(7) != 0));
+                reader.IsDBNull(7) ? null : reader.GetString(7),
+                reader.GetInt32(8) != 0));
         }
         return results;
+    }
+
+    public async Task<RecurringObligation?> GetObligationByReferenceAsync(
+        Guid gameId,
+        int teamId,
+        string referenceId,
+        CancellationToken ct = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(referenceId);
+
+        await _db.EnsureCreatedAsync(gameId, ct).ConfigureAwait(false);
+        await using var connection = OpenConnection(gameId);
+        await connection.OpenAsync(ct).ConfigureAwait(false);
+
+        const string sql = @"
+            SELECT id, team_id, name, monthly_amount, category, start_date, end_date, reference_id, is_active
+            FROM finance_obligations
+            WHERE team_id = @teamId AND reference_id = @referenceId
+            LIMIT 1";
+        await using var cmd = new SqliteCommand(sql, connection);
+        cmd.Parameters.AddWithValue("@teamId", teamId);
+        cmd.Parameters.AddWithValue("@referenceId", referenceId);
+        await using var reader = await cmd.ExecuteReaderAsync(ct).ConfigureAwait(false);
+
+        if (!await reader.ReadAsync(ct).ConfigureAwait(false))
+            return null;
+
+        return new RecurringObligation(
+            Guid.Parse(reader.GetString(0)),
+            reader.GetInt32(1),
+            reader.GetString(2),
+            (decimal)reader.GetDouble(3),
+            (TransactionCategory)reader.GetInt32(4),
+            DateOnly.Parse(reader.GetString(5)),
+            reader.IsDBNull(6) ? null : DateOnly.Parse(reader.GetString(6)),
+            reader.IsDBNull(7) ? null : reader.GetString(7),
+            reader.GetInt32(8) != 0);
     }
 
     public async Task UpdateObligationAsync(Guid gameId, RecurringObligation obligation, CancellationToken ct = default)
@@ -219,7 +258,7 @@ public sealed class SqliteFinanceRepository : IFinanceRepository
         const string sql = @"
             UPDATE finance_obligations
             SET name = @name, monthly_amount = @monthlyAmount, category = @category,
-                start_date = @startDate, end_date = @endDate, is_active = @isActive
+                start_date = @startDate, end_date = @endDate, reference_id = @referenceId, is_active = @isActive
             WHERE id = @id";
         await using var cmd = new SqliteCommand(sql, connection);
         cmd.Parameters.AddWithValue("@id", obligation.Id.ToString());
@@ -228,6 +267,7 @@ public sealed class SqliteFinanceRepository : IFinanceRepository
         cmd.Parameters.AddWithValue("@category", (int)obligation.Category);
         cmd.Parameters.AddWithValue("@startDate", obligation.StartDate.ToString("yyyy-MM-dd"));
         cmd.Parameters.AddWithValue("@endDate", obligation.EndDate.HasValue ? obligation.EndDate.Value.ToString("yyyy-MM-dd") : DBNull.Value);
+        cmd.Parameters.AddWithValue("@referenceId", obligation.ReferenceId is not null ? obligation.ReferenceId : DBNull.Value);
         cmd.Parameters.AddWithValue("@isActive", obligation.IsActive ? 1 : 0);
         await cmd.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
     }

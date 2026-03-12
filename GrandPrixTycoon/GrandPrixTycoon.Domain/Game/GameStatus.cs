@@ -11,6 +11,11 @@ public enum GameStatus
     Active,
 
     /// <summary>
+    /// Game has ended because the team could no longer continue operations.
+    /// </summary>
+    Failed,
+
+    /// <summary>
     /// Game has been explicitly ended by the player.
     /// </summary>
     Completed,

@@ -1294,3 +1294,15 @@ Current behavior update:
 Current limit:
 
 * multi-session scoring is now supported by Layer 4 contracts, but the live resolver still needs richer session output before sprint weekends can complete successfully end-to-end
+
+## Layer 5 Update (2026-03-12)
+
+Finance and budget gameplay behavior is now stronger than the earlier Step 5 foundation.
+
+Current behavior update:
+
+* finance still uses one treasury value plus obligations and transactions, but it now also produces authoritative restriction/failure outputs for progression and debrief consumers
+* staff hiring and new development commitments are no longer purely treasury-button actions; they now respect finance restriction state when reserves become too weak
+* salary obligations are now intended to stay synchronized with contract identity rather than only existing as loosely related recurring rows
+* race weekends now surface their finance impact to the player in debrief, not only through later treasury drift on the finance page
+* full accounting realism is still intentionally out of scope, but operational failure is now more than warning text: it can end the save when the team can no longer continue

@@ -170,6 +170,7 @@ else
     private static Color GetStatusColor(GameStatus status) => status switch
     {
         GameStatus.Active => Color.Success,
+        GameStatus.Failed => Color.Error,
         GameStatus.Completed => Color.Info,
         GameStatus.Archived => Color.Default,
         _ => Color.Default

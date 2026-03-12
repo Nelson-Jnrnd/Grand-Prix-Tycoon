@@ -82,6 +82,18 @@ else
         </MudStack>
     </DashboardCard>
 
+    <DashboardCard Title="Committed Development Spend">
+        <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Style="padding-top: 4px;">
+            <MudStack Spacing="0">
+                <MudText Typo="Typo.h5" Style="font-weight: 800; line-height: 1.1;"
+                         Color="@(vm.CommittedDevelopmentSpend > 0 ? Color.Warning : Color.Default)">
+                    @vm.CommittedDevelopmentSpendDisplay
+                </MudText>
+                <MudText Typo="Typo.caption" Color="Color.Secondary">Outstanding R&amp;D commitments</MudText>
+            </MudStack>
+        </MudStack>
+    </DashboardCard>
+
     @* ── Recurring Obligations ────────────────────────────────────── *@
     @if (vm.Obligations.Count > 0)
     {
@@ -155,7 +167,19 @@ else
     }
 
     @* ── Financial Health Warning ─────────────────────────────────── *@
-    @if (vm.Health is FinancialHealth.Warning)
+    @if (vm.OperationsFailed)
+    {
+        <MudAlert Severity="Severity.Error" Class="mt-2" Dense="true">
+            @(vm.RestrictionReason ?? "Your team can no longer continue operations.")
+        </MudAlert>
+    }
+    else if (vm.RestrictsDiscretionarySpending)
+    {
+        <MudAlert Severity="Severity.Warning" Class="mt-2" Dense="true">
+            @(vm.RestrictionReason ?? "Treasury reserves are restricted to protect core operations.")
+        </MudAlert>
+    }
+    else if (vm.Health is FinancialHealth.Warning)
     {
         <MudAlert Severity="Severity.Warning" Class="mt-2" Dense="true">
             Your financial position is strained. Consider reducing development spending or renegotiating contracts.

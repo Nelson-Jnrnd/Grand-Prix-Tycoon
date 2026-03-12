@@ -64,6 +64,9 @@ public sealed class TimeProgressionService : ITimeProgressionService
         var session = await _sessionService.GetByIdAsync(gameId, ct).ConfigureAwait(false)
             ?? throw new InvalidOperationException($"Game session {gameId} not found.");
 
+        if (session.Status == GameStatus.Failed)
+            throw new InvalidOperationException("This save has ended because the team could not continue operations.");
+
         var (events, _) = await BuildTimelineAsync(session, ct).ConfigureAwait(false);
         var nextCheckpoint = FindNextBlockingCheckpoint(events, session);
 
@@ -89,6 +92,9 @@ public sealed class TimeProgressionService : ITimeProgressionService
         var session = await _sessionService.GetByIdAsync(gameId, ct).ConfigureAwait(false)
             ?? throw new InvalidOperationException($"Game session {gameId} not found.");
 
+        if (session.Status == GameStatus.Failed)
+            throw new InvalidOperationException("This save has ended because the team could not continue operations.");
+
         var (events, _) = await BuildTimelineAsync(session, ct).ConfigureAwait(false);
         var checkpoint = _checkpointPlanner.BuildBlockingTimeline(events)
             .FirstOrDefault(c => c.Type == TimeCheckpointType.RaceWeekend && c.Round == round)
@@ -110,6 +116,9 @@ public sealed class TimeProgressionService : ITimeProgressionService
     {
         var session = await _sessionService.GetByIdAsync(gameId, ct).ConfigureAwait(false)
             ?? throw new InvalidOperationException($"Game session {gameId} not found.");
+
+        if (session.Status == GameStatus.Failed)
+            throw new InvalidOperationException("The team can no longer continue to race because finances have failed.");
 
         var championship = await _championshipService.GetSnapshotAsync(gameId, ct).ConfigureAwait(false);
         var expectedRound = championship.NextRound ?? (championship.CurrentRound + 1);
@@ -240,7 +249,18 @@ public sealed class TimeProgressionService : ITimeProgressionService
         var completedProjects = new List<CompletedProjectAdvanceItem>();
         var contractAlerts = new List<ContractAdvanceAlert>();
         var warnings = new List<AdvanceWarning>();
-        var financeSummary = new FinanceAdvanceSummary(0m, "$0", FinancialHealth.Healthy);
+        var financeSummary = new FinanceAdvanceSummary(
+            0m,
+            "$0",
+            0m,
+            "$0",
+            0m,
+            "$0",
+            FinancialHealth.Healthy,
+            false,
+            false,
+            null,
+            []);
 
         foreach (var checkpoint in crossedCheckpoints)
         {
@@ -258,7 +278,7 @@ public sealed class TimeProgressionService : ITimeProgressionService
                         .ConfigureAwait(false);
                     processed.Add(new ProcessedCheckpoint(
                         checkpoint,
-                        $"Monthly finance processed ({financeSummary.NetChangeDisplay})."));
+                        $"Monthly finance processed ({financeSummary.NetChangeDisplay}, treasury {financeSummary.TreasuryAfterDisplay})."));
                     break;
 
                 case TimeCheckpointType.ContractDeadline:
@@ -300,13 +320,18 @@ public sealed class TimeProgressionService : ITimeProgressionService
                     warnings.AddRange(await BuildFinancialWarningsAsync(
                         gameId,
                         session.TeamId,
-                        financeSummary.PlayerFinancialHealth,
+                        financeSummary,
                         ct).ConfigureAwait(false));
                     if (financeSummary.PlayerFinancialHealth != FinancialHealth.Healthy)
                     {
                         processed.Add(new ProcessedCheckpoint(
                             checkpoint,
                             $"Financial health: {financeSummary.PlayerFinancialHealth}."));
+                    }
+
+                    if (financeSummary.OperationsFailed)
+                    {
+                        session.SetStatus(GameStatus.Failed);
                     }
                     break;
 
@@ -356,25 +381,25 @@ public sealed class TimeProgressionService : ITimeProgressionService
     private async Task<IReadOnlyList<AdvanceWarning>> BuildFinancialWarningsAsync(
         Guid gameId,
         int teamId,
-        FinancialHealth health,
+        FinanceAdvanceSummary financeSummary,
         CancellationToken ct)
     {
-        if (health == FinancialHealth.Healthy)
+        if (financeSummary.PlayerFinancialHealth == FinancialHealth.Healthy && !financeSummary.OperationsFailed)
             return [];
 
-        var warning = health switch
+        var warning = financeSummary.PlayerFinancialHealth switch
         {
             FinancialHealth.Warning => new AdvanceWarning(
                 "Financial warning",
-                "Treasury reserves are tightening. Future development and staffing decisions need care.",
+                financeSummary.RestrictionReason ?? "Treasury reserves are tightening. Future development and staffing decisions need care.",
                 "Warning"),
             FinancialHealth.Critical => new AdvanceWarning(
                 "Financial position critical",
-                "The team is close to becoming unsustainable. Immediate spending restraint is required.",
+                financeSummary.RestrictionReason ?? "The team is close to becoming unsustainable. Immediate spending restraint is required.",
                 "Warning"),
             _ => new AdvanceWarning(
                 "Team finances failed",
-                "The treasury has run out. Future dismissal or blocked operations should be expected.",
+                financeSummary.RestrictionReason ?? "The treasury has run out. The team can no longer continue operations.",
                 "Error")
         };
 

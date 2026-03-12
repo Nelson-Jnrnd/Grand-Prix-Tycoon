@@ -103,6 +103,44 @@ else if (_finalized && _result is not null && _context is not null)
 
     @if (_completion is not null)
     {
+        <MudText Typo="Typo.h6" Class="mb-2">Weekend Finance</MudText>
+        <MudPaper Elevation="1" Style="border-radius: 12px; padding: 16px;" Class="mb-4">
+            <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center">
+                <MudStack Spacing="0">
+                    <MudText Typo="Typo.body2" Color="Color.Secondary">Treasury change</MudText>
+                    <MudText Typo="Typo.h6" Style="font-weight: 800;"
+                             Color="@(_completion.FinanceEffect.PlayerTeamNetChange < 0 ? Color.Error : Color.Success)">
+                        @_completion.FinanceEffect.PlayerTeamNetChangeDisplay
+                    </MudText>
+                </MudStack>
+                <MudStack Spacing="0" AlignItems="AlignItems.End">
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">Before</MudText>
+                    <MudText Typo="Typo.body2">@_completion.FinanceEffect.PlayerTeamTreasuryBeforeDisplay</MudText>
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">After</MudText>
+                    <MudText Typo="Typo.body2">@_completion.FinanceEffect.PlayerTeamTreasuryAfterDisplay</MudText>
+                </MudStack>
+            </MudStack>
+
+            @if (_completion.FinanceEffect.Items.Count > 0)
+            {
+                <MudDivider Class="my-3" />
+                @foreach (var item in _completion.FinanceEffect.Items)
+                {
+                    <MudStack Row="true" Justify="Justify.SpaceBetween" Class="mb-1">
+                        <MudText Typo="Typo.body2">@item.Label</MudText>
+                        <MudText Typo="Typo.body2" Color="@(item.Amount < 0 ? Color.Error : Color.Success)">@item.AmountDisplay</MudText>
+                    </MudStack>
+                }
+            }
+
+            @if (_completion.FinanceEffect.RestrictsDiscretionarySpending || _completion.FinanceEffect.OperationsFailed)
+            {
+                <MudAlert Severity="@(_completion.FinanceEffect.OperationsFailed ? Severity.Error : Severity.Warning)" Dense="true" Class="mt-3">
+                    @(_completion.FinanceEffect.RestrictionReason ?? "Treasury reserves are now restricted.")
+                </MudAlert>
+            }
+        </MudPaper>
+
         <MudText Typo="Typo.h6" Class="mb-2">Driver Standings Change</MudText>
         <MudPaper Elevation="1" Style="border-radius: 12px; overflow: hidden;" Class="mb-4">
             <MudSimpleTable Dense="true" Hover="true" Striped="true" Style="font-size: 13px;">

@@ -148,7 +148,8 @@ namespace GrandPrixTycoon.App
             builder.Services.AddSingleton<IFinanceService>(sp => new FinanceService(
                 sp.GetRequiredService<IFinanceRepository>(),
                 sp.GetRequiredService<IGameSessionService>(),
-                sp.GetRequiredService<ISeriesSlugResolver>()));
+                sp.GetRequiredService<ISeriesSlugResolver>(),
+                sp.GetRequiredService<ICarRepository>()));
 
             builder.Services.AddSingleton<TimeCheckpointPlanner>();
 
@@ -253,13 +254,14 @@ namespace GrandPrixTycoon.App
 
             builder.Services.AddSingleton<IContractManagementService>(sp => new ContractManagementService(
                 sp.GetRequiredService<IGameSessionService>(),
-                sp.GetRequiredService<IContractRepository>()));
+                sp.GetRequiredService<IContractRepository>(),
+                sp.GetRequiredService<IFinanceService>()));
 
             builder.Services.AddSingleton<Application.Game.IContractTimeProcessor>(sp => new ContractTimeProcessor(
                 sp.GetRequiredService<IGameSessionService>(),
                 sp.GetRequiredService<IContractRepository>(),
-                sp.GetRequiredService<IFinanceRepository>(),
                 sp.GetRequiredService<IStaffRepository>(),
+                sp.GetRequiredService<IFinanceService>(),
                 sp.GetRequiredService<IInboxService>()));
 
             builder.Services.AddSingleton<ISeasonTransitionService>(sp => new SeasonTransitionService(
@@ -282,6 +284,7 @@ namespace GrandPrixTycoon.App
                 sp.GetRequiredService<INegotiationRepository>(),
                 sp.GetRequiredService<IContractRepository>(),
                 sp.GetRequiredService<IContractManagementService>(),
+                sp.GetRequiredService<IFinanceService>(),
                 sp.GetRequiredService<IInboxService>(),
                 sp.GetRequiredService<IGameSessionService>()));
 
@@ -301,7 +304,8 @@ namespace GrandPrixTycoon.App
                 sp.GetRequiredService<IContractRepository>(),
                 sp.GetRequiredService<IFinanceRepository>(),
                 sp.GetRequiredService<IGameSessionService>(),
-                sp.GetRequiredService<ISeriesSlugResolver>()));
+                sp.GetRequiredService<ISeriesSlugResolver>(),
+                sp.GetRequiredService<IFinanceService>()));
 
             // Car & Development
             builder.Services.AddSingleton<ICarRepository>(sp =>

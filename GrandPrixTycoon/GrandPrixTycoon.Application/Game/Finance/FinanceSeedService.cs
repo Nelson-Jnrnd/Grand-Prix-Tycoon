@@ -73,14 +73,18 @@ public sealed class FinanceSeedService : IFinanceSeedService
 
             // Recurring obligation: driver salaries from contracts
             var contracts = await _contractRepository.GetByTeamIdAsync(session.Id, teamId, ct).ConfigureAwait(false);
-            var totalMonthlySalary = contracts.Sum(c => c.SalaryPerYear / 12m);
-            if (totalMonthlySalary > 0)
+            foreach (var contract in contracts.Where(c => c.Role.Contains("Driver", StringComparison.OrdinalIgnoreCase)))
             {
                 await _financeRepository.AddObligationAsync(session.Id,
                     new RecurringObligation(
-                        Guid.NewGuid(), teamId, "Driver Salaries",
-                        -totalMonthlySalary, TransactionCategory.DriverSalary,
-                        session.CurrentDate),
+                        Guid.NewGuid(),
+                        teamId,
+                        $"Driver Salary - {contract.PersonName}",
+                        -(contract.SalaryPerYear / 12m),
+                        TransactionCategory.DriverSalary,
+                        contract.StartDate,
+                        contract.EndDate,
+                        FinanceService.BuildContractSalaryReference(contract.Id)),
                     ct).ConfigureAwait(false);
             }
         }

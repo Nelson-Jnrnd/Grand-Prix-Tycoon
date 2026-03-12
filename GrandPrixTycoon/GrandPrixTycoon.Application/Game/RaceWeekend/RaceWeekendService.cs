@@ -5,6 +5,7 @@ using GrandPrixTycoon.Application.Game.Rules;
 using GrandPrixTycoon.Application.Seasons;
 using System.Text.Json;
 using GrandPrixTycoon.Domain.ChampionshipRules;
+using GrandPrixTycoon.Domain.Game;
 using GrandPrixTycoon.Domain.Racing;
 
 namespace GrandPrixTycoon.Application.Game.RaceWeekend;
@@ -63,6 +64,9 @@ public sealed class RaceWeekendService : IRaceWeekendService
         var session = await _sessionService.GetByIdAsync(gameId, ct)
             ?? throw new InvalidOperationException($"Game session {gameId} not found.");
 
+        if (session.Status == GameStatus.Failed)
+            throw new InvalidOperationException("The team can no longer continue the season because finances have failed.");
+
         var championship = await _championshipService.GetSnapshotAsync(gameId, ct).ConfigureAwait(false);
         if (championship.IsSeasonComplete)
             throw new InvalidOperationException("All rounds for the active season already have official results.");
@@ -102,6 +106,9 @@ public sealed class RaceWeekendService : IRaceWeekendService
         var session = await _sessionService.GetByIdAsync(gameId, ct)
             ?? throw new InvalidOperationException($"Game session {gameId} not found.");
 
+        if (session.Status == GameStatus.Failed)
+            throw new InvalidOperationException("The team can no longer continue the season because finances have failed.");
+
         var season = await _seasonCatalog.FindByIdAsync(session.CurrentSeasonId, ct);
         var seasonYear = season?.Year ?? 0;
 
@@ -122,6 +129,9 @@ public sealed class RaceWeekendService : IRaceWeekendService
 
         var session = await _sessionService.GetByIdAsync(gameId, ct)
             ?? throw new InvalidOperationException($"Game session {gameId} not found.");
+
+        if (session.Status == GameStatus.Failed)
+            throw new InvalidOperationException("The team can no longer continue the season because finances have failed.");
 
         var calendarItem = await FindCalendarItemAsync(session.CurrentSeasonId, result.Round, ct);
         var raceDate = calendarItem.Date ?? session.CurrentDate;

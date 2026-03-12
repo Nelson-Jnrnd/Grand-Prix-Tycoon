@@ -1,6 +1,7 @@
 using GrandPrixTycoon.Application.Contracts;
 using GrandPrixTycoon.Application.Entries;
 using GrandPrixTycoon.Application.Finance;
+using GrandPrixTycoon.Application.Game.Finance;
 using GrandPrixTycoon.Application.Game.Rules;
 using GrandPrixTycoon.Domain.Game;
 using GrandPrixTycoon.Domain.Management.Contracts;
@@ -100,11 +101,14 @@ public sealed class StaffSeedService : IStaffSeedService
 
         var monthlySalary = salary / 12m;
         var obligation = new RecurringObligation(
-            Guid.NewGuid(), teamId,
-            $"{roleDisplay} Salary",
+            Guid.NewGuid(),
+            teamId,
+            $"{roleDisplay} Salary - {staff.FullName}",
             -monthlySalary,
             TransactionCategory.StaffSalary,
-            session.CurrentDate);
+            contract.StartDate,
+            contract.EndDate,
+            FinanceService.BuildContractSalaryReference(contract.Id));
 
         await _financeRepository.AddObligationAsync(session.Id, obligation, ct).ConfigureAwait(false);
     }

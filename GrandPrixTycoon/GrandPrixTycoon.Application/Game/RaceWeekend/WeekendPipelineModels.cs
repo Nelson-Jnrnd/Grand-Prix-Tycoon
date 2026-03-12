@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using GrandPrixTycoon.Application.Championship;
+using GrandPrixTycoon.Domain.Management.Finance;
 using GrandPrixTycoon.Domain.ChampionshipRules;
 using GrandPrixTycoon.Domain.RaceWeekend;
 
@@ -112,7 +113,16 @@ public sealed record RaceWeekendFinanceEffect(
     DateOnly EventDate,
     int TransactionsRecorded,
     decimal PlayerTeamNetChange,
-    string PlayerTeamNetChangeDisplay);
+    string PlayerTeamNetChangeDisplay,
+    decimal PlayerTeamTreasuryBefore,
+    string PlayerTeamTreasuryBeforeDisplay,
+    decimal PlayerTeamTreasuryAfter,
+    string PlayerTeamTreasuryAfterDisplay,
+    FinancialHealth PlayerFinancialHealth,
+    bool RestrictsDiscretionarySpending,
+    bool OperationsFailed,
+    string? RestrictionReason,
+    IReadOnlyList<FinanceAdvanceItem> Items);
 
 public sealed record WeekendCompletionResult(
     OfficialWeekendResult OfficialWeekend,

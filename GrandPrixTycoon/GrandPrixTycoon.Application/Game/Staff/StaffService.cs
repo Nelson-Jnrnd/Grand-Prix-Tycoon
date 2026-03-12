@@ -1,6 +1,7 @@
 using GrandPrixTycoon.Application.Contracts;
 using GrandPrixTycoon.Application.Finance;
 using GrandPrixTycoon.Application.Game.Contracts;
+using GrandPrixTycoon.Application.Game.Finance;
 using GrandPrixTycoon.Application.Game.Rules;
 using GrandPrixTycoon.Domain.Management.Contracts;
 using GrandPrixTycoon.Domain.Management.Finance;
@@ -15,19 +16,22 @@ public sealed class StaffService : IStaffService
     private readonly IFinanceRepository _financeRepository;
     private readonly IGameSessionService _sessionService;
     private readonly ISeriesSlugResolver _slugResolver;
+    private readonly IFinanceService _financeService;
 
     public StaffService(
         IStaffRepository staffRepository,
         IContractRepository contractRepository,
         IFinanceRepository financeRepository,
         IGameSessionService sessionService,
-        ISeriesSlugResolver slugResolver)
+        ISeriesSlugResolver slugResolver,
+        IFinanceService financeService)
     {
         _staffRepository = staffRepository ?? throw new ArgumentNullException(nameof(staffRepository));
         _contractRepository = contractRepository ?? throw new ArgumentNullException(nameof(contractRepository));
         _financeRepository = financeRepository ?? throw new ArgumentNullException(nameof(financeRepository));
         _sessionService = sessionService ?? throw new ArgumentNullException(nameof(sessionService));
         _slugResolver = slugResolver ?? throw new ArgumentNullException(nameof(slugResolver));
+        _financeService = financeService ?? throw new ArgumentNullException(nameof(financeService));
     }
 
     public async Task<StaffOverviewViewModel> GetStaffOverviewAsync(Guid gameId, CancellationToken ct = default)
@@ -165,6 +169,10 @@ public sealed class StaffService : IStaffService
         var staff = await _staffRepository.GetByIdAsync(gameId, request.StaffId, ct).ConfigureAwait(false)
             ?? throw new InvalidOperationException($"Staff member {request.StaffId} not found.");
 
+        await _financeService
+            .EnsureCanCommitAsync(gameId, request.AnnualSalary / 12m, $"hiring {staff.FullName}", ct)
+            .ConfigureAwait(false);
+
         // Move from free-agent pool to player's team
         await _staffRepository.UpdateTeamIdAsync(gameId, staff.Id, session.TeamId, ct).ConfigureAwait(false);
 
@@ -182,21 +190,17 @@ public sealed class StaffService : IStaffService
         await _contractRepository.AddAsync(gameId, contract, ct).ConfigureAwait(false);
 
         // Create recurring salary obligation
-        var obligation = new RecurringObligation(
-            Guid.NewGuid(), session.TeamId,
-            $"{roleDisplay} Salary",
-            -(request.AnnualSalary / 12m),
-            TransactionCategory.StaffSalary,
-            session.CurrentDate,
-            session.CurrentDate.AddYears(request.DurationYears));
-
-        await _financeRepository.AddObligationAsync(gameId, obligation, ct).ConfigureAwait(false);
+        await _financeService.SyncContractSalaryObligationAsync(gameId, contract, ct).ConfigureAwait(false);
     }
 
     public async Task ReplaceStaffAsync(Guid gameId, ReplaceStaffRequest request, CancellationToken ct = default)
     {
         var session = await _sessionService.GetByIdAsync(gameId, ct).ConfigureAwait(false)
             ?? throw new InvalidOperationException($"Game session {gameId} not found.");
+
+        await _financeService
+            .EnsureCanCommitAsync(gameId, request.AnnualSalary / 12m, "replacing staff", ct)
+            .ConfigureAwait(false);
 
         // Get old staff info
         var oldStaff = await _staffRepository.GetByIdAsync(gameId, request.CurrentStaffId, ct).ConfigureAwait(false)
@@ -209,18 +213,9 @@ public sealed class StaffService : IStaffService
             !c.Role.Contains("Driver", StringComparison.OrdinalIgnoreCase));
 
         if (oldContract is not null)
-            await _contractRepository.DeleteAsync(gameId, oldContract.Id, ct).ConfigureAwait(false);
-
-        // Deactivate old salary obligation
-        var obligations = await _financeRepository.GetActiveObligationsAsync(gameId, session.TeamId, ct).ConfigureAwait(false);
-        var oldObligation = obligations.FirstOrDefault(o =>
-            o.Category == TransactionCategory.StaffSalary &&
-            o.Name.Contains(StaffRoleDisplay.ToDisplayString(oldStaff.Role), StringComparison.OrdinalIgnoreCase));
-
-        if (oldObligation is not null)
         {
-            oldObligation.Deactivate();
-            await _financeRepository.UpdateObligationAsync(gameId, oldObligation, ct).ConfigureAwait(false);
+            await _financeService.RemoveContractSalaryObligationAsync(gameId, oldContract, ct).ConfigureAwait(false);
+            await _contractRepository.DeleteAsync(gameId, oldContract.Id, ct).ConfigureAwait(false);
         }
 
         // Move old staff to free-agent pool

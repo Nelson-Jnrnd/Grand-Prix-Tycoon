@@ -14,5 +14,6 @@ public interface IFinanceRepository
 
     Task AddObligationAsync(Guid gameId, RecurringObligation obligation, CancellationToken ct = default);
     Task<IReadOnlyList<RecurringObligation>> GetActiveObligationsAsync(Guid gameId, int teamId, CancellationToken ct = default);
+    Task<RecurringObligation?> GetObligationByReferenceAsync(Guid gameId, int teamId, string referenceId, CancellationToken ct = default);
     Task UpdateObligationAsync(Guid gameId, RecurringObligation obligation, CancellationToken ct = default);
 }

@@ -807,3 +807,13 @@ Layer 4 debt changed materially:
 * authoritative standings-delta output now exists, which reduces pressure for UI-side sporting inference
 * the main remaining Layer 4 debt is now at the resolver boundary: supported sprint/multi-session rule sets can fail cleanly because the live resolver still emits only qualifying + feature-race output
 * amendment/correction workflows remain explicit deferred debt rather than undocumented behavior
+
+## Layer 5 Note (2026-03-12)
+
+Layer 5 debt changed materially:
+
+* finance failure is no longer only a warning/inbox concept; it now produces real restriction and failed-save consequences
+* contract-linked salary obligation drift has been reduced through stable finance obligation references and sync hooks on major contract lifecycle paths
+* weekend finance is more visible to the player, which reduces the old “money changed off-screen” problem
+* the main remaining Layer 5 debt is now around breadth rather than absence: bonus-clause payouts, prize money, sponsor events, and richer staged recovery/bailout options are still deferred
+* finance restriction policy is intentionally still simple and conservative; it protects operations rather than trying to model a full debt/recovery economy

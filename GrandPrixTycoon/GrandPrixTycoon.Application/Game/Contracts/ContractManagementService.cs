@@ -1,4 +1,5 @@
 using GrandPrixTycoon.Application.Contracts;
+using GrandPrixTycoon.Application.Game.Finance;
 using GrandPrixTycoon.Domain.Management.Contracts;
 
 namespace GrandPrixTycoon.Application.Game.Contracts
@@ -7,11 +8,16 @@ namespace GrandPrixTycoon.Application.Game.Contracts
     {
         private readonly IGameSessionService _sessionService;
         private readonly IContractRepository _contractRepository;
+        private readonly IFinanceService _financeService;
 
-        public ContractManagementService(IGameSessionService sessionService, IContractRepository contractRepository)
+        public ContractManagementService(
+            IGameSessionService sessionService,
+            IContractRepository contractRepository,
+            IFinanceService financeService)
         {
             _sessionService = sessionService ?? throw new ArgumentNullException(nameof(sessionService));
             _contractRepository = contractRepository ?? throw new ArgumentNullException(nameof(contractRepository));
+            _financeService = financeService ?? throw new ArgumentNullException(nameof(financeService));
         }
 
         public async Task<ContractIndexViewModel> GetContractsForTeamAsync(Guid gameId, CancellationToken ct = default)
@@ -66,6 +72,7 @@ namespace GrandPrixTycoon.Application.Game.Contracts
 
             contract.Renew(request.NewEndDate, request.NewSalaryPerYear);
             await _contractRepository.UpdateAsync(gameId, contract, ct).ConfigureAwait(false);
+            await _financeService.SyncContractSalaryObligationAsync(gameId, contract, ct).ConfigureAwait(false);
         }
 
         public async Task AddExitClauseAsync(Guid gameId, Guid contractId, AddExitClauseToContractRequest request, CancellationToken ct = default)
@@ -96,11 +103,16 @@ namespace GrandPrixTycoon.Application.Game.Contracts
             if (!contract.ExitClauses.Any(c => c.Id == exitClauseId))
                 throw new InvalidOperationException($"Exit clause {exitClauseId} not found on contract {contractId}.");
 
+            await _financeService.RemoveContractSalaryObligationAsync(gameId, contract, ct).ConfigureAwait(false);
             await _contractRepository.DeleteAsync(gameId, contractId, ct).ConfigureAwait(false);
         }
 
         public async Task CreateContractAsync(Guid gameId, Application.Contracts.CreateContractRequest request, CancellationToken ct = default)
         {
+            await _financeService
+                .EnsureCanCommitAsync(gameId, request.SalaryPerYear / 12m, $"signing {request.PersonName}", ct)
+                .ConfigureAwait(false);
+
             var contract = new Contract(
                 request.TeamId,
                 request.TeamName,
@@ -111,6 +123,7 @@ namespace GrandPrixTycoon.Application.Game.Contracts
                 request.EndDate,
                 request.SalaryPerYear);
             await _contractRepository.AddAsync(gameId, contract, ct).ConfigureAwait(false);
+            await _financeService.SyncContractSalaryObligationAsync(gameId, contract, ct).ConfigureAwait(false);
         }
 
         private static ContractSummaryVm ToSummaryVm(Contract contract, DateOnly today)

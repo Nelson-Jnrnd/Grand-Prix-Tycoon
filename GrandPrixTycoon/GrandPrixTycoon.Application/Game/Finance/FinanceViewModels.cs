@@ -5,7 +5,14 @@ namespace GrandPrixTycoon.Application.Game.Finance;
 public sealed record FinanceSnapshotVm(
     decimal Treasury,
     string TreasuryDisplay,
-    FinancialHealth Health);
+    FinancialHealth Health,
+    decimal MonthlyNetFlow,
+    string MonthlyNetFlowDisplay,
+    decimal CommittedDevelopmentSpend,
+    string CommittedDevelopmentSpendDisplay,
+    bool RestrictsDiscretionarySpending,
+    bool OperationsFailed,
+    string? RestrictionReason);
 
 public sealed record FinancePageViewModel(
     decimal Treasury,
@@ -15,6 +22,11 @@ public sealed record FinancePageViewModel(
     FinancialHealth Health,
     decimal MonthlyNetFlow,
     string MonthlyNetDisplay,
+    decimal CommittedDevelopmentSpend,
+    string CommittedDevelopmentSpendDisplay,
+    bool RestrictsDiscretionarySpending,
+    bool OperationsFailed,
+    string? RestrictionReason,
     IReadOnlyList<TransactionVm> RecentTransactions,
     IReadOnlyList<CategorySummaryVm> CategorySummaries,
     IReadOnlyList<ObligationVm> Obligations);

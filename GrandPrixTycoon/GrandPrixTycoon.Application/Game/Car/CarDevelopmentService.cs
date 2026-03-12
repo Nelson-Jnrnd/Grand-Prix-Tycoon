@@ -233,6 +233,10 @@ public sealed class CarDevelopmentService : ICarDevelopmentService
             .FirstOrDefault(x => x.Area == request.Area && x.TargetPartCategory == request.TargetPartCategory)
             ?? throw new InvalidOperationException("This development project is not available in the current series.");
 
+        await _financeService
+            .EnsureCanCommitAsync(gameId, blueprint.UpfrontCost, $"launching {blueprint.Name}", ct)
+            .ConfigureAwait(false);
+
         var blockedReasons = GetLaunchBlockedReasons(
             blueprint, profile, finance, activeProjects, totalCapacity, usedCapacity);
 
@@ -263,7 +267,8 @@ public sealed class CarDevelopmentService : ICarDevelopmentService
             -blueprint.UpfrontCost,
             TransactionCategory.DevelopmentSpending,
             $"R&D: {project.Name} (start)",
-            ct).ConfigureAwait(false);
+            effectiveDate: session.CurrentDate,
+            ct: ct).ConfigureAwait(false);
 
         return project.Id;
     }
@@ -363,7 +368,8 @@ public sealed class CarDevelopmentService : ICarDevelopmentService
                     -remaining,
                     TransactionCategory.DevelopmentSpending,
                     $"R&D: {project.Name} ({project.Status.ToString().ToLowerInvariant()})",
-                    ct).ConfigureAwait(false);
+                    effectiveDate: checkpointDate,
+                    ct: ct).ConfigureAwait(false);
 
                 completedItems.Add(new CompletedProjectAdvanceItem(
                     project.Id,
@@ -618,6 +624,12 @@ public sealed class CarDevelopmentService : ICarDevelopmentService
             reasons.Add(
                 $"Not enough treasury for the upfront spend ({FormatCurrency(-blueprint.UpfrontCost)} now, {FormatCurrency(-blueprint.TotalCost)} total).");
         }
+
+        if (finance.RestrictsDiscretionarySpending)
+            reasons.Add(finance.RestrictionReason ?? "Treasury reserves are restricted for core operations.");
+
+        if (finance.OperationsFailed)
+            reasons.Add(finance.RestrictionReason ?? "Team finances have failed.");
 
         return reasons;
     }

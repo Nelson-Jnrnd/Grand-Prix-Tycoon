@@ -170,11 +170,31 @@ public sealed class DashboardService : IDashboardService
             rdProjects = [];
         }
 
+        var actionItems = new List<ActionItemVm>();
+
         // Finances
         FinanceSummaryVm finances;
         try
         {
+            var snapshot = await _financeService.GetSnapshotAsync(gameId, ct);
             finances = await _financeService.GetSummaryAsync(gameId, ct);
+
+            if (snapshot.OperationsFailed)
+            {
+                actionItems.Add(new ActionItemVm(
+                    "Team operations failed",
+                    snapshot.RestrictionReason ?? "The team can no longer continue operations.",
+                    "Error",
+                    "finances"));
+            }
+            else if (snapshot.RestrictsDiscretionarySpending)
+            {
+                actionItems.Add(new ActionItemVm(
+                    "Protect treasury reserves",
+                    snapshot.RestrictionReason ?? "Core operations now take priority over discretionary spending.",
+                    "Warning",
+                    "finances"));
+            }
         }
         catch
         {
@@ -182,7 +202,6 @@ public sealed class DashboardService : IDashboardService
         }
 
         // Action Items — derived from real contract expiry data
-        var actionItems = new List<ActionItemVm>();
         try
         {
             var contractIndex = await _contractService.GetContractsForTeamAsync(gameId, ct);

@@ -1,5 +1,6 @@
 using GrandPrixTycoon.Application.Contracts;
 using GrandPrixTycoon.Application.Game.Contracts;
+using GrandPrixTycoon.Application.Game.Finance;
 using GrandPrixTycoon.Application.Game.Inbox;
 using GrandPrixTycoon.Application.Negotiations;
 using GrandPrixTycoon.Domain.Management.Contracts;
@@ -12,6 +13,7 @@ public sealed class NegotiationService : INegotiationService
     private readonly INegotiationRepository _negotiations;
     private readonly IContractRepository _contracts;
     private readonly IContractManagementService _contractManagement;
+    private readonly IFinanceService _financeService;
     private readonly IInboxService _inbox;
     private readonly IGameSessionService _sessionService;
 
@@ -19,12 +21,14 @@ public sealed class NegotiationService : INegotiationService
         INegotiationRepository negotiations,
         IContractRepository contracts,
         IContractManagementService contractManagement,
+        IFinanceService financeService,
         IInboxService inbox,
         IGameSessionService sessionService)
     {
         _negotiations = negotiations ?? throw new ArgumentNullException(nameof(negotiations));
         _contracts = contracts ?? throw new ArgumentNullException(nameof(contracts));
         _contractManagement = contractManagement ?? throw new ArgumentNullException(nameof(contractManagement));
+        _financeService = financeService ?? throw new ArgumentNullException(nameof(financeService));
         _inbox = inbox ?? throw new ArgumentNullException(nameof(inbox));
         _sessionService = sessionService ?? throw new ArgumentNullException(nameof(sessionService));
     }
@@ -225,6 +229,10 @@ public sealed class NegotiationService : INegotiationService
         var latest = negotiation.LatestProposal()
             ?? throw new InvalidOperationException("No accepted proposal found.");
 
+        await _financeService
+            .EnsureCanCommitAsync(gameId, latest.OfferedSalaryPerYear / 12m, $"signing {negotiation.PersonName}", ct)
+            .ConfigureAwait(false);
+
         var contract = await _contracts.GetByIdAsync(gameId, negotiation.ContractId, ct).ConfigureAwait(false)
             ?? throw new InvalidOperationException($"Contract {negotiation.ContractId} not found.");
 
@@ -234,6 +242,7 @@ public sealed class NegotiationService : INegotiationService
         clausesDoc.ApplyToContract(contract);
 
         await _contracts.UpdateAsync(gameId, contract, ct).ConfigureAwait(false);
+        await _financeService.SyncContractSalaryObligationAsync(gameId, contract, ct).ConfigureAwait(false);
 
         negotiation.SetStatus(NegotiationStatus.Signed);
         await _negotiations.UpdateAsync(gameId, negotiation, ct).ConfigureAwait(false);

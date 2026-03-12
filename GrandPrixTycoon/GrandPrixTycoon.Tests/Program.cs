@@ -1,5 +1,6 @@
 using GrandPrixTycoon.Application.Championship;
 using GrandPrixTycoon.Application.Contracts;
+using GrandPrixTycoon.Application.Finance;
 using GrandPrixTycoon.Application.Game;
 using GrandPrixTycoon.Application.Game.Car;
 using GrandPrixTycoon.Application.Game.Finance;
@@ -35,9 +36,12 @@ internal static class TestRunner
             ("Officializer accumulates sprint and feature race points", OfficializerAccumulatesChampionshipSessionsAsync),
             ("Officializer rejects missing required championship session", OfficializerRejectsMissingRequiredSessionAsync),
             ("Time progression processes crossed checkpoints in order", TimeProgressionProcessesCrossedCheckpointsAsync),
+            ("Time progression marks session failed on finance failure", TimeProgressionMarksSessionFailedOnFinanceFailureAsync),
             ("Race weekend finalize delegates date progression", RaceWeekendFinalizeDelegatesTimeProgressionAsync),
             ("Championship service applies official round and projects season state", ChampionshipServiceAppliesOfficialRoundAsync),
-            ("Championship service rejects non sequential round application", ChampionshipServiceRejectsNonSequentialRoundAsync)
+            ("Championship service rejects non sequential round application", ChampionshipServiceRejectsNonSequentialRoundAsync),
+            ("Finance service syncs contract salary obligations", FinanceServiceSyncsContractSalaryObligationAsync),
+            ("Finance service blocks discretionary spend when reserves are critical", FinanceServiceBlocksCriticalDiscretionarySpendAsync)
         };
 
         foreach (var (name, run) in tests)
@@ -426,6 +430,137 @@ internal static class TestRunner
         Assert(progression.LastAdvancedRaceDate == new DateOnly(2026, 5, 10), "Expected delegated progression to use the race date.");
         Assert(completion.OfficialWeekend.ChampionshipResult.TeamResults.Count == 2, "Expected team results in completion envelope.");
         Assert(completion.ChampionshipApplyResult.TeamDeltas.Count == 2, "Expected authoritative team delta payload in completion envelope.");
+    }
+
+    private static async Task TimeProgressionMarksSessionFailedOnFinanceFailureAsync()
+    {
+        var gameId = Guid.NewGuid();
+        var session = new GameSession(
+            gameId,
+            "Failed Save",
+            1,
+            "Formula Test",
+            10,
+            "Team A",
+            new DateOnly(2026, 1, 1),
+            2026,
+            GameStatus.Active,
+            DateTimeOffset.UtcNow,
+            DateTimeOffset.UtcNow);
+
+        var service = new TimeProgressionService(
+            new StubGameSessionService(session),
+            new StubChampionshipService(session),
+            new StubSeasonCalendarProvider([
+                new CalendarItem(101, 1, "Test Grand Prix", null, "Test Track", "Testland", "Test City", new DateOnly(2026, 3, 17))
+            ]),
+            new StubSeasonCatalog(new Season(2026, 1, "Formula Test", 2026)),
+            new StubFinanceService { Health = FinancialHealth.Failed },
+            new StubDevelopmentProcessor([]),
+            new StubContractProcessor([]),
+            new StubSeasonTransitionService(),
+            new StubContractRepository([]),
+            new StubCarRepository([]),
+            new StubInboxService(),
+            new TimeCheckpointPlanner());
+
+        var result = await service.AdvanceAsync(gameId).ConfigureAwait(false);
+
+        Assert(result is not null, "Expected an advance result.");
+        Assert(result!.PlayerFinancialHealth == FinancialHealth.Failed, "Expected failed financial health.");
+        Assert(session.Status == GameStatus.Failed, "Expected session status to move to Failed.");
+    }
+
+    private static async Task FinanceServiceSyncsContractSalaryObligationAsync()
+    {
+        var gameId = Guid.NewGuid();
+        var session = new GameSession(
+            gameId,
+            "Finance Save",
+            1,
+            "Formula Test",
+            10,
+            "Team A",
+            new DateOnly(2026, 1, 1),
+            2026,
+            GameStatus.Active,
+            DateTimeOffset.UtcNow,
+            DateTimeOffset.UtcNow);
+
+        var repository = new InMemoryFinanceRepository();
+        await repository.UpsertStateAsync(gameId, new TeamFinanceState(10, 2_000_000m, 8_000_000m, 202601)).ConfigureAwait(false);
+        var service = new FinanceService(
+            repository,
+            new StubGameSessionService(session),
+            new StubSeriesSlugResolver(),
+            new StubCarRepository([]));
+
+        var contract = new Contract(
+            Guid.NewGuid(),
+            10,
+            "Team A",
+            null,
+            "Alex Driver",
+            "Driver",
+            new DateOnly(2026, 1, 1),
+            new DateOnly(2027, 1, 1),
+            1_200_000m);
+
+        await service.SyncContractSalaryObligationAsync(gameId, contract).ConfigureAwait(false);
+        var created = await repository.GetObligationByReferenceAsync(
+            gameId,
+            10,
+            FinanceService.BuildContractSalaryReference(contract.Id)).ConfigureAwait(false);
+
+        Assert(created is not null, "Expected salary obligation to be created.");
+        Assert(created!.MonthlyAmount == -100_000m, "Expected monthly salary obligation to match annual salary.");
+
+        contract.Renew(new DateOnly(2028, 1, 1), 2_400_000m);
+        await service.SyncContractSalaryObligationAsync(gameId, contract).ConfigureAwait(false);
+        var updated = await repository.GetObligationByReferenceAsync(
+            gameId,
+            10,
+            FinanceService.BuildContractSalaryReference(contract.Id)).ConfigureAwait(false);
+
+        Assert(updated is not null, "Expected updated salary obligation.");
+        Assert(updated!.MonthlyAmount == -200_000m, "Expected renewed salary obligation to update monthly burn.");
+        Assert(updated.EndDate == new DateOnly(2028, 1, 1), "Expected obligation end date to match renewed contract.");
+    }
+
+    private static async Task FinanceServiceBlocksCriticalDiscretionarySpendAsync()
+    {
+        var gameId = Guid.NewGuid();
+        var session = new GameSession(
+            gameId,
+            "Finance Save",
+            1,
+            "Formula Test",
+            10,
+            "Team A",
+            new DateOnly(2026, 1, 1),
+            2026,
+            GameStatus.Active,
+            DateTimeOffset.UtcNow,
+            DateTimeOffset.UtcNow);
+
+        var repository = new InMemoryFinanceRepository();
+        await repository.UpsertStateAsync(gameId, new TeamFinanceState(10, 500_000m, 8_000_000m, 202601)).ConfigureAwait(false);
+        await repository.AddObligationAsync(gameId, new RecurringObligation(
+            Guid.NewGuid(),
+            10,
+            "Operating Costs",
+            -800_000m,
+            TransactionCategory.OperatingCost,
+            session.CurrentDate)).ConfigureAwait(false);
+
+        var service = new FinanceService(
+            repository,
+            new StubGameSessionService(session),
+            new StubSeriesSlugResolver(),
+            new StubCarRepository([]));
+
+        var ex = await RecordExceptionAsync(() => service.EnsureCanCommitAsync(gameId, 100_000m, "launching a project")).ConfigureAwait(false);
+        Assert(ex is InvalidOperationException, "Expected critical treasury state to block discretionary spending.");
     }
 
     private static async Task ChampionshipServiceAppliesOfficialRoundAsync()
@@ -948,6 +1083,12 @@ internal static class TestRunner
             Task.FromResult<IReadOnlyList<Season>>([_season]);
     }
 
+    private sealed class StubSeriesSlugResolver : ISeriesSlugResolver
+    {
+        public Task<string?> ResolveSlugAsync(int seriesId, CancellationToken ct = default) =>
+            Task.FromResult<string?>(SeriesSlug.F1);
+    }
+
     private sealed class StubFinanceService : IFinanceService
     {
         public FinancialHealth Health { get; set; } = FinancialHealth.Healthy;
@@ -964,7 +1105,18 @@ internal static class TestRunner
         public Task<FinanceAdvanceSummary> ProcessCheckpointAsync(Guid gameId, DateOnly previousDate, TimeCheckpoint checkpoint, CancellationToken ct = default)
         {
             var netChange = checkpoint.Type == TimeCheckpointType.MonthBoundary ? 100_000m : 0m;
-            return Task.FromResult(new FinanceAdvanceSummary(netChange, netChange.ToString("0"), Health));
+            return Task.FromResult(new FinanceAdvanceSummary(
+                1_000_000m,
+                "$1.0M",
+                1_000_000m + netChange,
+                "$1.1M",
+                netChange,
+                netChange.ToString("0"),
+                Health,
+                Health is FinancialHealth.Critical or FinancialHealth.Failed,
+                Health == FinancialHealth.Failed,
+                Health == FinancialHealth.Failed ? "Operations failed." : null,
+                []));
         }
 
         public Task<RaceWeekendFinanceEffect> ProcessRaceWeekendAsync(Guid gameId, RaceWeekendFinanceRequest request, CancellationToken ct = default) =>
@@ -974,9 +1126,35 @@ internal static class TestRunner
                 request.EventDate,
                 2,
                 -50_000m,
-                "-$50K"));
+                "-$50K",
+                1_000_000m,
+                "$1.0M",
+                950_000m,
+                "$950K",
+                Health,
+                Health is FinancialHealth.Critical or FinancialHealth.Failed,
+                Health == FinancialHealth.Failed,
+                Health == FinancialHealth.Failed ? "Operations failed." : null,
+                []));
 
-        public Task RecordTransactionAsync(Guid gameId, int teamId, decimal amount, TransactionCategory category, string description, CancellationToken ct = default) =>
+        public Task EnsureCanCommitAsync(Guid gameId, decimal requiredAmount, string actionLabel, CancellationToken ct = default) =>
+            Task.CompletedTask;
+
+        public Task SyncContractSalaryObligationAsync(Guid gameId, Contract contract, CancellationToken ct = default) =>
+            Task.CompletedTask;
+
+        public Task RemoveContractSalaryObligationAsync(Guid gameId, Contract contract, CancellationToken ct = default) =>
+            Task.CompletedTask;
+
+        public Task RecordTransactionAsync(
+            Guid gameId,
+            int teamId,
+            decimal amount,
+            TransactionCategory category,
+            string description,
+            DateOnly? effectiveDate = null,
+            string? referenceId = null,
+            CancellationToken ct = default) =>
             Task.CompletedTask;
     }
 
@@ -1075,6 +1253,97 @@ internal static class TestRunner
         public Task UpdateProjectAsync(Guid gameId, DevelopmentProject project, CancellationToken ct = default) => Task.CompletedTask;
     }
 
+    private sealed class InMemoryFinanceRepository : IFinanceRepository
+    {
+        private readonly Dictionary<int, TeamFinanceState> _states = [];
+        private readonly Dictionary<int, List<FinancialTransaction>> _transactions = [];
+        private readonly Dictionary<int, List<RecurringObligation>> _obligations = [];
+
+        public Task<TeamFinanceState?> GetStateAsync(Guid gameId, int teamId, CancellationToken ct = default) =>
+            Task.FromResult(_states.TryGetValue(teamId, out var state) ? state : null);
+
+        public Task<IReadOnlyList<TeamFinanceState>> GetAllStatesAsync(Guid gameId, CancellationToken ct = default) =>
+            Task.FromResult<IReadOnlyList<TeamFinanceState>>(_states.Values.ToList());
+
+        public Task UpsertStateAsync(Guid gameId, TeamFinanceState state, CancellationToken ct = default)
+        {
+            _states[state.TeamId] = state;
+            return Task.CompletedTask;
+        }
+
+        public Task AddTransactionAsync(Guid gameId, FinancialTransaction tx, CancellationToken ct = default)
+        {
+            if (!_transactions.TryGetValue(tx.TeamId, out var items))
+            {
+                items = [];
+                _transactions[tx.TeamId] = items;
+            }
+
+            items.Add(tx);
+            return Task.CompletedTask;
+        }
+
+        public Task<IReadOnlyList<FinancialTransaction>> GetTransactionsAsync(Guid gameId, int teamId, int? limit = null, CancellationToken ct = default)
+        {
+            var items = _transactions.TryGetValue(teamId, out var existing)
+                ? existing.OrderByDescending(t => t.Date).ToList()
+                : [];
+            if (limit.HasValue)
+                items = items.Take(limit.Value).ToList();
+
+            return Task.FromResult<IReadOnlyList<FinancialTransaction>>(items);
+        }
+
+        public Task<bool> ExistsTransactionAsync(Guid gameId, int teamId, TransactionCategory category, string referenceId, CancellationToken ct = default) =>
+            Task.FromResult(_transactions.TryGetValue(teamId, out var items) &&
+                items.Any(t => t.Category == category && t.ReferenceId == referenceId));
+
+        public Task AddObligationAsync(Guid gameId, RecurringObligation obligation, CancellationToken ct = default)
+        {
+            if (!_obligations.TryGetValue(obligation.TeamId, out var items))
+            {
+                items = [];
+                _obligations[obligation.TeamId] = items;
+            }
+
+            items.Add(obligation);
+            return Task.CompletedTask;
+        }
+
+        public Task<IReadOnlyList<RecurringObligation>> GetActiveObligationsAsync(Guid gameId, int teamId, CancellationToken ct = default)
+        {
+            var items = _obligations.TryGetValue(teamId, out var existing)
+                ? existing.Where(o => o.IsActive).ToList()
+                : [];
+            return Task.FromResult<IReadOnlyList<RecurringObligation>>(items);
+        }
+
+        public Task<RecurringObligation?> GetObligationByReferenceAsync(Guid gameId, int teamId, string referenceId, CancellationToken ct = default)
+        {
+            var item = _obligations.TryGetValue(teamId, out var existing)
+                ? existing.FirstOrDefault(o => string.Equals(o.ReferenceId, referenceId, StringComparison.OrdinalIgnoreCase))
+                : null;
+            return Task.FromResult(item);
+        }
+
+        public Task UpdateObligationAsync(Guid gameId, RecurringObligation obligation, CancellationToken ct = default)
+        {
+            if (!_obligations.TryGetValue(obligation.TeamId, out var items))
+            {
+                items = [];
+                _obligations[obligation.TeamId] = items;
+            }
+
+            var index = items.FindIndex(o => o.Id == obligation.Id);
+            if (index >= 0)
+                items[index] = obligation;
+            else
+                items.Add(obligation);
+
+            return Task.CompletedTask;
+        }
+    }
+
     private sealed class StubInboxService : IInboxService
     {
         public Task<InboxIndexVm> GetInboxAsync(Guid gameId, CancellationToken ct = default) =>
@@ -1124,7 +1393,18 @@ internal static class TestRunner
                 raceDate,
                 checkpoint,
                 [],
-                new FinanceAdvanceSummary(0m, "0", FinancialHealth.Healthy),
+                new FinanceAdvanceSummary(
+                    1_000_000m,
+                    "$1.0M",
+                    1_000_000m,
+                    "$1.0M",
+                    0m,
+                    "0",
+                    FinancialHealth.Healthy,
+                    false,
+                    false,
+                    null,
+                    []),
                 [],
                 [],
                 [],

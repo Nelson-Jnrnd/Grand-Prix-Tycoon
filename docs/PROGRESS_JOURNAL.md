@@ -1040,3 +1040,38 @@ Sprint and multi-session scoring can be handled authoritatively when the resolve
 * multi-session officialization and point accumulation
 * rejection of incomplete championship-bearing session output
 * championship apply delta output alongside existing sequencing and orchestration checks
+
+---
+
+## Entry 029 â€” Layer 5 strengthened: finance consequences enforced in progression
+
+**Area:** Finance / progression / management pressure  
+**Status:** Implemented
+
+### What changed
+
+Layer 5 was strengthened from a treasury + warning ledger into a more enforceable management-pressure system.
+
+Implemented changes:
+
+* `FinanceService` now returns richer checkpoint and weekend finance outcomes, including before/after treasury, itemized deltas, restriction state, and operations-failed state
+* finance snapshots now include committed development spend and whether discretionary spending is currently restricted
+* contract salary obligations now use stable reference IDs and are synchronized on renew/sign/create/remove paths instead of drifting independently from contracts
+* driver salary obligations are no longer only a seeded aggregate; contract-linked salary obligations can now be updated authoritatively
+* staff hiring and development launch now enforce finance restrictions instead of checking only raw current treasury in isolated places
+* project-completion finance is now recorded against the actual checkpoint date rather than the pre-advance session date
+* `TimeProgressionService` now escalates finance failure into an actual failed save state and blocks further progression/race entry for failed sessions
+* race-weekend debrief and finance UI now surface authoritative finance consequences instead of leaving weekend costs mostly off-screen
+
+### What this delivers
+
+Finance is now a real gameplay constraint before further deeper systems are added.
+Low reserves can restrict discretionary actions, contract-linked salary obligations stay synchronized, and outright operational failure now ends the save rather than only producing warning text.
+
+### Testing
+
+`GrandPrixTycoon.Tests` now includes Layer 5 coverage for:
+
+* progression marking the save failed on finance failure
+* contract salary obligation synchronization
+* blocking discretionary spend under critical finance pressure

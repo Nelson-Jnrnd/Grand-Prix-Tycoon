@@ -9,6 +9,7 @@ public sealed class RecurringObligation
     public TransactionCategory Category { get; }
     public DateOnly StartDate { get; }
     public DateOnly? EndDate { get; }
+    public string? ReferenceId { get; }
     public bool IsActive { get; private set; }
 
     public RecurringObligation(
@@ -19,6 +20,7 @@ public sealed class RecurringObligation
         TransactionCategory category,
         DateOnly startDate,
         DateOnly? endDate = null,
+        string? referenceId = null,
         bool isActive = true)
     {
         Id = id;
@@ -28,6 +30,7 @@ public sealed class RecurringObligation
         Category = category;
         StartDate = startDate;
         EndDate = endDate;
+        ReferenceId = string.IsNullOrWhiteSpace(referenceId) ? null : referenceId.Trim();
         IsActive = isActive;
     }
 

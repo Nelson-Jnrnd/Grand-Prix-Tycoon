@@ -125,6 +125,15 @@ public sealed class GameSession
         LastPlayedAt = DateTimeOffset.UtcNow;
     }
 
+    public void SetStatus(GameStatus status)
+    {
+        if (Status == status)
+            return;
+
+        Status = status;
+        LastPlayedAt = DateTimeOffset.UtcNow;
+    }
+
     /// <summary>
     /// Creates a new game session with initial state.
     /// </summary>

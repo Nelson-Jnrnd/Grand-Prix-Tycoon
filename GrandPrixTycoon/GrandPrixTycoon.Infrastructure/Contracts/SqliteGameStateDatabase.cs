@@ -222,6 +222,7 @@ CREATE TABLE IF NOT EXISTS finance_obligations (
     category INTEGER NOT NULL,
     start_date TEXT NOT NULL,
     end_date TEXT,
+    reference_id TEXT,
     is_active INTEGER NOT NULL DEFAULT 1
 );
 
@@ -297,6 +298,13 @@ CREATE TABLE IF NOT EXISTS race_weekend_completions (
                 connection,
                 "race_weekend_completions",
                 "championship_apply_json",
+                "TEXT",
+                ct).ConfigureAwait(false);
+
+            await EnsureColumnExistsAsync(
+                connection,
+                "finance_obligations",
+                "reference_id",
                 "TEXT",
                 ct).ConfigureAwait(false);
         }

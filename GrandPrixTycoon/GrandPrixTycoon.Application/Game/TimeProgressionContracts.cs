@@ -8,9 +8,24 @@ public sealed record AdvanceWarning(
     string Severity);
 
 public sealed record FinanceAdvanceSummary(
+    decimal TreasuryBefore,
+    string TreasuryBeforeDisplay,
+    decimal TreasuryAfter,
+    string TreasuryAfterDisplay,
     decimal NetChange,
     string NetChangeDisplay,
-    FinancialHealth PlayerFinancialHealth);
+    FinancialHealth PlayerFinancialHealth,
+    bool RestrictsDiscretionarySpending,
+    bool OperationsFailed,
+    string? RestrictionReason,
+    IReadOnlyList<FinanceAdvanceItem> Items);
+
+public sealed record FinanceAdvanceItem(
+    string Label,
+    string Category,
+    decimal Amount,
+    string AmountDisplay,
+    bool Mandatory);
 
 public sealed record CompletedProjectAdvanceItem(
     Guid ProjectId,
