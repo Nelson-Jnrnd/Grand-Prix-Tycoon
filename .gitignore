@@ -55,3 +55,4 @@ nunit-*.xml
 
 .vs/
 /.dotnet/.dotnet
+/.appdata/NuGet
