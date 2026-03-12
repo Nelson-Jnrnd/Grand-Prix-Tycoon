@@ -270,28 +270,11 @@ UI should consume official processed result data wherever possible.
 
 # 4. Finance System Debt and Limits
 
-## 4.1 Exact implementation state of Step 5 is not yet confirmed in the documentation
+## 4.1 Finance implementation state
 
-**Status:** Confirmed
-**Severity:** Medium
+**Status:** Resolved
 
-### Issue
-
-The finance direction is locked in design, but the exact codebase implementation level still needs confirmation.
-
-### Why this matters
-
-Later systems such as staff and development need stable finance hooks. Uncertainty around implementation status slows confident planning.
-
-### Desired direction
-
-Confirm and document:
-
-* finance aggregates/entities
-* transaction model
-* recurring processing flow
-* dashboard/finance page status
-* failure-state handling
+Step 5 is fully implemented: `TeamFinanceState`, `FinancialTransaction`, `RecurringObligation`, `FinanceService`, `SqliteFinanceRepository`, `GameFinances.razor`. No remaining uncertainty.
 
 ---
 
@@ -342,28 +325,11 @@ Treat current failure handling as a first-pass consequence model, not the final 
 
 # 5. Staff System Debt and Limits
 
-## 5.1 Exact implementation state of Step 6 is not yet confirmed in the documentation
+## 5.1 Staff implementation state
 
-**Status:** Confirmed
-**Severity:** Medium
+**Status:** Resolved
 
-### Issue
-
-The staff system direction is fully designed, but the exact codebase status still needs confirmation.
-
-### Why this matters
-
-Step 7 development systems depend heavily on staff contributions and role structure.
-
-### Desired direction
-
-Confirm and document:
-
-* staff entities/models
-* staff role slots
-* hiring/replacement flow
-* salary integration with finance
-* current Team Management UI status
+Step 6 is fully implemented: `StaffMember`, `TeamStaffStructure`, `SkillSet`, `StaffService`, `SqliteStaffRepository`, `GameStaffOverview.razor`, `StaffCandidates.razor`. No remaining uncertainty.
 
 ---
 
@@ -408,26 +374,22 @@ This is acceptable for foundation building, but means the staff market will init
 
 # 6. Car Development System Debt and Limits
 
-## 6.1 Step 7 is designed but not yet fully implemented
+## 6.1 Car / Development UI is placeholder (Step 7C)
 
 **Status:** Confirmed
-**Severity:** High
+**Severity:** Medium
 
 ### Issue
 
-The full direction for car performance and development is locked, but implementation is staged and may not yet exist in code.
+Step 7A (car model) and Step 7B (development projects) are fully implemented in domain, application, and infrastructure layers. However, the player-facing UI (`CarParts.razor`, `RnDProjects.razor`) consists of placeholder pages not yet connected to the backend.
 
 ### Why this matters
 
-Future simulation depends on this system being structurally correct.
+The car and development systems have no player-facing surface yet. The management loop is incomplete until Step 7C is done.
 
 ### Desired direction
 
-Implement Step 7 in the agreed staged order:
-
-* 7A: Car Model Foundation
-* 7B: Development Projects
-* 7C: Car / Development UI and Management Flow
+Connect `CarParts.razor` to `CarDevelopmentService` to expose car attributes and part state. Connect `RnDProjects.razor` to the same service to expose active projects and allow project launch.
 
 ---
 
@@ -583,25 +545,25 @@ Use the dashboard as a hub/summary layer, not as the only serious management sur
 
 # 8. Documentation and Workflow Debt
 
-## 8.1 Some continuity documents still remain to be created or completed
+## 8.1 Companion documents not yet created
 
-**Status:** Confirmed
+**Status:** Deferred
 **Severity:** Low
 
 ### Issue
 
-A useful documentation set now exists, but some companion documents are still missing or incomplete.
+Several companion documents were discussed but never created:
 
-### Suggested remaining documents
-
-* Claude Handoff
-* Data Model Reference
-* Series Rules & Economy Profiles
-* possibly testing/validation notes if useful
+* Data Model Reference (entity/schema details)
+* Series Rules & Economy Profiles (data catalog)
 
 ### Why this matters
 
-The more complex the project becomes, the more continuity quality matters across chats and coding-agent sessions.
+As series coverage grows and the data model becomes more complex, a reference document for data structure would reduce context re-discovery work.
+
+### Desired direction
+
+These are low priority given the current comprehensive doc set. Create them only if concrete need arises.
 
 ---
 
@@ -631,9 +593,33 @@ After each major coding pass, update:
 
 # 9. Testing and Validation Risks
 
+## 9.0 No test projects exist in the solution
+
+**Status:** Confirmed
+**Severity:** High
+
+### Issue
+
+The solution has no test projects. There is no unit test, integration test, or component test coverage for any system.
+
+### Why this matters
+
+Orchestration-heavy systems (season progression, rules engine, finance processing, development projects) are the most likely sources of subtle regression bugs. Without tests, regressions from future changes are invisible until they appear in runtime behavior.
+
+### Desired direction
+
+Add at minimum:
+
+* unit tests for `ResultScorer` / rules engine
+* unit tests for `FinanceService` recurring processing
+* unit tests for `CarPerformanceCalculator`
+* integration tests for the season progression flow
+
+---
+
 ## 9.1 Orchestration-heavy systems are likely under-tested until confirmed otherwise
 
-**Status:** Suspected
+**Status:** Confirmed (no test projects)
 **Severity:** High
 
 ### Issue
@@ -745,11 +731,11 @@ This allows a working game loop before final simulation depth exists.
 
 ## Immediate priorities
 
-1. Confirm actual implementation status of Step 5 and Step 6 in code
-2. Keep placeholder weekend logic architecturally isolated
-3. Implement Step 7A cleanly rather than rushing all of Step 7 at once
-4. Define the effective minisector formula layer after the car model foundation is in place
-5. Keep specs/docs synchronized with code after each major pass
+1. **Step 7C — Connect Car/R&D UI** to the implemented backend (`CarParts.razor`, `RnDProjects.razor`)
+2. **Add test projects** — no coverage exists; start with rules engine and finance processing
+3. **Keep placeholder weekend resolver isolated** — do not let later systems assume its output format
+4. **Define effective minisector formula layer** — bridges car attribute model to future race simulation
+5. **Wire staff contribution hooks into development calculations** — the models exist but the integration is pending
 
 ---
 
@@ -769,16 +755,16 @@ This file should stay practical and honest.
 
 ## Summary
 
-The project’s current main technical debt and limits come from three sources:
+The project’s current main technical debt comes from three sources:
 
-1. intentional placeholders used to get a playable season-management loop early
-2. staged implementation of deep management systems that are designed but not yet fully confirmed in code
-3. the risk that growing interconnected systems could blur domain boundaries if not implemented carefully
+1. Intentional placeholders (weekend resolver, Car/R&D UI) used to maintain a playable loop before final systems exist
+2. Missing test coverage — no test projects, highest-risk systems are untested
+3. Integrations that are modeled but not wired: staff influence on development, financial failure enforcement
 
 The most important near-term architectural priorities are:
 
-* keep temporary systems replaceable
-* stabilize finance/staff foundations
-* implement car development in staged passes
-* build the bridge from the car model to the future minisector-based race simulation
-* keep documentation aligned with the real codebase as the project evolves
+* **Implement Step 7C** — connect Car/R&D UI pages to the existing backend
+* **Add test coverage** — start with `ResultScorer`, `FinanceService`, `CarPerformanceCalculator`
+* **Wire staff contribution hooks** into development calculations
+* **Keep placeholder resolver isolated** — do not couple future systems to its output assumptions
+* **Keep documentation synchronized** with code after each major pass

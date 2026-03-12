@@ -888,7 +888,9 @@ The project should maintain a small set of living documents to preserve continui
 * Feature Decisions Log
 * Gameplay Systems Spec
 * Progress Journal
-* Claude Handoff
+* Technical Debt
+
+Note: A "Claude Handoff" document was discussed but never created; CLAUDE.md and this document set fill that role.
 
 **Why**
 This reduces context loss and makes future collaboration more efficient.
@@ -973,19 +975,24 @@ Advanced AI strategy across management systems is not yet locked and should come
 
 ## 9.6 Exact implementation state of Steps 5 and 6
 
-**Status:** Needs Codebase Confirmation
+**Status:** Resolved
 
-**Question**
-The design direction for finance and staff is locked, but the exact implementation status must be confirmed in the codebase before roadmap decisions are finalized.
+**Confirmed**
+Both Step 5 (Finance) and Step 6 (Staff) are fully implemented in the codebase:
+
+* Finance: `TeamFinanceState`, `FinancialTransaction`, `RecurringObligation`, `FinanceService`, `SqliteFinanceRepository`, `GameFinances.razor`
+* Staff: `StaffMember`, `TeamStaffStructure`, `SkillSet`, `StaffService`, `SqliteStaffRepository`, `GameStaffOverview.razor`, `StaffCandidates.razor`
 
 ---
 
 ## 9.7 Exact current state of Step 7
 
-**Status:** Needs Codebase Confirmation
+**Status:** Partially Resolved
 
-**Question**
-The design and Claude prompts for Step 7A/7B/7C are defined, but actual implementation progress must be confirmed in the codebase.
+**Confirmed**
+* Step 7A (Car Model Foundation): Implemented — `CarSnapshot`, `PartSpec`, `CarAttribute`, `CarPerformanceCalculator`, `CarSeedService`, `SqliteCarRepository`
+* Step 7B (Development Projects): Implemented — `DevelopmentProject`, `ProjectStatus`, `DevelopmentArea`, `CarDevelopmentService`
+* Step 7C (Car/Dev UI): Placeholder — `CarParts.razor` and `RnDProjects.razor` exist as stubs; connecting them to the backend is the immediate next task
 
 ---
 

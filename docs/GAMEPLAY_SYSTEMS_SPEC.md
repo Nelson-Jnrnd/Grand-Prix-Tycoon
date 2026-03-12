@@ -334,7 +334,7 @@ The UI should expose points gained from the official processed result rather tha
 
 ## 3.1 Team Finance State
 
-**Status:** Planned / Needs Codebase Confirmation
+**Status:** Implemented
 
 ### Purpose
 
@@ -365,7 +365,7 @@ It should avoid turning into a full accounting simulator.
 
 ## 3.2 Financial Identity by Team and Series
 
-**Status:** Planned
+**Status:** Implemented
 
 ### Purpose
 
@@ -389,7 +389,7 @@ Use curated approximation rather than exact historical accounting.
 
 ## 3.3 Financial Flows and Timing
 
-**Status:** Planned
+**Status:** Implemented
 
 ### Purpose
 
@@ -423,7 +423,7 @@ This system governs when and how money enters or leaves the team.
 
 ## 3.4 Financial Decision Layer
 
-**Status:** Planned
+**Status:** Implemented
 
 ### Purpose
 
@@ -440,7 +440,7 @@ This system makes money an active management lever instead of passive flavor.
 
 ## 3.5 Financial Risk and Failure
 
-**Status:** Planned
+**Status:** Planned (domain modeled, failure consequences not yet enforced in the progression loop)
 
 ### Purpose
 
@@ -463,7 +463,7 @@ Team switching after dismissal is intentionally postponed.
 
 ## 4.1 Team Structure and Role Slots
 
-**Status:** Planned / Needs Codebase Confirmation
+**Status:** Implemented
 
 ### Purpose
 
@@ -489,7 +489,7 @@ Teams should have role slots for key personnel, and not all teams or series must
 
 ## 4.2 Staff Members as Individuals
 
-**Status:** Planned / Needs Codebase Confirmation
+**Status:** Implemented
 
 ### Purpose
 
@@ -509,7 +509,7 @@ Staffing becomes a meaningful part of team building.
 
 ## 4.3 Staff Skill System
 
-**Status:** Planned
+**Status:** Implemented
 
 ### Purpose
 
@@ -547,7 +547,7 @@ Different roles should value different combinations of these skills.
 
 ## 4.4 Staff Recruitment and Market
 
-**Status:** Planned
+**Status:** Implemented
 
 ### Purpose
 
@@ -568,7 +568,7 @@ Staffing should become a strategic upgrade path and a financial tradeoff.
 
 ## 4.5 Staff Contracts and Salaries
 
-**Status:** Planned
+**Status:** Implemented
 
 ### Purpose
 
@@ -590,7 +590,7 @@ This system ties staffing into the broader management economy.
 
 ## 4.6 Staff Contribution Hooks
 
-**Status:** Planned
+**Status:** Planned (hooks are modeled in the domain; downstream use in car development is the next integration step)
 
 ### Purpose
 
@@ -613,7 +613,7 @@ Step 6 should establish these hooks even if deeper downstream effects come later
 
 ## 5.1 Team Car Technical Identity
 
-**Status:** Planned
+**Status:** Implemented (backend) / Placeholder (UI)
 
 ### Purpose
 
@@ -638,7 +638,7 @@ Cars should differ in meaningful ways such as:
 
 ## 5.2 Official First-Pass Car Attribute Model
 
-**Status:** Locked in design / Planned in implementation
+**Status:** Implemented (domain model exists as `CarAttribute`, `CarSnapshot`; `CarPerformanceCalculator` derives attributes from parts)
 
 ### Purpose
 
@@ -677,7 +677,7 @@ Those should be derived later.
 
 ## 5.3 Full Part System Foundation
 
-**Status:** Planned
+**Status:** Implemented (domain: `PartSpec`, `PartCategory`; application: `PartAttributeMapping`, `CarSeedService`)
 
 ### Purpose
 
@@ -695,7 +695,7 @@ Use a full part system foundation, while still keeping the game at a management 
 
 ## 5.4 Development Projects
 
-**Status:** Planned
+**Status:** Implemented (backend) / Placeholder (UI) — `DevelopmentProject`, `CarDevelopmentService` implemented; `RnDProjects.razor` is a placeholder UI
 
 ### Purpose
 
@@ -724,7 +724,7 @@ This is where staff, money, and technical ambition begin to produce visible on-c
 
 ## 5.5 Development Constraints and Capacity
 
-**Status:** Planned
+**Status:** Implemented (backend models constraints; player exposure via UI is placeholder)
 
 ### Purpose
 
@@ -747,7 +747,7 @@ A rich but badly organized team should not automatically outperform a well-run t
 
 ## 5.6 Staff Influence on Development
 
-**Status:** Planned
+**Status:** Planned (domain structures exist; active integration with development calculations is the next integration step)
 
 ### Purpose
 
@@ -771,7 +771,7 @@ This system turns technical staff into real performance contributors.
 
 ## 5.7 Reliability and Sustainability Tradeoffs
 
-**Status:** Planned
+**Status:** Implemented in model (Reliability exists as a `CarAttribute`; tradeoff mechanics exposed via development constraints)
 
 ### Purpose
 
@@ -785,7 +785,7 @@ Reliability must exist as an explicit car attribute and part of development trad
 
 ## 5.8 Spec vs Non-Spec Technical Behavior
 
-**Status:** Planned
+**Status:** Implemented in model (`SeriesDevelopmentProfile` carries spec/non-spec configuration)
 
 ### Purpose
 
@@ -810,7 +810,7 @@ This should be handled through configuration/profiles, not separate disconnected
 
 ## 5.9 Car / Development UI
 
-**Status:** Planned
+**Status:** Placeholder — `CarParts.razor` and `RnDProjects.razor` exist but are not connected to the backend; this is the immediate next implementation target (Step 7C)
 
 ### Purpose
 
@@ -954,7 +954,7 @@ It should summarize:
 
 ## 7.2 Team Management Area
 
-**Status:** Planned / partially defined
+**Status:** Implemented — `GameTeamOverview.razor` (team overview), `GameStaffOverview.razor` (staff management), `GameRosterOverview.razor` (contract visibility)
 
 ### Purpose
 
@@ -974,7 +974,7 @@ This keeps organizational gameplay coherent instead of scattering it across unre
 
 ## 7.3 Finance Page
 
-**Status:** Planned
+**Status:** Implemented — `GameFinances.razor`
 
 ### Purpose
 
@@ -992,7 +992,7 @@ This page should expose the finance system clearly enough for strategic use.
 
 ## 7.4 Car / Development Area
 
-**Status:** Planned
+**Status:** Placeholder — `CarParts.razor` and `RnDProjects.razor` are placeholder UI pages; backend is ready (Step 7C)
 
 ### Purpose
 
@@ -1140,15 +1140,21 @@ This should eventually be replaced, not endlessly expanded into the final soluti
 
 ## 9.3 Transitional team/car/finance/staff systems
 
-**Status:** Needs Codebase Confirmation
+**Status:** Partially resolved
 
-### Note
+### Current state
 
-As these systems are implemented, this document should be updated to clearly distinguish:
+* Finance: fully implemented
+* Staff: fully implemented
+* Car/R&D domain + application: implemented; UI is placeholder
+* Race Weekend Resolver: confirmed placeholder (`PlaceholderRaceWeekendResolver.cs`)
 
-* stable foundation behavior
-* temporary shortcuts
-* intentionally deferred depth
+### Still placeholder / deferred
+
+* Car/R&D player-facing UI (Step 7C)
+* Staff contribution hooks wired into development calculations
+* Financial failure consequences enforced in the progression loop
+* Advanced race simulation (Step 8)
 
 ---
 
@@ -1197,11 +1203,9 @@ Gameplay systems should integrate through clear state and orchestration rather t
 
 # 11. Current Most Important Open Follow-Ups
 
-## 11.1 Confirm actual implementation state of Step 5 and Step 6
+## 11.1 Steps 5 and 6 implementation state
 
-**Status:** Needs Codebase Confirmation
-
-The design direction is locked, but actual code status must be confirmed and reflected back into this document.
+**Status:** Resolved — both steps are confirmed implemented in the codebase (see progress journal entries for details)
 
 ---
 

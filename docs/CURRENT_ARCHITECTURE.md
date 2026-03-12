@@ -84,14 +84,44 @@ This section should be updated with any codebase-specific architectural conventi
 
 ### Codebase conventions in practice
 
-**To be completed from codebase inspection:**
+**Solution:** `GrandPrixTycoon/GrandPrixTycoon.sln`
 
-* project / solution structure
-* naming conventions
-* service/repository patterns
-* dependency injection conventions
-* state management patterns
-* frontend/backend split if applicable
+**5 projects:**
+
+```
+GrandPrixTycoon.Domain/          Core entities, value objects, enums
+GrandPrixTycoon.Application/     Interfaces, services, view models, use cases
+GrandPrixTycoon.Infrastructure/  SQLite + JSON implementations of application interfaces
+GrandPrixTycoon.UI/              Blazor .razor pages and components (MudBlazor)
+GrandPrixTycoon.App/             MAUI host, DI wiring (MauiProgram.cs), seed data
+```
+
+**Stack:**
+- .NET MAUI + Blazor WebView for cross-platform UI
+- MudBlazor v8 Material Design component library
+- SQLite (`fia_drivers.sqlite`) for historical world data and game state
+- JSON files for game session persistence (`GameSessionDocument`)
+
+**Naming conventions:**
+- Services: `XxxService.cs` implements `IXxxService.cs`
+- Repositories: `SqliteXxxRepository.cs` implements `IXxxRepository.cs`
+- Seed services: `XxxSeedService.cs` implements `IXxxSeedService.cs`
+- View models: `XxxViewModels.cs` (multiple VMs in one file per domain area)
+- Pages: `GameXxx.razor` for in-game pages, no prefix for data-browsing pages
+
+**DI conventions:**
+- All services registered as **Singleton** in `MauiProgram.cs`
+- Interface-based DI throughout (all services consumed through interfaces)
+- No factory or scoped services — singleton state expected
+
+**State management:**
+- `ICurrentGameSession` / `CurrentGameSession` — ambient singleton; set on Dashboard load, cleared on Dispose
+- Blazor component state via `@code` blocks; no separate state management library
+- In-game navigation under `/dashboard/{GameId:guid}/...`
+
+**Frontend/backend split:**
+- No HTTP API — application services called directly from Blazor components via DI
+- UI layer depends only on Application interfaces, never on Infrastructure or Domain directly
 
 ---
 
@@ -106,20 +136,15 @@ Responsibility:
 * stores and exposes historical motorsport data
 * provides series, seasons, races, drivers, teams, and results as the world foundation
 
-Expected contents:
+Implementation:
 
-* series data
-* season data
-* race data
-* driver data
-* team/team-season data
-* historical result data
+* Source: `fia_drivers.sqlite` (embedded resource, loaded via `MauiDriverDatabaseSource`)
+* Domain entities: `Series`, `Season`, `Race`, `Track`, `SeasonEntry`, `DriverAssignment`, `RaceResult`
+* Application interfaces: `ISeriesCatalog`, `ISeasonCatalog`, `IRaceCatalog`, `IDriverCatalog`, `ITeamCatalog`, `IRaceResultCatalog`, `ISeasonEntryCatalog`, `IDriverAssignmentCatalog`
+* Infrastructure: `SqliteSeriesCatalog`, `SqliteSeasonCatalog`, `SqliteRaceCatalog`, `SqliteDriverCatalog`, `SqliteTeamCatalog`, etc.
+* Coverage: ~2000–2025 historical data scraped from Wikipedia
 
-**To be completed from codebase inspection:**
-
-* actual module/package names
-* database structure / ORM entities / repositories
-* ingestion or import boundaries
+World data is read-only — never mutated during gameplay. Strictly separated from game state.
 
 ### 2. Encyclopedia / Exploration UI
 
@@ -128,191 +153,176 @@ Responsibility:
 * allows browsing of motorsport world data
 * acts as an in-game motorsport encyclopedia
 
-Expected surfaces:
+UI pages (no in-game layout, use `MainLayout`):
 
-* series browsing
-* season browsing
-* race details
-* driver pages
-* team pages
-* team season pages
+* `Series.razor` → `SeriesOverview.razor`
+* `SeasonDetails.razor`
+* `RaceDetails.razor`
+* `DriverIndex.razor`, `DriverProfile.razor`
+* `TeamProfile.razor`
 
-**To be completed from codebase inspection:**
-
-* actual UI routes/pages/components
-* data access pattern
-* whether this is separated cleanly from gameplay state
+Data access: catalog interfaces called directly from page code-behind. Cleanly separated from active gameplay state.
 
 ### 3. Save / Game Start Context
 
 Responsibility:
 
 * manages save selection, team selection, and the active game context
-* establishes which team and season the player is currently controlling
 
-**To be completed from codebase inspection:**
+Key classes:
 
-* save model
-* active game/session context objects
-* persistence format
-* initialization flow
+* `GameSession` (Domain) — `Id (Guid), Name, SeriesId, TeamId, CurrentDate (DateOnly), CurrentSeasonId, GameStatus`
+* `GameSessionService` / `IGameSessionService` (Application) — create/load/list saves
+* `JsonGameSessionRepository` (Infrastructure) — persists `GameSessionDocument` to JSON
+* `CurrentGameSession` / `ICurrentGameSession` (Application) — ambient singleton, set on dashboard load
+
+Pages: `LoadGame.razor`, `StartGame.razor`
+
+Initialization flow: `StartGame.razor` → `GameSessionService.CreateAsync` → navigate to `/dashboard/{GameId}`
 
 ### 4. Calendar and Timeline System
 
 Responsibility:
 
 * drives in-game date progression
-* identifies upcoming important events
-* triggers race weekends and other time-based systems
+* identifies the next meaningful event
+* triggers race weekends
 
-Known implemented responsibilities:
+Key classes:
 
-* in-game date tracking
-* event-driven timeline progression
-* placeholder race date generation when needed
-* deterministic progression through a season
+* `TimeProgressionService` / `ITimeProgressionService` — advances the game date and returns `AdvanceResult`
+* `CalendarResolver` — identifies next calendar event from `SeasonEvent` list
+* `SimulatedCalendarGenerator` / `ISimulatedCalendarGenerator` — generates deterministic placeholder dates when historical dates are missing
+* `SeasonEvent` (Domain) — calendar event with type and date
+* `CalendarItem` (Domain) — race calendar entry (`RaceId`, `Round`, `TrackName`, `Country`)
 
-**To be completed from codebase inspection:**
+Date generation compromise: when historical race dates are absent, mock dates are distributed across the year and kept deterministic per save.
 
-* actual services/classes used
-* event model / timeline model
-* date progression entry points
-* how deterministic placeholder dates are generated and stored
+UI: `GameCalendar.razor` (shows upcoming events and the Advance CTA)
 
 ### 5. Championship Season State
 
 Responsibility:
 
-* tracks sport progression of an active championship season
-* stores current round, completed races, standings, and remaining season state
+* tracks sporting progression of the active championship season
 
-Known implemented responsibilities:
+Key classes:
 
-* driver standings
-* team standings
-* round progression
-* completed/remaining races
+* `ChampionshipService` / `IChampionshipService` — updates standings, records completed races
+* `SqliteChampionshipRepository` — persists standings to SQLite
+* `CompletedRace`, `DriverRaceResult` (Domain) — race outcome records
+* `DriverStandingRow`, `TeamStandingRow` (Domain) — standings view models
 
-**To be completed from codebase inspection:**
+UI: `GameStandings.razor`
 
-* season state aggregate(s)
-* standings update flow
-* where official results are persisted/applied
+Standings update flow: `Rules Engine → Official Result → ChampionshipService.ApplyResultAsync`
 
 ### 6. Race Weekend Resolution Pipeline
 
 Responsibility:
 
-* handles the transition from scheduled event to resolved sporting result
+* turns a scheduled calendar event into a sporting result
 
-Known implemented responsibilities:
+Key classes:
 
-* race weekend trigger
-* weekend context builder
-* placeholder/randomized resolution
-* result output
-* standings integration
+* `IRaceWeekendResolver` / `PlaceholderRaceWeekendResolver` — current implementation returns randomized qualifying + race order
+* `RaceWeekendService` / `IRaceWeekendService` — orchestrates the pipeline (context → resolve → score → apply)
+* `RaceWeekendContext` — context object passed to the resolver
+* `RaceWeekendResult`, `QualifyingResult`, `RaceClassification` (Domain) — output models
 
-Important note:
-The resolver is currently a replaceable placeholder and should remain architecturally isolated enough to be replaced by a deeper race simulation later.
+Important: The resolver is intentionally replaceable. `PlaceholderRaceWeekendResolver` must not absorb championship rules or long-term state.
 
-**To be completed from codebase inspection:**
-
-* resolver interfaces
-* weekend context model
-* result model(s)
-* orchestration flow
-* where placeholder randomness lives
+UI: `RaceWeekendPage.razor` (exists; limited functionality)
 
 ### 7. Rules Engine
 
 Responsibility:
 
-* transforms resolved sporting results into official championship outcomes according to rules
+* transforms raw weekend outcome into official championship points and result
 
-Known implemented responsibilities:
+Key classes:
 
-* series rules profile support
-* scoring profile application
-* weekend/race format interpretation
-* season/round overrides
+* `ChampionshipRulesResolver` / `IChampionshipRulesResolver` — loads rules profile for a series
+* `ResultScorer` / `IResultScorer` — applies scoring to the race classification
+* `ScoringProfiles`, `SeasonRulesProfiles`, `WeekendFormats`, `RoundOverrides` — data-driven configuration
+* Domain: `SeasonRulesProfile`, `ScoringProfile`, `WeekendFormat`, `SessionDefinition`, `ResolvedRoundRules`
 
-Important architectural role:
-The rules engine sits between raw weekend outcome and standings update.
+Pipeline position:
 
 ```text
-Resolver → Rules Engine → Official Result → Standings Update
+PlaceholderRaceWeekendResolver → RaceWeekendService → ResultScorer → ChampionshipService.ApplyResult
 ```
 
-**To be completed from codebase inspection:**
-
-* rules profile structures
-* scoring logic location
-* override model
-* supported series configuration loading
+Configuration is code-based data (C# static profiles) rather than external JSON/DB. Multiple series supported.
 
 ### 8. Finance System
 
 Responsibility:
 
-* manages team cash state and financial progression over time
-* applies recurring, event-based, and one-off financial effects
+* manages team cash state and economic progression
 
-Known intended/implemented responsibilities:
+Key classes:
 
-* team season finance state
-* transaction ledger
-* recurring monthly processing
-* event-based financial updates
-* contract financial consequences
-* dashboard/finance visibility
+* **Domain:** `TeamFinanceState`, `FinancialTransaction`, `RecurringObligation`, `TransactionCategory`, `FinancialHealth`, `SeriesEconomyProfile`, `TeamFinancialTier`
+* **Application:** `FinanceService` / `IFinanceService`, `FinanceSeedService` / `IFinanceSeedService`, `SeriesEconomyProfiles`, `FinanceViewModels`
+* **Infrastructure:** `SqliteFinanceRepository` / `IFinanceRepository`
 
-**To be completed from codebase inspection:**
+Financial timing model:
+* Monthly recurring obligations (`RecurringObligation`) processed via `TimeProgressionService`
+* Event-based effects applied on race weekend completion
+* Immediate one-off transactions for development spending and contracts
 
-* finance aggregates/entities
-* transaction model
-* recurring finance processing entry points
-* integration with calendar and contracts
-* failure/warning state handling
+UI: `GameFinances.razor` — treasury, category summaries, transaction history
+
+Note: Financial failure consequences (game over path) are modeled in the domain but not yet enforced in the progression loop.
 
 ### 9. Staff and Team Management
 
 Responsibility:
 
-* models key organizational staff and team structure
-* supports team role slots, staff contracts, and hiring/replacement flow
+* models key organizational staff, their skills, and hiring flow
 
-Known intended/implemented responsibilities:
+Key classes:
 
-* named key staff members
-* staff role slots
-* salary/contract linkage
-* team structure profile concept
-* finance integration for staff salaries
+* **Domain:** `StaffMember`, `TeamStaffStructure`, `SkillSet`, `CoreSkill`, `DomainSkill`, `StaffRole`, `Person`
+* **Application:** `StaffService` / `IStaffService`, `StaffSeedService` / `IStaffSeedService`, `StaffNameGenerator`, `StaffSkillGenerator`, `StaffSalaryProfiles`, `StaffStructureProfiles`, `StaffViewModels`
+* **Infrastructure:** `SqliteStaffRepository` / `IStaffRepository`
 
-**To be completed from codebase inspection:**
+Staff generation: names and skills are procedurally generated. Structures vary by series via `StaffStructureProfiles`.
 
-* actual staff entities/models
-* contract reuse or extension pattern
-* market/candidate generation location
-* service boundaries for hiring/replacement
+UI: `GameStaffOverview.razor`, `StaffCandidates.razor`, `StaffDetail.razor`
 
-### 10. Car / Technical Development Foundations
+### 10. Car / Technical Development
 
 Responsibility:
 
-* models team car state, car attributes, parts, and development progression
+* models team car technical state, parts, and development project pipeline
 
-Known design direction:
+Key classes:
 
-* team-season car state
-* part-based technical model
-* project-based development
-* finance/staff/calendar integration
-* future compatibility with minisector race simulation
+* **Domain:** `CarAttribute`, `CarSnapshot`, `DevelopmentArea`, `DevelopmentProject`, `PartCategory`, `PartSpec`, `ProjectStatus`, `SeriesDevelopmentProfile`
+* **Application:** `CarDevelopmentService` / `ICarDevelopmentService`, `CarSeedService` / `ICarSeedService`, `CarPerformanceCalculator`, `PartAttributeMapping`, `SeriesDevelopmentProfiles`, `CarViewModels`
+* **Infrastructure:** `SqliteCarRepository` / `ICarRepository`
 
-Current implementation state:
-**To be completed from codebase inspection** and updated based on what is actually already merged.
+Current state:
+* Domain and application fully implemented
+* `CarPerformanceCalculator` derives `CarAttribute` values from `PartSpec` attributes
+* `CarSeedService` initializes season-start car state
+* **UI is placeholder**: `CarParts.razor` and `RnDProjects.razor` exist but are not connected
+
+### 11. Contract and Negotiation System
+
+Responsibility:
+
+* manages driver and staff contracts, negotiation workflows, and contractual clauses
+
+Key classes:
+
+* **Domain:** `Contract`, `ContractTerms`, `BonusClause`, `ExitClause`, `ExtensionClause`, `PerformanceCondition`, `Negotiation`, `NegotiationProposal`
+* **Application:** `ContractManagementService`, `NegotiationService`, `ContractSeedService`, `ConditionFormatter`
+* **Infrastructure:** Hybrid — `SqliteContractRepository` + `JsonContractRepository` (file-based fallback)
+
+UI: Full negotiation and contract workflow — `ContractsIndex.razor`, `NegotiationsHub.razor`, `NegotiationDetail.razor`, `OfferBuilderPage.razor`, `FinalSigningPage.razor`, `GameRosterOverview.razor`
 
 ---
 
@@ -322,55 +332,79 @@ This section should describe the architecture by layer rather than by feature.
 
 ### Data / Persistence Layer
 
-Purpose:
-
-* stores world data, gameplay state, and configuration
-
-**To be completed from codebase inspection:**
-
-* database technology
-* ORM or persistence stack
-* migration approach
-* repositories / query services / direct DbContext usage / equivalent
-* config file structure if relevant
+* **World data:** SQLite (`fia_drivers.sqlite`) — read-only historical database, loaded via `MauiDriverDatabaseSource`
+* **Game state:** SQLite (`SqliteGameStateDatabase`) — finance, staff, car, championship, contracts, inbox, negotiations
+* **Session persistence:** JSON files — `GameSessionDocument` via `JsonGameSessionRepository`
+* **Contracts:** hybrid — `SqliteContractRepository` + `JsonContractRepository`
+* **Countries/Personnel:** embedded JSON resources via `MauiRawCountryJsonSource` / `MauiRawPersonnelJsonSource`
+* No ORM — raw SQL queries with Dapper or `SqliteCommand`; no migration framework
 
 ### Domain Layer
 
-Purpose:
+`GrandPrixTycoon.Domain/` — pure C# models, no external dependencies
 
-* holds the core gameplay entities, state transitions, rules, and orchestration-relevant domain logic
+Domain folders:
+* `Racing/` — historical entities: `Series`, `Season`, `Race`, `Track`, `RaceResult`, `DriverStandingRow`, etc.
+* `Game/` — `GameSession`, `GameStatus`, `SeasonPhase`
+* `Championship/` — `CompletedRace`, `DriverRaceResult`
+* `ChampionshipRules/` — `SeasonRulesProfile`, `ScoringProfile`, `WeekendFormat`, `SessionDefinition`, `ResolvedRoundRules`
+* `RaceWeekend/` — `RaceWeekendResult`, `QualifyingResult`, `RaceClassification`
+* `Management/Finance/` — `TeamFinanceState`, `FinancialTransaction`, `RecurringObligation`, `TransactionCategory`, `FinancialHealth`
+* `Management/Personnel/` — `StaffMember`, `SkillSet`, `CoreSkill`, `DomainSkill`, `StaffRole`, `Person`
+* `Management/Car/` — `CarSnapshot`, `CarAttribute`, `DevelopmentProject`, `PartSpec`, `PartCategory`, `ProjectStatus`, `SeriesDevelopmentProfile`
+* `Management/Contracts/` — `Contract`, `ContractTerms`, `BonusClause`, `ExitClause`, `ExtensionClause`, `PerformanceCondition`
+* `Management/Negotiations/` — `Negotiation`, `NegotiationProposal`, `NegotiationStatus`
+* `Management/Inbox/` — `InboxMessage`, `InboxSeverity`
 
-**To be completed from codebase inspection:**
-
-* actual domain module names
-* distinction between entities, services, aggregates, value objects
-* where orchestration vs business rules live
+No domain services in Domain layer — business logic lives in Application services.
 
 ### Application / Service Layer
 
-Purpose:
+`GrandPrixTycoon.Application/` — orchestration and use cases
 
-* coordinates gameplay flows across domains
-* provides use-case level operations for UI or command handling
+Structure mirrors domain with service, interface, and view-model files per subdomain:
 
-**To be completed from codebase inspection:**
-
-* application services / handlers / facades
-* orchestration entry points
-* command/query separation if any
+* `Game/` — `TimeProgressionService`, `CalendarResolver`, `GameSessionService`, `DashboardService`, `CurrentGameSession`
+* `Game/Finance/` — `FinanceService`, `FinanceSeedService`, `SeriesEconomyProfiles`
+* `Game/Staff/` — `StaffService`, `StaffSeedService`, `StaffNameGenerator`, `StaffSkillGenerator`
+* `Game/Car/` — `CarDevelopmentService`, `CarSeedService`, `CarPerformanceCalculator`, `SeriesDevelopmentProfiles`
+* `Game/Rules/` — `ChampionshipRulesResolver`, `ResultScorer`, `ScoringProfiles`, `SeasonRulesProfiles`, `WeekendFormats`
+* `Game/RaceWeekend/` — `RaceWeekendService`, `PlaceholderRaceWeekendResolver`
+* `Game/Contracts/` — `ContractManagementService`, `ContractSeedService`
+* `Game/Negotiations/` — `NegotiationService`
+* `Game/Inbox/` — `InboxService`
+* `Game/Roster/` — `RosterService`
+* `Championship/` — `ChampionshipService`
+* `Catalog/*` — read-only interfaces for world data browsing
 
 ### UI / Presentation Layer
 
-Purpose:
+`GrandPrixTycoon.UI/` — Blazor components and pages (MudBlazor)
 
-* exposes the management and exploration experience to the player
+**Layout:**
+* `MainLayout.razor` — used by world-data browsing pages (no game context required)
+* `InGameLayout.razor` — used by all in-game pages; includes `BottomNavBar`
 
-**To be completed from codebase inspection:**
+**Routing:**
+* Data browser: `/series`, `/seasons/{id}`, `/races/{id}`, `/drivers`, `/teams/{id}`
+* In-game: `/dashboard/{GameId}`, `/dashboard/{GameId}/calendar`, `/dashboard/{GameId}/finances`, etc.
 
-* UI technology stack
-* page/screen structure
-* view model/state management patterns
-* routing/navigation structure
+**Key in-game pages:**
+* `Dashboard.razor` — main hub
+* `GameCalendar.razor` — season timeline and advance
+* `GameFinances.razor` — treasury and transactions
+* `GameStaffOverview.razor` — staff management
+* `GameRosterOverview.razor` — contract visibility
+* `GameStandings.razor` — championship standings
+* `GameInbox.razor` — inbox
+
+**Placeholder pages:**
+* `CarParts.razor` — not connected to backend
+* `RnDProjects.razor` — not connected to backend
+
+**Component library:**
+* MudBlazor v8 for all UI components
+* Custom dashboard components in `Components/Dashboard/`
 
 ---
 
@@ -380,73 +414,51 @@ This section should describe the main live gameplay flow in concrete architectur
 
 ### 1. Save and Team Selection
 
-Player chooses or loads a save, then selects/continues a team.
-
-**To be completed from codebase inspection:**
-
-* actual entry point classes/components
-* save loading sequence
-* active team context initialization
+* Player navigates to `LoadGame.razor` or `StartGame.razor`
+* `GameSessionService.CreateAsync` or `LoadAsync` creates/loads a `GameSession`
+* On Dashboard load: `ICurrentGameSession.Set(gameId)` establishes ambient context
+* Seed services initialize finance, staff, car state if a new game
 
 ### 2. Active Season Context Initialization
 
-The game establishes the active season/team/championship context and loads the necessary state.
-
-**To be completed from codebase inspection:**
-
-* objects/services responsible
-* what state is eagerly loaded vs lazy loaded
+* `DashboardService.GetDashboardViewModelAsync(gameId)` aggregates all dashboard data
+* State is loaded eagerly on dashboard mount; no lazy-loading pattern currently
+* `ICurrentGameSession` caches `GameId`, `TeamName`, `SeriesName` for the session
 
 ### 3. Calendar Progression
 
-The calendar advances to the next meaningful point in time and triggers relevant systems.
+Entry point: `AdvanceConfirmSheet` → user confirms → `TimeProgressionService.AdvanceAsync(gameId)`
 
-Known likely integrations:
-
-* race weekends
-* finance checkpoints
-* development progression
-* contract/state updates later
-
-**To be completed from codebase inspection:**
-
-* progression service entry point
-* event dispatching / triggering pattern
+`TimeProgressionService.AdvanceAsync`:
+1. Loads `GameSession` and `SeasonEvent` list
+2. Identifies next event via `CalendarResolver`
+3. Updates `GameSession.CurrentDate`
+4. If event is a race weekend: delegates to `RaceWeekendService.ResolveAsync`
+5. If event triggers monthly processing: `FinanceService.ProcessMonthlyAsync`
+6. Returns `AdvanceResult` (event type, date, any debrief data)
 
 ### 4. Weekend Resolution
 
-A scheduled race weekend is resolved through the current resolver pipeline.
-
-**To be completed from codebase inspection:**
-
-* weekend context construction
-* placeholder resolution path
-* official result conversion path
+`RaceWeekendService.ResolveAsync(weekendContext)`:
+1. Constructs `RaceWeekendContext` from the scheduled race
+2. Calls `IRaceWeekendResolver.ResolveAsync` → currently `PlaceholderRaceWeekendResolver` returns randomized order
+3. Calls `ResultScorer.Score(classification, rulesProfile)` → official points per driver/team
+4. Calls `ChampionshipService.ApplyResultAsync` → updates standings and records `CompletedRace`
 
 ### 5. Result Application
 
-Official result is applied to championship state and downstream systems.
+After `RaceWeekendService.ResolveAsync` returns:
+* `ChampionshipService` updates `DriverStandingRow` / `TeamStandingRow` in SQLite
+* `FinanceService` applies event-based financial consequences (race weekend costs)
+* Dashboard refreshes on next mount from `DashboardService`
 
-Known likely downstream consumers:
-
-* standings
-* finance
-* dashboard summaries
-* future reputation/development systems
-
-**To be completed from codebase inspection:**
-
-* ordering of these updates
-* transaction/consistency handling
+Consistency: no transactional guarantee across SQLite tables — multiple repository calls in sequence.
 
 ### 6. Return to Management Loop
 
-The player returns to dashboard/management screens with updated team and season state.
-
-**To be completed from codebase inspection:**
-
-* dashboard data sources
-* refresh/update mechanism
+* `AdvanceResult` returned to UI triggers navigation or refresh
+* Dashboard re-mounts → `DashboardService` re-queries standings, next event, finance summary
+* Player accesses management screens via `BottomNavBar`
 
 ---
 
@@ -536,10 +548,12 @@ Owns:
 * development projects
 * technical progression
 
-**To be completed from codebase inspection:**
+**Current assessment:**
 
-* whether current code boundaries actually match this design
-* where violations or cross-domain leakage exist today
+Domain boundaries are mostly respected. Observed potential concerns:
+* `DashboardService` is a broad aggregator — acceptable as a facade but should not absorb business logic
+* Finance consequences from race weekends are applied inside `RaceWeekendService` — slightly crosses boundaries; acceptable for now
+* No transactional integrity across SQLite tables in the same operation
 
 ---
 
@@ -556,11 +570,18 @@ The architecture relies or is expected to rely on configuration-driven behavior 
 * team structure profiles
 * development profiles
 
-**To be completed from codebase inspection:**
+**Current state:**
 
-* where configuration lives today
-* whether it is code-based, JSON/data files, DB tables, or mixed
-* which systems are already truly data-driven vs only conceptually designed that way
+Configuration is **code-based static C# profiles**, not external JSON/DB:
+* `ScoringProfiles.cs` — points tables per series
+* `SeasonRulesProfiles.cs` — rules profile per series/era
+* `WeekendFormats.cs` — race/qualifying format definitions
+* `RoundOverrides.cs` — per-round format exceptions
+* `SeriesEconomyProfiles.cs` — team financial tiers per series
+* `StaffStructureProfiles.cs` — organizational depth per series
+* `SeriesDevelopmentProfiles.cs` — development behavior per series
+
+Trade-off: easy to read and maintain, but expanding series coverage requires code changes.
 
 ---
 
@@ -608,10 +629,7 @@ Completed projects should update parts and therefore the derived car profile.
 
 Car attributes should later feed the minisector-based race simulation.
 
-**To be completed from codebase inspection:**
-
-* exact service calls/events used
-* whether integrations are direct, event-based, or mediated through orchestration services
+**Integration pattern:** direct service-to-service calls within the Application layer. No event bus or message queue — orchestration is synchronous and sequential. `TimeProgressionService` is the main orchestration hub for time-driven integrations.
 
 ---
 
@@ -623,38 +641,34 @@ This section is important because the project intentionally contains temporary s
 
 Current status:
 
-* real historical race dates are not always present
-* mock dates are generated deterministically
+* Real historical race dates are not always stored in `fia_drivers.sqlite`
+* `SimulatedCalendarGenerator` generates deterministic placeholder dates when missing
+* Acceptable for season flow; should improve as data quality improves
 
 ### Placeholder weekend resolver
 
 Current status:
 
-* weekend sporting outcome is currently randomized placeholder logic
-* intended to be replaced by advanced simulation later
+* `PlaceholderRaceWeekendResolver` returns randomized qualifying and race classification
+* Architecturally safe — resolver is interface-based and isolated
+* The resolver itself should not be extended; the interface should be replaced by a real simulation (Step 8)
 
-### Incomplete/partial development systems
-
-Current status:
-
-* update this section based on actual merged state in codebase
-
-### Incomplete/partial staffing logic
+### Car/R&D UI placeholder
 
 Current status:
 
-* update this section based on actual merged state in codebase
+* `CarParts.razor` and `RnDProjects.razor` exist as empty/stub pages
+* All backend logic is implemented (`CarDevelopmentService`, `CarPerformanceCalculator`)
+* Not architecturally risky, but the management loop is incomplete without the UI connection (Step 7C)
 
-### UI gaps or temporary screens
+### Dashboard stub values
 
 Current status:
 
-* update this section based on actual merged state in codebase
-
-**To be completed from codebase inspection:**
-
-* real list of placeholders
-* which ones are architecturally safe vs risky
+* `DashboardService` returns stub/hardcoded values for morale, form trend, and some action items
+* `FormTrend` is hardcoded `"="` — needs real per-race data when race simulation improves
+* `DaysAway` on `NextEventVm` is always `null` — `Race` entity has no `Date` field
+* Acceptable for now; these improve as calendar data and simulation deepen
 
 ---
 
@@ -662,18 +676,14 @@ Current status:
 
 This section should be updated with actual observed strengths from the implementation.
 
-Likely strengths based on current design direction:
+Confirmed strengths from codebase inspection:
 
-* clear season progression backbone
-* rules separated from raw result generation
-* data-driven thinking already present
-* replaceable simulation direction
-* strong conceptual modularity
-
-**To be completed from codebase inspection:**
-
-* confirm which of these are actually true in code
-* add concrete examples
+* **Rules engine properly isolated** — `ResultScorer` / `ChampionshipRulesResolver` sit cleanly between raw resolution and standings; no scoring logic leaks into UI or resolver
+* **Interface-based DI throughout** — every service consumed through an interface; easy to substitute implementations
+* **Data-driven configuration profiles** — series rules, economy, development, and staff structures are code-based profiles, not hardcoded conditionals
+* **Clean domain separation** — historical world data never mutated during gameplay; game state lives in separate tables
+* **Replaceable resolver architecture** — `IRaceWeekendResolver` is the only coupling point; the placeholder can be swapped cleanly
+* **Full management loop implemented** — finance, staff, car development, contracts, and negotiations all have complete domain/application/infrastructure layers
 
 ---
 
@@ -681,20 +691,15 @@ Likely strengths based on current design direction:
 
 This section should document real current risks.
 
-Likely categories to inspect:
+Confirmed risks from codebase inspection:
 
-* placeholder systems that leaked too deeply into stable domains
-* duplicated logic between UI and backend
-* insufficient separation between world data and active gameplay state
-* hidden coupling between calendar and specific feature systems
-* overuse of direct queries instead of stable domain/application services
-* weak configuration boundaries
-* insufficient test coverage around orchestration-heavy flows
-
-**To be completed from codebase inspection:**
-
-* concrete examples
-* severity/priority if useful
+* **No test projects** — zero automated test coverage; all systems are untested (see Technical Debt §9.0)
+* **No transactional integrity** — multiple SQLite repositories called in sequence during season progression; partial failures are undetected
+* **`DashboardService` is a broad aggregator** — risk of becoming a god-service if business logic accumulates there
+* **Configuration profiles are code-based** — adding a new series requires modifying multiple C# files (`ScoringProfiles`, `SeasonRulesProfiles`, etc.)
+* **Car/R&D UI disconnected from backend** — `CarParts.razor` / `RnDProjects.razor` are placeholder pages; the management loop is incomplete without them
+* **Staff influence on development not yet wired** — staff quality hooks exist in the domain but are not yet integrated into `CarDevelopmentService` calculations
+* **All DI services are singleton** — if stateful services are added that need per-request scoping, the current pattern will need revisiting
 
 ---
 
@@ -702,14 +707,15 @@ Likely categories to inspect:
 
 This section should describe how the current architecture is validated.
 
-**To be completed from codebase inspection:**
+**Current state: No test projects exist in the solution.**
 
-* unit test coverage by subsystem
-* integration tests around season flow
-* validation for rules engine
-* persistence tests
-* UI tests if any
-* where test gaps are currently most dangerous
+Zero automated test coverage across all layers. This is a confirmed high-severity debt item.
+
+Most dangerous gaps:
+* `ResultScorer` — rules engine correctness is untested
+* `FinanceService.ProcessMonthlyAsync` — recurring finance processing is untested
+* `TimeProgressionService.AdvanceAsync` — orchestration hub is untested
+* `CarPerformanceCalculator` — attribute derivation from parts is untested
 
 ---
 
@@ -726,10 +732,83 @@ It should include:
 * configuration file locations
 * database context / model definitions
 
-**To be completed from codebase inspection:**
+### Solution / Projects
 
-* actual file and class names
-* brief explanation of why each is important
+| File | Purpose |
+|------|---------|
+| `GrandPrixTycoon/GrandPrixTycoon.sln` | Solution root |
+| `GrandPrixTycoon.App/MauiProgram.cs` | DI registration — **start here for wiring** |
+
+### Core Gameplay Entry Points
+
+| File | Purpose |
+|------|---------|
+| `Application/Game/TimeProgressionService.cs` | Season advancement orchestration hub |
+| `Application/Game/GameSessionService.cs` | Save create/load |
+| `Application/Game/DashboardService.cs` | Dashboard data aggregation |
+| `Application/Game/CurrentGameSession.cs` | Ambient game context singleton |
+| `Application/Championship/ChampionshipService.cs` | Standings update and round progression |
+| `Application/Game/RaceWeekend/RaceWeekendService.cs` | Race weekend orchestration |
+| `Application/Game/RaceWeekend/PlaceholderRaceWeekendResolver.cs` | **Placeholder — replace in Step 8** |
+
+### Rules Engine
+
+| File | Purpose |
+|------|---------|
+| `Application/Game/Rules/ResultScorer.cs` | Core scoring logic |
+| `Application/Game/Rules/ChampionshipRulesResolver.cs` | Loads rules profile for a series |
+| `Application/Game/Rules/ScoringProfiles.cs` | Points tables per series |
+| `Application/Game/Rules/SeasonRulesProfiles.cs` | Weekend format + rules per series/era |
+
+### Finance System
+
+| File | Purpose |
+|------|---------|
+| `Domain/Management/Finance/TeamFinanceState.cs` | Core financial state aggregate |
+| `Application/Game/Finance/FinanceService.cs` | All financial operations |
+| `Application/Game/Finance/SeriesEconomyProfiles.cs` | Curated economy data per series |
+| `Infrastructure/Finance/SqliteFinanceRepository.cs` | Finance persistence |
+| `UI/Components/Pages/GameFinances.razor` | Finance UI page |
+
+### Staff System
+
+| File | Purpose |
+|------|---------|
+| `Domain/Management/Personnel/StaffMember.cs` | Key staff entity |
+| `Domain/Management/Personnel/TeamStaffStructure.cs` | Team role slot assignments |
+| `Application/Game/Staff/StaffService.cs` | Staff operations |
+| `Application/Game/Staff/StaffStructureProfiles.cs` | Role structure per series |
+| `Infrastructure/Staff/SqliteStaffRepository.cs` | Staff persistence |
+| `UI/Components/Pages/GameStaffOverview.razor` | Staff management UI |
+
+### Car / Development System
+
+| File | Purpose |
+|------|---------|
+| `Domain/Management/Car/CarSnapshot.cs` | Car state with attributes |
+| `Domain/Management/Car/DevelopmentProject.cs` | Active/completed development projects |
+| `Application/Game/Car/CarDevelopmentService.cs` | All car/development operations |
+| `Application/Game/Car/CarPerformanceCalculator.cs` | Derives attributes from parts |
+| `Infrastructure/Car/SqliteCarRepository.cs` | Car/development persistence |
+| `UI/Components/Pages/CarParts.razor` | **Placeholder — Step 7C target** |
+| `UI/Components/Pages/RnDProjects.razor` | **Placeholder — Step 7C target** |
+
+### UI Layout and Navigation
+
+| File | Purpose |
+|------|---------|
+| `UI/Components/Layout/InGameLayout.razor` | In-game layout with bottom nav |
+| `UI/Components/Dashboard/BottomNavBar.razor` | 5-item fixed navigation bar |
+| `UI/Components/Dashboard/AdvanceConfirmSheet.razor` | Season advance dialog |
+| `UI/Components/Pages/Dashboard.razor` | Main management hub |
+
+### Infrastructure
+
+| File | Purpose |
+|------|---------|
+| `App/Infrastructure/MauiDriverDatabaseSource.cs` | Loads `fia_drivers.sqlite` |
+| `Infrastructure/Contracts/SqliteGameStateDatabase.cs` | Game state SQLite connection |
+| `Infrastructure/Game/JsonGameSessionRepository.cs` | Session save/load (JSON) |
 
 ---
 
@@ -749,17 +828,16 @@ This file should stay focused on **current architecture**, not become a dumping 
 
 ## Summary
 
-The project currently appears to be structured around a season-driven management loop with separate systems for:
+The project is a 5-layer Clean Architecture (.NET MAUI + Blazor WebView) with:
 
-* world data
-* calendar progression
-* weekend resolution
-* rules processing
-* championship state
-* finance
-* staffing
-* technical development
+* Read-only historical world data in SQLite (`fia_drivers.sqlite`)
+* Mutable game state in SQLite (separate game-state database) and JSON (session saves)
+* Interface-based DI throughout; all services as singletons
+* No event bus — synchronous orchestration via `TimeProgressionService`
+* No test projects — zero automated coverage
 
-The most important architectural idea is that these systems should remain modular and integrated through explicit state progression rather than ad hoc UI logic.
+**Fully implemented systems:** historical data, encyclopedia browsing, save/team selection, dashboard, calendar progression, championship state, rules engine, finance, staff management, car/development backend, contracts, negotiations, inbox.
 
-This document should now be completed and refined by a coding agent with direct knowledge of the codebase so that it becomes the authoritative reference for the project’s actual current structure.
+**Placeholder / in progress:** Car/R&D UI (Step 7C), placeholder weekend resolver, some dashboard stub values.
+
+**Immediate next target:** Connect `CarParts.razor` and `RnDProjects.razor` to `CarDevelopmentService` (Step 7C).

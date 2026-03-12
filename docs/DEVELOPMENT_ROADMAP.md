@@ -150,108 +150,66 @@ Because standings logic had to be stable and modular before downstream systems c
 
 ### Step 5 — Team Finance and Budget Foundations
 
-**Status:** Planned / In Progress depending on codebase state
+**Status:** Implemented
 
 Purpose:
 Introduce the first real economic management layer.
 
-Intended outcomes:
+Implemented outcomes:
 
-* team season cash state
-* financial identity by team and series
-* recurring monthly finance processing
-* event-based finance effects
-* contract financial consequences
-* dashboard and finance visibility
-* warning/failure states for unsustainable teams
-
-Why this step matters:
-It makes later systems such as staff and development economically meaningful.
-
-Recommended implementation split if needed:
-
-* finance domain foundation
-* recurring/event processing
-* dashboard and finance UI
+* team season cash state (`TeamFinanceState`)
+* financial identity by team and series (`SeriesEconomyProfile`, `TeamFinancialTier`)
+* transaction ledger (`FinancialTransaction`, `TransactionCategory`)
+* recurring obligations (`RecurringObligation`)
+* finance seed service with curated team approximations
+* `GameFinances.razor` UI page
+* dashboard finance snapshot
+* `SqliteFinanceRepository` for persistence
 
 ---
 
 ### Step 6 — Staff and Team Management Foundations
 
-**Status:** Planned / In Progress depending on codebase state
+**Status:** Implemented
 
 Purpose:
 Turn teams into real organizations with named key personnel and strategic staffing choices.
 
-Intended outcomes:
+Implemented outcomes:
 
-* key staff role slots
-* generated named staff members
-* staff contracts and salaries
+* key staff role slots (`StaffRole`, `TeamStaffStructure`)
+* generated named staff members (`StaffMember`, `SkillSet`)
+* core skills and domain skills framework
 * staff market / recruitment flow
-* team management UI for staff
-* finance integration for staffing cost
-* contribution hooks for later systems
-
-Initial active roles:
-
-* Technical Director
-* Chief Engineer / Head Engineer
-* Sporting Director
-* Scout / Talent Manager
-* optional Team Principal if cleanly supported
-
-Why this step follows finance:
-Because staffing decisions only become meaningful when salaries and budgets exist.
+* hiring UI (`GameStaffOverview.razor`, `StaffCandidates.razor`, `StaffDetail.razor`)
+* salary integration with finance system
+* series structure profiles (`StaffStructureProfiles`, `StaffSalaryProfiles`)
+* `SqliteStaffRepository` for persistence
 
 ---
 
 ### Step 7 — Car Performance and Development Foundations
 
-**Status:** Planned
+**Status:** In Progress
 
 Purpose:
 Introduce the technical identity of the car and the project-based development loop that lets teams evolve over time.
 
-Intended outcomes:
+Current state:
+* **Domain + Application layer: Implemented** — `CarSnapshot`, `PartSpec`, `DevelopmentProject`, `CarDevelopmentService`, `CarPerformanceCalculator`, `CarSeedService`, `SeriesDevelopmentProfile`
+* **Infrastructure: Implemented** — `SqliteCarRepository`
+* **UI: Placeholder** — `CarParts.razor` and `RnDProjects.razor` pages exist but are not yet connected to the backend
 
-* team-season car state
-* full part system foundation
-* official first-pass car attribute model
-* development project system
-* uncertainty / underperformance
-* technical staff integration
-* finance/calendar integration
-* dedicated Car / Development area
-* support for spec vs non-spec series behavior
-
-Current agreed sub-roadmap:
-
-#### Step 7A — Car Model Foundation
-
-Purpose:
-
-* establish team car state
-* establish part system foundation
-* derive car attributes from parts
-* initialize season-start technical baseline
-* create series development profile skeleton
-
-#### Step 7B — Development Projects
-
-Purpose:
-
-* launch and progress development projects
-* consume money, time, and capacity
-* integrate staff influence
-* complete projects into updated part/car state
+Remaining work:
 
 #### Step 7C — Car / Development UI and Management Flow
 
 Purpose:
 
-* expose the technical system to the player through a dedicated management area
-* show car strengths/weaknesses, active projects, results, and project launch flow
+* connect `CarParts.razor` and `RnDProjects.razor` to the implemented backend
+* expose car attribute profile (strengths/weaknesses) to the player
+* expose active development projects and allow project launch
+* show project results and their impact on car state
 
 Why this step comes after staff and finance:
 Because development should be constrained by both money and organizational capacity.
@@ -384,20 +342,12 @@ Examples:
 
 ## Recommended Near-Term Implementation Order
 
-Assuming the currently discussed roadmap remains valid, the next practical order should be:
+Steps 5 and 6 are implemented. Step 7 domain and application layers are implemented. The immediate actionable target is:
 
-1. confirm actual state of Step 5 in codebase
-2. complete Step 5 if incomplete
-3. confirm actual state of Step 6 in codebase
-4. complete Step 6 if incomplete
-5. implement Step 7A
-6. implement Step 7B
-7. implement Step 7C
-8. begin formal design/implementation bridge for Step 8 simulation
-
-If Step 5 and Step 6 are already substantially merged, then the immediate next actionable development target is:
-
-* **Step 7A — Car Model Foundation**
+1. **Step 7C — Car / Development UI** — connect `CarParts.razor` and `RnDProjects.razor` to the existing backend services
+2. Begin bridging the car model to the race simulation (Step 8 groundwork)
+3. Define effective minisector formulas for the car attribute → simulation layer
+4. Begin Step 8 advanced race simulation planning
 
 ---
 
@@ -449,24 +399,28 @@ A functional season progression loop with placeholder weekend resolution and pro
 
 ### Milestone 2 — Team Management Foundations
 
+**Status:** Implemented
+
 Includes:
 
-* Step 5
-* Step 6
+* Step 5 (Finance) — Implemented
+* Step 6 (Staff) — Implemented
 
 Outcome:
-Teams become real management entities with finances and organizational structure.
+Teams are now real management entities with finances and organizational structure.
 
 ### Milestone 3 — Technical Identity and Progression
 
+**Status:** In Progress
+
 Includes:
 
-* Step 7A
-* Step 7B
-* Step 7C
+* Step 7A (Car Model Foundation) — Backend Implemented
+* Step 7B (Development Projects) — Backend Implemented
+* Step 7C (Car/Dev UI) — Placeholder / In Progress
 
 Outcome:
-Teams gain distinct cars and an evolving technical development loop.
+Teams will gain distinct cars and an evolving technical development loop when the UI is completed.
 
 ### Milestone 4 — Competitive Simulation Upgrade
 
@@ -482,25 +436,19 @@ The placeholder resolver is replaced by a more credible motorsport simulation sy
 
 ## Current Priorities
 
-This section should be updated regularly.
-
 ### Immediate priority
 
-**To be updated based on current codebase state.**
-
-Suggested default:
-
-* verify completion status of Step 5 and Step 6
-* if stable enough, begin Step 7A
+* **Step 7C — Car / Development UI**: connect the placeholder `CarParts.razor` and `RnDProjects.razor` pages to the implemented `CarDevelopmentService` and related backends
 
 ### Secondary priority
 
-* maintain continuity documents and handoff quality
-* continue simulation model design in parallel
+* define effective minisector formulas (car attribute → simulated performance bridge)
+* start driver performance model design
+* keep documentation synchronized with code
 
 ### Longer-term priority
 
-* build the bridge from the technical model to advanced race simulation
+* implement Step 8 advanced race simulation on top of the completed car/staff/finance foundations
 
 ---
 
@@ -554,4 +502,4 @@ The project roadmap is structured around progressive layers:
 
 The current long-term direction is to move from a functional season-management backbone toward a richer team-building and technical-performance simulation, while preserving modularity and avoiding premature overengineering.
 
-The next major target is expected to be the completion of finance/staff foundations if needed, followed by the staged implementation of **Step 7 — Car Performance and Development Foundations**.
+The current state: Milestone 1 (season backbone) and Milestone 2 (team management) are complete. Milestone 3 (technical identity) is in progress — the domain and application backend is implemented; the next immediate target is **Step 7C — Car / Development UI**, then the simulation bridge design for Step 8.

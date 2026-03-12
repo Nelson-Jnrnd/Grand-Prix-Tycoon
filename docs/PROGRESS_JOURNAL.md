@@ -1,24 +1,20 @@
-# Gameplay Systems Spec
+# Progress Journal
 
 ## Purpose
 
-This document describes the major gameplay systems of the project from a functional design point of view.
+This document is a chronological working journal of project progress.
 
-It is intended to sit between:
+It should record:
 
-* the **Project Vision**, which defines what the game is trying to be
-* the **Development Roadmap**, which defines the order of implementation
-* the **Current Architecture**, which describes the technical structure
+* what was implemented
+* what changed in the design direction
+* what was decided during planning discussions
+* what is still incomplete
+* what follow-up work is required
 
-This file should answer:
+Unlike the **Development Roadmap**, which is ordered by planned steps, this file is ordered by actual progress over time.
 
-* what each major gameplay system does
-* what player-facing purpose it serves
-* how it interacts with other systems
-* what its current status is
-* what is currently implemented, placeholder, planned, or deferred
-
-This is not a code-level implementation document. It is a gameplay/system design reference.
+Unlike the **Feature Decisions Log**, which records stable decisions, this file should capture the evolution of the project and its current state at different moments.
 
 ---
 
@@ -26,625 +22,468 @@ This is not a code-level implementation document. It is a gameplay/system design
 
 Use this file to:
 
-* preserve the intended behavior of major systems
-* guide future implementation work
-* give coding agents and future chats a stable design reference
-* make dependencies between systems explicit
+* quickly understand what happened recently
+* keep track of implementation progress and planning progress
+* preserve temporary context that may not belong in stable vision/spec documents
+* identify unfinished work and recent blockers
 
-When updating this document:
+When updating this file:
 
-* describe systems in gameplay terms first
-* distinguish clearly between current implementation and future intent
-* keep system interactions explicit
-* avoid duplicating low-level architecture details already covered elsewhere
+* add new entries rather than rewriting old ones
+* keep entries date-based or milestone-based
+* separate implemented progress from design/planning progress when useful
+* clearly label placeholders, compromises, and unresolved items
+
+This file should be practical and easy to scan.
+
+---
+
+## Suggested Entry Format
+
+Each entry should ideally contain:
+
+* **Date / period**
+* **Area**
+* **Status**
+* **What changed**
+* **What remains / next step**
+* **Notes / risks**
+
+Contributors do not need to follow this rigidly every time, but entries should remain readable and chronological.
 
 ---
 
 ## Status Legend
 
-* **Implemented** = available in usable form
-* **In Progress** = partially implemented / actively being built
-* **Planned** = agreed design direction, not yet built
-* **Placeholder** = temporary implementation intended to be replaced later
-* **Needs Codebase Confirmation** = design agreed, implementation status must be confirmed
+* **Implemented** = completed and present in usable form
+* **In Progress** = partially done / actively being worked on
+* **Planned** = agreed but not started
+* **Placeholder** = temporary implementation meant to be replaced later
+* **Design Locked** = design decision agreed even if implementation is not complete
+* **Needs Codebase Confirmation** = expected based on planning, verify in code
 
 ---
 
-# 1. Core Season Progression Systems
+# Journal Entries
 
-## 1.1 Save and Team Selection
+## Entry 001 — Historical world data foundation established
 
-**Status:** Implemented
+**Area:** Data / world model
+**Status:** Implemented / Needs Codebase Confirmation for exact coverage
 
-### Purpose
+### What changed
 
-This system establishes the player’s active game context.
+The project established a real historical motorsport world-data foundation built from scraped Wikipedia data.
 
-It determines:
+Known covered concepts include:
 
-* which save is being played
-* which team the player controls
-* which season/championship context is active
+* series
+* seasons
+* races
+* drivers
+* team entries
+* race results
 
-### Player-facing role
+Coverage is understood to span roughly **2000–2025**.
 
-This is the entry point into the management experience.
+### Why it matters
 
-The player should feel they are choosing not only a team, but also:
+This created the real-world base identity of the game and enabled both encyclopedia-style browsing and the future management layer.
 
-* a challenge
-* a financial reality
-* an organizational starting point
-* a technical baseline
-* a competitive context
+### What remains
 
-### Key responsibilities
+* confirm exact coverage and gaps in code/database
+* improve data quality over time
+* extend metadata where later systems require it
 
-* save creation/loading
-* active team selection
-* initialization of active season context
-* handoff into the dashboard/management loop
+### Notes / risks
 
-### Interactions
-
-* initializes calendar progression
-* initializes finance/team state
-* initializes staff/team context
-* initializes car/technical state later
+The project intentionally uses curated/approximate system layers on top of this real world-data base rather than attempting perfect reconstruction in every subsystem.
 
 ---
 
-## 1.2 Calendar and Date Progression
+## Entry 002 — Database exploration / encyclopedia UI available
 
-**Status:** Implemented
+**Area:** UI / world exploration
+**Status:** Implemented / Needs Codebase Confirmation for exact screen set
 
-### Purpose
+### What changed
 
-This system provides the time backbone of the game.
+The game includes an exploration interface that lets the player browse the motorsport database.
 
-It allows the season to progress through meaningful dates and events rather than existing as disconnected menus.
+Known browse targets include:
 
-### Player-facing role
+* series
+* seasons
+* races
+* drivers
+* teams
+* team seasons
+* race details
 
-The player advances from one meaningful point to the next in the championship year.
+### Why it matters
 
-This should create the feeling of moving through:
+This reinforces the project’s identity as a game rooted in real motorsport history.
 
-* a season calendar
-* important events
-* race weekends
-* management intervals between races
+### What remains
 
-### Key responsibilities
-
-* track the in-game date
-* identify the next meaningful event
-* progress time deterministically
-* trigger race weekends
-* support other date-driven systems
-
-### Current known behavior
-
-* historical race dates are not always stored
-* deterministic placeholder dates are generated when missing
-
-### Interactions
-
-* triggers race weekend resolution
-* triggers recurring finance processing
-* will later trigger development project progression
-* will later interact with contract expiry, staffing, and season transitions
-
-### Notes
-
-This is one of the core backbone systems of the game. Many later systems depend on it.
+* confirm exact routes/pages/components
+* keep this separate from active gameplay state where appropriate
+* improve presentation and link depth over time if needed
 
 ---
 
-## 1.3 Championship Season State
+## Entry 003 — Base game start flow established
 
+**Area:** Save / active game context
+**Status:** Implemented / Needs Codebase Confirmation for exact structure
+
+### What changed
+
+The project established basic game flow for:
+
+* save selection
+* team selection
+* game start
+* base dashboard access
+
+### Why it matters
+
+This created the playable entry point into the management loop.
+
+### What remains
+
+* confirm exact persistence/session model in code
+* expand team identity loading as more systems come online
+
+---
+
+## Entry 004 — Step 1 completed: calendar and date progression backbone
+
+**Area:** Core season progression
 **Status:** Implemented
 
-### Purpose
+### What changed
 
-This system stores the sporting progression of the active season.
+A calendar and date progression system was implemented to move the game through a championship season.
 
-### Player-facing role
+Known implemented concepts:
 
-It answers questions such as:
+* in-game date tracking
+* event-driven timeline progression
+* season calendar support
+* progression to next important event
+* race weekend triggers
+* season start/end event hooks or support
 
-* what round are we on
-* who leads the championship
-* how many races remain
-* where does my team stand
+### Important compromise
 
-### Key responsibilities
+Historical race dates are not always stored.
+When missing, the game uses generated placeholder dates.
 
-* current round tracking
-* completed races tracking
-* remaining races tracking
+### Locked design direction
+
+If historical dates exist, use them. Otherwise:
+
+* generate mock race dates
+* distribute them across the year based on race order
+* add small randomization
+* keep generation deterministic per save
+
+### Why it matters
+
+This is the backbone of the management loop and a dependency for finance, development, and event resolution.
+
+### What remains
+
+* improve historical race-date data when available
+* confirm exact event model and progression flow in code
+
+---
+
+## Entry 005 — Step 2 completed: championship season state
+
+**Area:** Sporting state
+**Status:** Implemented
+
+### What changed
+
+A championship season state system was implemented to track sporting progression.
+
+Known tracked state includes:
+
+* current round
+* completed races
+* remaining races
 * driver standings
 * team standings
 
-### Interactions
+### Why it matters
 
-* consumes official race results
-* updates dashboard and season overview
-* later may feed prize money, expectations, reputation, and long-term story systems
+The game now has a persistent sporting context rather than isolated event outcomes.
 
----
+### What remains
 
-## 1.4 Season Transition / End-of-Season Handling
-
-**Status:** Planned
-
-### Purpose
-
-This system will handle the end of a season and carry consequences into future seasons.
-
-### Intended role
-
-It should eventually support:
-
-* championship finalization
-* season-end rewards and summaries
-* carryover of team state
-* future season initialization
-
-### Dependencies
-
-* championship state
-* finance
-* contracts
-* staffing
-* car/development systems
+* confirm exact aggregate/model structure in code
+* later connect more downstream systems to official championship progression
 
 ---
 
-# 2. Sporting Resolution Systems
+## Entry 006 — Step 3 completed: race weekend pipeline with placeholder resolver
 
-## 2.1 Race Weekend Trigger and Context
+**Area:** Weekend resolution
+**Status:** Implemented with Placeholder resolver
 
+### What changed
+
+A race weekend pipeline was implemented to create a playable season loop before the final simulation exists.
+
+Known implemented elements:
+
+* race weekend trigger from calendar
+* weekend context builder
+* placeholder race resolver
+* result output
+* championship integration
+* race completion flow
+* result screen/debrief support
+
+### Important compromise
+
+The current resolver uses placeholder/randomized logic.
+Known placeholder behavior includes randomized qualifying and race classification.
+
+### Locked design direction
+
+The resolver is intended to be replaceable and should not become the permanent location for championship rules or deep simulation logic.
+
+### What remains
+
+* later replace with advanced race simulation
+* confirm exact code boundaries so placeholder logic stays isolated
+
+---
+
+## Entry 007 — Step 4 completed: championship rules engine
+
+**Area:** Sporting rules
 **Status:** Implemented
 
-### Purpose
+### What changed
 
-This system turns a scheduled event on the calendar into an active race weekend gameplay object/context.
+A rules layer was introduced between raw weekend resolution and standings updates.
 
-### Player-facing role
-
-This is the point where the season transitions from management time to event resolution.
-
-### Key responsibilities
-
-* detect when a race weekend should begin
-* construct a weekend context
-* pass control to the race resolution pipeline
-
-### Interactions
-
-* consumes calendar state
-* feeds the weekend resolver
-* later should connect more deeply with car state, staff, and simulation systems
-
----
-
-## 2.2 Race Weekend Resolver
-
-**Status:** Placeholder / Implemented in placeholder form
-
-### Purpose
-
-This system produces the sporting outcome of a race weekend.
-
-### Current role
-
-At present, it exists as a placeholder so that the season loop is playable before the final simulation exists.
-
-### Current known behavior
-
-* randomized qualifying order
-* randomized race classification
-* weekend outcome generated without full technical/driver simulation
-
-### Intended future role
-
-Later this should be replaced by a much richer simulation driven by:
-
-* driver performance
-* car performance
-* track characteristics
-* rules context
-* technical development
-* possibly weather, tires, and setup later
-
-### Important design rule
-
-The resolver should remain replaceable and should not absorb responsibilities that belong to rules, standings, or long-term management systems.
-
----
-
-## 2.3 Rules Engine
-
-**Status:** Implemented
-
-### Purpose
-
-This system transforms raw weekend outcomes into official sporting results according to series rules.
-
-### Player-facing role
-
-It ensures that different championships behave according to their proper format, scoring system, and event structure.
-
-### Key responsibilities
-
-* apply points systems
-* apply format rules
-* support season/round overrides
-* interpret event structures such as sprint logic where relevant
-
-### Core pipeline role
+Core architecture:
 
 ```text
-Resolver → Rules Engine → Official Result → Championship Update
+Resolver → Rules Engine → Official Result → Standings Update
 ```
 
-### Interactions
+Known implemented concepts:
 
-* consumes raw weekend results
-* produces official results
-* feeds championship state
-* later may feed finance and reputation systems more directly
+* series rules profiles
+* weekend format definitions
+* scoring profiles
+* season overrides
+* round overrides
 
-### Notes
+Supported initial series direction discussed:
 
-This is one of the most important modularity wins of the project so far.
+* Formula 1
+* Formula 2
+* Formula 3
+* Formula E
+* IndyCar
+
+### Why it matters
+
+This separated sporting interpretation from raw event outcome and made the architecture significantly cleaner and more extensible.
+
+### What remains
+
+* confirm exact supported series and config loading in code
+* expand rules datasets over time
 
 ---
 
-## 2.4 Post-Weekend Debrief / Result Presentation
+## Entry 008 — Post-weekend points visibility issue identified and addressed in design
 
-**Status:** Implemented / Improving
+**Area:** Results presentation / UI
+**Status:** Needs Codebase Confirmation
 
-### Purpose
+### What changed
 
-This system presents the outcome of an event to the player in a readable management-game format.
+A problem was identified where the post-weekend result screen did not clearly show points gained.
 
-### Player-facing role
+### Agreed fix direction
 
-The player should understand:
+The UI should display:
 
-* finishing positions
+* finishing position
 * points gained
-* changes in standings
-* team-level impact of the weekend
+* team points gained
+* standings impact
 
-### Important recent design direction
+The fix should expose points from the processed official result rather than recomputing them in presentation logic.
 
-The UI should expose points gained from the official processed result rather than recomputing them in presentation logic.
+### Why it matters
 
-### Interactions
+This keeps result presentation aligned with the rules engine and avoids duplicating business logic.
 
-* consumes official result and championship update data
-* later may also surface finance effects and development consequences
+### What remains
 
----
-
-# 3. Finance and Budget Systems
-
-## 3.1 Team Finance State
-
-**Status:** Planned / Needs Codebase Confirmation
-
-### Purpose
-
-This system models the active financial state of the player-controlled team for a season.
-
-### Player-facing role
-
-It should make teams feel economically distinct and force real management tradeoffs.
-
-### Key concepts
-
-* current cash/treasury
-* cumulative income and expenses
-* category summaries
-* financial warning/failure state
-
-### Design direction
-
-The finance system should use:
-
-* one treasury value
-* category summaries
-* transaction history
-
-It should avoid turning into a full accounting simulator.
+* confirm whether this is already implemented in code
+* improve debrief readability further if needed
 
 ---
 
-## 3.2 Financial Identity by Team and Series
+## Entry 009 — Finance system direction locked (Step 5)
 
-**Status:** Planned
+**Area:** Finance / team economy
+**Status:** Design Locked
 
-### Purpose
+### What changed
 
-This system gives each team and series a believable economic profile.
+The design direction for the finance system was defined in detail.
 
-### Player-facing role
+Locked direction includes:
 
-Choosing a team should also mean choosing a financial challenge.
+* finances are a major pillar of team identity
+* each team has its own financial situation
+* a single treasury value plus category summaries and transaction history
+* hybrid cadence:
 
-### Intended consequences
+  * monthly recurring processing
+  * event-based processing
+  * immediate one-off transactions
+* believable curated approximation rather than exact historical accounting
+* the player should approve most major financial actions manually
+* financially unsustainable teams can eventually fail / trigger game over for now
 
-* poorer teams may rely on pay drivers or unstable sponsors
-* stronger teams can support better personnel and stronger development
-* different series have different budget scales and economic realities
+### Why it matters
 
-### Data direction
+This is the first major management layer that makes later contracts, staff, and development economically meaningful.
 
-Use curated approximation rather than exact historical accounting.
+### What remains
 
----
-
-## 3.3 Financial Flows and Timing
-
-**Status:** Planned
-
-### Purpose
-
-This system governs when and how money enters or leaves the team.
-
-### Locked timing model
-
-* monthly recurring processing
-* event-based financial processing
-* immediate one-off financial transactions
-
-### Expected examples
-
-**Recurring**
-
-* salaries
-* fixed operations
-* sponsor support
-
-**Event-based**
-
-* race weekend cost
-* event-related rewards or bonuses later
-
-**Immediate**
-
-* development spending
-* some contract effects
+* confirm actual implementation state in code
+* complete Step 5 if not already complete
+* document real entities/services once code is inspected
 
 ---
 
-## 3.4 Financial Decision Layer
+## Entry 010 — Staff and team management direction locked (Step 6)
 
-**Status:** Planned
+**Area:** Staff / team organization
+**Status:** Design Locked
 
-### Purpose
+### What changed
 
-This system makes money an active management lever instead of passive flavor.
+The design direction for staff and team management was defined in detail.
 
-### Intended player decisions
+Locked direction includes:
 
-* approve development spending
-* absorb contract salary consequences
-* allocate resources conservatively or aggressively
-* later choose sponsor/commercial options and infrastructure spending
-
----
-
-## 3.5 Financial Risk and Failure
-
-**Status:** Planned
-
-### Purpose
-
-This system ensures money creates real stakes.
-
-### Intended consequences
-
-* inability to fund mandatory operations
-* salary pressure
-* future staff departure risk
-* possible dismissal / game over for now
-
-### Deferred
-
-Team switching after dismissal is intentionally postponed.
-
----
-
-# 4. Staff and Team Organization Systems
-
-## 4.1 Team Structure and Role Slots
-
-**Status:** Planned / Needs Codebase Confirmation
-
-### Purpose
-
-This system gives teams an organizational structure rather than treating them as flat entries.
-
-### Player-facing role
-
-The player manages a real organization, not just a list of drivers and a budget.
-
-### Core design direction
-
-Teams should have role slots for key personnel, and not all teams or series must have identical structure depth.
-
-### Initial intended active roles
-
-* Technical Director
-* Chief Engineer / Head Engineer
-* Sporting Director
-* Scout / Talent Manager
-* optional Team Principal if appropriate
-
----
-
-## 4.2 Staff Members as Individuals
-
-**Status:** Planned / Needs Codebase Confirmation
-
-### Purpose
-
-This system models key staff as named individuals with attributes and contracts.
-
-### Player-facing role
-
-Staffing becomes a meaningful part of team building.
-
-### Core design direction
-
-* key department heads are individual people
+* staff should be a source of strategic organizational choices
+* staff is a pillar of team identity and progression
+* key department heads are individual named people with contracts, salary, and attributes
 * lower staff layers remain abstract
-* the system must support future deeper structure without requiring it immediately
+* generated staff market rather than reliance on historical datasets
+* unique organizational role slots
+* initial key roles:
+
+  * Technical Director
+  * Chief Engineer / Head Engineer
+  * Sporting Director
+  * Scout / Talent Manager
+  * optional Team Principal
+* staff use both core skills and domain skills
+* team structure should vary by series/team profile
+* Team Management area should include a Staff page/tab
+
+### Why it matters
+
+This turns teams into organizations rather than flat competitive entries.
+
+### What remains
+
+* confirm implementation state in code
+* complete Step 6 if not already done
+* later expand technical hierarchy as needed for car development
 
 ---
 
-## 4.3 Staff Skill System
+## Entry 011 — Step 7 direction locked: car performance and development foundations
 
-**Status:** Planned
+**Area:** Technical / car development
+**Status:** Design Locked
 
-### Purpose
+### What changed
 
-This system defines what makes one staff member stronger or weaker than another.
+The high-level direction for car performance and development was defined.
 
-### Locked skill structure
+Locked direction includes:
 
-**Core skills**
+* cars need technical identity rather than one overall rating
+* development is a pipeline of projects under constraints
+* the player guides the technical department through key decisions
+* a full part system foundation should be used
+* projects take time and money
+* multiple projects can run if capacity allows
+* project outcomes are uncertain and can underperform
+* staff should heavily influence development
+* development is constrained by money and organizational capacity
+* non-spec series should have stronger hardware development
+* spec series should shift toward setup/simulation/operations/reliability-style technical progression
+* a dedicated Car / Development section should exist
 
-* Leadership
-* Analysis
-* Discipline
-* Communication
-* Composure
-* Creativity
+### Why it matters
 
-**Domain skills**
+This is the step where finances and staff begin producing real competitive technical differentiation.
 
-* Aerodynamics
-* Vehicle Dynamics
-* Power Unit
-* Strategy
-* Simulation
-* Operations
-* Logistics
-* Finance
-* Media
-* Branding
+### What remains
 
-### Design intent
-
-Different roles should value different combinations of these skills.
+* implement Step 7 in staged passes
+* keep design aligned with future race simulation
 
 ---
 
-## 4.4 Staff Recruitment and Market
+## Entry 012 — Step 7 split into 7A / 7B / 7C
 
-**Status:** Planned
+**Area:** Technical roadmap
+**Status:** Design Locked
 
-### Purpose
+### What changed
 
-This system lets the player recruit and replace key personnel.
+A deliberate implementation split was chosen for Step 7 rather than attempting everything in one go.
 
-### Locked direction
+### Locked split
 
-* use a generated staff market
-* poaching is deferred
-* the player compares current staff vs candidate staff
-* contracts and salaries matter
+* **7A — Car Model Foundation**
+* **7B — Development Projects**
+* **7C — Car / Development UI and Management Flow**
 
-### Player-facing role
+### Why
 
-Staffing should become a strategic upgrade path and a financial tradeoff.
+A one-shot implementation was judged possible but risky for architecture quality.
+The stable car model should exist before project lifecycle logic, and the UI should come after the backend behavior is stable enough.
 
----
+### What remains
 
-## 4.5 Staff Contracts and Salaries
-
-**Status:** Planned
-
-### Purpose
-
-This system ties staffing into the broader management economy.
-
-### Locked direction
-
-* staff should use aligned contract foundations where possible
-* staff occupy unique slots
-* salary and duration matter
-
-### Interactions
-
-* finance system
-* team management UI
-* future development and operations systems
+* confirm whether any part of 7A/7B/7C is already implemented in code
+* use the prepared coding prompts as execution guidance
 
 ---
 
-## 4.6 Staff Contribution Hooks
+## Entry 013 — Official first-pass car attribute model locked
 
-**Status:** Planned
+**Area:** Car model / simulation foundation
+**Status:** Design Locked
 
-### Purpose
+### What changed
 
-This system defines how staff quality affects downstream gameplay systems.
+After refinement and critique, the official first-pass car attribute set was locked.
 
-### Intended early downstream uses
-
-* development quality and efficiency
-* operations quality
-* scouting quality
-* organizational strength
-
-### Notes
-
-Step 6 should establish these hooks even if deeper downstream effects come later.
-
----
-
-# 5. Car Performance and Development Systems
-
-## 5.1 Team Car Technical Identity
-
-**Status:** Planned
-
-### Purpose
-
-This system gives each team a distinct car profile rather than one generic rating.
-
-### Player-facing role
-
-The player should feel that their team’s car has strengths and weaknesses that shape competitiveness and development priorities.
-
-### Design direction
-
-Cars should differ in meaningful ways such as:
-
-* cornering profile
-* straight-line profile
-* traction
-* setup sensitivity
-* tire behavior
-* reliability
-
----
-
-## 5.2 Official First-Pass Car Attribute Model
-
-**Status:** Locked in design / Planned in implementation
-
-### Purpose
-
-This system defines the core stored performance attributes of the car.
-
-### Official first-pass attributes
+### Final locked first-pass set
 
 **Core pace / extraction**
 
@@ -668,587 +507,300 @@ This system defines the core stored performance attributes of the car.
 
 * Energy Deployment when relevant to the series/ruleset
 
-### Important rule
+### Important related decisions
 
-Do not treat fake outputs like Top Speed, Acceleration, or Overall Pace as the true base car model.
-Those should be derived later.
+Do not store fake base stats such as:
 
----
+* Top Speed
+* Acceleration
+* Overall Pace
+* Overall Downforce
 
-## 5.3 Full Part System Foundation
+These should later emerge as derived outputs.
 
-**Status:** Planned
+### Why it matters
 
-### Purpose
+This is the core technical language for future car parts, development, and track simulation.
 
-This system gives the car a real internal technical structure.
+### What remains
 
-### Player-facing role
-
-Development should target meaningful car parts or technical areas, not just a generic upgrade bar.
-
-### Locked direction
-
-Use a full part system foundation, while still keeping the game at a management abstraction level rather than a low-level engineering tool.
+* define effective minisector formulas
+* implement this model in Step 7A
 
 ---
 
-## 5.4 Development Projects
+## Entry 014 — Future race simulation direction clarified
 
-**Status:** Planned
+**Area:** Advanced simulation
+**Status:** Design Locked
 
-### Purpose
+### What changed
 
-This system is the core of the car progression loop.
+The future race simulation direction was clarified around a minisector-based model.
 
-### Player-facing role
+### Locked track representation
 
-The player manages a pipeline of technical projects under constraints.
-
-### Locked project behavior
-
-Projects:
-
-* target parts or technical areas
-* take time and money
-* can run in parallel if capacity allows
-* can optionally be named
-* have uncertain outcomes
-* can underperform
-
-### Strategic role
-
-This is where staff, money, and technical ambition begin to produce visible on-car consequences.
-
----
-
-## 5.5 Development Constraints and Capacity
-
-**Status:** Planned
-
-### Purpose
-
-This system prevents development from becoming a simple spend-to-win button.
-
-### Locked direction
-
-Development must be constrained by:
-
-* money
-* time
-* staff / organizational capacity
-* diminishing returns
-
-### Intended team differentiation
-
-A rich but badly organized team should not automatically outperform a well-run team.
-
----
-
-## 5.6 Staff Influence on Development
-
-**Status:** Planned
-
-### Purpose
-
-This system turns technical staff into real performance contributors.
-
-### Intended key roles
-
-* Technical Director
-* Chief Designer
-* Chief Aero
-* Head of Vehicle Performance
-
-### Intended effects
-
-* project efficiency
-* project speed
-* project quality
-* variance / underperformance risk
-
----
-
-## 5.7 Reliability and Sustainability Tradeoffs
-
-**Status:** Planned
-
-### Purpose
-
-This system ensures car progress is not only about raw pace.
-
-### Locked direction
-
-Reliability must exist as an explicit car attribute and part of development tradeoffs even before detailed race-failure simulation is implemented.
-
----
-
-## 5.8 Spec vs Non-Spec Technical Behavior
-
-**Status:** Planned
-
-### Purpose
-
-This system lets the same architecture support championships with very different technical freedom.
-
-### Locked direction
-
-**Non-spec series**
-
-* strong hardware development
-
-**Spec series**
-
-* limited/locked hardware development
-* greater emphasis on setup, simulation, operations, reliability preparation, and platform exploitation
-
-### Important design rule
-
-This should be handled through configuration/profiles, not separate disconnected architectures.
-
----
-
-## 5.9 Car / Development UI
-
-**Status:** Planned
-
-### Purpose
-
-This system makes the car and development layer understandable and actionable.
-
-### Locked direction
-
-Use a dedicated Car / Development section.
-
-### Intended player loop
-
-* inspect current car profile
-* identify strengths/weaknesses
-* review active work
-* launch project
-* absorb financial/staff/time constraints
-* review project result
-* continue season progression
-
----
-
-# 6. Future Race Simulation Systems
-
-## 6.1 Track Minisector Model
-
-**Status:** Design direction locked / Planned
-
-### Purpose
-
-This system will form the basis of the future advanced race simulation.
-
-### Locked direction
-
-Tracks are broken into minisectors with:
+Tracks should be divided into minisectors with:
 
 * phase: Corner Entry, Mid Corner/Apex, Corner Exit, Straight
 * speed class: Low, Medium, High
 
+### Locked car-model relationship
+
+The car attribute system should be built to feed that future minisector model, not invented independently of it.
+
 ### Why it matters
 
-This creates a strong bridge between:
+This ensures that car development, track behavior, and simulation remain aligned.
 
-* track layout
-* car attributes
-* driver attributes
-* setup effects later
-* tire and race behavior later
+### What remains
 
----
-
-## 6.2 Effective Minisector Performance Layer
-
-**Status:** Planned
-
-### Purpose
-
-This system will derive actual simulated performance from stored car and driver attributes.
-
-### Design direction
-
-Use a two-layer approach:
-
-* stored engineering/performance attributes on the car
-* derived effective minisector performance during simulation
-
-### Why
-
-This avoids both fake single-rating models and unmanageable simulation spaghetti.
+* define the exact effective minisector formulas
+* later integrate driver, setup, tire, and reliability interactions
 
 ---
 
-## 6.3 Driver Performance Model
+## Entry 015 — Step 7 Claude prompts written
 
-**Status:** Planned
+**Area:** Implementation support / workflow
+**Status:** Completed (documentation support)
 
-### Purpose
+### What changed
 
-This system will define how drivers influence lap-time and racing behavior.
+Coding prompts were written for:
 
-### Intended role
+* full Step 7
+* Step 7A
+* Step 7B
+* Step 7C
 
-Drivers should eventually combine with:
+### Why it matters
 
-* car strengths/weaknesses
-* track demands
-* setup and exploitation systems later
+This makes staged implementation with a coding agent easier and reduces context loss.
 
-### Notes
+### What remains
 
-This is a major future pillar but has not yet been fully locked in this document.
-
----
-
-## 6.4 Tire / Setup / Reliability Interaction
-
-**Status:** Deferred design work
-
-### Purpose
-
-This system will later add richer race behavior on top of the car and driver foundation.
-
-### Intended later concerns
-
-* setup influence on extracted pace
-* tire management over stints
-* reliability risk and derating/failure behavior
-* maybe weather interaction later
-
-### Notes
-
-This belongs after the car attribute and development foundations are stable.
+* execute the chosen implementation passes in code
+* refine prompts later if the codebase reveals constraints
 
 ---
 
-# 7. UI and Management Flow Systems
+## Entry 017 — Step 5 completed: finance system implemented
 
-## 7.1 Dashboard
-
-**Status:** Implemented / evolving
-
-### Purpose
-
-This is the main management hub for the player.
-
-### Player-facing role
-
-The dashboard should act as the central overview of team and season state.
-
-### Expected long-term role
-
-It should summarize:
-
-* current season situation
-* standings snapshot
-* finance snapshot
-* staffing or technical issues
-* upcoming events
-* current action priorities
-
----
-
-## 7.2 Team Management Area
-
-**Status:** Planned / partially defined
-
-### Purpose
-
-This area groups team-organization systems together.
-
-### Intended content
-
-* staff page/tab
-* organizational overview
-* contract visibility for key team personnel
-
-### Notes
-
-This keeps organizational gameplay coherent instead of scattering it across unrelated screens.
-
----
-
-## 7.3 Finance Page
-
-**Status:** Planned
-
-### Purpose
-
-This page should expose the finance system clearly enough for strategic use.
-
-### Intended content
-
-* treasury / cash
-* category summaries
-* recent transactions
-* recurring obligations
-* warning/risk state
-
----
-
-## 7.4 Car / Development Area
-
-**Status:** Planned
-
-### Purpose
-
-This area should expose the technical side of the team.
-
-### Intended content
-
-* current car profile
-* strengths/weaknesses
-* current parts / technical state
-* active projects
-* completed project history
-* launch project flow
-
----
-
-## 7.5 Encyclopedia / Exploration UI
-
+**Area:** Finance / team economy
 **Status:** Implemented
 
-### Purpose
+### What was implemented
 
-This system allows browsing the historical motorsport database as an in-game encyclopedia.
+A complete finance system was built across all layers:
 
-### Player-facing role
+* **Domain:** `TeamFinanceState`, `FinancialTransaction`, `RecurringObligation`, `TransactionCategory`, `FinancialHealth`, `SeriesEconomyProfile`, `TeamFinancialTier`
+* **Application:** `FinanceService`, `FinanceSeedService`, `SeriesEconomyProfiles` (curated approximation data), `FinanceViewModels`
+* **Infrastructure:** `SqliteFinanceRepository`
+* **UI:** `GameFinances.razor` — finance page available in-game
 
-It reinforces the real-world data identity of the project and supports player curiosity, immersion, and reference use.
+### What this delivers
+
+Teams now have a real economic state. Finance identities vary by team and series. The dashboard shows a finance snapshot.
+
+### What remains / next step
+
+* Financial failure consequences are not yet enforced in the progression loop
+* Sponsor negotiation system is deferred
+* More advanced commercial decisions are deferred
 
 ---
 
-# 8. Data and Configuration Systems
+## Entry 018 — Step 6 completed: staff management implemented
 
-## 8.1 Historical World Data
-
+**Area:** Staff / team organization
 **Status:** Implemented
 
-### Purpose
+### What was implemented
 
-This system provides the real-world motorsport foundation of the game.
+A complete staff management system across all layers:
 
-### Covered content
+* **Domain:** `StaffMember`, `TeamStaffStructure`, `SkillSet`, `CoreSkill`, `DomainSkill`, `StaffRole`, `Person`
+* **Application:** `StaffService`, `StaffSeedService`, `StaffNameGenerator`, `StaffSkillGenerator`, `StaffSalaryProfiles`, `StaffStructureProfiles`, `StaffViewModels`
+* **Infrastructure:** `SqliteStaffRepository`
+* **UI:** `GameStaffOverview.razor`, `StaffCandidates.razor`, `StaffDetail.razor`, `StaffSlotCard.razor`, `StaffSlotRow.razor`, `HireConfirmDialog.razor`, `SkillBar.razor`
 
-* series
-* seasons
-* races
-* drivers
-* teams
-* team seasons
-* race results
+### What this delivers
+
+Teams have named key personnel with skills, salaries, and role slots. The player can view current staff, browse candidates, and hire replacements.
+
+### What remains / next step
+
+* Staff contribution hooks not yet wired into development calculations
+* Poaching and deeper staff politics are deferred
+* Spontaneous departures are deferred
+
+---
+
+## Entry 019 — Step 7A/7B completed: car/R&D domain and application layer implemented
+
+**Area:** Technical / car development
+**Status:** Implemented (backend) / Placeholder (UI)
+
+### What was implemented
+
+Domain and application layers for car development:
+
+* **Domain:** `CarAttribute`, `CarSnapshot`, `DevelopmentArea`, `DevelopmentProject`, `PartCategory`, `PartSpec`, `ProjectStatus`, `SeriesDevelopmentProfile`
+* **Application:** `CarDevelopmentService`, `CarPerformanceCalculator`, `CarSeedService`, `PartAttributeMapping`, `SeriesDevelopmentProfiles`, `CarViewModels`
+* **Infrastructure:** `SqliteCarRepository`
+
+### What this delivers
+
+The full car model and development project pipeline exist in code. `CarPerformanceCalculator` derives car attributes from parts. `CarDevelopmentService` manages development projects. Season-start car initialization is handled by `CarSeedService`.
+
+### Placeholder UI
+
+* `CarParts.razor` and `RnDProjects.razor` exist as placeholder pages but are not connected to the backend.
+* The `CarDevNavTabs.razor` component handles tab navigation between them.
+
+### What remains / next step
+
+* **Step 7C: Connect the UI pages to `CarDevelopmentService`** — this is the immediate next target
+* Staff influence on development calculations needs to be wired in
+* Effective minisector formula layer still needs design
+
+---
+
+## Entry 020 — Contract and negotiation system implemented
+
+**Area:** Contracts / negotiations
+**Status:** Implemented
+
+### What was implemented
+
+A complete contract and negotiation system:
+
+* **Domain:** `Contract`, `ContractTerms`, `BonusClause`, `ExitClause`, `ExtensionClause`, `PerformanceCondition`, `Negotiation`, `NegotiationProposal`
+* **Application:** `ContractManagementService`, `NegotiationService`, `ContractSeedService`, `ConditionFormatter`
+* **UI:** Full contract/negotiation workflow — `ContractDetail.razor`, `ContractsIndex.razor`, `NegotiationsHub.razor`, `NegotiationDetail.razor`, `OfferBuilderPage.razor`, `FinalSigningPage.razor`, `GameRosterOverview.razor`
 
 ### Notes
 
-This is one of the project’s core identity pillars.
+This system was implemented alongside Steps 5–7 and enables meaningful driver and staff contract management.
 
 ---
 
-## 8.2 Rules Profiles
+## Entry 021 — Documentation pass completed: statuses aligned with codebase
 
-**Status:** Implemented
+**Area:** Documentation / workflow
+**Status:** Completed
 
-### Purpose
+### What changed
 
-These define how championships behave by series/era.
+A full documentation quality and accuracy pass was performed against the actual codebase. Key fixes:
 
-### Expected contents
-
-* weekend format
-* scoring system
-* sprint/reverse-grid logic where relevant
-* season and round overrides
-
----
-
-## 8.3 Economy Profiles
-
-**Status:** Planned
-
-### Purpose
-
-These define the financial scale and behavior of series and teams.
-
-### Intended role
-
-Support series variation and believable economic identity without pretending to have exact accounting data.
+* DEVELOPMENT_ROADMAP.md: Steps 5, 6 updated to Implemented; Step 7 updated to In Progress
+* GAMEPLAY_SYSTEMS_SPEC.md: All Finance, Staff, and Car system statuses corrected
+* FEATURE_DECISIONS_LOG.md: Entries 9.6 and 9.7 resolved from "Needs Codebase Confirmation" to confirmed state
+* TECHNICAL_DEBT.md: Debt items 4.1 and 5.1 marked resolved; Car UI placeholder debt added; test project absence documented
+* CURRENT_ARCHITECTURE.md: All "To be completed" sections filled with actual file and class names
+* CLAUDE.md: Current direction section rewritten to reflect actual codebase state; startup checklist tightened
 
 ---
 
-## 8.4 Team Structure Profiles
+## Entry 016 — Project continuity documentation set created
 
-**Status:** Planned
+**Area:** Documentation / workflow
+**Status:** In Progress
 
-### Purpose
+### What changed
 
-These define the organizational depth and role structure available to teams/series.
+A structured documentation set was started to preserve continuity beyond this chat.
 
-### Intended role
+Documents created so far:
 
-Support variation between small operations and top-level factory structures.
+* Project Vision
+* Current Architecture
+* Development Roadmap
+* Feature Decisions Log
+* Gameplay Systems Spec
+* Progress Journal (this file)
 
----
+### Why it matters
 
-## 8.5 Development Profiles
+This reduces project memory loss across future chats and helps coding agents resume work more reliably.
 
-**Status:** Planned
+### What remains
 
-### Purpose
+Suggested next documents:
 
-These define how technical development behaves by series.
-
-### Intended role
-
-Support spec vs non-spec variation and conditional technical behavior.
-
----
-
-# 9. Placeholder and Transitional Systems
-
-## 9.1 Placeholder race dates
-
-**Status:** Placeholder
-
-### Current role
-
-When historical race dates are missing, the game uses deterministic generated dates.
-
-### Intent
-
-Good enough for season progression now, but should improve as world data quality improves.
+* Claude Handoff
+* Technical Debt & Known Limits
+* Data Model Reference
+* Series Rules & Economy Profiles
 
 ---
 
-## 9.2 Placeholder race resolver
+# Current Snapshot
 
-**Status:** Placeholder
+## Confirmed implemented systems (as of latest codebase inspection)
 
-### Current role
+* Historical world data (SQLite — series, seasons, races, teams, drivers)
+* Encyclopedia-style browsing (data browser pages)
+* Save and team selection
+* Dashboard with bottom navigation
+* Calendar progression (`TimeProgressionService`, `CalendarResolver`, `SimulatedCalendarGenerator`)
+* Championship season state (driver + team standings, round tracking)
+* Placeholder weekend resolver (`PlaceholderRaceWeekendResolver`)
+* Rules engine (`ChampionshipRulesResolver`, `ResultScorer`, `ScoringProfiles`)
+* Finance system — full stack implemented (`TeamFinanceState`, `FinanceService`, `GameFinances.razor`)
+* Staff management — full stack implemented (`StaffMember`, `StaffService`, `GameStaffOverview.razor`)
+* Car/R&D — domain + application implemented; UI placeholder (`CarDevelopmentService`, `CarParts.razor` stub)
+* Contract and negotiation system — full stack implemented
 
-The current weekend outcome system provides season playability before the final simulation exists.
+## Placeholder / in progress
 
-### Intent
+* Car/R&D UI pages (`CarParts.razor`, `RnDProjects.razor`) — backend ready, UI not connected
+* Staff contribution hooks in development calculations — models exist, integration pending
+* Financial failure consequences enforced in progression loop — modeled, not yet triggered
 
-This should eventually be replaced, not endlessly expanded into the final solution.
+## Immediate next practical task
 
----
+**Step 7C — Connect Car/R&D UI to the implemented backend**
 
-## 9.3 Transitional team/car/finance/staff systems
+## Open follow-up items
 
-**Status:** Needs Codebase Confirmation
+1. **Simulation formula pass** — define minisector weighting, driver/car interaction, setup influence, tire degradation, reliability interaction
+2. **Test projects** — no tests exist; add coverage for rules engine, finance processing, car performance calculation
+3. **Staff contribution hooks** — wire staff quality into development calculations
+4. **Season transition flow** — end-of-season handling is not yet implemented
 
-### Note
+## Still intentionally deferred
 
-As these systems are implemented, this document should be updated to clearly distinguish:
-
-* stable foundation behavior
-* temporary shortcuts
-* intentionally deferred depth
-
----
-
-# 10. Cross-System Design Rules
-
-## 10.1 Management over micromanagement
-
-**Status:** Locked principle
-
-Every gameplay system should ask:
-
-* does this create meaningful strategic decisions
-* or is it only adding busywork
-
-### Application examples
-
-* finances should create tradeoffs, not bookkeeping chores
-* staffing should create organizational choices, not HR busywork
-* development should create pipeline strategy, not low-level CAD tasks
+* Advanced AI staffing/finance/development behavior
+* Poaching and staff politics
+* Team switching after dismissal
+* Advanced race simulation (Step 8)
 
 ---
 
-## 10.2 Data-driven series variation
+## Maintenance Notes
 
-**Status:** Locked principle
+When adding future entries:
 
-Major differences between championships should be handled through configuration/profiles where possible rather than deep hardcoded forks.
+* append rather than rewrite history
+* record both implementation progress and important planning progress
+* mark clearly whether something is coded, planned, or only discussed
+* if a decision changes, add a new entry describing the change instead of silently rewriting the past
 
----
-
-## 10.3 Placeholder systems should remain replaceable
-
-**Status:** Locked principle
-
-Temporary systems should not be allowed to silently become permanent architecture if they block long-term goals.
-
----
-
-## 10.4 Systems should interact through explicit state changes
-
-**Status:** Locked principle
-
-Gameplay systems should integrate through clear state and orchestration rather than implicit UI recalculation or ad hoc side effects.
-
----
-
-# 11. Current Most Important Open Follow-Ups
-
-## 11.1 Confirm actual implementation state of Step 5 and Step 6
-
-**Status:** Needs Codebase Confirmation
-
-The design direction is locked, but actual code status must be confirmed and reflected back into this document.
-
----
-
-## 11.2 Implement Step 7 in staged passes
-
-**Status:** Planned
-
-Current agreed split:
-
-* 7A: Car Model Foundation
-* 7B: Development Projects
-* 7C: Car / Development UI and Management Flow
-
----
-
-## 11.3 Define effective minisector formulas
-
-**Status:** Deferred design work
-
-The official car attribute set is locked, but the formula layer that maps those attributes into effective simulated performance is the next major simulation-design task.
-
----
-
-## 11.4 Define deeper driver simulation model
-
-**Status:** Planned / deferred design work
-
-The driver model must eventually be specified in enough detail to combine properly with the car and track systems.
+This file should stay chronological and practical.
 
 ---
 
 ## Summary
 
-The gameplay systems of the project are organized around a layered motorsport management loop:
+So far, the project has built a strong season-management backbone and has now locked the design direction for the next major management and technical layers.
 
-* season progression
-* sporting resolution
-* financial management
-* organizational management
-* technical development
-* future race simulation
+The current state can be summarized as:
 
-The current most important design direction is that each of these systems should be:
-
-* meaningful to the player
-* modular in structure
-* believable in motorsport terms
-* integrated with the others through clear state progression
-
-The strongest near-term focus is to keep building the team-management and technical layers so that the later advanced race simulation rests on a strong, coherent management foundation.
+* core season and sporting flow exists
+* placeholder weekend resolution is acceptable for now
+* finance and staff foundations are fully designed conceptually
+* the car development direction is locked and split into manageable substeps
+* project continuity documents are now being created to preserve progress and reduce future context loss

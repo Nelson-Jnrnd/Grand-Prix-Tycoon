@@ -1,270 +1,318 @@
 # CLAUDE.md
 
-## Project overview
+## Role of this file
 
-This project is a **motorsport management game** built around **real historical data** and a **team management fantasy**.
+This file is the **operational entry point** for AI agents working on the project.
 
-The player experience should feel like:
-- managing a motorsport team across real championships and seasons
-- making high-level strategic and business decisions
-- relying on real data and believable simulation
-- avoiding excessive micromanagement of every small operational detail
+It should:
+- define the core working rules
+- tell the agent which project documents to read
+- explain when documentation must be updated
+- prevent accidental rewrites of already-locked design direction
 
-The game is **not** meant to be a hardcore engineering simulator or a minute-by-minute race command game. It should stay focused on **management decisions with meaningful consequences**.
-
----
-
-## Core design vision
-
-### Main fantasy
-The player is a **team manager / decision-maker**, not a race engineer constantly issuing low-level commands.
-
-The game should prioritize:
-- team building
-- contracts and staffing
-- season planning
-- finances and long-term progression
-- car development choices at a strategic level
-- race preparation and high-level race decisions
-- historical immersion through real data
-
-The game should de-emphasize:
-- low-level staff micromanagement
-- overly detailed operational busywork
-- simulation depth that creates complexity without improving decision quality
-
-### Design principles
-- **Data-driven first**: reuse real motorsport data wherever possible
-- **Management over micromanagement**: decisions should be important, not frequent for their own sake
-- **Realistic but selective abstraction**: realism matters, but only where it improves gameplay
-- **Modular systems**: systems should be extendable without forcing rewrites
-- **Playable vertical slices first**: prefer end-to-end usable systems over disconnected scaffolding
-- **Clear architecture**: separate domain/state, application logic, infrastructure, and UI concerns cleanly
+This file is **not** the full design source of truth.  
+Detailed project memory lives in `docs/`.
 
 ---
 
-## Current implemented state
+## Project identity
 
-At the time of writing, the project already includes:
+This project is a **motorsport management game** built on **real historical motorsport data**.
 
-- scraped Wikipedia-based historical data for:
-  - series
-  - seasons
-  - race results
-  - drivers
-  - team entries
-  - covering roughly **2000 to 2025**
-- UI to browse the historical database:
-  - series
-  - teams
-  - drivers
-  - races
-  - seasons
-- a base dashboard
-- save selection
-- team selection and game start flow
-- a basic contract negotiation structure with:
-  - salary
-  - clauses
-  - duration
-- no negotiation AI yet
+Target fantasy:
+- the player is a **team manager**
+- the player makes **high-level strategic decisions**
+- the game focuses on **finance, staff, car development, season progression, and sporting outcomes**
+- the game favors **believable management realism** over excessive micromanagement
 
-This means the project already has:
-- a strong **data foundation**
-- a strong **browsing / encyclopedia foundation**
-- the beginning of the **game flow**
-- the beginning of a **management subsystem**
-
-What is still missing is the playable season-management backbone.
+The project is **not** trying to be:
+- a driving game
+- a full race engineer simulator
+- a full accounting simulator
+- a low-level engineering sandbox
+- an HR simulator
 
 ---
 
-## Current gameplay priority
+## Non-negotiable working principles
 
-The current priority is to build the game toward a **playable season loop**.
+When making changes, preserve these principles:
 
-The rough intended loop is:
+1. **Management over micromanagement**  
+   Add meaningful decisions, not busywork.
 
-1. Start or load a save
-2. Select / manage a team
-3. Progress through a season timeline
-4. Reach race weekends
-5. Make high-level decisions
-6. Simulate results
-7. Update standings / team state
-8. Continue to the next event
-9. Complete a season
-10. Transition into future seasons later
+2. **Believable realism over exhaustive realism**  
+   Prefer systems that feel credible and useful to the player.
 
-When working on features, prefer things that help create this loop before adding secondary depth.
+3. **Data-driven first**  
+   Reuse real motorsport data and config where practical.
 
----
+4. **Modular architecture**  
+   Keep responsibilities separated. Avoid oversized manager classes and hidden coupling.
 
-## Architecture expectations
+5. **Stable foundations before deep simulation**  
+   Do not jump ahead to advanced simulation if team-management foundations are not stable.
 
-When adding or modifying code, prefer these principles:
-
-### 1. Respect existing code before rewriting
-- Inspect the current structure first
-- Reuse existing models and services when appropriate
-- Do not rewrite unrelated systems just because a different design might be cleaner in theory
-- Keep refactors local and justified
-
-### 2. Keep boundaries clear
-Prefer separating code into concerns such as:
-- **domain/state**: core models and game state
-- **application/use cases/services**: progression and business logic
-- **infrastructure**: data access, persistence, mapping from scraped/historical data
-- **UI/presentation**: screens, view models, page composition
-
-### 3. Avoid god classes
-Do not put too much behavior into one giant manager/service if smaller focused types are clearer.
-
-### 4. Prefer extensible simple systems
-Build systems that solve the current problem well, but do not trap the codebase.  
-Avoid both:
-- under-structured hacks that will obviously collapse later
-- overengineered abstractions for features that do not exist yet
-
-### 5. End-to-end usability matters
-A partially scaffolded architecture is less valuable than a simple feature that actually works through the UI and save flow.
+6. **Placeholders must remain replaceable**  
+   Temporary systems are acceptable, but must not silently become permanent architecture.
 
 ---
 
-## Data philosophy
+## Documentation source of truth
 
-Historical data is one of the project’s strongest assets.
+The project memory is stored in `docs/`.
 
-When implementing features:
-- treat existing historical season/race/team/driver data as the source of truth where possible
-- avoid duplicating the same concept in separate disconnected data models unless necessary
-- prefer mapping/adapting historical data into gameplay systems rather than manually recreating it
+Core files:
 
-Examples:
-- calendars should ideally come from existing season/race data
-- standings updates should build on known results structures where relevant
-- team/driver references should remain consistent across systems
+- `docs/PROJECT_VISION.md`
+- `docs/CURRENT_ARCHITECTURE.md`
+- `docs/DEVELOPMENT_ROADMAP.md`
+- `docs/FEATURE_DECISIONS_LOG.md`
+- `docs/GAMEPLAY_SYSTEMS_SPEC.md`
+- `docs/PROGRESS_JOURNAL.md`
+- `docs/TECHNICAL_DEBT.md`
 
----
-
-## Simulation philosophy
-
-The game should feel believable, but it does not need to simulate everything in microscopic detail.
-
-### Good simulation depth
-- enough for trade-offs to matter
-- enough for player strategy to feel grounded
-- enough for the world to feel coherent over a season
-
-### Bad simulation depth
-- tracking details the player cannot meaningfully influence
-- forcing the player through repetitive low-value decisions
-- complexity that obscures strategy instead of enriching it
-
-When in doubt, prefer:
-- fewer systems
-- clearer consequences
-- stronger integration between systems
-
-over:
-- more knobs
-- more data points
-- more realism for its own sake
+Treat these as the source of truth for project direction.  
+Do not re-decide major design topics without checking them first.
 
 ---
 
-## Feature design guidance
+## Required reading rules
 
-When building a new feature, try to align it with these questions:
+### Before any significant implementation work
+Always read:
 
-### 1. Does it support the playable season loop?
-If not, it may be lower priority.
+1. `CLAUDE.md` (this file — current direction and principles)
+2. `docs/DEVELOPMENT_ROADMAP.md` (step statuses, what is next)
+3. `docs/PROGRESS_JOURNAL.md` (what was recently implemented)
+4. `docs/FEATURE_DECISIONS_LOG.md` (locked decisions — nothing to re-debate)
 
-### 2. Does it create meaningful management decisions?
-If it only adds information without decision-making, it may need to be reframed.
+### Before architecture or integration changes
+Also read:
 
-### 3. Does it fit the “high-level team manager” fantasy?
-If it pushes the player into excessive operational micromanagement, it is probably off-target.
+- `docs/CURRENT_ARCHITECTURE.md`
+- `docs/TECHNICAL_DEBT.md`
 
-### 4. Can it integrate with real data already present?
-Prefer data-driven integration over isolated fake systems.
+### Before implementing or modifying a gameplay system
+Also read:
 
-### 5. Is it structured so related future systems can connect to it?
-Features should act as foundations where appropriate.
+- `docs/GAMEPLAY_SYSTEMS_SPEC.md` (system design and statuses)
 
----
+### Before any significant design or vision decision
+Also read:
 
-## Coding expectations for agent work
-
-When making changes:
-- inspect first
-- understand the existing flow before implementing
-- make the smallest coherent set of changes that delivers the feature
-- keep naming clear and consistent
-- avoid speculative abstractions unless they clearly improve the design
-- keep TODOs limited and meaningful
-- do not silently introduce breaking conceptual rewrites
-
-When finishing work:
-- summarize what was implemented
-- list files changed
-- mention assumptions
-- mention obvious next steps if relevant
+- `docs/PROJECT_VISION.md` (only if you need to ground a design choice in project identity)
 
 ---
 
-## Near-term roadmap direction
+## Default workflow for an agent
 
-The current development direction is approximately:
+Before coding:
+1. inspect the codebase
+2. confirm current implementation state
+3. check whether the design is already locked in `docs/FEATURE_DECISIONS_LOG.md`
+4. check roadmap priority in `docs/DEVELOPMENT_ROADMAP.md`
+5. read architecture/debt docs if the work affects system boundaries
 
-1. **Calendar and date progression backbone**
-2. **Season progression and standings**
-3. **Race weekend flow / event resolution**
-4. **Finances and budget**
-5. **Staff roster and contract integration**
-6. **Negotiation logic / market behavior**
-7. **Car performance and development**
-8. **Longer-term multi-season progression**
+When coding:
+1. make the smallest coherent change set that delivers the feature
+2. preserve domain boundaries
+3. reuse existing structures when reasonable
+4. avoid speculative abstraction unless it clearly improves future extensibility
+5. do not rewrite unrelated working systems
 
-This order can be adapted based on the codebase, but work should generally move toward a full playable season loop.
-
----
-
-## Current feature focus
-
-The immediate feature focus is the **Calendar and Date Progression system**.
-
-Its purpose is to become the backbone for:
-- season flow
-- race weekend triggering
-- later finance events
-- later contract deadlines
-- later development completion
-- later sponsor or board events
-
-The intended model is:
-- **event-driven progression**
-- not a day-by-day micromanagement game
-- grounded in real season/race dates
-- simple first version, extensible structure
-
-If you are reading this while implementing that feature, prefer:
-- clean integration with existing save/game start flow
-- reuse of real season/race data
-- a modular dated-event framework
-- an end-to-end usable result through the dashboard or season hub
+After coding:
+1. summarize what changed
+2. list important files touched
+3. state assumptions
+4. mention obvious next steps
+5. update the relevant docs if project state changed materially
 
 ---
 
-## Final note
+## Documentation update rules
 
-Optimize for building a **good management game**, not for simulating motorsport administration in exhaustive detail.
+Update docs whenever implementation or design state changes in a meaningful way.
 
-The game should feel:
+### Update `docs/PROGRESS_JOURNAL.md` when:
+- a feature is implemented
+- a step starts or completes
+- important implementation progress is made
+
+### Update `docs/FEATURE_DECISIONS_LOG.md` when:
+- a major design decision is made
+- a previous decision changes
+- something is explicitly deferred
+
+### Update `docs/DEVELOPMENT_ROADMAP.md` when:
+- roadmap order changes
+- a step changes status
+- implementation is split or reprioritized
+
+### Update `docs/CURRENT_ARCHITECTURE.md` when:
+- actual code structure changes materially
+- a new subsystem is introduced
+- system boundaries change
+- placeholders are replaced
+- codebase inspection can fill previously unknown details
+
+### Update `docs/GAMEPLAY_SYSTEMS_SPEC.md` when:
+- a gameplay system changes behavior materially
+- a system moves from planned to implemented in a meaningful way
+- interactions between systems change
+
+### Update `docs/TECHNICAL_DEBT.md` when:
+- a shortcut or known limitation is introduced
+- a risky temporary decision is accepted
+- a debt item is resolved
+- a limitation becomes more serious
+
+### Update `docs/PROJECT_VISION.md` rarely
+Only update if the high-level game identity or design pillars change.
+
+---
+
+## Documentation discipline
+
+When editing docs:
+- describe **what exists now**, not only what is intended
+- clearly label: implemented / in progress / planned / placeholder / deferred
+- do not silently rewrite history when a direction changes
+- if docs and code disagree, inspect code first, then update docs
+- only fill “Needs Codebase Confirmation” sections after actually verifying the code
+
+---
+
+## Architecture guardrails
+
+Prefer clear separation between:
+- domain/state
+- application/use cases/services
+- infrastructure/persistence/config
+- UI/presentation
+
+Avoid:
+- god services
+- business logic duplicated in UI
+- series-specific hardcoding in unrelated systems
+- placeholder logic becoming source-of-truth logic
+- vague “overall strength” shortcuts when richer domain state is intended
+
+---
+
+## Data rules
+
+Historical data is one of the project’s main strengths.
+
+When implementing:
+- treat real historical data as the world-data foundation
+- keep team/driver/season/race/series references consistent
+- map real data into gameplay systems rather than recreating parallel fake models
+- use curated approximation only where exact historical data is unavailable or not worth reconstructing
+
+Curated approximation is acceptable for:
+- finances
+- staff quality
+- technical baselines
+- development potential
+
+But keep that explicit.
+
+---
+
+## Simulation rules
+
+Do not add simulation depth unless it creates better management decisions.
+
+Prefer:
+- stronger interaction between systems
+- fewer, clearer variables
+- management-level abstraction with believable consequences
+
+Avoid:
+- simulation detail the player cannot influence
+- realism theater
+- deep complexity before the surrounding management loop is ready
+
+---
+
+## Current roadmap priority rule
+
+If the next task is unclear:
+
+1. check `docs/DEVELOPMENT_ROADMAP.md`
+2. check `docs/PROGRESS_JOURNAL.md`
+3. check `docs/FEATURE_DECISIONS_LOG.md`
+4. inspect code to confirm actual state
+5. continue the next stable layer, not the most exciting future layer
+
+General rule:
+- do not jump to advanced race simulation before finance, staff, and car foundations are stable
+- do not treat placeholders as final systems
+- do not overbuild a subsystem before its lifecycle and UI are clear
+
+---
+
+## Current implementation state
+
+**Confirmed implemented (verified in codebase):**
+- historical world data (SQLite)
+- encyclopedia browsing (series, seasons, races, teams, drivers)
+- save/team selection and game start
+- dashboard with bottom nav
+- calendar progression (`TimeProgressionService`, `CalendarResolver`)
+- championship season state (standings, round tracking)
+- placeholder weekend resolver (`PlaceholderRaceWeekendResolver`)
+- rules engine (`ChampionshipRulesResolver`, `ResultScorer`)
+- finance system (`TeamFinanceState`, `FinanceService`, `GameFinances.razor`)
+- staff management (`StaffMember`, `StaffService`, `GameStaffOverview.razor`)
+- contract and negotiation system (full domain, application, UI)
+- car/R&D domain + application layer (`CarDevelopmentService`, `DevelopmentProject`, `CarPerformanceCalculator`)
+
+**Placeholder / In Progress:**
+- Car/R&D UI (`CarParts.razor`, `RnDProjects.razor` — pages exist but not connected to backend)
+- Staff contribution hooks wired into development calculations
+- Financial failure consequences enforced in the progression loop
+
+**Planned (not started):**
+- Advanced race simulation (Step 8, minisector-based)
+- Season transition / end-of-season flow
+
+**Immediate next target:** Step 7C — connect the Car/R&D UI pages to the existing backend services.
+
+Always verify exact implementation state in code before assuming completion.
+
+---
+
+## Fresh-session startup checklist
+
+In a new session:
+
+1. read `CLAUDE.md`
+2. read `docs/DEVELOPMENT_ROADMAP.md` (current step and statuses)
+3. read `docs/PROGRESS_JOURNAL.md` (recent implementation progress)
+4. read `docs/FEATURE_DECISIONS_LOG.md` (locked decisions, nothing to re-debate)
+5. inspect codebase if implementation state is uncertain
+6. continue without rewriting stable systems unnecessarily
+
+If doing architecture or integration work, also read:
+- `docs/CURRENT_ARCHITECTURE.md`
+- `docs/TECHNICAL_DEBT.md`
+
+If doing new gameplay system design, also read:
+- `docs/GAMEPLAY_SYSTEMS_SPEC.md`
+- `docs/PROJECT_VISION.md`
+
+---
+
+## Final instruction
+
+Optimize for building a **good motorsport management game**:
 - credible
 - strategic
+- modular
 - data-rich
-- replayable
-- grounded in real motorsport history
+- maintainable
+- focused on meaningful management decisions
 
-But above all, it should remain **clear, playable, and focused on meaningful management decisions**.
+Do not optimize for maximum complexity.
