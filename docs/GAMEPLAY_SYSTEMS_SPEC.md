@@ -231,7 +231,7 @@ This is the point where the season transitions from management time to event res
 
 ## 2.2 Race Weekend Resolver
 
-**Status:** Placeholder / Implemented in placeholder form
+**Status:** Implemented (first pass) / In Progress
 
 ### Purpose
 
@@ -239,13 +239,13 @@ This system produces the sporting outcome of a race weekend.
 
 ### Current role
 
-At present, it exists as a placeholder so that the season loop is playable before the final simulation exists.
+At present, the live runtime path is a first-pass advanced resolver that already consumes track/car event-performance inputs, but several deeper simulation inputs remain placeholder or simplified.
 
 ### Current known behavior
 
-* randomized qualifying order
-* randomized race classification
-* weekend outcome generated without full technical/driver simulation
+* qualifying and race classification are no longer pure random shuffles
+* weekend outcome now reflects car-track fit, bounded driver differentiation, and first-pass reliability/setup/tire hooks
+* placeholder/generated driver inputs and neutral/default hook values still limit the overall depth of the current simulation
 
 ### Intended future role
 
@@ -590,7 +590,7 @@ This system ties staffing into the broader management economy.
 
 ## 4.6 Staff Contribution Hooks
 
-**Status:** Planned (hooks are modeled in the domain; downstream use in car development is the next integration step)
+**Status:** Implemented (first pass)
 
 ### Purpose
 
@@ -605,7 +605,7 @@ This system defines how staff quality affects downstream gameplay systems.
 
 ### Notes
 
-Step 6 should establish these hooks even if deeper downstream effects come later.
+The first live downstream integration is now car development through the technical-department evaluation and execution-plan model. Further operational/scouting uses remain future work.
 
 ---
 
@@ -613,7 +613,7 @@ Step 6 should establish these hooks even if deeper downstream effects come later
 
 ## 5.1 Team Car Technical Identity
 
-**Status:** Implemented (backend) / Placeholder (UI)
+**Status:** Implemented
 
 ### Purpose
 
@@ -695,7 +695,7 @@ Use a full part system foundation, while still keeping the game at a management 
 
 ## 5.4 Development Projects
 
-**Status:** Implemented (backend) / Placeholder (UI) — `DevelopmentProject`, `CarDevelopmentService` implemented; `RnDProjects.razor` is a placeholder UI
+**Status:** Implemented — `DevelopmentProject`, `CarDevelopmentService`, and the live `RnDProjects.razor` management page are all in place
 
 ### Purpose
 
@@ -724,7 +724,7 @@ This is where staff, money, and technical ambition begin to produce visible on-c
 
 ## 5.5 Development Constraints and Capacity
 
-**Status:** Implemented (backend models constraints; player exposure via UI is placeholder)
+**Status:** Implemented
 
 ### Purpose
 
@@ -747,7 +747,7 @@ A rich but badly organized team should not automatically outperform a well-run t
 
 ## 5.6 Staff Influence on Development
 
-**Status:** Planned (domain structures exist; active integration with development calculations is the next integration step)
+**Status:** Implemented (first pass)
 
 ### Purpose
 
@@ -766,6 +766,12 @@ This system turns technical staff into real performance contributors.
 * project speed
 * project quality
 * variance / underperformance risk
+
+### Current implemented behavior
+
+* technical leadership feeds a `TechnicalDepartmentSnapshot`
+* launch-time execution plans freeze expected timing, cost efficiency, gain range, and risk
+* completion outcomes resolve against that frozen launch snapshot rather than live completion-day staff state
 
 ---
 
@@ -810,7 +816,7 @@ This should be handled through configuration/profiles, not separate disconnected
 
 ## 5.9 Car / Development UI
 
-**Status:** Placeholder — `CarParts.razor` and `RnDProjects.razor` exist but are not connected to the backend; this is the immediate next implementation target (Step 7C)
+**Status:** Implemented
 
 ### Purpose
 
@@ -844,6 +850,13 @@ This system will form the basis of the future advanced race simulation.
 
 ### Locked direction
 
+Tracks should be modeled in two related layers:
+
+* canonical layout geometry for minimap rendering and lap-position projection
+* ordered minisectors defined over distance ranges on that layout
+
+The simulation-facing minisector layer remains:
+
 Tracks are broken into minisectors with:
 
 * phase: Corner Entry, Mid Corner/Apex, Corner Exit, Straight
@@ -859,11 +872,23 @@ This creates a strong bridge between:
 * setup effects later
 * tire and race behavior later
 
+It also allows the game to later show:
+
+* a proper minimap of the layout
+* cars moving around the lap based on lap progress rather than fake static markers
+
+### Authoring direction
+
+For the first serious pass, layout geometry should be tool-assisted while minisector meaning remains human-authored:
+
+* tool-assisted: import/draw centerline, normalize points, compute cumulative distance, validate coverage
+* manual: choose the canonical layout variant, cut the lap into meaningful minisectors, assign phase/speed/stress semantics
+
 ---
 
 ## 6.2 Effective Minisector Performance Layer
 
-**Status:** Planned
+**Status:** Implemented (first pass) / In Progress
 
 ### Purpose
 
@@ -879,6 +904,10 @@ Use a two-layer approach:
 ### Why
 
 This avoids both fake single-rating models and unmanageable simulation spaghetti.
+
+### Near-term follow-up
+
+The current bridge should evolve from archetype-style track demand profiles toward geometry-backed, distance-based layout definitions that derive the demand profile automatically from authored minisectors.
 
 ---
 
@@ -1124,17 +1153,17 @@ Good enough for season progression now, but should improve as world data quality
 
 ---
 
-## 9.2 Placeholder race resolver
+## 9.2 Transitional race resolver
 
-**Status:** Placeholder
+**Status:** Implemented (first pass) / In Progress
 
 ### Current role
 
-The current weekend outcome system provides season playability before the final simulation exists.
+The current weekend outcome system now provides a first-pass advanced simulation path while still leaving room for deeper driver, setup, tire, and reliability systems.
 
 ### Intent
 
-This should eventually be replaced, not endlessly expanded into the final solution.
+This should deepen through the existing Step 8 bridge/resolver contracts rather than being replaced by unrelated ad hoc simulation layers.
 
 ---
 
@@ -1146,15 +1175,15 @@ This should eventually be replaced, not endlessly expanded into the final soluti
 
 * Finance: fully implemented
 * Staff: fully implemented
-* Car/R&D domain + application: implemented; UI is placeholder
-* Race Weekend Resolver: confirmed placeholder (`PlaceholderRaceWeekendResolver.cs`)
+* Car/R&D: fully implemented in first-pass playable form, including the live UI
+* Race Weekend Resolver: live runtime path is `AdvancedRaceWeekendResolver`; placeholder/generated driver and hook inputs remain in the Step 8 bridge layer
 
 ### Still placeholder / deferred
 
-* Car/R&D player-facing UI (Step 7C)
-* Staff contribution hooks wired into development calculations
-* Financial failure consequences enforced in the progression loop
-* Advanced race simulation (Step 8)
+* broader track/minisector dataset coverage
+* real driver-performance inputs
+* deeper setup/tire/reliability simulation behavior
+* season transition / multi-season carryover depth
 
 ---
 
@@ -1209,15 +1238,15 @@ Gameplay systems should integrate through clear state and orchestration rather t
 
 ---
 
-## 11.2 Implement Step 7 in staged passes
+## 11.2 Deepen Step 8 in staged passes
 
-**Status:** Planned
+**Status:** In Progress
 
-Current agreed split:
+Current agreed near-term split:
 
-* 7A: Car Model Foundation
-* 7B: Development Projects
-* 7C: Car / Development UI and Management Flow
+* 8A: broaden the track/minisector dataset
+* 8B: replace placeholder/generated driver inputs with a real driver model
+* 8C: deepen setup, tire, and reliability systems on top of the existing bridge hooks
 
 ---
 
@@ -1255,7 +1284,7 @@ The current most important design direction is that each of these systems should
 * believable in motorsport terms
 * integrated with the others through clear state progression
 
-The strongest near-term focus is to keep building the team-management and technical layers so that the later advanced race simulation rests on a strong, coherent management foundation.
+The strongest near-term focus is to deepen the existing Step 8 simulation foundation so the management systems already in place feed a fuller on-track model.
 
 ## Layer 2 Update (2026-03-12)
 

@@ -424,22 +424,22 @@ This is acceptable for foundation building, but means the staff market will init
 
 # 6. Car Development System Debt and Limits
 
-## 6.1 Car / Development UI is placeholder (Step 7C)
+## 6.1 Car / Development layer is live, but now depends on explanation and formula consistency
 
 **Status:** Confirmed
 **Severity:** Medium
 
 ### Issue
 
-Step 7A (car model) and Step 7B (development projects) are fully implemented in domain, application, and infrastructure layers. However, the player-facing UI (`CarParts.razor`, `RnDProjects.razor`) consists of placeholder pages not yet connected to the backend.
+Step 7C is now implemented, so the main risk is no longer missing UI. The live car/development loop now depends on explanation payloads, projected launch values, and completion outcomes staying aligned as formulas evolve.
 
 ### Why this matters
 
-The car and development systems have no player-facing surface yet. The management loop is incomplete until Step 7C is done.
+This is now a visible management surface. If the calculations, forecast language, and outcome summaries drift apart, the player-facing technical layer will become harder to trust even if the formulas are internally correct.
 
 ### Desired direction
 
-Connect `CarParts.razor` to `CarDevelopmentService` to expose car attributes and part state. Connect `RnDProjects.razor` to the same service to expose active projects and allow project launch.
+Keep launch forecasts, execution plans, outcome breakdowns, and UI summaries derived from the same authoritative calculation contracts.
 
 ---
 
@@ -814,15 +814,16 @@ This file should stay practical and honest.
 
 The project’s current main technical debt comes from three sources:
 
-1. Intentional placeholders (weekend resolver, Car/R&D UI) used to maintain a playable loop before final systems exist
+1. Intentional first-pass simulation placeholders and narrow datasets used to maintain a playable loop before final systems exist
 2. Missing deep orchestration coverage — the new test structure exists, but the highest-risk cross-layer flows still need broader integration protection
 3. Dataset/profile breadth — several profile-driven systems are now live and need stronger validation as series coverage expands
 
 The most important near-term architectural priorities are:
 
-* **Implement Step 7C** — connect Car/R&D UI pages to the existing backend
-* **Expand repository-backed orchestration tests** — especially progression and weekend completion
-* **Broaden finance and config/profile validation** beyond the first repository tests
+* **Broaden the Step 8 track-demand dataset** — the bridge contract is live, but the data breadth behind it is still limited
+* **Replace placeholder/generated driver inputs** — the current runtime path still lacks a real driver-performance layer
+* **Deepen setup, tire, and reliability behavior** through the existing simulation hook contracts
+* **Expand repository-backed orchestration tests** where cross-layer regressions become a proven blocker
 * **Keep bridge/resolver boundaries isolated** — do not couple future systems to smoke-harness or placeholder-shaped assumptions
 * **Keep documentation synchronized** with code after each major pass
 

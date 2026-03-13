@@ -1202,3 +1202,65 @@ New coverage can now be added in a scalable structure while keeping the high-sig
 * add recovery/idempotency integration tests around `RaceWeekendService.FinalizeAsync`
 * expand config/profile validation coverage beyond the current rules and bridge smoke paths
 * gradually migrate high-value legacy harness scenarios into the conventional test projects without dropping coverage
+
+---
+
+## Entry 032 — Documentation sync and Step 8 priority update
+
+**Area:** Documentation / roadmap / simulation planning
+**Status:** Implemented
+
+### What changed
+
+The project documents were synchronized with the current codebase and near-term design direction:
+
+* outdated base sections that still described Step 7C as placeholder work were corrected
+* outdated base sections that still described staff-development integration as pending were corrected
+* outdated Step 8 notes that still treated the live resolver path as purely placeholder were corrected
+* near-term roadmap priority was updated away from treating deeper integration-test expansion as the main next milestone
+* the agreed next Step 8 sequence is now:
+  * broaden the track/minisector dataset
+  * replace placeholder/generated driver inputs with a real driver model
+  * deepen setup, tire, and reliability systems through the existing hook contracts
+
+### Why it matters
+
+The docs now reflect the real state of the codebase and the current product direction more clearly.
+This reduces the risk of future work being steered by stale Step 7C or pre-bridge assumptions.
+
+### What remains / next step
+
+* define the concrete track-layout/minisector authoring approach for the next Step 8 dataset pass
+* decide how much of the simulation explanation/debug payload should remain internal versus become player-facing later
+
+---
+
+## Entry 033 — Step 8 track dataset direction clarified
+
+**Area:** Simulation / track data / tool planning
+**Status:** Design Locked
+
+### What changed
+
+The next Step 8 dataset pass is now clarified around a geometry-plus-semantics model:
+
+* track data should use a two-layer structure:
+  * canonical layout geometry for minimap rendering and position projection
+  * ordered minisectors authored over distance ranges on that geometry
+* cars should later be projected onto the minimap from lap progress / lap distance rather than storing UI-facing x/y as simulation state
+* the current archetype-style demand profiles are now understood as a bridge-stage placeholder, not the long-term layout source of truth
+* the first serious authoring workflow should be hybrid:
+  * tool-assisted geometry import/drawing, normalization, validation, and preview
+  * human-authored minisector boundaries and phase/speed/stress interpretation
+
+### Why it matters
+
+This aligns the Step 8 track dataset with two goals at once:
+
+* stronger on-track simulation semantics
+* future UI support for a real layout minimap with cars moving around the lap
+
+### What remains / next step
+
+* define the concrete data model for layout geometry and distance-based minisectors
+* create the separate specification for the authoring/preview tool

@@ -244,11 +244,82 @@ Example:
 * Monza-style track may heavily weight straights plus a smaller number of high-speed entries and exits
 * Silverstone-style track may weight medium/high-speed apex and high-speed stability more strongly
 
+### Geometry requirement
+
+The project now also needs explicit layout geometry for UI and position projection.
+
+The track dataset should therefore be split into:
+
+* **layout geometry** — ordered centerline points and layout identity for minimap rendering and lap-position projection
+* **simulation segmentation** — ordered minisectors defined over distance ranges on that geometry
+
+The bridge should consume the simulation segmentation layer directly, while UI-facing map features should consume the geometry layer and project lap progress onto it.
+
 ### First-pass track-data rule
 
-Step 8 should use a **curated track demand profile dataset** rather than trying to infer all track character from historical databases automatically.
+Step 8 should use a **curated authored track dataset** rather than trying to infer all track character from historical databases automatically.
 
 This keeps the system explicit, tunable, and aligned with believable management realism.
+
+### Source-of-truth rule
+
+Raw geometry alone should not become the simulation source of truth.
+Human-authored minisector semantics remain necessary because:
+
+* equal-distance slicing does not produce good management-game simulation semantics
+* automatic phase and speed classification is likely to be brittle in the first serious pass
+* later balancing and explanation depend on interpretable authored semantics
+
+### Recommended authored objects
+
+The next dataset pass should introduce conceptual objects like:
+
+### 1. `TrackLayoutGeometry`
+
+Contains:
+
+* canonical layout id
+* ordered centerline points
+* cumulative distance along the lap
+* total layout length
+* optional named markers later
+
+### 2. `TrackMinisectorDefinition`
+
+Contains:
+
+* sequence
+* label
+* start distance
+* end distance
+* phase
+* speed class
+* tire stress
+* reliability stress
+* energy relevance
+* overtaking relevance later
+
+### 3. Derived `TrackDemandProfile`
+
+Contains:
+
+* normalized minisector weights
+* aggregate demand summaries
+* the bridge-facing representation used during event simulation
+
+The bridge should derive `TrackDemandProfile` from the authored geometry-backed minisector dataset rather than keeping the current archetype-only provider as the long-term source of truth.
+
+### First-pass authoring workflow
+
+The first serious dataset pass should use a hybrid process:
+
+1. tool-assisted geometry import or drawing of the canonical centerline
+2. tool-assisted normalization and cumulative-distance generation
+3. manual minisector boundary selection over the layout distance
+4. manual assignment of phase/speed/stress semantics
+5. tool-assisted validation, summary generation, and preview
+
+This should be optimized for trustworthy authoring rather than premature full automation.
 
 ---
 
@@ -589,7 +660,7 @@ Persist results, not the whole transient simulation state, unless debugging supp
 
 ## Tuning and Validation Expectations
 
-The bridge needs explicit validation because the project currently has no test coverage.
+The bridge needs explicit validation because the project now has first-pass automated coverage, but dataset breadth and cross-series behavior are still relatively lightly protected.
 
 ### Tuning goals
 

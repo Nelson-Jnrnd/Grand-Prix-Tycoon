@@ -987,12 +987,84 @@ Both Step 5 (Finance) and Step 6 (Staff) are fully implemented in the codebase:
 
 ## 9.7 Exact current state of Step 7
 
-**Status:** Partially Resolved
+**Status:** Resolved
 
 **Confirmed**
 * Step 7A (Car Model Foundation): Implemented — `CarSnapshot`, `PartSpec`, `CarAttribute`, `CarPerformanceCalculator`, `CarSeedService`, `SqliteCarRepository`
 * Step 7B (Development Projects): Implemented — `DevelopmentProject`, `ProjectStatus`, `DevelopmentArea`, `CarDevelopmentService`
-* Step 7C (Car/Dev UI): Placeholder — `CarParts.razor` and `RnDProjects.razor` exist as stubs; connecting them to the backend is the immediate next task
+* Step 7C (Car/Dev UI): Implemented — `CarParts.razor` and `RnDProjects.razor` are live backend-driven management pages
+
+---
+
+## 9.11 Step 8 near-term sequencing
+
+**Status:** Locked
+
+**Decision**
+The next Step 8 expansion order is:
+
+1. broaden the track/minisector dataset
+2. replace placeholder/generated driver inputs with a real driver model
+3. deepen setup, tire, reliability, and related simulation hooks
+
+**Why**
+The current bridge/resolver contract is already in place. The main missing value now is better event-definition data and a real driver-performance layer, not more formula churn in isolation.
+
+**Implications**
+
+* Step 8 work should build on the existing bridge contract rather than bypassing it
+* balance/tuning should follow a fuller playable simulation state rather than leading it
+* automated coverage remains useful, but it is no longer the primary short-term roadmap driver
+
+---
+
+## 9.12 Track dataset structure for Step 8
+
+**Status:** Locked
+
+**Decision**
+The Step 8 track dataset should use a two-layer representation:
+
+* visual geometry layer — canonical layout geometry for minimap rendering and position projection
+* simulation segmentation layer — ordered minisectors authored over distance ranges on that geometry
+
+**Locked direction**
+
+* the minimap and on-track car positions should be driven from explicit track centerline geometry, not inferred from minisectors alone
+* minisectors should be authored against distance ranges on the layout, not only as abstract per-track weight buckets
+* the simulation source of truth should remain the authored minisector semantics, not raw geometry alone
+* cars should be tracked in simulation by lap progress or lap distance, with UI projecting that progress onto the layout geometry
+
+**Why**
+Minimap rendering and believable on-track positioning need real layout geometry.
+At the same time, gameplay-friendly simulation still needs human-authored minisector semantics such as phase, speed class, and stress.
+
+**Implications**
+
+* Step 8 track work is no longer only about expanding archetype-style demand profiles
+* the next dataset pass should introduce canonical layout ids, centerline geometry, and distance-based minisector definitions
+* the future tool should assist authoring and validation, but human-authored minisector meaning remains the source of truth for the first serious pass
+
+---
+
+## 9.13 Track authoring workflow
+
+**Status:** Locked
+
+**Decision**
+The first serious track-data pass should use a hybrid workflow:
+
+* human-authored canonical layout choice and minisector semantics
+* tool-assisted geometry import/scaffolding, validation, normalization, and preview
+
+**Why**
+Pure automatic segmentation is likely to be brittle and hard to trust early.
+Pure manual work with no tooling is too slow and error-prone once multiple layouts are covered.
+
+**Implications**
+
+* the first tool should optimize authoring speed and consistency, not fully automate interpretation
+* automatic helpers may later suggest boundaries or import geometry, but should not replace human review in the first pass
 
 ---
 

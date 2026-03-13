@@ -656,21 +656,21 @@ Current status:
 * `SimulatedCalendarGenerator` generates deterministic placeholder dates when missing
 * Acceptable for season flow; should improve as data quality improves
 
-### Placeholder weekend resolver
+### Transitional weekend simulation layer
 
 Current status:
 
-* `PlaceholderRaceWeekendResolver` returns randomized qualifying and race classification
-* Architecturally safe — resolver is interface-based and isolated
-* The resolver itself should not be extended; the interface should be replaced by a real simulation (Step 8)
+* `AdvancedRaceWeekendResolver` is now the live `IRaceWeekendResolver` implementation
+* `PlaceholderRaceWeekendResolver` still exists in the codebase as a legacy replaceable implementation, but is no longer the active runtime path
+* the current advanced flow is structurally stronger than the original placeholder, but still relies on placeholder/generated driver inputs and neutral/default setup/tire/reliability hooks
 
-### Car/R&D UI placeholder
+### Car/R&D UI
 
 Current status:
 
-* `CarParts.razor` and `RnDProjects.razor` exist as empty/stub pages
-* All backend logic is implemented (`CarDevelopmentService`, `CarPerformanceCalculator`)
-* Not architecturally risky, but the management loop is incomplete without the UI connection (Step 7C)
+* `CarParts.razor` and `RnDProjects.razor` are live backend-driven pages
+* the application layer now owns grouped car summaries, launch options, blocked launch reasons, technical department summaries, and recent upgrade visibility
+* the management loop is no longer missing a player-facing technical surface; the remaining work is simulation depth and tuning, not UI connection
 
 ### Dashboard stub values
 
@@ -708,8 +708,8 @@ Confirmed risks from codebase inspection:
 * **No transactional integrity** — multiple SQLite repositories called in sequence during season progression; partial failures are undetected
 * **`DashboardService` is a broad aggregator** — risk of becoming a god-service if business logic accumulates there
 * **Configuration profiles are code-based** — adding a new series requires modifying multiple C# files (`ScoringProfiles`, `SeasonRulesProfiles`, etc.)
-* **Car/R&D UI disconnected from backend** — `CarParts.razor` / `RnDProjects.razor` are placeholder pages; the management loop is incomplete without them
-* **Staff influence on development not yet wired** — staff quality hooks exist in the domain but are not yet integrated into `CarDevelopmentService` calculations
+* **Simulation depth is still partial** — the live advanced resolver uses a strong bridge contract, but driver inputs and several hook systems are still first-pass placeholders
+* **Track-demand data breadth is still limited** — the simulation bridge depends on curated profile coverage that remains relatively small and code-embedded
 * **All DI services are singleton** — if stateful services are added that need per-request scoping, the current pattern will need revisiting
 
 ---
@@ -772,7 +772,8 @@ It should include:
 | `Application/Game/CurrentGameSession.cs` | Ambient game context singleton |
 | `Application/Championship/ChampionshipService.cs` | Standings update and round progression |
 | `Application/Game/RaceWeekend/RaceWeekendService.cs` | Race weekend orchestration |
-| `Application/Game/RaceWeekend/PlaceholderRaceWeekendResolver.cs` | **Placeholder — replace in Step 8** |
+| `Application/Game/RaceWeekend/AdvancedRaceWeekendResolver.cs` | Live advanced weekend resolver built on the simulation bridge |
+| `Application/Game/RaceWeekend/PlaceholderRaceWeekendResolver.cs` | Legacy placeholder resolver kept as a replaceable fallback/reference |
 
 ### Rules Engine
 
@@ -813,8 +814,8 @@ It should include:
 | `Application/Game/Car/CarDevelopmentService.cs` | All car/development operations |
 | `Application/Game/Car/CarPerformanceCalculator.cs` | Derives attributes from parts |
 | `Infrastructure/Car/SqliteCarRepository.cs` | Car/development persistence |
-| `UI/Components/Pages/CarParts.razor` | **Placeholder — Step 7C target** |
-| `UI/Components/Pages/RnDProjects.razor` | **Placeholder — Step 7C target** |
+| `UI/Components/Pages/CarParts.razor` | Live car overview and technical state page |
+| `UI/Components/Pages/RnDProjects.razor` | Live development management page |
 
 ### UI Layout and Navigation
 
@@ -859,11 +860,11 @@ The project is a 5-layer Clean Architecture (.NET MAUI + Blazor WebView) with:
 * No event bus — synchronous orchestration via `TimeProgressionService`
 * Test coverage exists, but it is split between a legacy smoke harness and an early conventional test structure
 
-**Fully implemented systems:** historical data, encyclopedia browsing, save/team selection, dashboard, calendar progression, championship state, rules engine, finance, staff management, car/development backend, contracts, negotiations, inbox.
+**Fully implemented systems:** historical data, encyclopedia browsing, save/team selection, dashboard, calendar progression, championship state, rules engine, finance, staff management, car/development management UI and backend, contracts, negotiations, inbox.
 
-**Placeholder / in progress:** Car/R&D UI (Step 7C), placeholder weekend resolver, some dashboard stub values.
+**Placeholder / in progress:** some dashboard stub values, placeholder/generated driver/setup/tire/reliability inputs inside the live Step 8 simulation path, and broader track-demand dataset coverage.
 
-**Immediate next target:** Connect `CarParts.razor` and `RnDProjects.razor` to `CarDevelopmentService` (Step 7C).
+**Immediate next target:** deepen Step 8 by broadening the track-demand/minisector dataset, then replace placeholder driver inputs with a real driver model.
 
 ## Step 7C Update (2026-03-12)
 

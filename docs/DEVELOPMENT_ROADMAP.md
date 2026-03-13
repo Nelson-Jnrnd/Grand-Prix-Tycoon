@@ -190,7 +190,7 @@ Implemented outcomes:
 
 ### Step 7 — Car Performance and Development Foundations
 
-**Status:** In Progress
+**Status:** Implemented (first pass)
 
 Purpose:
 Introduce the technical identity of the car and the project-based development loop that lets teams evolve over time.
@@ -198,18 +198,13 @@ Introduce the technical identity of the car and the project-based development lo
 Current state:
 * **Domain + Application layer: Implemented** — `CarSnapshot`, `PartSpec`, `DevelopmentProject`, `CarDevelopmentService`, `CarPerformanceCalculator`, `CarSeedService`, `SeriesDevelopmentProfile`
 * **Infrastructure: Implemented** — `SqliteCarRepository`
-* **UI: Placeholder** — `CarParts.razor` and `RnDProjects.razor` pages exist but are not yet connected to the backend
+* **UI: Implemented** — `CarParts.razor` and `RnDProjects.razor` are live backend-driven management pages
+* **Staff integration: Implemented first pass** — technical staff now influence development speed, efficiency, quality, variance, and capacity through the technical-department evaluation layer
 
 Remaining work:
-
-#### Step 7C — Car / Development UI and Management Flow
-
-Purpose:
-
-* connect `CarParts.razor` and `RnDProjects.razor` to the implemented backend
-* expose car attribute profile (strengths/weaknesses) to the player
-* expose active development projects and allow project launch
-* show project results and their impact on car state
+* tune formulas and series/profile variation now that the full management loop is live
+* decide how quickly the same staff-development model should apply to AI teams
+* keep the explanation/readability layer aligned with the underlying calculations
 
 Why this step comes after staff and finance:
 Because development should be constrained by both money and organizational capacity.
@@ -218,7 +213,7 @@ Because development should be constrained by both money and organizational capac
 
 ### Step 8 — Advanced Race Simulation
 
-**Status:** Planned
+**Status:** In Progress
 
 Purpose:
 Replace the placeholder weekend resolver with a deeper simulation model driven by the systems built earlier.
@@ -245,6 +240,18 @@ This step should consume:
 * tire state later
 * weather later
 * rules context where relevant
+
+Current first-pass implementation:
+
+* `AdvancedRaceWeekendResolver` is now the live resolver behind `IRaceWeekendResolver`
+* `RaceWeekendSimulationBridge` produces event-specific pace and risk outputs from current car state
+* series simulation profiles, track-demand profiles, and bounded driver/setup/tire/reliability hook inputs are in place
+
+Remaining Step 8 depth:
+
+* broaden and improve the curated track-demand dataset
+* replace placeholder/generated driver inputs with a real driver model
+* deepen setup, tire, and reliability systems on top of the established bridge contracts
 
 Why it comes later:
 A strong simulation depends on the existence of rules, teams, finances, staff, and car development foundations.
@@ -366,12 +373,17 @@ Examples:
 
 ## Recommended Near-Term Implementation Order
 
-Steps 5 and 6 are implemented. Step 7 domain and application layers are implemented. The immediate actionable target is:
+Steps 5, 6, and 7 are now implemented in usable first-pass form. Step 8 has also started with a hardened bridge/resolver foundation. The recommended next sequence is:
 
-1. **Step 7C — Car / Development UI** — connect `CarParts.razor` and `RnDProjects.razor` to the existing backend services
-2. Begin bridging the car model to the race simulation (Step 8 groundwork)
-3. Define effective minisector formulas for the car attribute → simulation layer
-4. Begin Step 8 advanced race simulation planning
+1. **Expand the Step 8 track-demand dataset** — move from a narrow curated set toward geometry-backed layout data with distance-based minisectors
+2. **Build the driver model on top of the bridge hooks** — replace placeholder/generated driver inputs with a real management-facing driver-performance layer
+3. **Deepen setup, tire, and reliability systems** — use the existing hook contracts rather than bypassing the bridge
+4. Continue season-transition planning once the fuller competitive loop is clearer in play
+
+Near-term clarification for Step 8A:
+
+* the track dataset should now be read as a geometry-backed layout dataset, not only a small set of abstract demand archetypes
+* a separate internal tool/task should support centerline authoring or import, distance-based minisector definition, validation, and preview for the minimap/simulation pipeline
 
 ---
 
@@ -435,16 +447,16 @@ Teams are now real management entities with finances and organizational structur
 
 ### Milestone 3 — Technical Identity and Progression
 
-**Status:** In Progress
+**Status:** Implemented (first pass)
 
 Includes:
 
 * Step 7A (Car Model Foundation) — Backend Implemented
 * Step 7B (Development Projects) — Backend Implemented
-* Step 7C (Car/Dev UI) — Placeholder / In Progress
+* Step 7C (Car/Dev UI) — Implemented
 
 Outcome:
-Teams will gain distinct cars and an evolving technical development loop when the UI is completed.
+Teams now have distinct cars, a live development loop, and first-pass staff-driven technical progression.
 
 ### Milestone 4 — Competitive Simulation Upgrade
 
@@ -462,17 +474,17 @@ The placeholder resolver is replaced by a more credible motorsport simulation sy
 
 ### Immediate priority
 
-* **Strengthen automated test coverage before deeper Step 8 work**: expand protection around progression, finance persistence, weekend completion, and simulation-bridge contracts using the new layered test structure
+* **Deepen Step 8 through geometry-backed track/minisector data**: broaden the current curated demand profiles into canonical layout geometry plus authored distance-based minisectors and improve the event-performance foundation that the current advanced resolver already consumes
 
 ### Secondary priority
 
-* deepen repository-backed integration coverage for Layer 1 / Layer 3 / Layer 5 orchestration
-* tune and extend the curated simulation bridge datasets/profiles
-* keep documentation synchronized with code
+* replace placeholder/generated driver inputs with a real driver-performance model
+* deepen setup, tire, and reliability behavior through the existing simulation bridge hooks
+* keep documentation synchronized with code and current design direction
 
 ### Longer-term priority
 
-* implement Step 8 advanced race simulation on top of the completed car/staff/finance foundations
+* complete season transition / end-of-season flow once the fuller sporting-management loop is in better shape
 
 ---
 
@@ -526,7 +538,7 @@ The project roadmap is structured around progressive layers:
 
 The current long-term direction is to move from a functional season-management backbone toward a richer team-building and technical-performance simulation, while preserving modularity and avoiding premature overengineering.
 
-The current state: Milestone 1 (season backbone) and Milestone 2 (team management) are complete. Milestone 3 (technical identity) is in progress — the domain and application backend is implemented; the next immediate target is **Step 7C — Car / Development UI**, then the simulation bridge design for Step 8.
+The current state: Milestone 1 (season backbone) and Milestone 2 (team management) are complete. Milestone 3 (technical identity) is implemented in first-pass playable form. Step 8 is now in progress with a live bridge/resolver foundation, and the next immediate target is to deepen the track/minisector dataset before driver, setup, tire, and reliability expansion.
 ## Layer 2 Note (2026-03-12)
 
 Step 2 should no longer be read as permanently complete just because standings exist.
