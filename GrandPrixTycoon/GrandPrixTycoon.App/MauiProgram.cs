@@ -307,6 +307,8 @@ namespace GrandPrixTycoon.App
                 sp.GetRequiredService<ISeriesSlugResolver>(),
                 sp.GetRequiredService<IFinanceService>()));
 
+            builder.Services.AddSingleton<ITechnicalDepartmentEvaluator, TechnicalDepartmentEvaluator>();
+
             // Car & Development
             builder.Services.AddSingleton<ICarRepository>(sp =>
                 new SqliteCarRepository(sp.GetRequiredService<SqliteGameStateDatabase>()));
@@ -321,7 +323,8 @@ namespace GrandPrixTycoon.App
                 sp.GetRequiredService<IStaffRepository>(),
                 sp.GetRequiredService<IGameSessionService>(),
                 sp.GetRequiredService<IFinanceService>(),
-                sp.GetRequiredService<ISeriesSlugResolver>()));
+                sp.GetRequiredService<ISeriesSlugResolver>(),
+                sp.GetRequiredService<ITechnicalDepartmentEvaluator>()));
 
             return builder.Build();
         }

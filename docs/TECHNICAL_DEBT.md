@@ -817,3 +817,16 @@ Layer 5 debt changed materially:
 * weekend finance is more visible to the player, which reduces the old “money changed off-screen” problem
 * the main remaining Layer 5 debt is now around breadth rather than absence: bonus-clause payouts, prize money, sponsor events, and richer staged recovery/bailout options are still deferred
 * finance restriction policy is intentionally still simple and conservative; it protects operations rather than trying to model a full debt/recovery economy
+## Layer 6 Update (2026-03-13)
+
+Debt status correction after code verification:
+
+* Car/R&D UI is no longer placeholder debt.
+* Staff contribution hooks are no longer unwired; a first active integration now exists in production code.
+* A lightweight automated test project now exists and includes direct coverage for staff-development integration scenarios.
+
+Main remaining debt in this area:
+
+* formula and balance tuning across more series/team-quality combinations
+* deciding how much of the same staff-development model AI teams should consume in the short term
+* avoiding explanation drift between the launch forecast, completion outcome, and future UI refinements

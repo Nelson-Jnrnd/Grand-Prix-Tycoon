@@ -8,6 +8,9 @@ public static class StaffRoleDisplay
     {
         StaffRole.TeamPrincipal => "Team Principal",
         StaffRole.TechnicalDirector => "Technical Director",
+        StaffRole.ChiefDesigner => "Chief Designer",
+        StaffRole.ChiefAero => "Chief Aero",
+        StaffRole.HeadOfVehiclePerformance => "Head of Vehicle Performance",
         StaffRole.ChiefEngineer => "Chief Engineer",
         StaffRole.SportingDirector => "Sporting Director",
         StaffRole.TalentScout => "Talent Scout",
@@ -18,6 +21,9 @@ public static class StaffRoleDisplay
     {
         "Team Principal" => StaffRole.TeamPrincipal,
         "Technical Director" => StaffRole.TechnicalDirector,
+        "Chief Designer" => StaffRole.ChiefDesigner,
+        "Chief Aero" => StaffRole.ChiefAero,
+        "Head of Vehicle Performance" => StaffRole.HeadOfVehiclePerformance,
         "Chief Engineer" => StaffRole.ChiefEngineer,
         "Sporting Director" => StaffRole.SportingDirector,
         "Talent Scout" => StaffRole.TalentScout,

@@ -1075,3 +1075,32 @@ Low reserves can restrict discretionary actions, contract-linked salary obligati
 * progression marking the save failed on finance failure
 * contract salary obligation synchronization
 * blocking discretionary spend under critical finance pressure
+
+## Entry 025 â€” Layer 6 strengthened: staff now materially drives development
+
+**Area:** Staff / technical development integration
+**Status:** Implemented (first pass)
+
+### What changed
+
+The staff system and car development system are now connected through a dedicated technical-department model instead of thin ad hoc hooks.
+
+### What was implemented
+
+* new technical roles in the live staff model: `ChiefDesigner`, `ChiefAero`, `HeadOfVehiclePerformance`
+* series staff structures and salary profiles updated so technical coverage varies by series
+* `TechnicalDepartmentEvaluator` and `TechnicalDepartmentSnapshot` added as the stable contract between staff and development
+* `CarDevelopmentService` now computes launch-time `DevelopmentExecutionPlan` records with projected speed, cost, expected gain range, and risk
+* development completion now resolves from the frozen launch snapshot and stores `DevelopmentOutcomeBreakdown`
+* R&D and car pages now expose technical role coverage, department strengths/risks, launch explanations, and post-project explanations
+* regression tests added for strong-vs-weak staff, missing specialist leadership, and frozen in-flight project snapshots
+
+### What this delivers
+
+Staff is no longer mostly descriptive in the technical loop. Technical leadership now changes project timing, capacity, efficiency, expected quality, and downside risk in a player-readable way.
+
+### What remains / next step
+
+* balance and tune the new formulas across more series/team-quality scenarios
+* decide how much of the same model AI teams should use immediately versus later
+* continue Step 8 bridge/simulation refinement on top of this stronger management layer

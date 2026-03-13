@@ -87,13 +87,17 @@ else
                                 @upgrade.TargetDisplay • @upgrade.CompletedDateDisplay
                             </MudText>
                         </MudStack>
-                        <MudChip T="string" Size="Size.Small"
+                        <MudChip T="string"
+                                 Size="Size.Small"
                                  Color="@(upgrade.OutcomeLabel == "Exceeded" ? Color.Success : upgrade.OutcomeLabel == "Underperformed" ? Color.Warning : Color.Default)">
                             @upgrade.GainDisplay
                         </MudChip>
                     </MudStack>
                     <MudText Typo="Typo.caption" Color="Color.Secondary" Class="mt-1">
                         @upgrade.ImpactSummary
+                    </MudText>
+                    <MudText Typo="Typo.caption" Color="Color.Secondary" Class="mt-1">
+                        @upgrade.OutcomeSummary
                     </MudText>
                 </MudPaper>
             }

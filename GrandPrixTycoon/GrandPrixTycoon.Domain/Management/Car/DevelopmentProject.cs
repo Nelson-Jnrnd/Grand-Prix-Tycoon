@@ -21,7 +21,9 @@ public sealed class DevelopmentProject
         ProjectStatus status = ProjectStatus.Active,
         decimal actualCostSoFar = 0m,
         DateOnly? actualCompletionDate = null,
-        int? actualGain = null)
+        int? actualGain = null,
+        DevelopmentExecutionPlan? executionPlan = null,
+        DevelopmentOutcomeBreakdown? outcomeBreakdown = null)
     {
         Id = id == Guid.Empty ? Guid.NewGuid() : id;
         TeamId = teamId;
@@ -37,6 +39,8 @@ public sealed class DevelopmentProject
         ActualCostSoFar = actualCostSoFar;
         ActualCompletionDate = actualCompletionDate;
         ActualGain = actualGain;
+        ExecutionPlan = executionPlan;
+        OutcomeBreakdown = outcomeBreakdown;
     }
 
     public Guid Id { get; }
@@ -53,6 +57,8 @@ public sealed class DevelopmentProject
     public int? ActualGain { get; private set; }
     public ProjectStatus Status { get; private set; }
     public int CapacityCost { get; }
+    public DevelopmentExecutionPlan? ExecutionPlan { get; private set; }
+    public DevelopmentOutcomeBreakdown? OutcomeBreakdown { get; private set; }
 
     public int TotalDays =>
         ExpectedCompletionDate.DayNumber - StartDate.DayNumber;
@@ -70,18 +76,25 @@ public sealed class DevelopmentProject
     public bool IsDue(DateOnly currentDate) =>
         Status == ProjectStatus.Active && currentDate >= ExpectedCompletionDate;
 
-    public void Complete(int actualGain, DateOnly completionDate)
+    public void AttachExecutionPlan(DevelopmentExecutionPlan executionPlan)
+    {
+        ExecutionPlan = executionPlan ?? throw new ArgumentNullException(nameof(executionPlan));
+    }
+
+    public void Complete(int actualGain, DateOnly completionDate, DevelopmentOutcomeBreakdown? outcomeBreakdown = null)
     {
         Status = ProjectStatus.Completed;
         ActualGain = actualGain;
         ActualCompletionDate = completionDate;
+        OutcomeBreakdown = outcomeBreakdown;
     }
 
-    public void Fail(DateOnly completionDate)
+    public void Fail(DateOnly completionDate, DevelopmentOutcomeBreakdown? outcomeBreakdown = null)
     {
         Status = ProjectStatus.Failed;
         ActualGain = 0;
         ActualCompletionDate = completionDate;
+        OutcomeBreakdown = outcomeBreakdown;
     }
 
     public void Cancel(DateOnly cancellationDate)

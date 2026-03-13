@@ -17,6 +17,8 @@ public sealed class StaffService : IStaffService
     private readonly IGameSessionService _sessionService;
     private readonly ISeriesSlugResolver _slugResolver;
     private readonly IFinanceService _financeService;
+    private readonly StaffNameGenerator _nameGenerator = new();
+    private readonly StaffSkillGenerator _skillGenerator = new();
 
     public StaffService(
         IStaffRepository staffRepository,
@@ -134,6 +136,7 @@ public sealed class StaffService : IStaffService
             ?? throw new InvalidOperationException($"Game session {gameId} not found.");
 
         var slug = await _slugResolver.ResolveSlugAsync(session.SeriesId, ct).ConfigureAwait(false);
+        await EnsureCandidatePoolAsync(gameId, slug, session.CurrentDate, ct).ConfigureAwait(false);
         var freeAgents = await _staffRepository.GetUnassignedAsync(gameId, ct).ConfigureAwait(false);
         var today = session.CurrentDate;
 
@@ -242,5 +245,48 @@ public sealed class StaffService : IStaffService
         if (amount >= 1_000_000) return $"${amount / 1_000_000:F1}M / yr";
         if (amount >= 1_000) return $"${amount / 1_000:F0}K / yr";
         return $"${amount:F0} / yr";
+    }
+
+    private async Task EnsureCandidatePoolAsync(
+        Guid gameId,
+        string? seriesSlug,
+        DateOnly currentDate,
+        CancellationToken ct)
+    {
+        var freeAgents = await _staffRepository.GetUnassignedAsync(gameId, ct).ConfigureAwait(false);
+        var structure = StaffStructureProfiles.GetStructure(seriesSlug);
+        var allRoles = structure.RequiredRoles.Concat(structure.OptionalRoles).Distinct().ToList();
+        var rng = new Random(HashCode.Combine(gameId, currentDate.DayNumber, 17));
+
+        foreach (var role in allRoles)
+        {
+            var roleCount = freeAgents.Count(x => x.Role == role);
+            if (roleCount >= 2)
+                continue;
+
+            for (var i = roleCount; i < 3; i++)
+            {
+                var staff = GenerateFreeAgent(role, rng, currentDate);
+                await _staffRepository.AddAsync(gameId, 0, staff, ct).ConfigureAwait(false);
+            }
+        }
+    }
+
+    private StaffMember GenerateFreeAgent(StaffRole role, Random rng, DateOnly currentDate)
+    {
+        var (firstName, lastName, nationality, gender) = _nameGenerator.Generate(rng);
+        var skills = _skillGenerator.Generate(role, TeamFinancialTier.Midfield, rng);
+        var age = rng.Next(34, 61);
+        var dob = currentDate.AddYears(-age).AddDays(-rng.Next(365));
+
+        return new StaffMember(
+            Guid.NewGuid(),
+            firstName,
+            lastName,
+            dob,
+            nationality,
+            gender,
+            role,
+            skills);
     }
 }

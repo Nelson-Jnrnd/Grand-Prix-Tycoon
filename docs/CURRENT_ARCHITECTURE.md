@@ -923,3 +923,13 @@ Current architecture update:
 * finance checkpoint summaries now expose before/after treasury, delta items, restriction state, and operations-failed state for progression/debrief consumers
 * `TimeProgressionService` now marks the save as failed when finance reaches operational failure and blocks further progression/race-weekend entry for failed sessions
 * weekend debrief now displays weekend finance effect details instead of treating weekend operating cost as an invisible side effect
+
+## Layer 6 Update (2026-03-13)
+
+Architecture correction after code verification:
+
+* `CarParts.razor` and `RnDProjects.razor` are no longer placeholder pages; they now consume live `CarDevelopmentService` view models.
+* Staff influence on development is no longer a thin ad hoc hook. The application layer now contains a dedicated `TechnicalDepartmentEvaluator` that produces `TechnicalDepartmentSnapshot` values from staff roster state and series development profiles.
+* `CarDevelopmentService` now consumes that snapshot to build and persist launch-time `DevelopmentExecutionPlan` records and completion-time `DevelopmentOutcomeBreakdown` records.
+* `DevelopmentProject` persistence now stores execution-plan and outcome-breakdown JSON so in-flight projects remain tied to the launch snapshot rather than live staff changes.
+* Current architectural risk is no longer "missing UI" or "no staff wiring"; it is formula tuning, AI adoption, and keeping explanation payloads aligned with the calculations.

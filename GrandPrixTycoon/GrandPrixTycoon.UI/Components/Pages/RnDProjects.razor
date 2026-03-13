@@ -79,6 +79,58 @@ else
                 @vm.CapacityWarning
             </MudAlert>
         }
+
+        <MudDivider Class="my-3" />
+        <MudText Typo="Typo.subtitle2" Style="font-weight: 700;">Technical Department</MudText>
+        <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mt-1">@vm.TechnicalDepartmentSummary</MudText>
+
+        @if (vm.DepartmentStrengths.Count > 0 || vm.DepartmentRisks.Count > 0)
+        {
+            <MudGrid Spacing="2" Class="mt-1">
+                @if (vm.DepartmentStrengths.Count > 0)
+                {
+                    <MudItem xs="12" md="6">
+                        <MudText Typo="Typo.caption" Color="Color.Success">Strengths</MudText>
+                        @foreach (var item in vm.DepartmentStrengths)
+                        {
+                            <MudText Typo="Typo.caption" Class="d-block">@item</MudText>
+                        }
+                    </MudItem>
+                }
+                @if (vm.DepartmentRisks.Count > 0)
+                {
+                    <MudItem xs="12" md="6">
+                        <MudText Typo="Typo.caption" Color="Color.Warning">Risks</MudText>
+                        @foreach (var item in vm.DepartmentRisks)
+                        {
+                            <MudText Typo="Typo.caption" Class="d-block">@item</MudText>
+                        }
+                    </MudItem>
+                }
+            </MudGrid>
+        }
+
+        @if (vm.TechnicalRoles.Count > 0)
+        {
+            <MudGrid Spacing="2" Class="mt-2">
+                @foreach (var role in vm.TechnicalRoles)
+                {
+                    <MudItem xs="12" sm="6" md="4">
+                        <MudPaper Elevation="0" Class="pa-2"
+                                  Style="border: 1px solid var(--mud-palette-lines-default); border-radius: 8px;">
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">@role.RoleDisplay</MudText>
+                            <MudText Typo="Typo.body2" Style="font-weight: 700;">@(role.StaffName ?? "Vacant")</MudText>
+                            <MudText Typo="Typo.caption" Color="@(role.IsFilled ? Color.Default : Color.Warning)">
+                                @role.CapabilityDisplay
+                            </MudText>
+                            <MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block mt-1">
+                                @role.Summary
+                            </MudText>
+                        </MudPaper>
+                    </MudItem>
+                }
+            </MudGrid>
+        }
     </MudPaper>
 
     <DashboardCard Title="Active Projects">
@@ -118,6 +170,12 @@ else
                     <MudText Typo="Typo.caption" Color="Color.Secondary">
                         Due @project.EstimatedCompletionDisplay • @project.CostDisplay total • Capacity @project.CapacityCost
                     </MudText>
+                    <MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block mt-1">
+                        Expected @project.ExpectedRangeDisplay • Lead @project.LeadRoleDisplay • @project.RiskDisplay
+                    </MudText>
+                    <MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block mt-1">
+                        @project.ExecutionSummary
+                    </MudText>
                 </MudPaper>
             }
         }
@@ -153,6 +211,24 @@ else
                             <MudText Typo="Typo.caption" Color="Color.Secondary">
                                 Upfront @option.UpfrontCostDisplay • Total @option.TotalCostDisplay • Duration @option.EstimatedDurationDays days • Capacity @option.CapacityCost • Expected @option.ExpectedGain
                             </MudText>
+                            <MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block mt-1">
+                                Range @option.ExpectedGainRangeDisplay • Lead @option.LeadRoleDisplay • @option.UnderperformanceRiskLabel
+                            </MudText>
+                            <MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block mt-1">
+                                @option.ExecutionSummary
+                            </MudText>
+                            @if (option.PositiveFactors.Count > 0)
+                            {
+                                <MudText Typo="Typo.caption" Color="Color.Success" Class="d-block mt-1">
+                                    @string.Join(" ", option.PositiveFactors.Take(2))
+                                </MudText>
+                            }
+                            @if (option.RiskFactors.Count > 0)
+                            {
+                                <MudText Typo="Typo.caption" Color="Color.Warning" Class="d-block mt-1">
+                                    @string.Join(" ", option.RiskFactors.Take(2))
+                                </MudText>
+                            }
                             @if (option.Tags.Count > 0)
                             {
                                 <MudStack Row="true" Spacing="1" Class="mt-1">
@@ -194,6 +270,9 @@ else
                         <MudText Typo="Typo.caption" Color="Color.Secondary">
                             Upfront @option.UpfrontCostDisplay • Total @option.TotalCostDisplay • Duration @option.EstimatedDurationDays days • Capacity @option.CapacityCost
                         </MudText>
+                        <MudText Typo="Typo.caption" Color="Color.Secondary" Class="mt-1">
+                            Range @option.ExpectedGainRangeDisplay • Lead @option.LeadRoleDisplay • @option.UnderperformanceRiskLabel
+                        </MudText>
                         @foreach (var reason in option.BlockedReasons)
                         {
                             <MudText Typo="Typo.caption" Color="Color.Warning" Class="mt-1">@reason</MudText>
@@ -209,35 +288,51 @@ else
         <DashboardCard Title="Project History">
             @foreach (var project in vm.CompletedProjects)
             {
-                <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="mb-2">
-                    <MudStack Spacing="0" Style="min-width: 0; flex: 1;">
-                        <MudText Typo="Typo.body2" Style="font-weight: 600;">@project.Name</MudText>
-                        <MudText Typo="Typo.caption" Color="Color.Secondary">
-                            @project.AreaDisplay • @project.CompletedDateDisplay
-                        </MudText>
-                    </MudStack>
-                    <MudStack AlignItems="AlignItems.End" Spacing="0">
-                        <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center">
-                            <MudText Typo="Typo.body2"
-                                     Color="@(project.StatusDisplay == "Completed" ? Color.Success : project.StatusDisplay == "Failed" ? Color.Error : Color.Default)"
-                                     Style="font-weight: 600;">
-                                @project.StatusDisplay
-                                @if (!string.IsNullOrWhiteSpace(project.GainDisplay))
-                                {
-                                    <span> (@project.GainDisplay)</span>
-                                }
+                <MudPaper Elevation="0" Class="mb-2 pa-3"
+                          Style="border: 1px solid var(--mud-palette-lines-default); border-radius: 8px;">
+                    <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center">
+                        <MudStack Spacing="0" Style="min-width: 0; flex: 1;">
+                            <MudText Typo="Typo.body2" Style="font-weight: 600;">@project.Name</MudText>
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                @project.AreaDisplay • @project.CompletedDateDisplay
                             </MudText>
-                            @if (!string.IsNullOrWhiteSpace(project.OutcomeLabel))
-                            {
-                                <MudChip T="string" Size="Size.Small"
-                                         Color="@(project.OutcomeLabel == "Exceeded" ? Color.Success : project.OutcomeLabel == "Underperformed" ? Color.Warning : Color.Default)">
-                                    @project.OutcomeLabel
-                                </MudChip>
-                            }
                         </MudStack>
-                        <MudText Typo="Typo.caption" Color="Color.Secondary">@project.CostDisplay</MudText>
+                        <MudStack AlignItems="AlignItems.End" Spacing="0">
+                            <MudStack Row="true" Spacing="1" AlignItems="AlignItems.Center">
+                                <MudText Typo="Typo.body2"
+                                         Color="@(project.StatusDisplay == "Completed" ? Color.Success : project.StatusDisplay == "Failed" ? Color.Error : Color.Default)"
+                                         Style="font-weight: 600;">
+                                    @project.StatusDisplay
+                                    @if (!string.IsNullOrWhiteSpace(project.GainDisplay))
+                                    {
+                                        <span> (@project.GainDisplay)</span>
+                                    }
+                                </MudText>
+                                @if (!string.IsNullOrWhiteSpace(project.OutcomeLabel))
+                                {
+                                    <MudChip T="string"
+                                             Size="Size.Small"
+                                             Color="@(project.OutcomeLabel == "Exceeded" ? Color.Success : project.OutcomeLabel == "Underperformed" ? Color.Warning : Color.Default)">
+                                        @project.OutcomeLabel
+                                    </MudChip>
+                                }
+                            </MudStack>
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">@project.CostDisplay</MudText>
+                        </MudStack>
                     </MudStack>
-                </MudStack>
+                    <MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block mt-1">
+                        Forecast @project.ExpectedRangeDisplay
+                    </MudText>
+                    <MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block mt-1">
+                        @project.Summary
+                    </MudText>
+                    @if (project.KeyFactors.Count > 0)
+                    {
+                        <MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block mt-1">
+                            @string.Join(" ", project.KeyFactors)
+                        </MudText>
+                    }
+                </MudPaper>
             }
         </DashboardCard>
     }

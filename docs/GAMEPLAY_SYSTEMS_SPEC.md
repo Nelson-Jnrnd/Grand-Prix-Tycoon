@@ -1306,3 +1306,19 @@ Current behavior update:
 * salary obligations are now intended to stay synchronized with contract identity rather than only existing as loosely related recurring rows
 * race weekends now surface their finance impact to the player in debrief, not only through later treasury drift on the finance page
 * full accounting realism is still intentionally out of scope, but operational failure is now more than warning text: it can end the save when the team can no longer continue
+
+## Layer 6 Update (2026-03-13)
+
+Status corrections after code verification:
+
+* `4.6 Staff Contribution Hooks` is no longer only planned. A first active downstream integration now exists in car development.
+* `5.1 Team Car Technical Identity`, `5.4 Development Projects`, `5.5 Development Constraints and Capacity`, and `5.9 Car / Development UI` should all now be read as implemented.
+* `5.6 Staff Influence on Development` is now implemented first pass. The live system uses `TechnicalDepartmentEvaluator`, `TechnicalDepartmentSnapshot`, launch-time `DevelopmentExecutionPlan`, and completion-time `DevelopmentOutcomeBreakdown`.
+
+Current implemented behavior:
+
+* `TechnicalDirector`, `ChiefDesigner`, `ChiefAero`, and `HeadOfVehiclePerformance` now materially affect development.
+* Staff changes influence project speed, efficiency, quality, variance control, and staff-driven capacity.
+* Project execution is frozen at launch rather than recalculated from live staff at completion.
+* Spec vs non-spec differences still come through shared profiles, but staff emphasis now shifts more credibly by series context.
+* The UI surfaces role coverage, department strengths/risks, launch forecasts, and project outcome explanations.

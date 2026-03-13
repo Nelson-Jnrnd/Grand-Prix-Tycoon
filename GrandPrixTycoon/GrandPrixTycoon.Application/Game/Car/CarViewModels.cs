@@ -39,7 +39,8 @@ public sealed record RecentUpgradeVm(
     string CompletedDateDisplay,
     string GainDisplay,
     string OutcomeLabel,
-    string ImpactSummary);
+    string ImpactSummary,
+    string OutcomeSummary);
 
 public sealed record PartSummaryVm(
     Guid PartId,
@@ -62,10 +63,21 @@ public sealed record DevelopmentPageVm(
     bool IsSpecSeries,
     int MaxParallelProjects,
     int StaffCapacityBonus,
+    string TechnicalDepartmentSummary,
+    IReadOnlyList<string> DepartmentStrengths,
+    IReadOnlyList<string> DepartmentRisks,
+    IReadOnlyList<TechnicalRoleVm> TechnicalRoles,
     string? CapacityWarning,
     IReadOnlyList<ActiveProjectVm> ActiveProjects,
     IReadOnlyList<CompletedProjectVm> CompletedProjects,
     IReadOnlyList<LaunchOptionVm> LaunchOptions);
+
+public sealed record TechnicalRoleVm(
+    string RoleDisplay,
+    string? StaffName,
+    bool IsFilled,
+    string CapabilityDisplay,
+    string Summary);
 
 public sealed record ActiveProjectVm(
     Guid ProjectId,
@@ -75,7 +87,11 @@ public sealed record ActiveProjectVm(
     int ProgressPercent,
     string EstimatedCompletionDisplay,
     string CostDisplay,
-    int CapacityCost);
+    int CapacityCost,
+    string ExpectedRangeDisplay,
+    string LeadRoleDisplay,
+    string ExecutionSummary,
+    string RiskDisplay);
 
 public sealed record CompletedProjectVm(
     Guid ProjectId,
@@ -85,7 +101,10 @@ public sealed record CompletedProjectVm(
     string? GainDisplay,
     string CompletedDateDisplay,
     string CostDisplay,
-    string? OutcomeLabel);
+    string? OutcomeLabel,
+    string ExpectedRangeDisplay,
+    string Summary,
+    IReadOnlyList<string> KeyFactors);
 
 public sealed record LaunchOptionVm(
     PartCategory? TargetPartCategory,
@@ -99,10 +118,16 @@ public sealed record LaunchOptionVm(
     string TotalCostDisplay,
     string ProjectedCompletionDisplay,
     int ExpectedGain,
+    string ExpectedGainRangeDisplay,
     int CapacityCost,
+    string LeadRoleDisplay,
+    string ExecutionSummary,
+    string UnderperformanceRiskLabel,
     bool CanLaunch,
     IReadOnlyList<string> BlockedReasons,
-    IReadOnlyList<string> Tags);
+    IReadOnlyList<string> Tags,
+    IReadOnlyList<string> PositiveFactors,
+    IReadOnlyList<string> RiskFactors);
 
 public sealed record LaunchProjectRequest(
     PartCategory? TargetPartCategory,

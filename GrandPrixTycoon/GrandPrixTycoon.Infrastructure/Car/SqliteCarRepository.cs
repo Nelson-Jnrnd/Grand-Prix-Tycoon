@@ -145,7 +145,7 @@ public sealed class SqliteCarRepository : ICarRepository
                    start_date, expected_completion_date,
                    actual_completion_date, estimated_cost,
                    actual_cost_so_far, expected_gain, actual_gain,
-                   status, capacity_cost
+                   status, capacity_cost, execution_plan_json, outcome_breakdown_json
             FROM development_projects
             WHERE team_id = @teamId";
 
@@ -174,7 +174,7 @@ public sealed class SqliteCarRepository : ICarRepository
                    start_date, expected_completion_date,
                    actual_completion_date, estimated_cost,
                    actual_cost_so_far, expected_gain, actual_gain,
-                   status, capacity_cost
+                   status, capacity_cost, execution_plan_json, outcome_breakdown_json
             FROM development_projects
             WHERE status = 0
             ORDER BY team_id, start_date";
@@ -195,7 +195,7 @@ public sealed class SqliteCarRepository : ICarRepository
                    start_date, expected_completion_date,
                    actual_completion_date, estimated_cost,
                    actual_cost_so_far, expected_gain, actual_gain,
-                   status, capacity_cost
+                   status, capacity_cost, execution_plan_json, outcome_breakdown_json
             FROM development_projects WHERE id = @id";
 
         await using var cmd = new SqliteCommand(sql, conn);
@@ -218,12 +218,12 @@ public sealed class SqliteCarRepository : ICarRepository
                  start_date, expected_completion_date,
                  actual_completion_date, estimated_cost,
                  actual_cost_so_far, expected_gain, actual_gain,
-                 status, capacity_cost)
+                 status, capacity_cost, execution_plan_json, outcome_breakdown_json)
             VALUES
                 (@id, @teamId, @name, @targetCat, @area,
                  @startDate, @expectedDate, @actualDate,
                  @estimatedCost, @actualCost, @expectedGain,
-                 @actualGain, @status, @capacityCost)";
+                 @actualGain, @status, @capacityCost, @executionPlanJson, @outcomeBreakdownJson)";
 
         await using var cmd = new SqliteCommand(sql, conn);
         BindProjectParams(cmd, project);
@@ -250,7 +250,9 @@ public sealed class SqliteCarRepository : ICarRepository
                 expected_gain = @expectedGain,
                 actual_gain = @actualGain,
                 status = @status,
-                capacity_cost = @capacityCost
+                capacity_cost = @capacityCost,
+                execution_plan_json = @executionPlanJson,
+                outcome_breakdown_json = @outcomeBreakdownJson
             WHERE id = @id";
 
         await using var cmd = new SqliteCommand(sql, conn);
@@ -321,7 +323,9 @@ public sealed class SqliteCarRepository : ICarRepository
                 (ProjectStatus)reader.GetInt32(12),                                            // status [col 12]
                 (decimal)reader.GetDouble(9),                                                  // actualCostSoFar [col 9]
                 reader.IsDBNull(7) ? null : DateOnly.Parse(reader.GetString(7)),              // actualCompletionDate [col 7]
-                reader.IsDBNull(11) ? null : reader.GetInt32(11)                              // actualGain [col 11]
+                reader.IsDBNull(11) ? null : reader.GetInt32(11),                             // actualGain [col 11]
+                DeserializeValue<DevelopmentExecutionPlan>(reader, 14),
+                DeserializeValue<DevelopmentOutcomeBreakdown>(reader, 15)
             ));
         }
         return results;
@@ -362,6 +366,21 @@ public sealed class SqliteCarRepository : ICarRepository
             p.ActualGain.HasValue ? p.ActualGain.Value : DBNull.Value);
         cmd.Parameters.AddWithValue("@status", (int)p.Status);
         cmd.Parameters.AddWithValue("@capacityCost", p.CapacityCost);
+        cmd.Parameters.AddWithValue("@executionPlanJson",
+            p.ExecutionPlan is null ? DBNull.Value : SerializeValue(p.ExecutionPlan));
+        cmd.Parameters.AddWithValue("@outcomeBreakdownJson",
+            p.OutcomeBreakdown is null ? DBNull.Value : SerializeValue(p.OutcomeBreakdown));
+    }
+
+    private static string SerializeValue<T>(T value) =>
+        JsonSerializer.Serialize(value, JsonOptions);
+
+    private static T? DeserializeValue<T>(SqliteDataReader reader, int ordinal)
+    {
+        if (reader.IsDBNull(ordinal))
+            return default;
+
+        return JsonSerializer.Deserialize<T>(reader.GetString(ordinal), JsonOptions);
     }
 
     private SqliteConnection OpenConnection(Guid gameId)

@@ -9,33 +9,45 @@ public static class StaffStructureProfiles
     {
         [SeriesSlug.F1] = new TeamStaffStructure(
             SeriesSlug.F1,
-            RequiredRoles: [StaffRole.TechnicalDirector, StaffRole.ChiefEngineer, StaffRole.SportingDirector],
-            OptionalRoles: [StaffRole.TeamPrincipal, StaffRole.TalentScout]),
+            RequiredRoles:
+            [
+                StaffRole.TechnicalDirector,
+                StaffRole.ChiefDesigner,
+                StaffRole.ChiefAero,
+                StaffRole.HeadOfVehiclePerformance,
+                StaffRole.SportingDirector
+            ],
+            OptionalRoles: [StaffRole.TeamPrincipal, StaffRole.ChiefEngineer, StaffRole.TalentScout]),
 
         [SeriesSlug.F2] = new TeamStaffStructure(
             SeriesSlug.F2,
-            RequiredRoles: [StaffRole.TechnicalDirector, StaffRole.ChiefEngineer],
-            OptionalRoles: [StaffRole.SportingDirector]),
+            RequiredRoles: [StaffRole.TechnicalDirector, StaffRole.HeadOfVehiclePerformance],
+            OptionalRoles: [StaffRole.ChiefEngineer, StaffRole.SportingDirector, StaffRole.TalentScout]),
 
         [SeriesSlug.F3] = new TeamStaffStructure(
             SeriesSlug.F3,
-            RequiredRoles: [StaffRole.ChiefEngineer],
-            OptionalRoles: [StaffRole.TechnicalDirector]),
+            RequiredRoles: [StaffRole.HeadOfVehiclePerformance],
+            OptionalRoles: [StaffRole.TechnicalDirector, StaffRole.ChiefEngineer]),
 
         [SeriesSlug.FormulaE] = new TeamStaffStructure(
             SeriesSlug.FormulaE,
-            RequiredRoles: [StaffRole.TechnicalDirector, StaffRole.ChiefEngineer, StaffRole.SportingDirector],
-            OptionalRoles: [StaffRole.TalentScout]),
+            RequiredRoles:
+            [
+                StaffRole.TechnicalDirector,
+                StaffRole.HeadOfVehiclePerformance,
+                StaffRole.SportingDirector
+            ],
+            OptionalRoles: [StaffRole.ChiefEngineer, StaffRole.ChiefAero, StaffRole.TalentScout]),
 
         [SeriesSlug.IndyCar] = new TeamStaffStructure(
             SeriesSlug.IndyCar,
-            RequiredRoles: [StaffRole.TechnicalDirector, StaffRole.ChiefEngineer],
-            OptionalRoles: [StaffRole.SportingDirector, StaffRole.TalentScout]),
+            RequiredRoles: [StaffRole.TechnicalDirector, StaffRole.HeadOfVehiclePerformance],
+            OptionalRoles: [StaffRole.ChiefEngineer, StaffRole.SportingDirector, StaffRole.TalentScout]),
     };
 
     private static readonly TeamStaffStructure Default = new(
         "default",
-        RequiredRoles: [StaffRole.TechnicalDirector, StaffRole.ChiefEngineer],
+        RequiredRoles: [StaffRole.TechnicalDirector, StaffRole.HeadOfVehiclePerformance],
         OptionalRoles: []);
 
     public static TeamStaffStructure GetStructure(string? seriesSlug) =>

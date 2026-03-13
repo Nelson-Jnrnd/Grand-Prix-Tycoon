@@ -1067,3 +1067,16 @@ This keeps sporting truth out of UI and prevents Step 8 resolver changes from si
 * the official sporting contract is now richer than a thin race classification
 * multi-session support is allowed at the contract layer even if some live resolvers still lag behind
 * correction/amendment workflows remain deferred, but the contract must preserve provenance and version awareness
+
+## Layer 6 Update (2026-03-13)
+
+Decision status correction after code verification:
+
+* `9.2 Deeper technical department layering` should now be treated as resolved for the first active pass. `ChiefDesigner`, `ChiefAero`, and `HeadOfVehiclePerformance` are now live staff roles rather than only future intent.
+* `9.7 Exact current state of Step 7` should now be treated as resolved for Step 7C as well. The Car / Development UI is implemented and staff-development integration now has a first concrete pass.
+
+Locked first-pass interpretation:
+
+* staff influences development through a dedicated technical-department contract rather than raw ad hoc lookups in the completion formula
+* project timing and risk are determined from a launch snapshot, not from whatever staff roster exists on completion day
+* `ChiefEngineer` remains part of the staff model, but narrower technical leadership is now explicit instead of being hidden behind one catch-all development role

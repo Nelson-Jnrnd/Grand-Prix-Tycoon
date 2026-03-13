@@ -7,12 +7,15 @@ using GrandPrixTycoon.Application.Game.Finance;
 using GrandPrixTycoon.Application.Game.Inbox;
 using GrandPrixTycoon.Application.Game.RaceWeekend;
 using GrandPrixTycoon.Application.Game.Rules;
+using GrandPrixTycoon.Application.Game.Staff;
 using GrandPrixTycoon.Application.Seasons;
 using GrandPrixTycoon.Domain.ChampionshipRules;
 using GrandPrixTycoon.Domain.Game;
 using GrandPrixTycoon.Domain.Management.Car;
 using GrandPrixTycoon.Domain.Management.Contracts;
+using GrandPrixTycoon.Domain.Management.Countries;
 using GrandPrixTycoon.Domain.Management.Finance;
+using GrandPrixTycoon.Domain.Management.Personnel;
 using GrandPrixTycoon.Domain.Racing;
 using GrandPrixTycoon.Infrastructure.Championship;
 using GrandPrixTycoon.Infrastructure.Contracts;
@@ -41,7 +44,10 @@ internal static class TestRunner
             ("Championship service applies official round and projects season state", ChampionshipServiceAppliesOfficialRoundAsync),
             ("Championship service rejects non sequential round application", ChampionshipServiceRejectsNonSequentialRoundAsync),
             ("Finance service syncs contract salary obligations", FinanceServiceSyncsContractSalaryObligationAsync),
-            ("Finance service blocks discretionary spend when reserves are critical", FinanceServiceBlocksCriticalDiscretionarySpendAsync)
+            ("Finance service blocks discretionary spend when reserves are critical", FinanceServiceBlocksCriticalDiscretionarySpendAsync),
+            ("Car development forecast improves with stronger technical staff", CarDevelopmentForecastImprovesWithStrongerStaffAsync),
+            ("Car development penalizes missing specialist lead", CarDevelopmentPenalizesMissingLeadAsync),
+            ("Car development freezes launch snapshot for in-flight projects", CarDevelopmentFreezesLaunchSnapshotAsync)
         };
 
         foreach (var (name, run) in tests)
@@ -563,6 +569,75 @@ internal static class TestRunner
         Assert(ex is InvalidOperationException, "Expected critical treasury state to block discretionary spending.");
     }
 
+    private static async Task CarDevelopmentForecastImprovesWithStrongerStaffAsync()
+    {
+        var strongService = BuildCarDevelopmentHarness(SeriesSlug.F1, BuildStrongTechnicalDepartment());
+        var weakService = BuildCarDevelopmentHarness(SeriesSlug.F1, BuildWeakTechnicalDepartment());
+
+        var strongPage = await strongService.Service.GetDevelopmentPageAsync(strongService.GameId).ConfigureAwait(false);
+        var weakPage = await weakService.Service.GetDevelopmentPageAsync(weakService.GameId).ConfigureAwait(false);
+
+        var strongOption = strongPage.LaunchOptions.First(x => x.Area == DevelopmentArea.Aerodynamics && x.TargetPartCategory == PartCategory.FrontWing);
+        var weakOption = weakPage.LaunchOptions.First(x => x.Area == DevelopmentArea.Aerodynamics && x.TargetPartCategory == PartCategory.FrontWing);
+
+        Assert(strongOption.ExpectedGain > weakOption.ExpectedGain,
+            "Expected stronger technical staff to improve projected development gain.");
+        Assert(strongOption.EstimatedDurationDays < weakOption.EstimatedDurationDays,
+            "Expected stronger technical staff to reduce planned project duration.");
+        Assert(strongPage.StaffCapacityBonus > weakPage.StaffCapacityBonus,
+            "Expected stronger technical staff to add more department capacity.");
+    }
+
+    private static async Task CarDevelopmentPenalizesMissingLeadAsync()
+    {
+        var fullService = BuildCarDevelopmentHarness(SeriesSlug.F1, BuildStrongTechnicalDepartment());
+        var noAeroService = BuildCarDevelopmentHarness(SeriesSlug.F1, BuildStrongTechnicalDepartment(withChiefAero: false));
+
+        var fullPage = await fullService.Service.GetDevelopmentPageAsync(fullService.GameId).ConfigureAwait(false);
+        var noAeroPage = await noAeroService.Service.GetDevelopmentPageAsync(noAeroService.GameId).ConfigureAwait(false);
+
+        var fullOption = fullPage.LaunchOptions.First(x => x.Area == DevelopmentArea.Aerodynamics && x.TargetPartCategory == PartCategory.FrontWing);
+        var noAeroOption = noAeroPage.LaunchOptions.First(x => x.Area == DevelopmentArea.Aerodynamics && x.TargetPartCategory == PartCategory.FrontWing);
+
+        Assert(noAeroOption.ExpectedGain < fullOption.ExpectedGain,
+            "Expected missing aero leadership to reduce projected aerodynamic gain.");
+        Assert(noAeroOption.UnderperformanceRiskLabel != fullOption.UnderperformanceRiskLabel,
+            "Expected missing aero leadership to change the visible execution risk.");
+        Assert(noAeroPage.DepartmentRisks.Any(x => x.Contains("Aero", StringComparison.OrdinalIgnoreCase)),
+            "Expected the department summary to call out missing aero leadership.");
+    }
+
+    private static async Task CarDevelopmentFreezesLaunchSnapshotAsync()
+    {
+        var harness = BuildCarDevelopmentHarness(SeriesSlug.F1, BuildWeakTechnicalDepartment());
+        var request = new LaunchProjectRequest(PartCategory.FrontWing, DevelopmentArea.Aerodynamics, null);
+
+        var projectId = await harness.Service.LaunchProjectAsync(harness.GameId, request).ConfigureAwait(false);
+        var launchedProject = await harness.CarRepository.GetProjectByIdAsync(harness.GameId, projectId).ConfigureAwait(false);
+        Assert(launchedProject?.ExecutionPlan is not null, "Expected launched project to store a frozen execution plan.");
+
+        var frozenTarget = launchedProject!.ExecutionPlan!.ExpectedGainTarget;
+        var frozenLeadRole = launchedProject.ExecutionPlan.LeadRoleDisplay;
+
+        harness.StaffRepository.SetTeamStaff(harness.GameId, harness.Session.TeamId, BuildStrongTechnicalDepartment());
+
+        var upgradedPage = await harness.Service.GetDevelopmentPageAsync(harness.GameId).ConfigureAwait(false);
+        var upgradedOption = upgradedPage.LaunchOptions.First(x => x.Area == DevelopmentArea.Aerodynamics && x.TargetPartCategory == PartCategory.FrontWing);
+        Assert(upgradedOption.ExpectedGain > frozenTarget,
+            "Expected a newly planned project to reflect stronger replacement staff.");
+
+        var checkpoint = new TimeCheckpoint(TimeCheckpointType.ProjectCompletion, launchedProject.ExpectedCompletionDate, launchedProject.Name, false);
+        var processed = await harness.Service.ProcessCheckpointAsync(harness.GameId, harness.Session.CurrentDate, checkpoint).ConfigureAwait(false);
+        Assert(processed.Count == 1, "Expected the launched project to complete on its planned checkpoint.");
+
+        var completedProject = await harness.CarRepository.GetProjectByIdAsync(harness.GameId, projectId).ConfigureAwait(false);
+        Assert(completedProject?.OutcomeBreakdown is not null, "Expected completion to capture an outcome breakdown.");
+        Assert(completedProject!.OutcomeBreakdown!.ExpectedGainTarget == frozenTarget,
+            "Expected completion to use the stored launch snapshot instead of live staff.");
+        Assert(completedProject.ExecutionPlan!.LeadRoleDisplay == frozenLeadRole,
+            "Expected the stored execution plan to remain unchanged after staff replacement.");
+    }
+
     private static async Task ChampionshipServiceAppliesOfficialRoundAsync()
     {
         var tempDir = Path.Combine(Path.GetTempPath(), $"gpt_championship_{Guid.NewGuid():N}");
@@ -750,6 +825,145 @@ internal static class TestRunner
             new DriverPerformanceProfile(65, 65, 65, 65, 65));
     }
 
+    private static CarDevelopmentHarness BuildCarDevelopmentHarness(
+        string seriesSlug,
+        IReadOnlyList<StaffMember> staff)
+    {
+        var gameId = Guid.NewGuid();
+        var session = new GameSession(
+            gameId,
+            "Development Save",
+            1,
+            "Formula Test",
+            10,
+            "Team A",
+            new DateOnly(2026, 2, 1),
+            2026,
+            GameStatus.Active,
+            DateTimeOffset.UtcNow,
+            DateTimeOffset.UtcNow,
+            SeasonPhase.InSeason,
+            0);
+
+        var carRepository = new InMemoryCarRepository(BuildBaselineParts(session.TeamId, session.CurrentDate));
+        var staffRepository = new InMemoryStaffRepository(gameId, session.TeamId, staff);
+        var financeService = new TestFinanceService();
+        var service = new CarDevelopmentService(
+            carRepository,
+            staffRepository,
+            new StubGameSessionService(session),
+            financeService,
+            new FixedSeriesSlugResolver(seriesSlug),
+            new TechnicalDepartmentEvaluator());
+
+        return new CarDevelopmentHarness(gameId, session, service, carRepository, staffRepository, financeService);
+    }
+
+    private static IReadOnlyList<PartSpec> BuildBaselineParts(int teamId, DateOnly currentDate) =>
+        [
+            BuildPart(teamId, PartCategory.FrontWing, 1, currentDate, 60),
+            BuildPart(teamId, PartCategory.RearWing, 1, currentDate, 60),
+            BuildPart(teamId, PartCategory.Floor, 1, currentDate, 60),
+            BuildPart(teamId, PartCategory.Sidepods, 1, currentDate, 60),
+            BuildPart(teamId, PartCategory.Suspension, 1, currentDate, 58),
+            BuildPart(teamId, PartCategory.Brakes, 1, currentDate, 58),
+            BuildPart(teamId, PartCategory.Steering, 1, currentDate, 58),
+            BuildPart(teamId, PartCategory.Chassis, 1, currentDate, 58),
+            BuildPart(teamId, PartCategory.PowerUnit, 1, currentDate, 57),
+            BuildPart(teamId, PartCategory.Gearbox, 1, currentDate, 57),
+            BuildPart(teamId, PartCategory.Cooling, 1, currentDate, 57)
+        ];
+
+    private static PartSpec BuildPart(int teamId, PartCategory category, int version, DateOnly introducedDate, int rating)
+    {
+        var attrs = Enum.GetValues<CarAttribute>().ToDictionary(attr => attr, _ => rating);
+        return new PartSpec(
+            Guid.NewGuid(),
+            teamId,
+            category,
+            version,
+            $"{category} Mk{version}",
+            attrs,
+            rating,
+            introducedDate);
+    }
+
+    private static IReadOnlyList<StaffMember> BuildStrongTechnicalDepartment(bool withChiefAero = true)
+    {
+        var staff = new List<StaffMember>
+        {
+            BuildStaff("Alex", "Ward", StaffRole.TechnicalDirector, 88, 85, 82, 80, 90, 84, 70),
+            BuildStaff("Maya", "Cole", StaffRole.HeadOfVehiclePerformance, 74, 86, 82, 80, 88, 90, 68),
+            BuildStaff("Jon", "Rossi", StaffRole.ChiefDesigner, 68, 84, 70, 64, 80, 86, 88),
+            BuildStaff("Iris", "Vale", StaffRole.ChiefEngineer, 64, 80, 79, 78, 78, 82, 66)
+        };
+
+        if (withChiefAero)
+            staff.Add(BuildStaff("Lena", "Hart", StaffRole.ChiefAero, 66, 84, 72, 68, 92, 82, 58));
+
+        return staff;
+    }
+
+    private static IReadOnlyList<StaffMember> BuildWeakTechnicalDepartment() =>
+        [
+            BuildStaff("Pat", "North", StaffRole.TechnicalDirector, 48, 44, 45, 42, 46, 45, 42),
+            BuildStaff("Chris", "Lane", StaffRole.HeadOfVehiclePerformance, 40, 46, 44, 43, 45, 47, 39),
+            BuildStaff("Sam", "Miller", StaffRole.ChiefDesigner, 39, 44, 36, 34, 38, 46, 42),
+            BuildStaff("Jordan", "Pike", StaffRole.ChiefAero, 34, 42, 34, 32, 41, 38, 30),
+            BuildStaff("Taylor", "West", StaffRole.ChiefEngineer, 38, 43, 44, 45, 40, 41, 35)
+        ];
+
+    private static StaffMember BuildStaff(
+        string firstName,
+        string lastName,
+        StaffRole role,
+        int leadership,
+        int analysis,
+        int discipline,
+        int communication,
+        int simulation,
+        int vehicleDynamics,
+        int specialty)
+    {
+        var core = Enum.GetValues<CoreSkill>().ToDictionary(skill => skill, _ => 40);
+        core[CoreSkill.Leadership] = leadership;
+        core[CoreSkill.Analysis] = analysis;
+        core[CoreSkill.Discipline] = discipline;
+        core[CoreSkill.Communication] = communication;
+        core[CoreSkill.Creativity] = Math.Max(35, (analysis + specialty) / 2);
+        core[CoreSkill.Composure] = Math.Max(35, (discipline + communication) / 2);
+
+        var domain = Enum.GetValues<DomainSkill>().ToDictionary(skill => skill, _ => 35);
+        domain[DomainSkill.Simulation] = simulation;
+        domain[DomainSkill.VehicleDynamics] = vehicleDynamics;
+
+        switch (role)
+        {
+            case StaffRole.ChiefAero:
+                domain[DomainSkill.Aerodynamics] = specialty;
+                break;
+            case StaffRole.ChiefDesigner:
+                domain[DomainSkill.PowerUnit] = specialty;
+                break;
+            case StaffRole.ChiefEngineer:
+                domain[DomainSkill.Strategy] = specialty;
+                break;
+            default:
+                domain[DomainSkill.Operations] = specialty;
+                break;
+        }
+
+        return new StaffMember(
+            Guid.NewGuid(),
+            firstName,
+            lastName,
+            new DateOnly(1980, 1, 1),
+            new Iso2("GB"),
+            Gender.Male,
+            role,
+            new SkillSet(core, domain));
+    }
+
     private static CarSnapshot LowSpeedSnapshot(int teamId) => BuildSnapshot(teamId, new Dictionary<CarAttribute, int>
     {
         [CarAttribute.EntryStability] = 78,
@@ -817,6 +1031,14 @@ internal static class TestRunner
 
     private static WeekendResultOfficializer CreateOfficializer() =>
         new(new ResultScorer(), new ChampionshipRulesValidator());
+
+    private sealed record CarDevelopmentHarness(
+        Guid GameId,
+        GameSession Session,
+        CarDevelopmentService Service,
+        InMemoryCarRepository CarRepository,
+        InMemoryStaffRepository StaffRepository,
+        TestFinanceService FinanceService);
 
     private static void Assert(bool condition, string message)
     {
@@ -1089,6 +1311,12 @@ internal static class TestRunner
             Task.FromResult<string?>(SeriesSlug.F1);
     }
 
+    private sealed class FixedSeriesSlugResolver(string slug) : ISeriesSlugResolver
+    {
+        public Task<string?> ResolveSlugAsync(int seriesId, CancellationToken ct = default) =>
+            Task.FromResult<string?>(slug);
+    }
+
     private sealed class StubFinanceService : IFinanceService
     {
         public FinancialHealth Health { get; set; } = FinancialHealth.Healthy;
@@ -1156,6 +1384,70 @@ internal static class TestRunner
             string? referenceId = null,
             CancellationToken ct = default) =>
             Task.CompletedTask;
+    }
+
+    private sealed class TestFinanceService : IFinanceService
+    {
+        public decimal Treasury { get; set; } = 10_000_000m;
+        public decimal CommittedDevelopmentSpend { get; private set; }
+        public List<decimal> RecordedTransactions { get; } = [];
+
+        public Task<FinanceSummaryVm> GetSummaryAsync(Guid gameId, CancellationToken ct = default) =>
+            throw new NotSupportedException();
+
+        public Task<FinanceSnapshotVm> GetSnapshotAsync(Guid gameId, CancellationToken ct = default) =>
+            Task.FromResult(new FinanceSnapshotVm(
+                Treasury,
+                $"${Treasury / 1_000_000m:0.0}M",
+                FinancialHealth.Healthy,
+                0m,
+                "$0",
+                CommittedDevelopmentSpend,
+                $"${CommittedDevelopmentSpend / 1_000_000m:0.0}M",
+                false,
+                false,
+                null));
+
+        public Task<FinancePageViewModel> GetFinancePageAsync(Guid gameId, CancellationToken ct = default) =>
+            throw new NotSupportedException();
+
+        public Task<FinanceAdvanceSummary> ProcessCheckpointAsync(Guid gameId, DateOnly previousDate, TimeCheckpoint checkpoint, CancellationToken ct = default) =>
+            throw new NotSupportedException();
+
+        public Task<RaceWeekendFinanceEffect> ProcessRaceWeekendAsync(Guid gameId, RaceWeekendFinanceRequest request, CancellationToken ct = default) =>
+            throw new NotSupportedException();
+
+        public Task EnsureCanCommitAsync(Guid gameId, decimal requiredAmount, string actionLabel, CancellationToken ct = default)
+        {
+            if (Treasury < requiredAmount)
+                throw new InvalidOperationException($"Not enough treasury for {actionLabel}.");
+
+            return Task.CompletedTask;
+        }
+
+        public Task SyncContractSalaryObligationAsync(Guid gameId, Contract contract, CancellationToken ct = default) =>
+            Task.CompletedTask;
+
+        public Task RemoveContractSalaryObligationAsync(Guid gameId, Contract contract, CancellationToken ct = default) =>
+            Task.CompletedTask;
+
+        public Task RecordTransactionAsync(
+            Guid gameId,
+            int teamId,
+            decimal amount,
+            TransactionCategory category,
+            string description,
+            DateOnly? effectiveDate = null,
+            string? referenceId = null,
+            CancellationToken ct = default)
+        {
+            Treasury += amount;
+            RecordedTransactions.Add(amount);
+            if (category == TransactionCategory.DevelopmentSpending && amount < 0)
+                CommittedDevelopmentSpend += Math.Abs(amount);
+
+            return Task.CompletedTask;
+        }
     }
 
     private sealed class StubDevelopmentProcessor : IDevelopmentTimeProcessor
@@ -1251,6 +1543,132 @@ internal static class TestRunner
         public Task AddProjectAsync(Guid gameId, DevelopmentProject project, CancellationToken ct = default) => Task.CompletedTask;
 
         public Task UpdateProjectAsync(Guid gameId, DevelopmentProject project, CancellationToken ct = default) => Task.CompletedTask;
+    }
+
+    private sealed class InMemoryCarRepository : ICarRepository
+    {
+        private readonly List<PartSpec> _parts;
+        private readonly List<DevelopmentProject> _projects = [];
+
+        public InMemoryCarRepository(IReadOnlyList<PartSpec> parts) => _parts = parts.ToList();
+
+        public Task<IReadOnlyList<PartSpec>> GetPartsForTeamAsync(Guid gameId, int teamId, CancellationToken ct = default) =>
+            Task.FromResult<IReadOnlyList<PartSpec>>(_parts
+                .Where(p => p.TeamId == teamId)
+                .GroupBy(p => p.Category)
+                .Select(g => g.OrderByDescending(x => x.Version).First())
+                .ToList());
+
+        public Task<IReadOnlyList<PartSpec>> GetPartHistoryForTeamAsync(Guid gameId, int teamId, CancellationToken ct = default) =>
+            Task.FromResult<IReadOnlyList<PartSpec>>(_parts.Where(p => p.TeamId == teamId).ToList());
+
+        public Task<IReadOnlyList<PartSpec>> GetAllPartsAsync(Guid gameId, CancellationToken ct = default) =>
+            Task.FromResult<IReadOnlyList<PartSpec>>(_parts.ToList());
+
+        public Task AddPartAsync(Guid gameId, PartSpec part, CancellationToken ct = default)
+        {
+            _parts.Add(part);
+            return Task.CompletedTask;
+        }
+
+        public Task UpdatePartAsync(Guid gameId, PartSpec part, CancellationToken ct = default)
+        {
+            var index = _parts.FindIndex(x => x.Id == part.Id);
+            if (index >= 0)
+                _parts[index] = part;
+            else
+                _parts.Add(part);
+
+            return Task.CompletedTask;
+        }
+
+        public Task<IReadOnlyList<DevelopmentProject>> GetProjectsForTeamAsync(Guid gameId, int teamId, ProjectStatus? statusFilter = null, CancellationToken ct = default)
+        {
+            var query = _projects.Where(p => p.TeamId == teamId);
+            if (statusFilter.HasValue)
+                query = query.Where(p => p.Status == statusFilter.Value);
+
+            return Task.FromResult<IReadOnlyList<DevelopmentProject>>(query.ToList());
+        }
+
+        public Task<IReadOnlyList<DevelopmentProject>> GetAllActiveProjectsAsync(Guid gameId, CancellationToken ct = default) =>
+            Task.FromResult<IReadOnlyList<DevelopmentProject>>(_projects.Where(p => p.Status == ProjectStatus.Active).ToList());
+
+        public Task<DevelopmentProject?> GetProjectByIdAsync(Guid gameId, Guid projectId, CancellationToken ct = default) =>
+            Task.FromResult(_projects.FirstOrDefault(p => p.Id == projectId));
+
+        public Task AddProjectAsync(Guid gameId, DevelopmentProject project, CancellationToken ct = default)
+        {
+            _projects.Add(project);
+            return Task.CompletedTask;
+        }
+
+        public Task UpdateProjectAsync(Guid gameId, DevelopmentProject project, CancellationToken ct = default)
+        {
+            var index = _projects.FindIndex(x => x.Id == project.Id);
+            if (index >= 0)
+                _projects[index] = project;
+            else
+                _projects.Add(project);
+
+            return Task.CompletedTask;
+        }
+    }
+
+    private sealed class InMemoryStaffRepository : IStaffRepository
+    {
+        private readonly Dictionary<Guid, (int TeamId, StaffMember Staff)> _staffById = [];
+
+        public InMemoryStaffRepository(Guid gameId, int teamId, IReadOnlyList<StaffMember> staff)
+        {
+            SetTeamStaff(gameId, teamId, staff);
+        }
+
+        public void SetTeamStaff(Guid gameId, int teamId, IReadOnlyList<StaffMember> staff)
+        {
+            var existingIds = _staffById
+                .Where(x => x.Value.TeamId == teamId)
+                .Select(x => x.Key)
+                .ToList();
+
+            foreach (var id in existingIds)
+                _staffById.Remove(id);
+
+            foreach (var member in staff)
+                _staffById[member.Id] = (teamId, member);
+        }
+
+        public Task<StaffMember?> GetByIdAsync(Guid gameId, Guid staffId, CancellationToken ct = default) =>
+            Task.FromResult(_staffById.TryGetValue(staffId, out var entry) ? entry.Staff : null);
+
+        public Task<IReadOnlyList<StaffMember>> GetByTeamIdAsync(Guid gameId, int teamId, CancellationToken ct = default) =>
+            Task.FromResult<IReadOnlyList<StaffMember>>(_staffById.Values.Where(x => x.TeamId == teamId).Select(x => x.Staff).ToList());
+
+        public Task<IReadOnlyList<StaffMember>> GetUnassignedAsync(Guid gameId, CancellationToken ct = default) =>
+            Task.FromResult<IReadOnlyList<StaffMember>>(_staffById.Values.Where(x => x.TeamId <= 0).Select(x => x.Staff).ToList());
+
+        public Task AddAsync(Guid gameId, int teamId, StaffMember staff, CancellationToken ct = default)
+        {
+            _staffById[staff.Id] = (teamId, staff);
+            return Task.CompletedTask;
+        }
+
+        public Task UpdateTeamIdAsync(Guid gameId, Guid staffId, int newTeamId, CancellationToken ct = default)
+        {
+            if (_staffById.TryGetValue(staffId, out var entry))
+                _staffById[staffId] = (newTeamId, entry.Staff);
+
+            return Task.CompletedTask;
+        }
+
+        public Task DeleteAsync(Guid gameId, Guid staffId, CancellationToken ct = default)
+        {
+            _staffById.Remove(staffId);
+            return Task.CompletedTask;
+        }
+
+        public Task<IReadOnlyList<StaffMember>> GetAllAsync(Guid gameId, CancellationToken ct = default) =>
+            Task.FromResult<IReadOnlyList<StaffMember>>(_staffById.Values.Select(x => x.Staff).ToList());
     }
 
     private sealed class InMemoryFinanceRepository : IFinanceRepository

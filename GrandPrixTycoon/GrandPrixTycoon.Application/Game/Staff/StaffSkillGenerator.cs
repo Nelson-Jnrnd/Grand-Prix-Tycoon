@@ -16,6 +16,18 @@ public sealed class StaffSkillGenerator
             [CoreSkill.Analysis, CoreSkill.Creativity, CoreSkill.Discipline],
             [DomainSkill.Aerodynamics, DomainSkill.VehicleDynamics, DomainSkill.PowerUnit, DomainSkill.Simulation]
         ),
+        [StaffRole.ChiefDesigner] = (
+            [CoreSkill.Creativity, CoreSkill.Analysis, CoreSkill.Discipline],
+            [DomainSkill.VehicleDynamics, DomainSkill.PowerUnit, DomainSkill.Simulation, DomainSkill.Aerodynamics]
+        ),
+        [StaffRole.ChiefAero] = (
+            [CoreSkill.Creativity, CoreSkill.Analysis, CoreSkill.Composure],
+            [DomainSkill.Aerodynamics, DomainSkill.Simulation, DomainSkill.VehicleDynamics]
+        ),
+        [StaffRole.HeadOfVehiclePerformance] = (
+            [CoreSkill.Analysis, CoreSkill.Discipline, CoreSkill.Communication],
+            [DomainSkill.VehicleDynamics, DomainSkill.Simulation, DomainSkill.Strategy, DomainSkill.Operations]
+        ),
         [StaffRole.ChiefEngineer] = (
             [CoreSkill.Analysis, CoreSkill.Discipline, CoreSkill.Communication],
             [DomainSkill.VehicleDynamics, DomainSkill.Simulation, DomainSkill.Strategy, DomainSkill.Aerodynamics]

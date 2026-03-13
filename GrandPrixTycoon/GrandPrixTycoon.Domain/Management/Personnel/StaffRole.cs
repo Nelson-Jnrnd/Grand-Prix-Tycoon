@@ -4,6 +4,9 @@ public enum StaffRole
 {
     TeamPrincipal,
     TechnicalDirector,
+    ChiefDesigner,
+    ChiefAero,
+    HeadOfVehiclePerformance,
     ChiefEngineer,
     SportingDirector,
     TalentScout

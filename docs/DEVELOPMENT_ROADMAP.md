@@ -516,3 +516,12 @@ The championship season state layer has now been strengthened beyond the origina
 * season summary output for future transition systems
 
 Future work on prize money, expectations, reputation, and multi-season carryover should build on this stronger Layer 2 foundation rather than bypassing it.
+
+## Layer 6 Update (2026-03-13)
+
+Roadmap status correction after code verification:
+
+* Step 7C should no longer be read as placeholder work. `CarParts.razor` and `RnDProjects.razor` are now live backend-driven management pages.
+* The next foundation-strengthening milestone after Step 7C is no longer "connect the UI", but "keep tuning and validating staff influence on development".
+* Layer 6 strengthening now has a first implemented pass: staff roles feed development speed, efficiency, quality, variance, and capacity through a technical-department evaluation contract.
+* The immediate strategic priority before more Step 8 depth is balancing and validating the new management loop, then continuing the car-to-simulation bridge.

@@ -271,7 +271,9 @@ CREATE TABLE IF NOT EXISTS development_projects (
     expected_gain INTEGER NOT NULL,
     actual_gain INTEGER,
     status INTEGER NOT NULL,
-    capacity_cost INTEGER NOT NULL
+    capacity_cost INTEGER NOT NULL,
+    execution_plan_json TEXT,
+    outcome_breakdown_json TEXT
 );
 
 CREATE INDEX IF NOT EXISTS idx_development_projects_team_status
@@ -305,6 +307,20 @@ CREATE TABLE IF NOT EXISTS race_weekend_completions (
                 connection,
                 "finance_obligations",
                 "reference_id",
+                "TEXT",
+                ct).ConfigureAwait(false);
+
+            await EnsureColumnExistsAsync(
+                connection,
+                "development_projects",
+                "execution_plan_json",
+                "TEXT",
+                ct).ConfigureAwait(false);
+
+            await EnsureColumnExistsAsync(
+                connection,
+                "development_projects",
+                "outcome_breakdown_json",
                 "TEXT",
                 ct).ConfigureAwait(false);
         }
