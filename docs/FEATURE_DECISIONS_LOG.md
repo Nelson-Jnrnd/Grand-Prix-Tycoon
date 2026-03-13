@@ -1080,3 +1080,30 @@ Locked first-pass interpretation:
 * staff influences development through a dedicated technical-department contract rather than raw ad hoc lookups in the completion formula
 * project timing and risk are determined from a launch snapshot, not from whatever staff roster exists on completion day
 * `ChiefEngineer` remains part of the staff model, but narrower technical leadership is now explicit instead of being hidden behind one catch-all development role
+
+## 9.10 Layer 7 authoritative simulation bridge contract
+
+**Status:** Locked
+
+**Decision**
+The car-to-simulation bridge must expose a richer event-performance contract rather than only thin pace convenience fields.
+
+**Locked direction**
+
+* bridge inputs must include explicit series simulation profile plus bounded hook inputs for driver/setup/tire/reliability
+* bridge outputs must include:
+  * base car attributes
+  * authoritative per-minisector effective performance
+  * separated modifier channels
+  * separated session-pace outputs
+  * explanation/debug payloads
+* energy deployment must be activated or disabled through series simulation profiles, not hidden formula assumptions
+* spec vs non-spec simulation behavior must be profile-driven rather than architecture forks
+
+**Why**
+This keeps Step 8 from depending on raw car internals or thin temporary bridge fields and creates a cleaner path for later driver/setup/tire/reliability systems.
+
+**Implications**
+
+* the advanced resolver should consume bridge-owned pace/exposure outputs rather than re-owning bridge formulas
+* future driver, setup, tire, and reliability systems should plug into the hook contracts instead of bypassing the bridge

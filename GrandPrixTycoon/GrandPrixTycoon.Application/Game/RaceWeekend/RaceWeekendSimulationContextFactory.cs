@@ -1,4 +1,5 @@
 using GrandPrixTycoon.Application.Game.Car;
+using GrandPrixTycoon.Application.Game.Rules;
 using GrandPrixTycoon.Domain.Management.Car;
 
 namespace GrandPrixTycoon.Application.Game.RaceWeekend;
@@ -8,15 +9,21 @@ public sealed class RaceWeekendSimulationContextFactory : IRaceWeekendSimulation
     private readonly ICarRepository _carRepository;
     private readonly ITrackDemandProfileProvider _trackProfiles;
     private readonly IDriverPerformanceProfileFactory _driverProfiles;
+    private readonly ISeriesSlugResolver _seriesSlugResolver;
+    private readonly ISeriesSimulationProfileProvider _seriesProfiles;
 
     public RaceWeekendSimulationContextFactory(
         ICarRepository carRepository,
         ITrackDemandProfileProvider trackProfiles,
-        IDriverPerformanceProfileFactory driverProfiles)
+        IDriverPerformanceProfileFactory driverProfiles,
+        ISeriesSlugResolver seriesSlugResolver,
+        ISeriesSimulationProfileProvider seriesProfiles)
     {
         _carRepository = carRepository ?? throw new ArgumentNullException(nameof(carRepository));
         _trackProfiles = trackProfiles ?? throw new ArgumentNullException(nameof(trackProfiles));
         _driverProfiles = driverProfiles ?? throw new ArgumentNullException(nameof(driverProfiles));
+        _seriesSlugResolver = seriesSlugResolver ?? throw new ArgumentNullException(nameof(seriesSlugResolver));
+        _seriesProfiles = seriesProfiles ?? throw new ArgumentNullException(nameof(seriesProfiles));
     }
 
     public async Task<RaceWeekendSimulationContext> CreateAsync(
@@ -26,6 +33,9 @@ public sealed class RaceWeekendSimulationContextFactory : IRaceWeekendSimulation
     {
         ArgumentNullException.ThrowIfNull(weekend);
 
+        var seriesSlug = await _seriesSlugResolver.ResolveSlugAsync(weekend.SeriesId, ct).ConfigureAwait(false)
+            ?? "default";
+        var seriesProfile = _seriesProfiles.GetProfile(seriesSlug);
         var entrants = new List<SimulationEntrant>();
         var snapshotCache = new Dictionary<int, CarSnapshot>();
 
@@ -61,14 +71,19 @@ public sealed class RaceWeekendSimulationContextFactory : IRaceWeekendSimulation
                     entry.TeamDisplayName,
                     entry.EntryId,
                     snapshot,
-                    _driverProfiles.Create(gameId, weekend.RaceId, driver, entry.TeamId)));
+                    _driverProfiles.Create(gameId, weekend.RaceId, driver, entry.TeamId),
+                    BuildNeutralSetupInput(),
+                    BuildNeutralTireInput(),
+                    BuildNeutralReliabilityInput()));
             }
         }
 
         return new RaceWeekendSimulationContext(
             gameId,
             weekend,
+            seriesSlug,
             _trackProfiles.GetProfile(weekend),
+            seriesProfile,
             entrants,
             StableRandom.Seed(gameId, weekend.Round, weekend.RaceId, weekend.RaceName));
     }
@@ -81,4 +96,21 @@ public sealed class RaceWeekendSimulationContextFactory : IRaceWeekendSimulation
 
         return new CarSnapshot(teamId, attributes, 50, 50, []);
     }
+
+    private static SetupBridgeInput BuildNeutralSetupInput() =>
+        new(
+            GlobalExtraction: 1.0,
+            Consistency: 1.0,
+            MinisectorOffsets: null);
+
+    private static TireBridgeInput BuildNeutralTireInput() =>
+        new(
+            RaceRetention: 1.0,
+            DegradationResistance: 1.0);
+
+    private static ReliabilityBridgeInput BuildNeutralReliabilityInput() =>
+        new(
+            ReliabilityBuffer: 1.0,
+            DeratingResistance: 1.0,
+            FailureResistance: 1.0);
 }

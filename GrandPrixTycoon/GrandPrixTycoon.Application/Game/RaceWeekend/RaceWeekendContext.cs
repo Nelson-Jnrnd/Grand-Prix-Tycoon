@@ -6,6 +6,7 @@ namespace GrandPrixTycoon.Application.Game.RaceWeekend;
 /// Pre-race context for a race weekend: the race identity, location, and all entrants.
 /// </summary>
 public sealed record RaceWeekendContext(
+    int SeriesId,
     int Round,
     int RaceId,
     string RaceName,

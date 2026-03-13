@@ -593,33 +593,40 @@ After each major coding pass, update:
 
 # 9. Testing and Validation Risks
 
-## 9.0 No test projects exist in the solution
+## 9.0 Automated test structure is still incomplete
 
 **Status:** Confirmed
-**Severity:** High
+**Severity:** Medium
 
 ### Issue
 
-The solution has no test projects. There is no unit test, integration test, or component test coverage for any system.
+The solution now has:
+
+* `GrandPrixTycoon.Tests` executable smoke harness
+* `GrandPrixTycoon.Tests.Unit`
+* `GrandPrixTycoon.Tests.Integration`
+* `GrandPrixTycoon.Tests.Support`
+
+This is a real improvement, but coverage is still incomplete and split across old and new structures.
 
 ### Why this matters
 
-Orchestration-heavy systems (season progression, rules engine, finance processing, development projects) are the most likely sources of subtle regression bugs. Without tests, regressions from future changes are invisible until they appear in runtime behavior.
+Orchestration-heavy systems (season progression, finance progression, weekend completion, development persistence) are still the most likely sources of subtle regression bugs. The project now has safety nets, but the highest-risk cross-layer paths are not yet protected deeply enough.
 
 ### Desired direction
 
-Add at minimum:
+Current next additions should focus on:
 
-* unit tests for `ResultScorer` / rules engine
-* unit tests for `FinanceService` recurring processing
-* unit tests for `CarPerformanceCalculator`
-* integration tests for the season progression flow
+* repository-backed `TimeProgressionService` integration coverage
+* `RaceWeekendService.FinalizeAsync` recovery and idempotency coverage
+* broader finance repository/progression interaction coverage
+* migration of high-value smoke scenarios into the conventional test projects over time
 
 ---
 
 ## 9.1 Orchestration-heavy systems are likely under-tested until confirmed otherwise
 
-**Status:** Confirmed (no test projects)
+**Status:** Confirmed
 **Severity:** High
 
 ### Issue
@@ -731,11 +738,11 @@ This allows a working game loop before final simulation depth exists.
 
 ## Immediate priorities
 
-1. **Step 7C — Connect Car/R&D UI** to the implemented backend (`CarParts.razor`, `RnDProjects.razor`)
-2. **Add test projects** — no coverage exists; start with rules engine and finance processing
-3. **Keep placeholder weekend resolver isolated** — do not let later systems assume its output format
-4. **Define effective minisector formula layer** — bridges car attribute model to future race simulation
-5. **Wire staff contribution hooks into development calculations** — the models exist but the integration is pending
+1. **Expand layered test coverage** — use the new unit/integration structure to protect progression orchestration, finance persistence, and weekend completion
+2. **Keep placeholder and bridge boundaries isolated** — do not let downstream systems depend on smoke-harness assumptions or resolver shortcuts
+3. **Deepen repository-backed validation** — especially `TimeProgressionService`, `RaceWeekendService`, and finance side effects
+4. **Tune and validate simulation bridge datasets** — now that the contract is hardened, the remaining risk is drift and weak profile coverage
+5. **Keep documentation synchronized** — older “no tests exist” claims should not linger after architecture changes
 
 ---
 
@@ -758,16 +765,30 @@ This file should stay practical and honest.
 The project’s current main technical debt comes from three sources:
 
 1. Intentional placeholders (weekend resolver, Car/R&D UI) used to maintain a playable loop before final systems exist
-2. Missing test coverage — no test projects, highest-risk systems are untested
-3. Integrations that are modeled but not wired: staff influence on development, financial failure enforcement
+2. Missing deep orchestration coverage — the new test structure exists, but the highest-risk cross-layer flows still need broader integration protection
+3. Dataset/profile breadth — several profile-driven systems are now live and need stronger validation as series coverage expands
 
 The most important near-term architectural priorities are:
 
 * **Implement Step 7C** — connect Car/R&D UI pages to the existing backend
-* **Add test coverage** — start with `ResultScorer`, `FinanceService`, `CarPerformanceCalculator`
-* **Wire staff contribution hooks** into development calculations
-* **Keep placeholder resolver isolated** — do not couple future systems to its output assumptions
+* **Expand repository-backed orchestration tests** — especially progression and weekend completion
+* **Broaden finance and config/profile validation** beyond the first repository tests
+* **Keep bridge/resolver boundaries isolated** — do not couple future systems to smoke-harness or placeholder-shaped assumptions
 * **Keep documentation synchronized** with code after each major pass
+
+## Test Coverage Update (2026-03-13)
+
+Debt status correction after implementation:
+
+* the repo no longer has zero automated coverage or zero test projects
+* the new primary risk is no longer absence of structure, but incomplete migration and uneven depth across high-risk orchestration paths
+
+Main remaining debt in this area:
+
+* `TimeProgressionService` still needs stronger repository-backed integration coverage
+* `RaceWeekendService.FinalizeAsync` still needs recovery/idempotency tests beyond repository round-trip validation
+* finance persistence is now covered at repository level, but progression-wide interaction coverage remains thin
+* the legacy executable harness is still useful, but it should not remain the only home for long-term regression protection
 
 ## Layer 1 Note (2026-03-12)
 
@@ -830,3 +851,18 @@ Main remaining debt in this area:
 * formula and balance tuning across more series/team-quality combinations
 * deciding how much of the same staff-development model AI teams should consume in the short term
 * avoiding explanation drift between the launch forecast, completion outcome, and future UI refinements
+
+## Layer 7 Update (2026-03-13)
+
+Debt status correction after code verification:
+
+* the bridge is no longer missing a stable contract; a stronger event-performance contract now exists in production code
+* energy deployment conditionality is no longer implicit-only; it is now expressed through series simulation profiles
+* test coverage now includes bridge profile variation, explanation output, and setup-hook extraction behavior
+
+Main remaining debt in this area:
+
+* the curated track-demand dataset is still small and embedded in code rather than being a larger maintained data set
+* driver inputs are still placeholder-generated, so long-term driver-model integration remains future work
+* setup/tire/reliability hooks are structurally ready but still use neutral/default first-pass values rather than mature systems
+* the bridge explanation payload now exists, but future UI/read-model work still needs to decide how much of it to surface to players

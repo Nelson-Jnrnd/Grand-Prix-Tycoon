@@ -50,7 +50,7 @@ public sealed class AdvancedRaceWeekendResolver : IRaceWeekendResolver
             .Select(profile => new
             {
                 profile.Entrant,
-                Score = profile.QualifyingBaseScore +
+                Score = profile.SessionPace.QualifyingPace +
                         StableRandom.Range(-2.5, 2.5,
                             context.BaseSeed, "qualifying", profile.Entrant.DriverPageId, profile.Entrant.TeamId)
             })
@@ -72,8 +72,8 @@ public sealed class AdvancedRaceWeekendResolver : IRaceWeekendResolver
         SimulationBridgeResult bridge,
         IReadOnlyDictionary<string, int> gridByDriver)
     {
-        var finishers = new List<(EntrantSimulationProfile Profile, double Score)>();
-        var dnfs = new List<(EntrantSimulationProfile Profile, double Score)>();
+        var finishers = new List<(EntrantEventPerformanceProfile Profile, double Score)>();
+        var dnfs = new List<(EntrantEventPerformanceProfile Profile, double Score)>();
 
         foreach (var profile in bridge.Entrants)
         {
@@ -88,15 +88,15 @@ public sealed class AdvancedRaceWeekendResolver : IRaceWeekendResolver
             var gridInfluence = Math.Max(0, 8 - grid) * 0.35;
             var derating = StableRandom.Value01(
                 context.BaseSeed, "derating-check", profile.Entrant.DriverPageId, profile.Entrant.TeamId)
-                < Math.Clamp(profile.RetirementRisk * 1.25, 0.02, 0.22)
+                < Math.Clamp(profile.SessionPace.DeratingExposure * 1.25, 0.02, 0.22)
                     ? StableRandom.Range(1.5, 4.0,
                         context.BaseSeed, "derating-amount", profile.Entrant.DriverPageId, profile.Entrant.TeamId)
                     : 0.0;
 
-            var score = profile.RaceBaseScore + raceVariance + gridInfluence - derating;
+            var score = profile.SessionPace.RacePace + raceVariance + gridInfluence - derating;
             var retires = StableRandom.Value01(
                     context.BaseSeed, "retirement-check", profile.Entrant.DriverPageId, profile.Entrant.TeamId)
-                < profile.RetirementRisk;
+                < profile.SessionPace.FailureExposure;
 
             if (retires)
             {

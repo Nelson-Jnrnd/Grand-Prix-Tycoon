@@ -80,6 +80,7 @@ public sealed class RaceWeekendService : IRaceWeekendService
         var entries = await _seasonDetailsService.GetEntriesAsync(session.CurrentSeasonId, ct);
 
         return new RaceWeekendContext(
+            session.SeriesId,
             calendarItem.Round,
             calendarItem.RaceId,
             calendarItem.RaceName,

@@ -217,6 +217,7 @@ namespace GrandPrixTycoon.App
                     sp.GetRequiredService<IChampionshipRulesValidator>()));
 
             builder.Services.AddSingleton<ITrackDemandProfileProvider, TrackDemandProfileProvider>();
+            builder.Services.AddSingleton<ISeriesSimulationProfileProvider, SeriesSimulationProfileProvider>();
             builder.Services.AddSingleton<IDriverPerformanceProfileFactory, DriverPerformanceProfileFactory>();
             builder.Services.AddSingleton<IRaceWeekendSimulationContextFactory, RaceWeekendSimulationContextFactory>();
             builder.Services.AddSingleton<IRaceWeekendSimulationBridge, RaceWeekendSimulationBridge>();

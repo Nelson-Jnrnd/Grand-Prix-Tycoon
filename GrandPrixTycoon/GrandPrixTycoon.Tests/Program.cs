@@ -33,6 +33,10 @@ internal static class TestRunner
             ("Bridge prefers low-speed car on Monaco", BridgePrefersLowSpeedCarOnMonacoAsync),
             ("Bridge prefers power car on Monza", BridgePrefersPowerCarOnPowerTrackAsync),
             ("Track profile provider falls back to generic profile", TrackProfileProviderFallsBackAsync),
+            ("Bridge disables energy deployment where the series profile forbids it", BridgeDisablesEnergyDeploymentInNonEnergySeriesAsync),
+            ("Spec simulation profile compresses hardware spread", SpecProfileCompressesHardwareSpreadAsync),
+            ("Bridge explanation reflects track-fit strengths", BridgeExplanationReflectsTrackFitAsync),
+            ("Setup hook changes extracted pace without changing raw car state", SetupHookChangesExtractedPaceAsync),
             ("Advanced resolver is deterministic", AdvancedResolverIsDeterministicAsync),
             ("Rules validator accepts configured profiles", RulesValidatorAcceptsConfiguredProfilesAsync),
             ("RaceWeekendService simulate path scores results", RaceWeekendServiceSimulateScoresAsync),
@@ -84,7 +88,7 @@ internal static class TestRunner
         var lowSpeed = result.Entrants.Single(x => x.Entrant.DriverName == "Low Speed Hero");
         var power = result.Entrants.Single(x => x.Entrant.DriverName == "Power Runner");
 
-        Assert(lowSpeed.QualifyingBaseScore > power.QualifyingBaseScore,
+        Assert(lowSpeed.SessionPace.QualifyingPace > power.SessionPace.QualifyingPace,
             "Expected the low-speed car to outperform the power car on a Monaco-style profile.");
 
         return Task.CompletedTask;
@@ -106,7 +110,7 @@ internal static class TestRunner
         var lowSpeed = result.Entrants.Single(x => x.Entrant.DriverName == "Low Speed Hero");
         var power = result.Entrants.Single(x => x.Entrant.DriverName == "Power Runner");
 
-        Assert(power.QualifyingBaseScore > lowSpeed.QualifyingBaseScore,
+        Assert(power.SessionPace.QualifyingPace > lowSpeed.SessionPace.QualifyingPace,
             "Expected the power car to outperform the low-speed car on a Monza-style profile.");
 
         return Task.CompletedTask;
@@ -116,6 +120,7 @@ internal static class TestRunner
     {
         var provider = new TrackDemandProfileProvider();
         var profile = provider.GetProfile(new RaceWeekendContext(
+            SeriesId: 1,
             Round: 1,
             RaceId: 9999,
             RaceName: "Unknown Trophy",
@@ -128,6 +133,112 @@ internal static class TestRunner
         Assert(profile.ProfileName == "Generic Balanced",
             $"Expected generic fallback profile, got '{profile.ProfileName}'.");
         Assert(profile.Minisectors.Count > 0, "Expected fallback profile to include minisectors.");
+
+        return Task.CompletedTask;
+    }
+
+    private static Task BridgeDisablesEnergyDeploymentInNonEnergySeriesAsync()
+    {
+        var bridge = new RaceWeekendSimulationBridge();
+        var f1Context = BuildContext(
+            raceId: 12,
+            raceName: "Italian Grand Prix",
+            trackName: "Monza",
+            [BuildEntrant(1, "Energy Driver", 10, "Team A", PowerSnapshot(10))],
+            seriesSlug: SeriesSlug.F1);
+        var f2Context = BuildContext(
+            raceId: 12,
+            raceName: "Italian Grand Prix",
+            trackName: "Monza",
+            [BuildEntrant(1, "Energy Driver", 10, "Team A", PowerSnapshot(10))],
+            seriesSlug: SeriesSlug.F2);
+
+        var f1Profile = bridge.Build(f1Context).Entrants.Single();
+        var f2Profile = bridge.Build(f2Context).Entrants.Single();
+
+        Assert(f1Profile.SessionPace.QualifyingPace > f2Profile.SessionPace.QualifyingPace,
+            "Expected energy-enabled series profile to extract more pace from the same power package.");
+        Assert(f2Profile.Explanation.ModifierNotes.Any(x => x.Contains("Energy deployment is inactive", StringComparison.OrdinalIgnoreCase)),
+            "Expected explanation to report inactive energy deployment in a non-energy series.");
+
+        return Task.CompletedTask;
+    }
+
+    private static Task SpecProfileCompressesHardwareSpreadAsync()
+    {
+        var bridge = new RaceWeekendSimulationBridge();
+        var f1 = bridge.Build(BuildContext(
+            raceId: 13,
+            raceName: "Monaco Grand Prix",
+            trackName: "Monaco",
+            [
+                BuildEntrant(1, "Strong", 10, "Team A", LowSpeedSnapshot(10)),
+                BuildEntrant(2, "Weak", 20, "Team B", BalancedSnapshot(20))
+            ],
+            seriesSlug: SeriesSlug.F1));
+        var f2 = bridge.Build(BuildContext(
+            raceId: 13,
+            raceName: "Monaco Grand Prix",
+            trackName: "Monaco",
+            [
+                BuildEntrant(1, "Strong", 10, "Team A", LowSpeedSnapshot(10)),
+                BuildEntrant(2, "Weak", 20, "Team B", BalancedSnapshot(20))
+            ],
+            seriesSlug: SeriesSlug.F2));
+
+        var f1Spread = Math.Abs(f1.Entrants[0].SessionPace.QualifyingPace - f1.Entrants[1].SessionPace.QualifyingPace);
+        var f2Spread = Math.Abs(f2.Entrants[0].SessionPace.QualifyingPace - f2.Entrants[1].SessionPace.QualifyingPace);
+
+        Assert(f2Spread < f1Spread,
+            "Expected spec-series simulation profile to compress hardware-driven pace spread.");
+
+        return Task.CompletedTask;
+    }
+
+    private static Task BridgeExplanationReflectsTrackFitAsync()
+    {
+        var bridge = new RaceWeekendSimulationBridge();
+        var result = bridge.Build(BuildContext(
+            raceId: 14,
+            raceName: "Italian Grand Prix",
+            trackName: "Monza",
+            [BuildEntrant(1, "Power Driver", 10, "Team A", PowerSnapshot(10))]));
+
+        var explanation = result.Entrants.Single().Explanation;
+        Assert(explanation.Strengths.Any(x =>
+                x.Contains("Power Output", StringComparison.OrdinalIgnoreCase) ||
+                x.Contains("Drag Efficiency", StringComparison.OrdinalIgnoreCase)),
+            "Expected Monza-style explanation to surface straight-line strengths.");
+
+        return Task.CompletedTask;
+    }
+
+    private static Task SetupHookChangesExtractedPaceAsync()
+    {
+        var bridge = new RaceWeekendSimulationBridge();
+        var baseline = bridge.Build(BuildContext(
+            raceId: 15,
+            raceName: "British Grand Prix",
+            trackName: "Silverstone",
+            [BuildEntrant(1, "Baseline", 10, "Team A", BalancedSnapshot(10))]));
+        var weakSetup = bridge.Build(BuildContext(
+            raceId: 15,
+            raceName: "British Grand Prix",
+            trackName: "Silverstone",
+            [BuildEntrant(
+                1,
+                "Baseline",
+                10,
+                "Team A",
+                BalancedSnapshot(10),
+                setupInput: new SetupBridgeInput(0.94, 0.97))]));
+
+        Assert(
+            weakSetup.Entrants.Single().SessionPace.QualifyingPace < baseline.Entrants.Single().SessionPace.QualifyingPace,
+            "Expected weaker setup hook to reduce extracted pace without changing the raw car snapshot.");
+        Assert(
+            weakSetup.Entrants.Single().BaseCarAttributes.SequenceEqual(baseline.Entrants.Single().BaseCarAttributes),
+            "Expected setup hook to leave stored car attributes unchanged.");
 
         return Task.CompletedTask;
     }
@@ -174,6 +285,7 @@ internal static class TestRunner
             0);
 
         var weekend = new RaceWeekendContext(
+            1,
             1,
             101,
             "British Grand Prix",
@@ -788,9 +900,11 @@ internal static class TestRunner
         string trackName,
         IReadOnlyList<SimulationEntrant> entrants,
         int round = 1,
+        string seriesSlug = SeriesSlug.F1,
         RaceWeekendContext? baseWeekend = null)
     {
         var weekend = baseWeekend ?? new RaceWeekendContext(
+            1,
             round,
             raceId,
             raceName,
@@ -800,10 +914,14 @@ internal static class TestRunner
             new DateOnly(2026, 1, 1),
             []);
 
+        var seriesProfile = new SeriesSimulationProfileProvider().GetProfile(seriesSlug);
+
         return new RaceWeekendSimulationContext(
             Guid.Parse("11111111-1111-1111-1111-111111111111"),
             weekend,
+            seriesSlug,
             new TrackDemandProfileProvider().GetProfile(weekend),
+            seriesProfile,
             entrants,
             HashCode.Combine(raceId, raceName, trackName, round));
     }
@@ -813,7 +931,11 @@ internal static class TestRunner
         string driverName,
         int teamId,
         string teamName,
-        CarSnapshot snapshot)
+        CarSnapshot snapshot,
+        DriverBridgeInput? driverInput = null,
+        SetupBridgeInput? setupInput = null,
+        TireBridgeInput? tireInput = null,
+        ReliabilityBridgeInput? reliabilityInput = null)
     {
         return new SimulationEntrant(
             driverPageId,
@@ -822,7 +944,10 @@ internal static class TestRunner
             teamName,
             teamId,
             snapshot,
-            new DriverPerformanceProfile(65, 65, 65, 65, 65));
+            driverInput ?? new DriverBridgeInput(65, 65, 65, 65, 65, 65),
+            setupInput ?? new SetupBridgeInput(1.0, 1.0),
+            tireInput ?? new TireBridgeInput(1.0, 1.0),
+            reliabilityInput ?? new ReliabilityBridgeInput(1.0, 1.0, 1.0));
     }
 
     private static CarDevelopmentHarness BuildCarDevelopmentHarness(

@@ -438,12 +438,12 @@ The placeholder resolver is replaced by a more credible motorsport simulation sy
 
 ### Immediate priority
 
-* **Step 7C — Car / Development UI**: connect the placeholder `CarParts.razor` and `RnDProjects.razor` pages to the implemented `CarDevelopmentService` and related backends
+* **Strengthen automated test coverage before deeper Step 8 work**: expand protection around progression, finance persistence, weekend completion, and simulation-bridge contracts using the new layered test structure
 
 ### Secondary priority
 
-* define effective minisector formulas (car attribute → simulated performance bridge)
-* start driver performance model design
+* deepen repository-backed integration coverage for Layer 1 / Layer 3 / Layer 5 orchestration
+* tune and extend the curated simulation bridge datasets/profiles
 * keep documentation synchronized with code
 
 ### Longer-term priority
@@ -525,3 +525,22 @@ Roadmap status correction after code verification:
 * The next foundation-strengthening milestone after Step 7C is no longer "connect the UI", but "keep tuning and validating staff influence on development".
 * Layer 6 strengthening now has a first implemented pass: staff roles feed development speed, efficiency, quality, variance, and capacity through a technical-department evaluation contract.
 * The immediate strategic priority before more Step 8 depth is balancing and validating the new management loop, then continuing the car-to-simulation bridge.
+
+## Layer 7 Update (2026-03-13)
+
+Roadmap status correction after code verification:
+
+* the car-to-simulation bridge is no longer only a design task; a hardened first implementation now exists
+* the bridge now has explicit simulation profiles, richer track-demand definitions, bounded hook inputs for driver/setup/tire/reliability, and explanation-ready outputs
+* the next work in this track is no longer "invent the bridge", but tune the profiles/datasets and deepen downstream Step 8 systems on top of the stabilized contract
+
+## Test Coverage Update (2026-03-13)
+
+Roadmap priority correction after implementation:
+
+* the repo no longer relies only on a single executable smoke harness for automated coverage
+* a conventional test structure now exists alongside it:
+  * `GrandPrixTycoon.Tests.Unit`
+  * `GrandPrixTycoon.Tests.Integration`
+  * `GrandPrixTycoon.Tests.Support`
+* the immediate foundation-strengthening priority before deeper Step 8 work is now to expand this layered coverage around progression orchestration, finance persistence, weekend completion recovery, and contract/config invariants

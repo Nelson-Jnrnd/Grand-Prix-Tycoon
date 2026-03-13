@@ -20,9 +20,9 @@ This is a **feature specification**, not a code-complete architecture document.
 
 ## Status
 
-**Design status:** Defined / ready for implementation planning
+**Design status:** Defined / partially implemented
 
-**Implementation status:** Not implemented
+**Implementation status:** Implemented first pass; hardened contract pass completed on 2026-03-13
 
 ---
 

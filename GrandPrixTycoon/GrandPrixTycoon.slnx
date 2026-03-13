@@ -6,5 +6,8 @@
   <Project Path="GrandPrixTycoon.Domain/GrandPrixTycoon.Domain.csproj" />
   <Project Path="GrandPrixTycoon.Infrastructure/GrandPrixTycoon.Infrastructure.csproj" />
   <Project Path="GrandPrixTycoon.Tests/GrandPrixTycoon.Tests.csproj" />
+  <Project Path="GrandPrixTycoon.Tests.Support/GrandPrixTycoon.Tests.Support.csproj" />
+  <Project Path="GrandPrixTycoon.Tests.Unit/GrandPrixTycoon.Tests.Unit.csproj" />
+  <Project Path="GrandPrixTycoon.Tests.Integration/GrandPrixTycoon.Tests.Integration.csproj" />
   <Project Path="GrandPrixTycoon.UI/GrandPrixTycoon.UI.csproj" />
 </Solution>

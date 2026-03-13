@@ -1322,3 +1322,20 @@ Current implemented behavior:
 * Project execution is frozen at launch rather than recalculated from live staff at completion.
 * Spec vs non-spec differences still come through shared profiles, but staff emphasis now shifts more credibly by series context.
 * The UI surfaces role coverage, department strengths/risks, launch forecasts, and project outcome explanations.
+
+## Layer 7 Update (2026-03-13)
+
+Status correction after code verification:
+
+* `6.2 Effective Minisector Performance Layer` is no longer only planned at a conceptual level. A hardened first implementation now exists.
+
+Current implemented behavior:
+
+* the bridge now consumes explicit series simulation profiles and bounded driver/setup/tire/reliability hook inputs
+* track demand profiles now include minisector tire stress, reliability stress, energy relevance, and aggregate summaries
+* bridge output is now richer than a thin pace number: it includes per-minisector effective performance, separated modifier channels, separated session-pace outputs, and explanation/debug payloads
+* energy deployment is now conditionally active through series simulation profiles instead of always behaving as if it belongs everywhere
+
+Current limit:
+
+* driver inputs are still placeholder-generated, and setup/tire/reliability hooks still use neutral first-pass defaults until those downstream systems deepen

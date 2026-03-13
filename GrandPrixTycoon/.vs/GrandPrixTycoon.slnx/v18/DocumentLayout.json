@@ -184,20 +184,8 @@
         },
         {
           "DockedWidth": 315,
-          "SelectedChildIndex": 16,
+          "SelectedChildIndex": 9,
           "Children": [
-            {
-              "$type": "Document",
-              "DocumentIndex": 1,
-              "Title": "RoundOverrides.cs",
-              "DocumentMoniker": "C:\\Users\\nelson.jeanrena\\source\\private\\Grand-Prix-Tycoon\\GrandPrixTycoon\\GrandPrixTycoon.Application\\Game\\Rules\\RoundOverrides.cs",
-              "RelativeDocumentMoniker": "GrandPrixTycoon.Application\\Game\\Rules\\RoundOverrides.cs",
-              "ToolTip": "C:\\Users\\nelson.jeanrena\\source\\private\\Grand-Prix-Tycoon\\GrandPrixTycoon\\GrandPrixTycoon.Application\\Game\\Rules\\RoundOverrides.cs",
-              "RelativeToolTip": "GrandPrixTycoon.Application\\Game\\Rules\\RoundOverrides.cs",
-              "ViewState": "AgIAAAgAAAAAAAAAAIA3wBcAAAAkAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-03-08T10:07:32.033Z"
-            },
             {
               "$type": "Document",
               "DocumentIndex": 2,
@@ -244,8 +232,7 @@
               "RelativeToolTip": "GrandPrixTycoon.Infrastructure\\Drivers\\SqliteDriverCatalog.cs",
               "ViewState": "AgIAAFQAAAAAAAAAAAAewGUAAAAUAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-02-20T14:18:53.168Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-02-20T14:18:53.168Z"
             },
             {
               "$type": "Document",
@@ -306,6 +293,31 @@
               "ViewState": "AgIAAAAAAAAAAAAAAAAAABEAAAAFAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2025-12-31T10:57:43.105Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "countries.json",
+              "DocumentMoniker": "C:\\Users\\nelson.jeanrena\\source\\private\\Grand-Prix-Tycoon\\GrandPrixTycoon\\GrandPrixTycoon.App\\Resources\\Raw\\data\\countries.json",
+              "RelativeDocumentMoniker": "GrandPrixTycoon.App\\Resources\\Raw\\data\\countries.json",
+              "ToolTip": "C:\\Users\\nelson.jeanrena\\source\\private\\Grand-Prix-Tycoon\\GrandPrixTycoon\\GrandPrixTycoon.App\\Resources\\Raw\\data\\countries.json",
+              "RelativeToolTip": "GrandPrixTycoon.App\\Resources\\Raw\\data\\countries.json",
+              "ViewState": "AgIAABAAAAAAAAAAAAAUwBIAAAAEAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2026-01-02T16:58:56.928Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "RoundOverrides.cs",
+              "DocumentMoniker": "C:\\Users\\nelson.jeanrena\\source\\private\\Grand-Prix-Tycoon\\GrandPrixTycoon\\GrandPrixTycoon.Application\\Game\\Rules\\RoundOverrides.cs",
+              "RelativeDocumentMoniker": "GrandPrixTycoon.Application\\Game\\Rules\\RoundOverrides.cs",
+              "ToolTip": "C:\\Users\\nelson.jeanrena\\source\\private\\Grand-Prix-Tycoon\\GrandPrixTycoon\\GrandPrixTycoon.Application\\Game\\Rules\\RoundOverrides.cs",
+              "RelativeToolTip": "GrandPrixTycoon.Application\\Game\\Rules\\RoundOverrides.cs",
+              "ViewState": "AgIAAAgAAAAAAAAAAIA3wBcAAAAkAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-08T10:07:32.033Z"
             },
             {
               "$type": "Document",
@@ -378,19 +390,6 @@
               "ViewState": "AgIAAIMAAAAAAAAAAAAjwJQAAAASAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-01-17T08:34:48.162Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "countries.json",
-              "DocumentMoniker": "C:\\Users\\nelson.jeanrena\\source\\private\\Grand-Prix-Tycoon\\GrandPrixTycoon\\GrandPrixTycoon.App\\Resources\\Raw\\data\\countries.json",
-              "RelativeDocumentMoniker": "GrandPrixTycoon.App\\Resources\\Raw\\data\\countries.json",
-              "ToolTip": "C:\\Users\\nelson.jeanrena\\source\\private\\Grand-Prix-Tycoon\\GrandPrixTycoon\\GrandPrixTycoon.App\\Resources\\Raw\\data\\countries.json",
-              "RelativeToolTip": "GrandPrixTycoon.App\\Resources\\Raw\\data\\countries.json",
-              "ViewState": "AgIAAAUAAAAAAAAAAADwvxIAAAAEAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
-              "WhenOpened": "2026-01-02T16:58:56.928Z",
-              "EditorCaption": ""
             },
             {
               "$type": "Document",

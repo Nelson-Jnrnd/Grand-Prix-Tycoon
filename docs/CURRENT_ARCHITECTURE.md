@@ -693,7 +693,7 @@ This section should document real current risks.
 
 Confirmed risks from codebase inspection:
 
-* **No test projects** — zero automated test coverage; all systems are untested (see Technical Debt §9.0)
+* **Test coverage is still uneven** — the repo now has a legacy executable harness plus new unit/integration test projects, but progression orchestration and several persistence boundaries still need broader protection
 * **No transactional integrity** — multiple SQLite repositories called in sequence during season progression; partial failures are undetected
 * **`DashboardService` is a broad aggregator** — risk of becoming a god-service if business logic accumulates there
 * **Configuration profiles are code-based** — adding a new series requires modifying multiple C# files (`ScoringProfiles`, `SeasonRulesProfiles`, etc.)
@@ -705,17 +705,29 @@ Confirmed risks from codebase inspection:
 
 ## Testing and Validation Strategy
 
-This section should describe how the current architecture is validated.
+Current validation now uses a mixed test setup:
 
-**Current state: No test projects exist in the solution.**
+* `GrandPrixTycoon.Tests` — executable smoke/regression harness with hand-rolled assertions and stubs
+* `GrandPrixTycoon.Tests.Unit` — xUnit project for deterministic service/formula tests
+* `GrandPrixTycoon.Tests.Integration` — xUnit project for SQLite-backed repository/integration tests
+* `GrandPrixTycoon.Tests.Support` — shared temp-database and builder/helper support
 
-Zero automated test coverage across all layers. This is a confirmed high-severity debt item.
+Current covered areas:
 
-Most dangerous gaps:
-* `ResultScorer` — rules engine correctness is untested
-* `FinanceService.ProcessMonthlyAsync` — recurring finance processing is untested
-* `TimeProgressionService.AdvanceAsync` — orchestration hub is untested
-* `CarPerformanceCalculator` — attribute derivation from parts is untested
+* Layer 1 checkpoint progression smoke coverage in the executable harness
+* Layer 2 championship application and validation smoke coverage in the executable harness
+* Layer 4 rules validation and officialization smoke coverage in the executable harness
+* Layer 5 finance restriction and contract-obligation sync smoke coverage in the executable harness
+* Layer 6 staff-development integration smoke coverage in the executable harness
+* Layer 7 bridge profile/explanation coverage in the executable harness
+* dedicated unit tests for `CalendarResolver` and `CarPerformanceCalculator`
+* dedicated integration tests for `SqliteFinanceRepository` and `SqliteRaceWeekendCompletionRepository`
+
+Most dangerous remaining gaps:
+* `TimeProgressionService` end-to-end repository-backed orchestration
+* `RaceWeekendService.FinalizeAsync` recovery/idempotency flows beyond repository round-trip checks
+* broader finance persistence and progression interaction coverage
+* config/profile validation across rules, economy, staff, development, and simulation profiles
 
 ---
 
@@ -834,7 +846,7 @@ The project is a 5-layer Clean Architecture (.NET MAUI + Blazor WebView) with:
 * Mutable game state in SQLite (separate game-state database) and JSON (session saves)
 * Interface-based DI throughout; all services as singletons
 * No event bus — synchronous orchestration via `TimeProgressionService`
-* No test projects — zero automated coverage
+* Test coverage exists, but it is split between a legacy smoke harness and an early conventional test structure
 
 **Fully implemented systems:** historical data, encyclopedia browsing, save/team selection, dashboard, calendar progression, championship state, rules engine, finance, staff management, car/development backend, contracts, negotiations, inbox.
 
@@ -864,6 +876,7 @@ Current architecture update:
 * `RaceWeekendService.FinalizeAsync` no longer advances session date directly; it delegates post-race progression back into `TimeProgressionService`
 * `AdvanceResult` is now a richer UI-facing contract rather than only previous/new date plus event
 * `GrandPrixTycoon.Tests` now exists as a lightweight executable test harness and covers Step 8 bridge behavior plus key Layer 1 orchestration paths
+* `GrandPrixTycoon.Tests.Unit`, `GrandPrixTycoon.Tests.Integration`, and `GrandPrixTycoon.Tests.Support` now provide a scalable test structure for new automated coverage
 
 ## Layer 2 Update (2026-03-12)
 
@@ -933,3 +946,19 @@ Architecture correction after code verification:
 * `CarDevelopmentService` now consumes that snapshot to build and persist launch-time `DevelopmentExecutionPlan` records and completion-time `DevelopmentOutcomeBreakdown` records.
 * `DevelopmentProject` persistence now stores execution-plan and outcome-breakdown JSON so in-flight projects remain tied to the launch snapshot rather than live staff changes.
 * Current architectural risk is no longer "missing UI" or "no staff wiring"; it is formula tuning, AI adoption, and keeping explanation payloads aligned with the calculations.
+
+## Layer 7 Update (2026-03-13)
+
+Simulation-bridge architecture is now stronger than the earlier first-pass Step 8 implementation.
+
+Current architecture update:
+
+* `RaceWeekendSimulationContext` now carries explicit `SeriesSlug`, `SeriesSimulationProfile`, and per-entrant hook inputs rather than only track profile plus generated driver values
+* `SeriesSimulationProfileProvider` is now the simulation-side configuration source for energy-deployment activation, hardware differentiation, setup influence, tire influence, reliability influence, and spec-series compression
+* `TrackDemandProfile` now includes aggregate demand summaries, while each `MinisectorDefinition` carries tire stress, reliability stress, and energy relevance
+* `RaceWeekendSimulationBridge` now returns `EntrantEventPerformanceProfile` objects with base car attributes, authoritative per-minisector performance, separated modifier channels, session-pace outputs, and explanation payloads
+* `AdvancedRaceWeekendResolver` now consumes bridge-owned session pace and exposure outputs instead of reading a thinner ad hoc bridge model
+
+Current limit:
+
+* the live bridge still uses curated built-in track profiles and placeholder driver inputs; future driver/setup/tire systems should plug into the established hook contracts rather than replacing the bridge contract

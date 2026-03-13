@@ -826,7 +826,7 @@ The car/development layer is now a usable management pillar. Players can inspect
 
 * Staff influence formulas still need deeper integration beyond the current capacity/quality hooks
 * Effective minisector formulas still need design for Step 8
-* Automated test coverage is still missing
+* dedicated unit/integration coverage still needs to be expanded further
 
 ---
 
@@ -886,7 +886,7 @@ Weekend results are no longer pure random shuffles. Car-track fit, lightweight d
 * deepen the curated track-demand dataset beyond the first heuristic/profile pass
 * decide whether to expose any post-weekend simulation detail in the UI
 * deepen the driver model when player-facing driver systems are ready
-* add/finish durable automated test coverage once the sandbox/tooling path for the new test project is resolved cleanly
+* expand durable automated coverage around progression orchestration, finance persistence, and weekend completion recovery
 
 ---
 
@@ -1104,3 +1104,73 @@ Staff is no longer mostly descriptive in the technical loop. Technical leadershi
 * balance and tune the new formulas across more series/team-quality scenarios
 * decide how much of the same model AI teams should use immediately versus later
 * continue Step 8 bridge/simulation refinement on top of this stronger management layer
+
+## Entry 030 â€” Layer 7 strengthened: simulation bridge contract hardened
+
+**Area:** Advanced simulation / car-to-simulation bridge  
+**Status:** Implemented (hardening / refactor pass)
+
+### What changed
+
+The existing first-pass Step 8 bridge was refactored into a stronger Layer 7 event-performance layer instead of remaining a thin convenience model.
+
+### What was implemented
+
+* `RaceWeekendSimulationContext` now carries explicit `SeriesSlug`, `SeriesSimulationProfile`, and entrant hook inputs for driver/setup/tire/reliability
+* `SeriesSimulationProfileProvider` now defines per-series simulation behavior such as energy deployment activation, hardware-differentiation strength, setup influence, tire influence, reliability influence, and spec-series compression
+* `TrackDemandProfile` / `MinisectorDefinition` now include tire stress, reliability stress, energy relevance, and aggregate demand summaries
+* `RaceWeekendSimulationBridge` now produces richer `EntrantEventPerformanceProfile` output with:
+  * base car attributes
+  * authoritative per-minisector effective performance
+  * separated modifier channels
+  * separated session-pace outputs
+  * explanation/debug summaries
+* `AdvancedRaceWeekendResolver` now consumes the bridge contract through session-pace and risk/exposure outputs rather than legacy thin fields
+
+### What this delivers
+
+The bridge is now a clearer intermediate layer between stored car/development state and deeper race simulation.
+Future Step 8 work can add setup, tire, reliability, and driver depth without reaching back into raw car formulas or scattering bridge logic into the resolver.
+
+### Testing
+
+`GrandPrixTycoon.Tests` now also covers:
+
+* energy-deployment conditionality by series profile
+* spec-series hardware-spread compression
+* bridge explanation output reflecting track-fit strengths
+* setup-hook pace extraction without mutating stored car attributes
+
+---
+
+## Entry 031 â€” Test architecture strengthened: conventional unit/integration projects added
+
+**Area:** Automated validation / engineering foundations  
+**Status:** Implemented (first pass)
+
+### What changed
+
+The repo now has a conventional automated test structure alongside the original executable smoke harness.
+
+### What was implemented
+
+* added `GrandPrixTycoon.Tests.Unit` for deterministic xUnit unit coverage
+* added `GrandPrixTycoon.Tests.Integration` for SQLite-backed xUnit integration coverage
+* added `GrandPrixTycoon.Tests.Support` for shared temp-database and helper infrastructure
+* retained `GrandPrixTycoon.Tests` as a smoke/regression runner so existing coverage was not lost during migration
+* added dedicated unit coverage for `CalendarResolver`
+* added dedicated unit coverage for `CarPerformanceCalculator`
+* added repository-backed integration coverage for `SqliteFinanceRepository`
+* added repository-backed integration coverage for `SqliteRaceWeekendCompletionRepository`
+
+### What this delivers
+
+The project no longer depends on one monolithic `Program.cs` test harness for all automated validation.
+New coverage can now be added in a scalable structure while keeping the high-signal smoke scenarios that already protect recent architecture work.
+
+### What remains / next step
+
+* add repository-backed orchestration tests for `TimeProgressionService`
+* add recovery/idempotency integration tests around `RaceWeekendService.FinalizeAsync`
+* expand config/profile validation coverage beyond the current rules and bridge smoke paths
+* gradually migrate high-value legacy harness scenarios into the conventional test projects without dropping coverage

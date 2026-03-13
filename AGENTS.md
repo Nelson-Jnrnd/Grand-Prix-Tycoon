@@ -262,23 +262,25 @@ General rule:
 - dashboard with bottom nav
 - calendar progression (`TimeProgressionService`, `CalendarResolver`)
 - championship season state (standings, round tracking)
-- placeholder weekend resolver (`PlaceholderRaceWeekendResolver`)
+- advanced first-pass weekend resolver / simulation bridge (`AdvancedRaceWeekendResolver`, `RaceWeekendSimulationBridge`)
 - rules engine (`ChampionshipRulesResolver`, `ResultScorer`)
 - finance system (`TeamFinanceState`, `FinanceService`, `GameFinances.razor`)
 - staff management (`StaffMember`, `StaffService`, `GameStaffOverview.razor`)
 - contract and negotiation system (full domain, application, UI)
 - car/R&D domain + application layer (`CarDevelopmentService`, `DevelopmentProject`, `CarPerformanceCalculator`)
+- car/R&D UI (`CarParts.razor`, `RnDProjects.razor`)
+- lightweight automated test harness and conventional unit/integration test projects
 
 **Placeholder / In Progress:**
-- Car/R&D UI (`CarParts.razor`, `RnDProjects.razor` — pages exist but not connected to backend)
-- Staff contribution hooks wired into development calculations
-- Financial failure consequences enforced in the progression loop
+- placeholder/generated driver inputs inside the simulation bridge
+- neutral/default setup/tire/reliability hook inputs in the simulation bridge
+- layered automated coverage expansion for progression/repository/recovery paths
 
 **Planned (not started):**
-- Advanced race simulation (Step 8, minisector-based)
+- deeper Step 8 simulation breadth on top of the current bridge/resolver foundation
 - Season transition / end-of-season flow
 
-**Immediate next target:** Step 7C — connect the Car/R&D UI pages to the existing backend services.
+**Immediate next target:** strengthen automated coverage and remaining Layer 1–7 validation before adding deeper Step 8 complexity.
 
 Always verify exact implementation state in code before assuming completion.
 
