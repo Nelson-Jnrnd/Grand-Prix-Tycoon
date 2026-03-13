@@ -38,7 +38,9 @@ public sealed class FinanceService : IFinanceService
         return new FinanceSummaryVm(
             BalanceDisplay: snapshot.TreasuryDisplay,
             ForecastArrow: forecastArrow,
-            BudgetSpentDisplay: $"{budgetSpent}% of season budget");
+            BudgetSpentDisplay: $"{budgetSpent}% of season budget",
+            IsAvailable: true,
+            UnavailableReason: null);
     }
 
     public async Task<FinanceSnapshotVm> GetSnapshotAsync(Guid gameId, CancellationToken ct = default)

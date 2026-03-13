@@ -158,6 +158,8 @@ namespace GrandPrixTycoon.App
                 sp.GetRequiredService<ISeasonEntryCatalog>(),
                 sp.GetRequiredService<IContractRepository>(),
                 sp.GetRequiredService<ISeriesSlugResolver>()));
+            builder.Services.AddSingleton<ITimeProgressionWorkflowRepository>(sp =>
+                new SqliteTimeProgressionWorkflowRepository(sp.GetRequiredService<SqliteGameStateDatabase>()));
 
             builder.Services.AddSingleton<ITimeProgressionService>(sp =>
                 new TimeProgressionService(
@@ -172,7 +174,8 @@ namespace GrandPrixTycoon.App
                     sp.GetRequiredService<IContractRepository>(),
                     sp.GetRequiredService<ICarRepository>(),
                     sp.GetRequiredService<IInboxService>(),
-                    sp.GetRequiredService<TimeCheckpointPlanner>()));
+                    sp.GetRequiredService<TimeCheckpointPlanner>(),
+                    sp.GetRequiredService<ITimeProgressionWorkflowRepository>()));
 
             builder.Services.AddSingleton<IRaceDetailsService>(sp =>
                 new SqliteRaceDetailsService(sp.GetRequiredService<MauiDriverDatabaseSource>().DatabasePath));
@@ -217,6 +220,7 @@ namespace GrandPrixTycoon.App
                     sp.GetRequiredService<IChampionshipRulesValidator>()));
 
             builder.Services.AddSingleton<ITrackDemandProfileProvider, TrackDemandProfileProvider>();
+            builder.Services.AddSingleton<ISeriesSimulationProfileValidator, SeriesSimulationProfileValidator>();
             builder.Services.AddSingleton<ISeriesSimulationProfileProvider, SeriesSimulationProfileProvider>();
             builder.Services.AddSingleton<IDriverPerformanceProfileFactory, DriverPerformanceProfileFactory>();
             builder.Services.AddSingleton<IRaceWeekendSimulationContextFactory, RaceWeekendSimulationContextFactory>();
@@ -248,6 +252,12 @@ namespace GrandPrixTycoon.App
                 sp.GetRequiredService<IChampionshipService>(),
                 sp.GetRequiredService<IFinanceService>(),
                 sp.GetRequiredService<ICarDevelopmentService>()));
+            builder.Services.AddSingleton<IGameSessionBootstrapService>(sp => new GameSessionBootstrapService(
+                sp.GetRequiredService<IGameSessionService>(),
+                sp.GetRequiredService<IContractSeedService>(),
+                sp.GetRequiredService<IFinanceSeedService>(),
+                sp.GetRequiredService<IStaffSeedService>(),
+                sp.GetRequiredService<ICarSeedService>()));
 
             builder.Services.AddSingleton<IRosterService>(sp => new RosterService(
                 sp.GetRequiredService<IGameSessionService>(),
@@ -309,6 +319,7 @@ namespace GrandPrixTycoon.App
                 sp.GetRequiredService<IFinanceService>()));
 
             builder.Services.AddSingleton<ITechnicalDepartmentEvaluator, TechnicalDepartmentEvaluator>();
+            builder.Services.AddSingleton<ISeriesDevelopmentProfileValidator, SeriesDevelopmentProfileValidator>();
 
             // Car & Development
             builder.Services.AddSingleton<ICarRepository>(sp =>
@@ -325,7 +336,8 @@ namespace GrandPrixTycoon.App
                 sp.GetRequiredService<IGameSessionService>(),
                 sp.GetRequiredService<IFinanceService>(),
                 sp.GetRequiredService<ISeriesSlugResolver>(),
-                sp.GetRequiredService<ITechnicalDepartmentEvaluator>()));
+                sp.GetRequiredService<ITechnicalDepartmentEvaluator>(),
+                sp.GetRequiredService<ISeriesDevelopmentProfileValidator>()));
 
             return builder.Build();
         }

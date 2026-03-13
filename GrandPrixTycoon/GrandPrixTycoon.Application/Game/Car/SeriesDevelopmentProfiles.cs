@@ -107,4 +107,9 @@ public static class SeriesDevelopmentProfiles
 
     public static SeriesDevelopmentProfile GetProfile(string? seriesSlug) =>
         seriesSlug is not null && Profiles.TryGetValue(seriesSlug, out var p) ? p : Default;
+
+    public static IReadOnlyCollection<SeriesDevelopmentProfile> GetAllProfiles() =>
+        Profiles.Values.ToList().AsReadOnly();
+
+    public static SeriesDevelopmentProfile GetDefaultProfile() => Default;
 }

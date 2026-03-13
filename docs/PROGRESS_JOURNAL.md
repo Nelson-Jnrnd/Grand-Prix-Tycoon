@@ -64,6 +64,34 @@ Contributors do not need to follow this rigidly every time, but entries should r
 
 ---
 
+## Entry 015 - Cross-cutting architecture hardening pass
+
+**Area:** Architecture / progression / dashboard / validation
+**Status:** Implemented
+
+### What changed
+
+The project added a focused hardening pass ahead of deeper Step 8 work:
+
+* `TimeProgressionService` now persists lightweight workflow state through `ITimeProgressionWorkflowRepository`
+* progression failures now distinguish retry-safe failures from blocked/manual-recovery-required failures after side effects may already have run
+* dashboard-entry seed orchestration moved out of `Dashboard.razor` into `GameSessionBootstrapService`
+* dashboard car/finance reads now use explicit unavailable states instead of fake zero-value fallbacks
+* simulation and development profile families now have validator classes, not only rules profiles
+* regression coverage was extended for progression workflow persistence and profile validation
+
+### What remains
+
+* progression workflow state is still first-pass hardening, not a full resume/replay framework
+* dashboard driver/form metrics remain explicit placeholders until a proper driver model exists
+* JSON session persistence is still a save/session shell alongside SQLite-backed authoritative state
+
+### Notes / risks
+
+This was intentionally implemented as a narrow hardening pass, not a broad transaction or infrastructure rewrite.
+
+---
+
 # Journal Entries
 
 ## Entry 001 — Historical world data foundation established

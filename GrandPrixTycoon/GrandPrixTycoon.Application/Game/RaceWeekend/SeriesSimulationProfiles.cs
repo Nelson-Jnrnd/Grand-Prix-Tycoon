@@ -76,6 +76,12 @@ public sealed class SeriesSimulationProfileProvider : ISeriesSimulationProfilePr
         DeratingRiskScale: 1.00,
         FailureRiskScale: 1.00);
 
+    public SeriesSimulationProfileProvider(ISeriesSimulationProfileValidator validator)
+    {
+        ArgumentNullException.ThrowIfNull(validator);
+        validator.ValidateOrThrow(Profiles.Values, Default);
+    }
+
     public SeriesSimulationProfile GetProfile(string? seriesSlug) =>
         seriesSlug is not null && Profiles.TryGetValue(seriesSlug, out var profile)
             ? profile

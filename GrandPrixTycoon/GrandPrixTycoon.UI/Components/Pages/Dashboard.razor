@@ -1,19 +1,11 @@
 @page "/dashboard/{GameId:guid}"
 @layout InGameLayout
 @using GrandPrixTycoon.Application.Game
-@using GrandPrixTycoon.Application.Game.Contracts
-@using GrandPrixTycoon.Application.Game.Finance
-@using GrandPrixTycoon.Application.Game.Car
-@using GrandPrixTycoon.Application.Game.Staff
 @using GrandPrixTycoon.UI.Components.Dashboard
 @implements IDisposable
-@inject IGameSessionService GameSessionService
+@inject IGameSessionBootstrapService GameSessionBootstrapService
 @inject IDashboardService DashboardService
 @inject ICurrentGameSession CurrentGame
-@inject IContractSeedService ContractSeedService
-@inject IFinanceSeedService FinanceSeedService
-@inject IStaffSeedService StaffSeedService
-@inject ICarSeedService CarSeedService
 @inject NavigationManager Navigation
 
 @if (_isLoading)
@@ -47,7 +39,6 @@ else
 {
     var vm = _vm;
 
-    @* ── 1. Save Context Header ─────────────────────────────────────── *@
     <MudPaper Elevation="2" Class="mb-3"
               Style="background: linear-gradient(135deg, #1565C0 0%, #0D47A1 100%); border-radius: 12px; padding: 16px;">
         <MudText Typo="Typo.h6" Style="color: white; font-weight: 700; line-height: 1.2;">
@@ -75,7 +66,6 @@ else
         </MudStack>
     </MudPaper>
 
-    @* ── 2. Action Center ───────────────────────────────────────────── *@
     <DashboardCard Title="Action Center"
                    FooterText="View all"
                    FooterHref="@($"/dashboard/{GameId}/inbox")">
@@ -101,7 +91,6 @@ else
         }
     </DashboardCard>
 
-    @* ── 3. Next Event ─────────────────────────────────────────────── *@
     @if (vm.NextEvent is not null)
     {
         var ev = vm.NextEvent;
@@ -127,7 +116,6 @@ else
         </DashboardCard>
     }
 
-    @* ── 4. Team Snapshot ───────────────────────────────────────────── *@
     @if (vm.TeamSnapshot is not null)
     {
         var snap = vm.TeamSnapshot;
@@ -140,13 +128,12 @@ else
                 <StatChip Label="Wins" Value="@snap.Wins.ToString()" />
                 <StatChip Label="Podiums" Value="@snap.Podiums.ToString()" />
                 <StatChip Label="Form"
-                          Value="@(snap.FormTrend == "+" ? "▲" : snap.FormTrend == "-" ? "▼" : "▬")"
-                          Severity="@(snap.FormTrend == "+" ? "Success" : snap.FormTrend == "-" ? "Warning" : "Default")" />
+                          Value="@(snap.UsesPlaceholderFormTrend ? "N/A" : snap.FormTrend == "+" ? "▲" : snap.FormTrend == "-" ? "▼" : "▬")"
+                          Severity="@(snap.UsesPlaceholderFormTrend ? "Default" : snap.FormTrend == "+" ? "Success" : snap.FormTrend == "-" ? "Warning" : "Default")" />
             </MudStack>
         </DashboardCard>
     }
 
-    @* ── 5. Drivers ────────────────────────────────────────────────── *@
     <DashboardCard Title="Drivers"
                    FooterText="Team overview"
                    FooterHref="@($"/dashboard/{GameId}/team")">
@@ -174,38 +161,45 @@ else
                         </MudText>
                     </MudStack>
                     <MudStack Row="true" Spacing="1" Style="flex-shrink: 0;">
-                        <StatChip Label="Rating" Value="@driver.Rating.ToString()" />
+                        <StatChip Label="Rating" Value="@(driver.Rating?.ToString() ?? "N/A")" />
                         <StatChip Label="Morale"
-                                  Value="@driver.Morale.ToString()"
-                                  Severity="@(driver.Morale >= 75 ? "Success" : driver.Morale >= 50 ? "Default" : "Warning")" />
+                                  Value="@(driver.Morale?.ToString() ?? "N/A")"
+                                  Severity="@(driver.Morale is null ? "Default" : driver.Morale >= 75 ? "Success" : driver.Morale >= 50 ? "Default" : "Warning")" />
                     </MudStack>
                 </MudStack>
             }
         }
     </DashboardCard>
 
-    @* ── 6. Car Status ─────────────────────────────────────────────── *@
     <DashboardCard Title="Car Status"
                    FooterText="Car &amp; parts"
                    FooterHref="@($"/dashboard/{GameId}/car")">
-        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mb-3">
-            <MudText Typo="Typo.h4" Style="font-weight: 800; line-height: 1;">
-                @vm.CarStatus.OverallRating
-            </MudText>
-            <MudStack Spacing="0">
-                <MudText Typo="Typo.caption" Color="Color.Secondary">Overall Rating</MudText>
+        @if (!vm.CarStatus.IsAvailable)
+        {
+            <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true">
+                @vm.CarStatus.UnavailableReason
+            </MudAlert>
+        }
+        else
+        {
+            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mb-3">
+                <MudText Typo="Typo.h4" Style="font-weight: 800; line-height: 1;">
+                    @vm.CarStatus.OverallRating
+                </MudText>
+                <MudStack Spacing="0">
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">Overall Rating</MudText>
+                </MudStack>
             </MudStack>
-        </MudStack>
-        <MiniProgressRow Label="Reliability"
-                         Value="@((double)vm.CarStatus.Reliability)"
-                         Severity="@(vm.CarStatus.Reliability >= 70 ? "Success" : vm.CarStatus.Reliability >= 50 ? "Primary" : "Warning")" />
-        <TwoColumnRow Label="@($"Best: {vm.CarStatus.TopAttributeName}")"
-                      Value="@vm.CarStatus.TopAttributeValue.ToString()" />
-        <TwoColumnRow Label="@($"Weakest: {vm.CarStatus.BottomAttributeName}")"
-                      Value="@vm.CarStatus.BottomAttributeValue.ToString()" />
+            <MiniProgressRow Label="Reliability"
+                             Value="@((double)(vm.CarStatus.Reliability ?? 0))"
+                             Severity="@((vm.CarStatus.Reliability ?? 0) >= 70 ? "Success" : (vm.CarStatus.Reliability ?? 0) >= 50 ? "Primary" : "Warning")" />
+            <TwoColumnRow Label="@($"Best: {vm.CarStatus.TopAttributeName}")"
+                          Value="@(vm.CarStatus.TopAttributeValue?.ToString() ?? "N/A")" />
+            <TwoColumnRow Label="@($"Weakest: {vm.CarStatus.BottomAttributeName}")"
+                          Value="@(vm.CarStatus.BottomAttributeValue?.ToString() ?? "N/A")" />
+        }
     </DashboardCard>
 
-    @* ── 7. R&D ────────────────────────────────────────────────────── *@
     <DashboardCard Title="R&amp;D Projects"
                    FooterText="All projects"
                    FooterHref="@($"/dashboard/{GameId}/rnd")">
@@ -235,36 +229,44 @@ else
         }
     </DashboardCard>
 
-    @* ── 8. Finances ───────────────────────────────────────────────── *@
     <DashboardCard Title="Finances"
                    FooterText="Full report"
                    FooterHref="@($"/dashboard/{GameId}/finances")">
-        <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Style="padding-top: 4px;">
-            <MudStack Spacing="0">
-                <MudText Typo="Typo.h5" Style="font-weight: 800; line-height: 1.1;">@vm.Finances.BalanceDisplay</MudText>
-                <MudText Typo="Typo.caption" Color="Color.Secondary">Available balance</MudText>
-            </MudStack>
-            <MudStack AlignItems="AlignItems.End" Spacing="0">
-                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
-                    @if (vm.Finances.ForecastArrow == "up")
-                    {
-                        <MudIcon Icon="@Icons.Material.Filled.TrendingUp" Color="Color.Success" Size="Size.Small" />
-                        <MudText Typo="Typo.caption" Color="Color.Success">Positive forecast</MudText>
-                    }
-                    else if (vm.Finances.ForecastArrow == "down")
-                    {
-                        <MudIcon Icon="@Icons.Material.Filled.TrendingDown" Color="Color.Warning" Size="Size.Small" />
-                        <MudText Typo="Typo.caption" Color="Color.Warning">Negative forecast</MudText>
-                    }
-                    else
-                    {
-                        <MudIcon Icon="@Icons.Material.Filled.TrendingFlat" Color="Color.Default" Size="Size.Small" />
-                        <MudText Typo="Typo.caption">Stable forecast</MudText>
-                    }
+        @if (!vm.Finances.IsAvailable)
+        {
+            <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true">
+                @vm.Finances.UnavailableReason
+            </MudAlert>
+        }
+        else
+        {
+            <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Style="padding-top: 4px;">
+                <MudStack Spacing="0">
+                    <MudText Typo="Typo.h5" Style="font-weight: 800; line-height: 1.1;">@vm.Finances.BalanceDisplay</MudText>
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">Available balance</MudText>
                 </MudStack>
-                <MudText Typo="Typo.caption" Color="Color.Secondary">@vm.Finances.BudgetSpentDisplay</MudText>
+                <MudStack AlignItems="AlignItems.End" Spacing="0">
+                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+                        @if (vm.Finances.ForecastArrow == "up")
+                        {
+                            <MudIcon Icon="@Icons.Material.Filled.TrendingUp" Color="Color.Success" Size="Size.Small" />
+                            <MudText Typo="Typo.caption" Color="Color.Success">Positive forecast</MudText>
+                        }
+                        else if (vm.Finances.ForecastArrow == "down")
+                        {
+                            <MudIcon Icon="@Icons.Material.Filled.TrendingDown" Color="Color.Warning" Size="Size.Small" />
+                            <MudText Typo="Typo.caption" Color="Color.Warning">Negative forecast</MudText>
+                        }
+                        else
+                        {
+                            <MudIcon Icon="@Icons.Material.Filled.TrendingFlat" Color="Color.Default" Size="Size.Small" />
+                            <MudText Typo="Typo.caption">Stable forecast</MudText>
+                        }
+                    </MudStack>
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">@vm.Finances.BudgetSpentDisplay</MudText>
+                </MudStack>
             </MudStack>
-        </MudStack>
+        }
     </DashboardCard>
 }
 
@@ -282,7 +284,7 @@ else
         {
             _isLoading = true;
 
-            var session = await GameSessionService.GetByIdAsync(GameId, _cts.Token);
+            var session = await GameSessionBootstrapService.EnterGameAsync(GameId, _cts.Token);
             if (session is null)
             {
                 _isLoading = false;
@@ -290,14 +292,6 @@ else
             }
 
             CurrentGame.Set(session);
-            session.MarkAsPlayed();
-            await GameSessionService.UpdateAsync(session, _cts.Token);
-
-            await ContractSeedService.SeedIfEmptyAsync(session, _cts.Token);
-            await FinanceSeedService.SeedIfEmptyAsync(session, _cts.Token);
-            await StaffSeedService.SeedIfEmptyAsync(session, _cts.Token);
-            await CarSeedService.SeedIfEmptyAsync(session, _cts.Token);
-
             _vm = await DashboardService.GetDashboardAsync(GameId, _cts.Token);
         }
         finally

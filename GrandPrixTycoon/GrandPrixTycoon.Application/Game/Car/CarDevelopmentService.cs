@@ -15,6 +15,7 @@ public sealed class CarDevelopmentService : ICarDevelopmentService
     private readonly IFinanceService _financeService;
     private readonly ISeriesSlugResolver _slugResolver;
     private readonly ITechnicalDepartmentEvaluator _technicalDepartmentEvaluator;
+    private readonly ISeriesDevelopmentProfileValidator _seriesDevelopmentProfileValidator;
 
     public CarDevelopmentService(
         ICarRepository carRepository,
@@ -22,7 +23,8 @@ public sealed class CarDevelopmentService : ICarDevelopmentService
         IGameSessionService sessionService,
         IFinanceService financeService,
         ISeriesSlugResolver slugResolver,
-        ITechnicalDepartmentEvaluator technicalDepartmentEvaluator)
+        ITechnicalDepartmentEvaluator technicalDepartmentEvaluator,
+        ISeriesDevelopmentProfileValidator seriesDevelopmentProfileValidator)
     {
         _carRepository = carRepository ?? throw new ArgumentNullException(nameof(carRepository));
         _staffRepository = staffRepository ?? throw new ArgumentNullException(nameof(staffRepository));
@@ -30,6 +32,11 @@ public sealed class CarDevelopmentService : ICarDevelopmentService
         _financeService = financeService ?? throw new ArgumentNullException(nameof(financeService));
         _slugResolver = slugResolver ?? throw new ArgumentNullException(nameof(slugResolver));
         _technicalDepartmentEvaluator = technicalDepartmentEvaluator ?? throw new ArgumentNullException(nameof(technicalDepartmentEvaluator));
+        _seriesDevelopmentProfileValidator = seriesDevelopmentProfileValidator ?? throw new ArgumentNullException(nameof(seriesDevelopmentProfileValidator));
+
+        _seriesDevelopmentProfileValidator.ValidateOrThrow(
+            SeriesDevelopmentProfiles.GetAllProfiles(),
+            SeriesDevelopmentProfiles.GetDefaultProfile());
     }
 
     public async Task<CarOverviewVm> GetCarOverviewAsync(Guid gameId, CancellationToken ct = default)

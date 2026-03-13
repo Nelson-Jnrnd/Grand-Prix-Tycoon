@@ -253,6 +253,30 @@ A strong simulation depends on the existence of rules, teams, finances, staff, a
 
 ## Supporting Design Passes and Cross-Cutting Tracks
 
+### Cross-Cutting Architecture Hardening Before Step 8
+
+**Status:** Implemented first pass
+
+Purpose:
+
+* reduce orchestration fragility before deeper progression and simulation work
+* keep read-model services from absorbing hidden business ownership
+* make placeholder and profile assumptions more explicit
+
+Implemented outcomes:
+
+* persisted workflow-state tracking for high-risk time progression operations
+* dashboard-entry bootstrap service replacing page-owned seeding side effects
+* explicit unavailable/placeholder dashboard projection states
+* validator pattern extended from rules into simulation and development profile families
+
+Still deferred:
+
+* richer resume/recovery semantics if future progression workflows justify them
+* any broad persistence rewrite or generic transaction framework
+
+---
+
 In addition to the numbered implementation steps, several cross-cutting design tracks should continue in parallel.
 
 ### A. Car Attribute and Simulation Model

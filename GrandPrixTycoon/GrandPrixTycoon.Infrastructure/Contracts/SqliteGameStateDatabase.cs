@@ -291,6 +291,24 @@ CREATE TABLE IF NOT EXISTS race_weekend_completions (
     finance_effect_json TEXT,
     post_race_advance_json TEXT,
     updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS time_progression_workflows (
+    workflow_key TEXT PRIMARY KEY,
+    workflow_type TEXT NOT NULL,
+    previous_date TEXT NOT NULL,
+    target_date TEXT NOT NULL,
+    target_checkpoint_type TEXT NOT NULL,
+    target_display_name TEXT NOT NULL,
+    round INTEGER,
+    race_id INTEGER,
+    status INTEGER NOT NULL,
+    stage INTEGER NOT NULL,
+    failure_disposition INTEGER NOT NULL,
+    failure_message TEXT,
+    processed_checkpoint_count INTEGER NOT NULL,
+    completed_result_json TEXT,
+    updated_at TEXT NOT NULL
 );";
 
             await using var cmd = new SqliteCommand(ddl, connection);

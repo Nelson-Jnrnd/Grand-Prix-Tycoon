@@ -112,7 +112,8 @@ public sealed class DashboardService : IDashboardService
                 teamRow.Points,
                 teamRow.Wins,
                 teamRow.Podiums,
-                FormTrend: "=");
+                FormTrend: null,
+                UsesPlaceholderFormTrend: true);
         }
 
         // Drivers — names from entries, points/position from championship standings
@@ -134,11 +135,12 @@ public sealed class DashboardService : IDashboardService
 
                 driverVms.Add(new DriverDashboardVm(
                     Name: driverName,
-                    Rating: 72,
-                    Morale: 80,
+                    Rating: null,
+                    Morale: null,
                     ContractEndDisplay: "N/A",
                     Points: driverRow?.Points ?? 0,
-                    ChampionshipPosition: driverRow is not null ? $"P{driverRow.Rank}" : null));
+                    ChampionshipPosition: driverRow is not null ? $"P{driverRow.Rank}" : null,
+                    UsesPlaceholderPerformance: true));
             }
         }
 
@@ -152,12 +154,14 @@ public sealed class DashboardService : IDashboardService
             var bottomAttr = carOverview.Attributes.OrderBy(a => a.Value).FirstOrDefault();
 
             carStatus = new CarStatusVm(
-                carOverview.OverallRating,
-                carOverview.ReliabilityRating,
-                topAttr?.Value ?? 0,
-                topAttr?.Name ?? "N/A",
-                bottomAttr?.Value ?? 0,
-                bottomAttr?.Name ?? "N/A");
+                IsAvailable: true,
+                UnavailableReason: null,
+                OverallRating: carOverview.OverallRating,
+                Reliability: carOverview.ReliabilityRating,
+                TopAttributeValue: topAttr?.Value,
+                TopAttributeName: topAttr?.Name,
+                BottomAttributeValue: bottomAttr?.Value,
+                BottomAttributeName: bottomAttr?.Name);
 
             var devPage = await _carDevelopmentService.GetDevelopmentPageAsync(gameId, ct);
             rdProjects = devPage.ActiveProjects
@@ -166,7 +170,7 @@ public sealed class DashboardService : IDashboardService
         }
         catch
         {
-            carStatus  = new CarStatusVm(0, 0, 0, "N/A", 0, "N/A");
+            carStatus  = new CarStatusVm(false, "Car performance data is temporarily unavailable.", null, null, null, null, null, null);
             rdProjects = [];
         }
 
@@ -198,7 +202,7 @@ public sealed class DashboardService : IDashboardService
         }
         catch
         {
-            finances = new FinanceSummaryVm("$0", "flat", "No data");
+            finances = new FinanceSummaryVm("Unavailable", "flat", "Data unavailable", false, "Finance data is temporarily unavailable.");
         }
 
         // Action Items — derived from real contract expiry data

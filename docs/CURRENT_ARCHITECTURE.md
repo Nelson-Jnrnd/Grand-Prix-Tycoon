@@ -41,6 +41,17 @@ Avoid filling this document with vague aspirations. If something is not implemen
 
 At a high level, the game currently follows a management-game pipeline built around season progression.
 
+### Architecture Update (2026-03-13)
+
+Recent hardening work clarified several cross-cutting boundaries that were previously implicit:
+
+* `TimeProgressionService` now persists lightweight workflow state through `ITimeProgressionWorkflowRepository` for high-risk progression attempts
+* progression and weekend finalization still do not use a generic transaction framework, but unsafe partial failures are no longer fully silent
+* `GameSessionBootstrapService` now owns dashboard-entry mark-played + seed-if-empty side effects instead of `Dashboard.razor`
+* dashboard car/finance projections now surface explicit unavailable states instead of substituting valid-looking zero values
+* simulation and development profile families now follow the rules-engine pattern more closely by adding validator classes
+* SQLite remains the authoritative mutable gameplay store; JSON session persistence remains a save/session shell rather than the source of sporting or finance truth
+
 The core implemented flow is:
 
 ```text

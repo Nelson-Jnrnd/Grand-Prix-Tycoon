@@ -26,23 +26,27 @@ public sealed record TeamSnapshotVm(
     decimal Points,
     int Wins,
     int Podiums,
-    string FormTrend);
+    string? FormTrend,
+    bool UsesPlaceholderFormTrend);
 
 public sealed record DriverDashboardVm(
     string Name,
-    int Rating,
-    int Morale,
+    int? Rating,
+    int? Morale,
     string ContractEndDisplay,
     decimal? Points,
-    string? ChampionshipPosition);
+    string? ChampionshipPosition,
+    bool UsesPlaceholderPerformance);
 
 public sealed record CarStatusVm(
-    int OverallRating,
-    int Reliability,
-    int TopAttributeValue,
-    string TopAttributeName,
-    int BottomAttributeValue,
-    string BottomAttributeName);
+    bool IsAvailable,
+    string? UnavailableReason,
+    int? OverallRating,
+    int? Reliability,
+    int? TopAttributeValue,
+    string? TopAttributeName,
+    int? BottomAttributeValue,
+    string? BottomAttributeName);
 
 public sealed record RdProjectVm(
     string Name,
@@ -52,7 +56,9 @@ public sealed record RdProjectVm(
 public sealed record FinanceSummaryVm(
     string BalanceDisplay,
     string ForecastArrow,
-    string BudgetSpentDisplay);
+    string BudgetSpentDisplay,
+    bool IsAvailable,
+    string? UnavailableReason);
 
 public sealed record ActionItemVm(
     string Title,

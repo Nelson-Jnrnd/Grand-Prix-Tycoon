@@ -10,6 +10,7 @@ using GrandPrixTycoon.Domain.Management.Car;
 using GrandPrixTycoon.Domain.Management.Finance;
 using GrandPrixTycoon.Domain.Game;
 using GrandPrixTycoon.Domain.Racing;
+using System.Text.Json;
 
 namespace GrandPrixTycoon.Application.Game;
 
@@ -30,6 +31,8 @@ public sealed class TimeProgressionService : ITimeProgressionService
     private readonly ICarRepository _carRepository;
     private readonly IInboxService _inboxService;
     private readonly TimeCheckpointPlanner _checkpointPlanner;
+    private readonly ITimeProgressionWorkflowRepository _workflowRepository;
+    private static readonly JsonSerializerOptions WorkflowJsonOptions = new(JsonSerializerDefaults.Web);
 
     public TimeProgressionService(
         IGameSessionService sessionService,
@@ -43,7 +46,8 @@ public sealed class TimeProgressionService : ITimeProgressionService
         IContractRepository contractRepository,
         ICarRepository carRepository,
         IInboxService inboxService,
-        TimeCheckpointPlanner checkpointPlanner)
+        TimeCheckpointPlanner checkpointPlanner,
+        ITimeProgressionWorkflowRepository workflowRepository)
     {
         _sessionService = sessionService ?? throw new ArgumentNullException(nameof(sessionService));
         _championshipService = championshipService ?? throw new ArgumentNullException(nameof(championshipService));
@@ -57,6 +61,7 @@ public sealed class TimeProgressionService : ITimeProgressionService
         _carRepository = carRepository ?? throw new ArgumentNullException(nameof(carRepository));
         _inboxService = inboxService ?? throw new ArgumentNullException(nameof(inboxService));
         _checkpointPlanner = checkpointPlanner ?? throw new ArgumentNullException(nameof(checkpointPlanner));
+        _workflowRepository = workflowRepository ?? throw new ArgumentNullException(nameof(workflowRepository));
     }
 
     public async Task<AdvanceResult?> AdvanceAsync(Guid gameId, CancellationToken ct = default)
@@ -232,40 +237,85 @@ public sealed class TimeProgressionService : ITimeProgressionService
         CancellationToken ct)
     {
         var previousDate = session.CurrentDate;
-        var playerContracts = await _contractRepository.GetByTeamIdAsync(gameId, session.TeamId, ct)
-            .ConfigureAwait(false);
-        var playerProjects = await _carRepository
-            .GetProjectsForTeamAsync(gameId, session.TeamId, ProjectStatus.Active, ct)
-            .ConfigureAwait(false);
+        var workflowType = isPostRaceFinalize ? "PostRaceFinalize" : "Advance";
+        var workflowKey = BuildWorkflowKey(previousDate, targetCheckpoint, isPostRaceFinalize);
+        var existingWorkflow = await _workflowRepository.GetAsync(gameId, workflowKey, ct).ConfigureAwait(false);
 
-        var crossedCheckpoints = _checkpointPlanner.ExpandCrossedCheckpoints(
-            previousDate,
-            targetCheckpoint.Date,
-            playerContracts,
-            playerProjects,
-            targetCheckpoint);
-
-        var processed = new List<ProcessedCheckpoint>();
-        var completedProjects = new List<CompletedProjectAdvanceItem>();
-        var contractAlerts = new List<ContractAdvanceAlert>();
-        var warnings = new List<AdvanceWarning>();
-        var financeSummary = new FinanceAdvanceSummary(
-            0m,
-            "$0",
-            0m,
-            "$0",
-            0m,
-            "$0",
-            FinancialHealth.Healthy,
-            false,
-            false,
-            null,
-            []);
-
-        foreach (var checkpoint in crossedCheckpoints)
+        if (existingWorkflow is not null)
         {
-            switch (checkpoint.Type)
+            if (existingWorkflow.Status == TimeProgressionWorkflowStatus.Completed &&
+                !string.IsNullOrWhiteSpace(existingWorkflow.CompletedResultJson))
             {
+                var completed = JsonSerializer.Deserialize<AdvanceResult>(existingWorkflow.CompletedResultJson, WorkflowJsonOptions);
+                if (completed is not null)
+                    return completed;
+            }
+
+            if (existingWorkflow.Status == TimeProgressionWorkflowStatus.Failed &&
+                existingWorkflow.FailureDisposition != TimeProgressionWorkflowFailureDisposition.RetrySafe)
+            {
+                throw new InvalidOperationException(
+                    $"Progression workflow '{workflowKey}' is blocked because a prior attempt failed after side effects were applied: {existingWorkflow.FailureMessage}");
+            }
+        }
+
+        await _workflowRepository.UpsertAsync(
+            gameId,
+            CreateWorkflowState(
+                workflowKey,
+                workflowType,
+                previousDate,
+                targetCheckpoint,
+                TimeProgressionWorkflowStatus.InProgress,
+                TimeProgressionWorkflowStage.LoadingPrerequisites,
+                TimeProgressionWorkflowFailureDisposition.RetrySafe,
+                null,
+                0,
+                null),
+            ct).ConfigureAwait(false);
+
+        var anyCheckpointProcessed = false;
+        var currentStage = TimeProgressionWorkflowStage.LoadingPrerequisites;
+        var processedCheckpointCount = 0;
+
+        try
+        {
+            var playerContracts = await _contractRepository.GetByTeamIdAsync(gameId, session.TeamId, ct)
+                .ConfigureAwait(false);
+            var playerProjects = await _carRepository
+                .GetProjectsForTeamAsync(gameId, session.TeamId, ProjectStatus.Active, ct)
+                .ConfigureAwait(false);
+
+            var crossedCheckpoints = _checkpointPlanner.ExpandCrossedCheckpoints(
+                previousDate,
+                targetCheckpoint.Date,
+                playerContracts,
+                playerProjects,
+                targetCheckpoint);
+
+            var processed = new List<ProcessedCheckpoint>();
+            var completedProjects = new List<CompletedProjectAdvanceItem>();
+            var contractAlerts = new List<ContractAdvanceAlert>();
+            var warnings = new List<AdvanceWarning>();
+            var financeSummary = new FinanceAdvanceSummary(
+                0m,
+                "$0",
+                0m,
+                "$0",
+                0m,
+                "$0",
+                FinancialHealth.Healthy,
+                false,
+                false,
+                null,
+                []);
+
+            foreach (var checkpoint in crossedCheckpoints)
+            {
+                anyCheckpointProcessed = true;
+                currentStage = TimeProgressionWorkflowStage.ProcessingCheckpoints;
+                switch (checkpoint.Type)
+                {
                 case TimeCheckpointType.SeasonStart:
                     if (session.Phase == SeasonPhase.PreSeason)
                         session.SetPhase(SeasonPhase.InSeason);
@@ -343,39 +393,152 @@ public sealed class TimeProgressionService : ITimeProgressionService
                         .ConfigureAwait(false));
                     processed.Add(new ProcessedCheckpoint(checkpoint, "Season concluded."));
                     break;
+                }
+
+                processedCheckpointCount = processed.Count;
+
+                await _workflowRepository.UpsertAsync(
+                    gameId,
+                    CreateWorkflowState(
+                        workflowKey,
+                        workflowType,
+                        previousDate,
+                        targetCheckpoint,
+                        TimeProgressionWorkflowStatus.InProgress,
+                        TimeProgressionWorkflowStage.ProcessingCheckpoints,
+                        TimeProgressionWorkflowFailureDisposition.ManualRecoveryRequired,
+                        null,
+                        processedCheckpointCount,
+                        null),
+                    ct).ConfigureAwait(false);
             }
+
+            if (targetCheckpoint.Date > session.CurrentDate)
+                session.AdvanceTo(targetCheckpoint.Date);
+
+            currentStage = TimeProgressionWorkflowStage.PersistingSession;
+            await _workflowRepository.UpsertAsync(
+                gameId,
+                CreateWorkflowState(
+                    workflowKey,
+                    workflowType,
+                    previousDate,
+                    targetCheckpoint,
+                    TimeProgressionWorkflowStatus.InProgress,
+                    currentStage,
+                    TimeProgressionWorkflowFailureDisposition.ManualRecoveryRequired,
+                    null,
+                    processedCheckpointCount,
+                    null),
+                ct).ConfigureAwait(false);
+
+            await _sessionService.UpdateAsync(session, ct).ConfigureAwait(false);
+
+            var sourceEvent = targetCheckpoint.SourceEvent ?? new SeasonEvent(
+                targetCheckpoint.Type switch
+                {
+                    TimeCheckpointType.SeasonStart => SeasonEventType.SeasonStart,
+                    TimeCheckpointType.SeasonEnd => SeasonEventType.SeasonEnd,
+                    _ => SeasonEventType.RaceWeekend
+                },
+                targetCheckpoint.Date,
+                targetCheckpoint.DisplayName,
+                targetCheckpoint.Round,
+                targetCheckpoint.RaceId,
+                targetCheckpoint.IsBlocking);
+
+            var result = new AdvanceResult(
+                sourceEvent,
+                previousDate,
+                session.CurrentDate,
+                targetCheckpoint,
+                processed,
+                financeSummary,
+                completedProjects,
+                contractAlerts,
+                warnings,
+                RequiresRaceWeekendNavigation: !isPostRaceFinalize && targetCheckpoint.Type == TimeCheckpointType.RaceWeekend,
+                RequiresSeasonEndDebrief: targetCheckpoint.Type == TimeCheckpointType.SeasonEnd);
+
+            await _workflowRepository.UpsertAsync(
+                gameId,
+                CreateWorkflowState(
+                    workflowKey,
+                    workflowType,
+                    previousDate,
+                    targetCheckpoint,
+                    TimeProgressionWorkflowStatus.Completed,
+                    TimeProgressionWorkflowStage.Completed,
+                    TimeProgressionWorkflowFailureDisposition.RetrySafe,
+                    null,
+                    processedCheckpointCount,
+                    JsonSerializer.Serialize(result, WorkflowJsonOptions)),
+                ct).ConfigureAwait(false);
+
+            return result;
         }
+        catch (Exception ex)
+        {
+            var failureDisposition = anyCheckpointProcessed
+                ? TimeProgressionWorkflowFailureDisposition.ManualRecoveryRequired
+                : TimeProgressionWorkflowFailureDisposition.RetrySafe;
 
-        if (targetCheckpoint.Date > session.CurrentDate)
-            session.AdvanceTo(targetCheckpoint.Date);
+            await _workflowRepository.UpsertAsync(
+                gameId,
+                CreateWorkflowState(
+                    workflowKey,
+                    workflowType,
+                    previousDate,
+                    targetCheckpoint,
+                    TimeProgressionWorkflowStatus.Failed,
+                    currentStage,
+                    failureDisposition,
+                    ex.Message,
+                    processedCheckpointCount,
+                    null),
+                ct).ConfigureAwait(false);
 
-        await _sessionService.UpdateAsync(session, ct).ConfigureAwait(false);
+            throw;
+        }
+    }
 
-        var sourceEvent = targetCheckpoint.SourceEvent ?? new SeasonEvent(
-            targetCheckpoint.Type switch
-            {
-                TimeCheckpointType.SeasonStart => SeasonEventType.SeasonStart,
-                TimeCheckpointType.SeasonEnd => SeasonEventType.SeasonEnd,
-                _ => SeasonEventType.RaceWeekend
-            },
+    private static TimeProgressionWorkflowState CreateWorkflowState(
+        string workflowKey,
+        string workflowType,
+        DateOnly previousDate,
+        TimeCheckpoint targetCheckpoint,
+        TimeProgressionWorkflowStatus status,
+        TimeProgressionWorkflowStage stage,
+        TimeProgressionWorkflowFailureDisposition failureDisposition,
+        string? failureMessage,
+        int processedCheckpointCount,
+        string? completedResultJson) =>
+        new(
+            workflowKey,
+            workflowType,
+            previousDate,
             targetCheckpoint.Date,
+            targetCheckpoint.Type.ToString(),
             targetCheckpoint.DisplayName,
             targetCheckpoint.Round,
             targetCheckpoint.RaceId,
-            targetCheckpoint.IsBlocking);
+            status,
+            stage,
+            failureDisposition,
+            failureMessage,
+            processedCheckpointCount,
+            completedResultJson,
+            DateTimeOffset.UtcNow);
 
-        return new AdvanceResult(
-            sourceEvent,
-            previousDate,
-            session.CurrentDate,
-            targetCheckpoint,
-            processed,
-            financeSummary,
-            completedProjects,
-            contractAlerts,
-            warnings,
-            RequiresRaceWeekendNavigation: !isPostRaceFinalize && targetCheckpoint.Type == TimeCheckpointType.RaceWeekend,
-            RequiresSeasonEndDebrief: targetCheckpoint.Type == TimeCheckpointType.SeasonEnd);
+    private static string BuildWorkflowKey(
+        DateOnly previousDate,
+        TimeCheckpoint targetCheckpoint,
+        bool isPostRaceFinalize)
+    {
+        var round = targetCheckpoint.Round?.ToString() ?? "-";
+        var raceId = targetCheckpoint.RaceId?.ToString() ?? "-";
+        var suffix = isPostRaceFinalize ? "post-race" : "advance";
+        return $"{suffix}:{previousDate:yyyy-MM-dd}:{targetCheckpoint.Type}:{targetCheckpoint.Date:yyyy-MM-dd}:{round}:{raceId}";
     }
 
     private async Task<IReadOnlyList<AdvanceWarning>> BuildFinancialWarningsAsync(

@@ -58,6 +58,18 @@ This document should be reviewed regularly as major systems are added.
 
 # 1. Core Architectural Debt
 
+## 1.0 Update after cross-cutting hardening pass
+
+Recent hardening work reduced several risks:
+
+* progression now records explicit workflow failure state instead of leaving partial failure entirely implicit
+* dashboard car/finance failures now surface explicit unavailable states instead of fake valid-looking values
+* simulation and development profiles now have validator-backed governance
+
+The remaining debt is therefore more about recovery depth and placeholder replacement than about total absence of safeguards.
+
+---
+
 ## 1.1 Placeholder systems must remain replaceable
 
 **Status:** Confirmed
@@ -143,6 +155,44 @@ A coding agent with codebase access should regularly complete/update:
 * Current Architecture
 * implementation statuses in system specs
 * important file/entry point references
+
+---
+
+## 1.4 Progression workflow hardening is first-pass, not full recovery infrastructure
+
+**Status:** Confirmed
+**Severity:** Medium
+
+### Issue
+
+`TimeProgressionService` now persists explicit workflow state for high-risk progression attempts, but it still blocks unsafe retry rather than offering true resume/replay semantics.
+
+### Why this matters
+
+This is the right level of hardening for now, but deeper progression complexity could still surface recovery scenarios that need richer tooling later.
+
+### Desired direction
+
+Keep the current lightweight model unless concrete resume/recovery requirements emerge from future workflows.
+
+---
+
+## 1.5 Dashboard placeholder values are safer, but still temporary
+
+**Status:** Confirmed
+**Severity:** Medium
+
+### Issue
+
+Dashboard car/finance failures now surface explicit unavailable states, but driver/form indicators remain marked placeholders until the real underlying systems exist.
+
+### Why this matters
+
+This is much safer than fake valid-looking values, but the placeholders still need to remain visibly temporary and must not become hidden UI truth.
+
+### Desired direction
+
+Replace dashboard placeholders only when the authoritative underlying model exists.
 
 ---
 

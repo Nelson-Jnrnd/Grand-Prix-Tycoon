@@ -44,6 +44,7 @@ internal static class TestRunner
             ("Officializer rejects missing required championship session", OfficializerRejectsMissingRequiredSessionAsync),
             ("Time progression processes crossed checkpoints in order", TimeProgressionProcessesCrossedCheckpointsAsync),
             ("Time progression marks session failed on finance failure", TimeProgressionMarksSessionFailedOnFinanceFailureAsync),
+            ("Time progression blocks unsafe retry after partial failure", TimeProgressionBlocksUnsafeRetryAfterPartialFailureAsync),
             ("Race weekend finalize delegates date progression", RaceWeekendFinalizeDelegatesTimeProgressionAsync),
             ("Championship service applies official round and projects season state", ChampionshipServiceAppliesOfficialRoundAsync),
             ("Championship service rejects non sequential round application", ChampionshipServiceRejectsNonSequentialRoundAsync),
@@ -479,7 +480,8 @@ internal static class TestRunner
                 new DevelopmentProject(Guid.NewGuid(), 10, "Floor Upgrade", PartCategory.Floor, DevelopmentArea.Aerodynamics, new DateOnly(2026, 1, 5), new DateOnly(2026, 2, 15), 100_000m, 5, 1)
             ]),
             new StubInboxService(),
-            new TimeCheckpointPlanner());
+            new TimeCheckpointPlanner(),
+            new InMemoryTimeProgressionWorkflowRepository());
 
         var result = await service.AdvanceAsync(gameId).ConfigureAwait(false);
 
@@ -580,7 +582,8 @@ internal static class TestRunner
             new StubContractRepository([]),
             new StubCarRepository([]),
             new StubInboxService(),
-            new TimeCheckpointPlanner());
+            new TimeCheckpointPlanner(),
+            new InMemoryTimeProgressionWorkflowRepository());
 
         var result = await service.AdvanceAsync(gameId).ConfigureAwait(false);
 
@@ -643,6 +646,50 @@ internal static class TestRunner
         Assert(updated is not null, "Expected updated salary obligation.");
         Assert(updated!.MonthlyAmount == -200_000m, "Expected renewed salary obligation to update monthly burn.");
         Assert(updated.EndDate == new DateOnly(2028, 1, 1), "Expected obligation end date to match renewed contract.");
+    }
+
+    private static async Task TimeProgressionBlocksUnsafeRetryAfterPartialFailureAsync()
+    {
+        var gameId = Guid.NewGuid();
+        var session = new GameSession(
+            gameId,
+            "Workflow Failure Save",
+            1,
+            "Formula Test",
+            10,
+            "Team A",
+            new DateOnly(2026, 1, 1),
+            2026,
+            GameStatus.Active,
+            DateTimeOffset.UtcNow,
+            DateTimeOffset.UtcNow);
+
+        var workflowRepository = new InMemoryTimeProgressionWorkflowRepository();
+        var service = new TimeProgressionService(
+            new StubGameSessionService(session),
+            new StubChampionshipService(session),
+            new StubSeasonCalendarProvider([
+                new CalendarItem(101, 1, "Test Grand Prix", null, "Test Track", "Testland", "Test City", new DateOnly(2026, 3, 17))
+            ]),
+            new StubSeasonCatalog(new Season(2026, 1, "Formula Test", 2026)),
+            new StubFinanceService { Health = FinancialHealth.Healthy },
+            new ThrowingDevelopmentProcessor(),
+            new StubContractProcessor([]),
+            new StubSeasonTransitionService(),
+            new StubContractRepository([]),
+            new StubCarRepository([
+                new DevelopmentProject(Guid.NewGuid(), 10, "Floor Upgrade", PartCategory.Floor, DevelopmentArea.Aerodynamics, new DateOnly(2026, 1, 5), new DateOnly(2026, 2, 15), 100_000m, 5, 1)
+            ]),
+            new StubInboxService(),
+            new TimeCheckpointPlanner(),
+            workflowRepository);
+
+        var ex = await RecordExceptionAsync(() => service.AdvanceAsync(gameId));
+        Assert(ex is InvalidOperationException, "Expected first progression attempt to fail.");
+
+        var retryEx = await RecordExceptionAsync(() => service.AdvanceAsync(gameId));
+        Assert(retryEx is InvalidOperationException, "Expected retry to be blocked.");
+        Assert(retryEx!.Message.Contains("blocked", StringComparison.OrdinalIgnoreCase), "Expected retry failure to mention blocked workflow state.");
     }
 
     private static async Task FinanceServiceBlocksCriticalDiscretionarySpendAsync()
@@ -914,7 +961,7 @@ internal static class TestRunner
             new DateOnly(2026, 1, 1),
             []);
 
-        var seriesProfile = new SeriesSimulationProfileProvider().GetProfile(seriesSlug);
+        var seriesProfile = new SeriesSimulationProfileProvider(new SeriesSimulationProfileValidator()).GetProfile(seriesSlug);
 
         return new RaceWeekendSimulationContext(
             Guid.Parse("11111111-1111-1111-1111-111111111111"),
@@ -979,7 +1026,8 @@ internal static class TestRunner
             new StubGameSessionService(session),
             financeService,
             new FixedSeriesSlugResolver(seriesSlug),
-            new TechnicalDepartmentEvaluator());
+            new TechnicalDepartmentEvaluator(),
+            new SeriesDevelopmentProfileValidator());
 
         return new CarDevelopmentHarness(gameId, session, service, carRepository, staffRepository, financeService);
     }
@@ -1585,6 +1633,17 @@ internal static class TestRunner
             Task.FromResult(checkpoint.Type == TimeCheckpointType.ProjectCompletion ? _items : (IReadOnlyList<CompletedProjectAdvanceItem>)[]);
     }
 
+    private sealed class ThrowingDevelopmentProcessor : IDevelopmentTimeProcessor
+    {
+        public Task<IReadOnlyList<CompletedProjectAdvanceItem>> ProcessCheckpointAsync(Guid gameId, DateOnly previousDate, TimeCheckpoint checkpoint, CancellationToken ct = default)
+        {
+            if (checkpoint.Type == TimeCheckpointType.ProjectCompletion)
+                throw new InvalidOperationException("Development checkpoint write failed.");
+
+            return Task.FromResult<IReadOnlyList<CompletedProjectAdvanceItem>>([]);
+        }
+    }
+
     private sealed class StubContractProcessor : IContractTimeProcessor
     {
         private readonly IReadOnlyList<ContractAdvanceAlert> _alerts;
@@ -1969,6 +2028,20 @@ internal static class TestRunner
         public Task UpsertAsync(Guid gameId, RaceWeekendCompletionState state, CancellationToken ct = default)
         {
             _states[state.Round] = state;
+            return Task.CompletedTask;
+        }
+    }
+
+    private sealed class InMemoryTimeProgressionWorkflowRepository : ITimeProgressionWorkflowRepository
+    {
+        private readonly Dictionary<string, TimeProgressionWorkflowState> _states = new(StringComparer.Ordinal);
+
+        public Task<TimeProgressionWorkflowState?> GetAsync(Guid gameId, string workflowKey, CancellationToken ct = default) =>
+            Task.FromResult(_states.TryGetValue(workflowKey, out var state) ? state : null);
+
+        public Task UpsertAsync(Guid gameId, TimeProgressionWorkflowState state, CancellationToken ct = default)
+        {
+            _states[state.WorkflowKey] = state;
             return Task.CompletedTask;
         }
     }
