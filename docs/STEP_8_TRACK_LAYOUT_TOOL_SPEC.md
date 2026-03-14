@@ -18,7 +18,7 @@ It is a separate desktop authoring utility for building and reviewing the canoni
 
 ## Status
 
-**Task status:** Implemented (structured import first pass)
+**Task status:** Implemented (raster review cleanup + open-scaffold boundary first pass)
 
 **Priority:** Near-term Step 8 support task
 
@@ -515,8 +515,10 @@ The tool now has both structured point-list import and a first raster-assisted i
 * the WPF tool imports scaffold JSON and CSV point lists through shared serializer/validator/service code
 * the WPF tool now also supports raster-map review/import for `.png`, `.jpg`, `.jpeg`, and `.bmp`
 * raster review now includes crop, rotate, invert, threshold, brightness, extraction-mode selection, loop-direction selection, warning visibility, and start/finish click selection
+* raster review now also includes narrow cleanup actions over the imported point list: remove selected range, delete selected points, trim open tails, and explicit close-loop
 * imported lap-length hints and start/finish hints now flow into the live editor state
 * accepted raster imports preserve provenance and append preprocessing/extraction notes into authored metadata
+* editor state now preserves open-vs-closed geometry explicitly, while canonical authored-layout save stays blocked for open scaffolds
 
 Still deferred from this spec:
 

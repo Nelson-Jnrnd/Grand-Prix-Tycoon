@@ -1006,7 +1006,11 @@ Current architecture update:
 * `GrandPrixTycoon.TrackLayoutTool` now supports raster-map import alongside scaffold JSON and CSV
 * shared application-layer raster contracts now cover preprocessing/extraction requests plus post-extraction validation and point simplification helpers
 * bitmap loading, thresholding, rotation, and candidate centerline extraction remain WPF-local services inside the tool project rather than leaking image-processing concerns into runtime projects
+* raster extraction now uses a mode-specific graph-based pipeline with spur pruning, near-loop repair, and extraction diagnostics instead of the original thin greedy ordering pass
 * the raster review window now hands accepted `TrackGeometryImportResult` objects back into the existing `MainWindowViewModel.ImportGeometry(...)` path, so authored-layout normalization and save behavior remain unchanged
+* the tool now keeps `Geometry.IsClosedLoop` as real editor state instead of collapsing all imported scaffolds into closed loops
+* raster review now has a narrow cleanup layer over the imported point list before acceptance: selected-range removal, selected-point deletion, open-tail trimming, and explicit close-loop
+* canonical authored-layout save now blocks open scaffolds and self-crossing geometry even though the editor can still preview/import them for cleanup
 
 Current limit:
 

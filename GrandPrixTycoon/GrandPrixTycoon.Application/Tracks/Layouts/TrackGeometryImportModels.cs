@@ -57,6 +57,7 @@ public sealed record TrackGeometryImportResult
     public TrackGeometryImportSourceType SourceType { get; init; } = TrackGeometryImportSourceType.PointList;
     public TrackGeometryImportCoordinateSpace CoordinateSpace { get; init; } = TrackGeometryImportCoordinateSpace.Normalized2D;
     public bool IsClosedLoop { get; init; } = true;
+    public TrackGeometryRasterExtractionDiagnostics? RasterDiagnostics { get; init; }
     public double? LapLengthMeters { get; init; }
     public TrackGeometryImportStartFinishHint? StartFinishHint { get; init; }
     public string? SourceName { get; init; }
@@ -64,6 +65,19 @@ public sealed record TrackGeometryImportResult
     public string? Notes { get; init; }
     public IReadOnlyList<TrackGeometryImportPoint> Points { get; init; } = [];
     public IReadOnlyList<TrackLayoutIssue> Issues { get; init; } = [];
+}
+
+public sealed record TrackGeometryRasterExtractionDiagnostics
+{
+    public int InitialComponentCount { get; init; }
+    public int InitialBranchNodeCount { get; init; }
+    public int InitialEndpointCount { get; init; }
+    public int FinalBranchNodeCount { get; init; }
+    public int FinalEndpointCount { get; init; }
+    public int PrunedLeafPathCount { get; init; }
+    public int PrunedPixelCount { get; init; }
+    public bool GapAutoBridged { get; init; }
+    public double? GapBridgeDistance { get; init; }
 }
 
 public sealed record TrackGeometryRasterImportRequest

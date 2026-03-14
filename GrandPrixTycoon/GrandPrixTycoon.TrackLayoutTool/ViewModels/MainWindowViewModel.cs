@@ -29,6 +29,7 @@ public sealed class MainWindowViewModel : ObservableObject
     private string? _locality;
     private double _lapLengthMeters = 1000d;
     private double _startFinishDistanceMeters;
+    private bool _isGeometryClosedLoop = true;
     private string? _currentFilePath;
     private string _statusMessage = string.Empty;
     private bool _hasErrors;
@@ -167,6 +168,16 @@ public sealed class MainWindowViewModel : ObservableObject
         }
     }
 
+    public bool IsGeometryClosedLoop
+    {
+        get => _isGeometryClosedLoop;
+        set
+        {
+            if (SetProperty(ref _isGeometryClosedLoop, value))
+                NotifyStateChanged();
+        }
+    }
+
     public string? CurrentFilePath
     {
         get => _currentFilePath;
@@ -257,8 +268,18 @@ public sealed class MainWindowViewModel : ObservableObject
     public async Task<bool> SaveAsync(string? path = null, CancellationToken ct = default)
     {
         var document = await RefreshPreviewAsync(ct).ConfigureAwait(false);
-        if (HasErrors)
+        var saveIssues = BuildCanonicalSaveIssues(document, Issues);
+        if (HasErrors || saveIssues.Count > 0)
         {
+            if (saveIssues.Count > 0)
+            {
+                ReplaceIssues(Issues
+                    .Concat(saveIssues)
+                    .DistinctBy(x => (x.Code, x.Path, x.Message))
+                    .ToList());
+                HasErrors = true;
+            }
+
             StatusMessage = "Fix validation errors before saving.";
             return false;
         }
@@ -476,14 +497,24 @@ public sealed class MainWindowViewModel : ObservableObject
     {
         var normalized = _normalizer.Normalize(BuildDocumentFromState());
         var validation = await _validator.ValidateAsync(normalized, ct).ConfigureAwait(false);
+        var issues = validation.Issues.ToList();
+        if (!normalized.Geometry.IsClosedLoop)
+        {
+            issues.Add(new TrackLayoutIssue(
+                TrackLayoutIssueSeverity.Warning,
+                "Geometry.OpenScaffold",
+                "Geometry is still open. You can keep editing it, but canonical layout save is blocked until the loop is closed.",
+                "Geometry.IsClosedLoop"));
+        }
+
         var demandProfile = _demandProfileBuilder.Build(normalized);
         var samples = _projectionService.CreateSampleProjectionPoints(normalized);
 
         PreviewDocument = normalized;
-        ReplaceIssues(validation.Issues);
+        ReplaceIssues(issues);
         ReplaceDemandSummaries(demandProfile.DemandSummaries);
         ReplaceProjectionSamples(samples);
-        HasErrors = validation.HasErrors;
+        HasErrors = issues.Any(x => x.Severity == TrackLayoutIssueSeverity.Error);
         return normalized;
     }
 
@@ -504,7 +535,7 @@ public sealed class MainWindowViewModel : ObservableObject
             Geometry = new TrackLayoutGeometry
             {
                 CoordinateSpace = TrackLayoutSchema.CoordinateSpaceNormalized2D,
-                IsClosedLoop = true,
+                IsClosedLoop = IsGeometryClosedLoop,
                 Points = Points.Select(x => new TrackLayoutPoint
                 {
                     Sequence = x.Sequence,
@@ -547,6 +578,7 @@ public sealed class MainWindowViewModel : ObservableObject
         Locality = document.Locality;
         LapLengthMeters = document.LapLengthMeters;
         StartFinishDistanceMeters = document.StartFinishDistanceMeters;
+        IsGeometryClosedLoop = document.Geometry.IsClosedLoop;
 
         ResetPoints(document.Geometry.Points);
         ResetMinisectors(document.Minisectors);
@@ -770,5 +802,31 @@ public sealed class MainWindowViewModel : ObservableObject
             minisector.EndDistanceMeters = Math.Min(LapLengthMeters, targetEnd);
             currentStart = minisector.EndDistanceMeters;
         }
+    }
+
+    private static List<TrackLayoutIssue> BuildCanonicalSaveIssues(
+        TrackLayoutDocument document,
+        IEnumerable<TrackLayoutIssue> currentIssues)
+    {
+        var issues = new List<TrackLayoutIssue>();
+        if (!document.Geometry.IsClosedLoop)
+        {
+            issues.Add(new TrackLayoutIssue(
+                TrackLayoutIssueSeverity.Error,
+                "Geometry.OpenScaffold.SaveBlocked",
+                "Canonical authored layout JSON cannot be saved while geometry is still open.",
+                "Geometry.IsClosedLoop"));
+        }
+
+        if (currentIssues.Any(x => string.Equals(x.Code, "Geometry.SelfCrossing", StringComparison.Ordinal)))
+        {
+            issues.Add(new TrackLayoutIssue(
+                TrackLayoutIssueSeverity.Error,
+                "Geometry.SelfCrossing.SaveBlocked",
+                "Canonical authored layout JSON cannot be saved while geometry self-crosses.",
+                "Geometry.Points"));
+        }
+
+        return issues;
     }
 }

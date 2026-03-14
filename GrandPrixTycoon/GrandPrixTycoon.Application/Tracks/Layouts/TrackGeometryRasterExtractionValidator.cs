@@ -83,6 +83,26 @@ public sealed class TrackGeometryRasterExtractionValidator : ITrackGeometryRaste
                 nameof(result.Points)));
         }
 
+        if (result.RasterDiagnostics?.GapAutoBridged == true)
+        {
+            var distanceMessage = result.RasterDiagnostics.GapBridgeDistance is { } distance
+                ? $" A gap of {distance:0.0}px was bridged automatically."
+                : string.Empty;
+            issues.Add(Warning(
+                "Raster.Geometry.GapBridged",
+                $"Raster extraction required automatic loop repair.{distanceMessage}",
+                nameof(result.RasterDiagnostics)));
+        }
+
+        if (result.RasterDiagnostics is { PrunedLeafPathCount: > 2 } ||
+            result.RasterDiagnostics is { PrunedPixelCount: > 18 })
+        {
+            issues.Add(Warning(
+                "Raster.Geometry.HeavyPruning",
+                "Raster extraction required heavy spur pruning and should be reviewed before acceptance.",
+                nameof(result.RasterDiagnostics)));
+        }
+
         return new TrackGeometryRasterExtractionValidationResult(issues);
     }
 

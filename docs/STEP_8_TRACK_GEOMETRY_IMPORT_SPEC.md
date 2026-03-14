@@ -13,7 +13,7 @@ This spec only defines how the tool can obtain a usable centerline scaffold quic
 
 ## Status
 
-**Status:** Implemented (structured import first pass)  
+**Status:** Implemented (raster import + review cleanup first pass)  
 **Priority:** Near-term follow-up to the layout tool
 
 ---
@@ -367,13 +367,20 @@ For `TrackBand`:
 
 #### 5. User review and cleanup
 
-Before import acceptance, the tool should let the author:
+Implemented today, before import acceptance, the tool lets the author:
 
-* reject spurs/branches
-* close a broken loop manually
-* remove noise points
 * choose clockwise vs counterclockwise ordering
 * set or confirm the start/finish hint
+* remove a selected geometry range from the imported point list
+* delete selected cleanup points
+* trim an open scaffold tail back to the nearest endpoint
+* explicitly close an open scaffold loop
+
+Still deferred from this stage:
+
+* branch-aware cleanup that understands graph branches rather than the ordered imported point list only
+* richer point-by-point repair ergonomics inside the raster review window
+* treating the raster review window as a full geometry editor
 
 #### 6. Convert into import scaffold
 
@@ -531,4 +538,10 @@ The first full source-coverage pass of this workflow is now implemented:
 
 Still deferred from this spec:
 
-* branch cleanup and loop-repair ergonomics beyond the current conservative review-first pass
+* branch-aware cleanup and loop-repair ergonomics beyond the current narrow point-list review tools
+* broader point-editing ergonomics beyond the review-first cleanup actions now implemented
+
+Implementation clarification:
+
+* open scaffolds can now remain open through raster review and import into the editor for further cleanup
+* canonical authored layout JSON save remains blocked until the geometry is closed

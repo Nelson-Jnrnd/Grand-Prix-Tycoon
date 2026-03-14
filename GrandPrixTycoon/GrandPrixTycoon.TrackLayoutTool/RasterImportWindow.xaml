@@ -2,9 +2,9 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Raster Geometry Import"
-        Height="860"
+        Height="920"
         Width="1360"
-        MinHeight="760"
+        MinHeight="820"
         MinWidth="1180"
         WindowStartupLocation="CenterOwner">
     <Grid Background="#101418">
@@ -77,6 +77,10 @@
                         <ComboBox ItemsSource="{Binding LoopDirections}"
                                   SelectedItem="{Binding PreferredLoopDirection, Mode=TwoWay}" />
 
+                        <TextBlock Margin="0,12,0,4" Foreground="#9BB0C4" Text="Preview Click Mode" />
+                        <ComboBox ItemsSource="{Binding PreviewModes}"
+                                  SelectedItem="{Binding PreviewMode, Mode=TwoWay}" />
+
                         <DockPanel Margin="0,12,0,0">
                             <TextBlock DockPanel.Dock="Left" Foreground="#9BB0C4" Text="Rotation" />
                             <TextBlock DockPanel.Dock="Right" Foreground="#D8E2EC" Text="{Binding RotationLabel}" />
@@ -137,6 +141,33 @@
                             <Button Content="Clear Start/Finish" Width="120" Margin="0,0,8,0" Click="ClearStartFinishButton_Click" />
                             <Button Content="Regenerate Candidate" Width="150" Click="RegenerateButton_Click" />
                         </StackPanel>
+
+                        <TextBlock Margin="0,16,0,4" FontSize="16" FontWeight="Bold" Foreground="#F2F5F8" Text="Cleanup Points" />
+                        <TextBlock Foreground="#9BB0C4"
+                                   TextWrapping="Wrap"
+                                   Text="Switch Preview Click Mode to SelectCleanupPoint or select points directly below. Use Shift/Ctrl selection for ranges." />
+                        <TextBlock Margin="0,6,0,6" Foreground="#D8E2EC" Text="{Binding SelectionSummary}" />
+                        <ListBox x:Name="EditablePointsList"
+                                 Height="180"
+                                 Background="#0C1116"
+                                 Foreground="#D8E2EC"
+                                 BorderThickness="0"
+                                 SelectionMode="Extended"
+                                 SelectionChanged="EditablePointsList_SelectionChanged"
+                                 ItemsSource="{Binding EditablePoints}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Sequence, StringFormat=Point {0}}" />
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <UniformGrid Columns="2" Margin="0,12,0,0">
+                            <Button Margin="0,0,8,8" Content="Remove Selected Range" Click="RemoveSelectedRangeButton_Click" />
+                            <Button Margin="0,0,0,8" Content="Delete Selected Point(s)" Click="DeleteSelectedPointsButton_Click" />
+                            <Button Margin="0,0,8,0" Content="Trim Tail To Endpoint" Click="DeleteTailButton_Click" />
+                            <Button Content="Close Loop" Click="CloseLoopButton_Click" />
+                        </UniformGrid>
 
                         <TextBlock Margin="0,16,0,4" FontSize="16" FontWeight="Bold" Foreground="#F2F5F8" Text="Warnings" />
                         <ListBox ItemsSource="{Binding Issues}" BorderThickness="0" Background="Transparent">

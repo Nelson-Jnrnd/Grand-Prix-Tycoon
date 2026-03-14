@@ -929,5 +929,6 @@ Debt status correction after raster-import implementation:
 Main remaining debt in this area:
 
 * runtime gameplay still does not consume authored layouts, so the content pipeline is stronger than the live Step 8 runtime path
-* raster extraction heuristics are intentionally lightweight and may need more cleanup ergonomics if historical source images prove noisy
+* raster extraction is now substantially more robust around loop closure, and the review window now has narrow cleanup actions, but the cleanup model is still ordered-point-based rather than branch-aware for especially messy historical source images
 * marker authoring and broader multi-layout review ergonomics remain deferred
+* canonical save is now correctly blocked for open scaffolds and self-crossing geometry, but that also means especially rough imports may require more cleanup passes before they can become authored runtime content

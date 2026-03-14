@@ -47,11 +47,13 @@ public partial class MainWindow : Window
         _geometryImportService = new TrackGeometryImportService(importSerializer, importValidator);
         var rasterValidator = new TrackGeometryRasterExtractionValidator();
         var pointSimplifier = new TrackGeometryImportPointSimplifier();
+        var cleanupService = new RasterImportCleanupService();
         _rasterImportReviewState = new RasterImportReviewState(
             new RasterImageProcessingService(),
             new RasterCenterlineExtractionService(),
             rasterValidator,
-            pointSimplifier);
+            pointSimplifier,
+            cleanupService);
 
         _viewModel = new MainWindowViewModel(
             workspacePaths,

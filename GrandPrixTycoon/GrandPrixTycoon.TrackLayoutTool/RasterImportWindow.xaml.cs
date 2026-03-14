@@ -1,11 +1,11 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
-using System.Windows.Controls;
 using GrandPrixTycoon.Application.Tracks.Layouts;
 using GrandPrixTycoon.TrackLayoutTool.Infrastructure;
 using GrandPrixTycoon.TrackLayoutTool.Services;
@@ -14,11 +14,18 @@ namespace GrandPrixTycoon.TrackLayoutTool;
 
 public partial class RasterImportWindow : Window
 {
+    private enum PreviewInteractionMode
+    {
+        StartFinishHint,
+        SelectCleanupPoint
+    }
+
     private sealed class RasterImportViewModel : ObservableObject
     {
         private string _sourcePath = string.Empty;
         private TrackGeometryRasterExtractionMode _extractionMode;
         private TrackGeometryImportLoopDirection _preferredLoopDirection;
+        private PreviewInteractionMode _previewMode;
         private bool _invertColors;
         private bool _allowOpenScaffold;
         private double _threshold = 0.5d;
@@ -34,6 +41,7 @@ public partial class RasterImportWindow : Window
         private string? _notes;
         private string _previewSummary = "Preview not generated yet.";
         private string _statusMessage = string.Empty;
+        private string _selectionSummary = "No cleanup points selected.";
 
         public IReadOnlyList<TrackGeometryRasterExtractionMode> ExtractionModes { get; } =
             Enum.GetValues<TrackGeometryRasterExtractionMode>();
@@ -41,7 +49,11 @@ public partial class RasterImportWindow : Window
         public IReadOnlyList<TrackGeometryImportLoopDirection> LoopDirections { get; } =
             Enum.GetValues<TrackGeometryImportLoopDirection>();
 
+        public IReadOnlyList<PreviewInteractionMode> PreviewModes { get; } =
+            Enum.GetValues<PreviewInteractionMode>();
+
         public ObservableCollection<TrackLayoutIssue> Issues { get; } = [];
+        public ObservableCollection<TrackGeometryImportPoint> EditablePoints { get; } = [];
 
         public string SourcePath
         {
@@ -59,6 +71,12 @@ public partial class RasterImportWindow : Window
         {
             get => _preferredLoopDirection;
             set => SetProperty(ref _preferredLoopDirection, value);
+        }
+
+        public PreviewInteractionMode PreviewMode
+        {
+            get => _previewMode;
+            set => SetProperty(ref _previewMode, value);
         }
 
         public bool InvertColors
@@ -119,7 +137,7 @@ public partial class RasterImportWindow : Window
             }
         }
 
-        public string RotationLabel => $"{((RotationDegrees % 360d) + 360d) % 360d:0}°";
+        public string RotationLabel => $"{((RotationDegrees % 360d) + 360d) % 360d:0} deg";
 
         public string? SourceName
         {
@@ -156,10 +174,17 @@ public partial class RasterImportWindow : Window
             get => _statusMessage;
             set => SetProperty(ref _statusMessage, value);
         }
+
+        public string SelectionSummary
+        {
+            get => _selectionSummary;
+            set => SetProperty(ref _selectionSummary, value);
+        }
     }
 
     private readonly RasterImportReviewState _reviewState;
     private readonly RasterImportViewModel _viewModel;
+    private readonly List<string> _manualCleanupNotes = [];
     private RasterImportPreviewState? _previewState;
     private TrackGeometryImportStartFinishHint? _startFinishHint;
 
@@ -206,26 +231,120 @@ public partial class RasterImportWindow : Window
         RenderPreview();
     }
 
+    private void EditablePointsList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        UpdateSelectionSummary();
+        RenderPreview();
+    }
+
     private void PreviewImage_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
         if (_previewState is null || PreviewImage.Source is not BitmapSource bitmapSource)
             return;
 
         var click = e.GetPosition(PreviewImage);
-        var scaleX = bitmapSource.PixelWidth / Math.Max(1d, PreviewImage.ActualWidth);
-        var scaleY = bitmapSource.PixelHeight / Math.Max(1d, PreviewImage.ActualHeight);
-        _startFinishHint = new TrackGeometryImportStartFinishHint
+        if (_viewModel.PreviewMode == PreviewInteractionMode.StartFinishHint)
         {
-            X = Math.Clamp(click.X * scaleX, 0d, bitmapSource.PixelWidth - 1d),
-            Y = Math.Clamp(click.Y * scaleY, 0d, bitmapSource.PixelHeight - 1d)
-        };
+            var scaleX = bitmapSource.PixelWidth / Math.Max(1d, PreviewImage.ActualWidth);
+            var scaleY = bitmapSource.PixelHeight / Math.Max(1d, PreviewImage.ActualHeight);
+            _startFinishHint = new TrackGeometryImportStartFinishHint
+            {
+                X = Math.Clamp(click.X * scaleX, 0d, bitmapSource.PixelWidth - 1d),
+                Y = Math.Clamp(click.Y * scaleY, 0d, bitmapSource.PixelHeight - 1d)
+            };
 
+            RenderPreview();
+            return;
+        }
+
+        var nearestPoint = FindNearestPoint(click, bitmapSource);
+        if (nearestPoint is null)
+            return;
+
+        EditablePointsList.SelectedItem = nearestPoint;
+        EditablePointsList.ScrollIntoView(nearestPoint);
+        UpdateSelectionSummary();
         RenderPreview();
     }
 
-    private async void AcceptButton_Click(object sender, RoutedEventArgs e)
+    private void RemoveSelectedRangeButton_Click(object sender, RoutedEventArgs e)
     {
-        var preview = await RefreshPreviewAsync();
+        var selectedIndexes = GetSelectedPointIndices();
+        if (_previewState is null || selectedIndexes.Count < 2)
+            return;
+
+        ApplyEditedPreview(preview => _reviewState.RemoveSelectedRange(
+            BuildRequest(),
+            preview,
+            selectedIndexes.Min(),
+            selectedIndexes.Max(),
+            _startFinishHint,
+            NormalizeNullable(_viewModel.SourceName),
+            NormalizeNullable(_viewModel.SourceAttribution),
+            NormalizeNullable(_viewModel.Notes),
+            ParseNullableDouble(_viewModel.LapLengthText)));
+
+        AppendCleanupNote($"Removed selected geometry range ({selectedIndexes.Min() + 1}-{selectedIndexes.Max() + 1}).");
+    }
+
+    private void DeleteSelectedPointsButton_Click(object sender, RoutedEventArgs e)
+    {
+        var selectedIndexes = GetSelectedPointIndices();
+        if (_previewState is null || selectedIndexes.Count == 0)
+            return;
+
+        ApplyEditedPreview(preview => _reviewState.DeleteSelectedPoints(
+            BuildRequest(),
+            preview,
+            selectedIndexes,
+            _startFinishHint,
+            NormalizeNullable(_viewModel.SourceName),
+            NormalizeNullable(_viewModel.SourceAttribution),
+            NormalizeNullable(_viewModel.Notes),
+            ParseNullableDouble(_viewModel.LapLengthText)));
+
+        AppendCleanupNote($"Deleted {selectedIndexes.Count} selected cleanup point(s).");
+    }
+
+    private void DeleteTailButton_Click(object sender, RoutedEventArgs e)
+    {
+        var selectedIndexes = GetSelectedPointIndices();
+        if (_previewState is null || selectedIndexes.Count != 1 || _previewState.ImportResult.IsClosedLoop)
+            return;
+
+        ApplyEditedPreview(preview => _reviewState.DeleteTailToNearestEndpoint(
+            BuildRequest(),
+            preview,
+            selectedIndexes[0],
+            _startFinishHint,
+            NormalizeNullable(_viewModel.SourceName),
+            NormalizeNullable(_viewModel.SourceAttribution),
+            NormalizeNullable(_viewModel.Notes),
+            ParseNullableDouble(_viewModel.LapLengthText)));
+
+        AppendCleanupNote($"Trimmed the open scaffold tail using point {selectedIndexes[0] + 1} as the new endpoint.");
+    }
+
+    private void CloseLoopButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_previewState is null || _previewState.ImportResult.IsClosedLoop)
+            return;
+
+        ApplyEditedPreview(preview => _reviewState.CloseLoop(
+            BuildRequest(),
+            preview,
+            _startFinishHint,
+            NormalizeNullable(_viewModel.SourceName),
+            NormalizeNullable(_viewModel.SourceAttribution),
+            NormalizeNullable(_viewModel.Notes),
+            ParseNullableDouble(_viewModel.LapLengthText)));
+
+        AppendCleanupNote("Explicitly closed the scaffold loop during raster review.");
+    }
+
+    private void AcceptButton_Click(object sender, RoutedEventArgs e)
+    {
+        var preview = _previewState;
         if (preview is null)
             return;
 
@@ -256,6 +375,9 @@ public partial class RasterImportWindow : Window
     {
         try
         {
+            _manualCleanupNotes.Clear();
+            EditablePointsList.SelectedItems.Clear();
+
             var request = BuildRequest();
             var preview = _reviewState.Refresh(
                 request,
@@ -265,15 +387,7 @@ public partial class RasterImportWindow : Window
                 NormalizeNullable(_viewModel.Notes),
                 ParseNullableDouble(_viewModel.LapLengthText));
 
-            _previewState = preview;
-            ReplaceIssues(preview.ImportResult.Issues);
-            _viewModel.PreviewSummary =
-                $"Processed image: {preview.ProcessedImage.Width}x{preview.ProcessedImage.Height}px. " +
-                $"Candidate points: {preview.Candidate.Points.Count}. Imported points after simplification: {preview.ImportResult.Points.Count}.";
-            _viewModel.StatusMessage = preview.ImportResult.Issues.Any(x => x.Severity == TrackLayoutIssueSeverity.Error)
-                ? "Raster extraction has blocking issues."
-                : "Raster extraction candidate ready for review.";
-            RenderPreview();
+            SetPreviewState(preview);
             return preview;
         }
         catch (Exception ex)
@@ -282,9 +396,37 @@ public partial class RasterImportWindow : Window
             ReplaceIssues([new TrackLayoutIssue(TrackLayoutIssueSeverity.Error, "Raster.Refresh.Failed", ex.Message)]);
             _viewModel.PreviewSummary = "Preview unavailable.";
             _viewModel.StatusMessage = $"Raster import failed: {ex.Message}";
+            _viewModel.SelectionSummary = "No cleanup points selected.";
             RenderPreview();
             return null;
         }
+    }
+
+    private void ApplyEditedPreview(Func<RasterImportPreviewState, RasterImportPreviewState> edit)
+    {
+        if (_previewState is null)
+            return;
+
+        var updated = edit(_previewState);
+        EditablePointsList.SelectedItems.Clear();
+        SetPreviewState(updated);
+    }
+
+    private void SetPreviewState(RasterImportPreviewState preview)
+    {
+        _previewState = preview;
+        SyncEditablePoints(preview.ImportResult.Points);
+        ReplaceIssues(preview.ImportResult.Issues);
+        _viewModel.PreviewSummary =
+            $"Processed image: {preview.ProcessedImage.Width}x{preview.ProcessedImage.Height}px. " +
+            $"Candidate points: {preview.Candidate.Points.Count}. Imported points after simplification: {preview.ImportResult.Points.Count}.";
+        _viewModel.StatusMessage = preview.ImportResult.Issues.Any(x => x.Severity == TrackLayoutIssueSeverity.Error)
+            ? "Raster extraction has blocking issues."
+            : preview.ImportResult.IsClosedLoop
+                ? "Raster extraction candidate ready for review."
+                : "Open scaffold accepted for further cleanup. Canonical save remains blocked until the loop is closed.";
+        UpdateSelectionSummary();
+        RenderPreview();
     }
 
     private TrackGeometryRasterImportRequest BuildRequest() =>
@@ -324,7 +466,7 @@ public partial class RasterImportWindow : Window
         {
             var polyline = new Polyline
             {
-                Stroke = Brushes.DeepSkyBlue,
+                Stroke = _previewState.ImportResult.IsClosedLoop ? Brushes.DeepSkyBlue : Brushes.Orange,
                 StrokeThickness = 2d,
                 Opacity = 0.9d
             };
@@ -334,6 +476,8 @@ public partial class RasterImportWindow : Window
 
             OverlayCanvas.Children.Add(polyline);
         }
+
+        DrawSelectedCleanupPoints();
 
         if (_startFinishHint is not null)
         {
@@ -351,6 +495,38 @@ public partial class RasterImportWindow : Window
         }
     }
 
+    private void DrawSelectedCleanupPoints()
+    {
+        if (_previewState is null)
+            return;
+
+        foreach (var index in GetSelectedPointIndices())
+        {
+            if (index < 0 || index >= _previewState.ImportResult.Points.Count)
+                continue;
+
+            var point = _previewState.ImportResult.Points[index];
+            var marker = new Ellipse
+            {
+                Width = 12d,
+                Height = 12d,
+                Fill = Brushes.OrangeRed,
+                Stroke = Brushes.White,
+                StrokeThickness = 1.5d
+            };
+            Canvas.SetLeft(marker, point.X - 6d);
+            Canvas.SetTop(marker, point.Y - 6d);
+            OverlayCanvas.Children.Add(marker);
+        }
+    }
+
+    private void SyncEditablePoints(IReadOnlyList<TrackGeometryImportPoint> points)
+    {
+        _viewModel.EditablePoints.Clear();
+        foreach (var point in points.OrderBy(x => x.Sequence))
+            _viewModel.EditablePoints.Add(point);
+    }
+
     private void ReplaceIssues(IReadOnlyList<TrackLayoutIssue> issues)
     {
         _viewModel.Issues.Clear();
@@ -358,13 +534,61 @@ public partial class RasterImportWindow : Window
             _viewModel.Issues.Add(issue);
     }
 
+    private void UpdateSelectionSummary()
+    {
+        var selectedIndexes = GetSelectedPointIndices();
+        _viewModel.SelectionSummary = selectedIndexes.Count switch
+        {
+            0 => "No cleanup points selected.",
+            1 => $"Selected cleanup point: {selectedIndexes[0] + 1}.",
+            _ => $"Selected cleanup range: {selectedIndexes.Min() + 1}-{selectedIndexes.Max() + 1}."
+        };
+    }
+
+    private List<int> GetSelectedPointIndices() =>
+        EditablePointsList.SelectedItems
+            .OfType<TrackGeometryImportPoint>()
+            .Select(item => item.Sequence - 1)
+            .OrderBy(index => index)
+            .ToList();
+
+    private TrackGeometryImportPoint? FindNearestPoint(Point click, BitmapSource bitmapSource)
+    {
+        if (_previewState is null || _previewState.ImportResult.Points.Count == 0)
+            return null;
+
+        var scaleX = bitmapSource.PixelWidth / Math.Max(1d, PreviewImage.ActualWidth);
+        var scaleY = bitmapSource.PixelHeight / Math.Max(1d, PreviewImage.ActualHeight);
+        var imagePoint = new Point(click.X * scaleX, click.Y * scaleY);
+
+        return _previewState.ImportResult.Points
+            .OrderBy(point =>
+            {
+                var dx = point.X - imagePoint.X;
+                var dy = point.Y - imagePoint.Y;
+                return (dx * dx) + (dy * dy);
+            })
+            .FirstOrDefault();
+    }
+
+    private void AppendCleanupNote(string note)
+    {
+        _manualCleanupNotes.Add(note);
+        _viewModel.StatusMessage = note;
+    }
+
     private string BuildImportNotes(string? existing)
     {
-        var extractionSummary =
-            $"Raster import settings: mode={_viewModel.ExtractionMode}, rotation={_viewModel.RotationLabel}, threshold={_viewModel.Threshold:F2}, brightness={_viewModel.BrightnessScale:F2}, invert={_viewModel.InvertColors}.";
-        return string.IsNullOrWhiteSpace(existing)
-            ? extractionSummary
-            : $"{existing.Trim()}{Environment.NewLine}{Environment.NewLine}{extractionSummary}";
+        var notes = new List<string>();
+        if (!string.IsNullOrWhiteSpace(existing))
+            notes.Add(existing.Trim());
+
+        notes.Add($"Raster import settings: mode={_viewModel.ExtractionMode}, rotation={_viewModel.RotationLabel}, threshold={_viewModel.Threshold:F2}, brightness={_viewModel.BrightnessScale:F2}, invert={_viewModel.InvertColors}.");
+
+        if (_manualCleanupNotes.Count > 0)
+            notes.Add($"Review cleanup actions:{Environment.NewLine}- {string.Join(Environment.NewLine + "- ", _manualCleanupNotes)}");
+
+        return string.Join($"{Environment.NewLine}{Environment.NewLine}", notes);
     }
 
     private static int ParseInt(string? raw)

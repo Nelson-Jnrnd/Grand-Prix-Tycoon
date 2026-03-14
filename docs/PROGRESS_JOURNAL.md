@@ -1426,3 +1426,70 @@ The tool can now generate a reviewable candidate centerline from a raster map wi
 * runtime Step 8 still does not load authored layouts yet; the live simulation path still uses the fallback `TrackDemandProfileProvider`
 * raster cleanup remains intentionally conservative; it favors explicit review over aggressive automation
 * marker authoring and stronger batch review ergonomics remain later tool improvements
+
+---
+
+## Entry 039 - Step 8 raster loop extraction hardened
+
+**Area:** Simulation / track data / internal tooling  
+**Status:** Implemented (robustness pass)
+
+### What changed
+
+The first-pass raster import path was strengthened after review showed frequent open-ended loop extraction:
+
+* raster centerline extraction is now graph-based instead of using a greedy local point walk
+* `SingleStroke` and `TrackBand` no longer share one effectively identical extraction branch
+* short spur branches are now pruned before final path extraction
+* small loop gaps can now be auto-repaired during review-stage extraction when the candidate is clearly near-closed
+* track-band extraction now has a stronger cleanup path and can recover the dominant cycle even when residual branch artifacts remain
+* extraction diagnostics now flow into the review/import result, including branch counts, endpoint counts, pruning counts, and gap-repair flags
+* raster validation now warns explicitly when auto-bridging or heavy spur pruning occurred
+* unit coverage now includes broken-loop, spur, noisy-band, and genuinely fragmented raster fixtures plus a repaired-loop import handoff test
+
+### What this delivers
+
+Raster track-map import is much less likely to produce an accidentally open scaffold for otherwise usable loop images.
+The workflow remains review-first, but the candidate geometry is now materially more reliable before manual cleanup.
+
+### What remains / next step
+
+* runtime gameplay still does not load authored layout JSON
+* raster extraction is still scaffold-oriented rather than authoritative truth
+* richer manual repair tools and marker ergonomics remain future improvements
+
+---
+
+## Entry 040 - Step 8 raster review cleanup and open-scaffold save boundary implemented
+
+**Area:** Simulation / track data / internal tooling  
+**Status:** Implemented (workflow hardening)
+
+### What changed
+
+The track layout tool now keeps scaffold-state and canonical authored-state separate more explicitly:
+
+* `MainWindowViewModel` now preserves `Geometry.IsClosedLoop` as real editor state instead of rebuilding every imported geometry as closed
+* canonical authored-layout save is now blocked when geometry is still open
+* canonical authored-layout save is now also blocked when preview validation detects self-crossing geometry
+* the raster review window now has narrow cleanup actions over the imported point list:
+  * remove selected range
+  * delete selected points
+  * trim an open tail to the nearest endpoint
+  * explicitly close the loop
+* raster review cleanup now rebuilds the import result through the shared simplification/validation path before acceptance
+* unit coverage now protects open-scaffold persistence/save blocking and the new raster review cleanup actions
+
+### What this delivers
+
+The raster import workflow is now more coherent:
+
+* open scaffolds can survive import into the editor for further cleanup
+* invalid scaffold state no longer silently becomes canonical closed runtime content
+* the raster review step now has a real minimal cleanup layer instead of only regenerate-or-accept behavior
+
+### What remains / next step
+
+* cleanup remains intentionally narrow and ordered-point-based rather than branch-aware
+* runtime gameplay still does not consume authored layouts yet
+* broader multi-layout review ergonomics and marker authoring remain later follow-up work

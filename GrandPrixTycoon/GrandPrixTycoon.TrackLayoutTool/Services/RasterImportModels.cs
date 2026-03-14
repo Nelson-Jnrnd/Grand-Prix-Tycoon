@@ -13,6 +13,7 @@ public sealed record RasterProcessedImage(
 public sealed record RasterCenterlineCandidate(
     IReadOnlyList<TrackGeometryImportPoint> Points,
     bool IsClosedLoop,
+    TrackGeometryRasterExtractionDiagnostics Diagnostics,
     IReadOnlyList<TrackLayoutIssue> Issues);
 
 public sealed record RasterImportPreviewState(
