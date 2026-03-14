@@ -1285,3 +1285,32 @@ This keeps the main game focused on runtime management flow while still allowing
 * the content format should stay human-readable and git-diffable
 * the tool should save the exact runtime JSON contract rather than inventing a second compiled format in v1
 * any preview/cache artifacts remain non-authoritative
+
+## 9.17 Step 8 geometry source and raster extraction workflow
+
+**Status:** Locked
+
+**Decision**
+Step 8 geometry import should use a tiered workflow:
+
+* prefer direct point-list or vector-like geometry sources
+* support raster track-map images as an assisted centerline-extraction fallback
+* treat imported geometry as editable scaffold, not authoritative runtime truth
+
+**Locked direction**
+
+* the final authoritative file remains the authored layout JSON under `Resources/Raw/data/tracks/layouts/`
+* a separate lightweight geometry-import scaffold JSON is allowed for import-only workflows
+* CSV point-list import is allowed as a lightweight fallback
+* raster extraction may generate a candidate centerline, but human review remains mandatory before authored save
+* source provenance should be carried into authoring metadata where practical
+
+**Why**
+Historical layout work will often have only a visual map available.
+At the same time, pure image extraction is not reliable enough to replace reviewed authored geometry.
+
+**Implications**
+
+* the layout tool should grow import capabilities without changing the authored layout source-of-truth contract
+* raster/image import should help the author get to a clean centerline faster, not automate minisector meaning
+* source acquisition and import format are now explicitly part of the Step 8 authoring workflow, not informal ad hoc work

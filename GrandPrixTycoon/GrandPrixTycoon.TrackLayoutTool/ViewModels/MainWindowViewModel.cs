@@ -291,26 +291,49 @@ public sealed class MainWindowViewModel : ObservableObject
         return true;
     }
 
-    public void ImportGeometry(IReadOnlyList<(double X, double Y)> points)
+    public void ImportGeometry(TrackGeometryImportResult importResult)
     {
-        ArgumentNullException.ThrowIfNull(points);
+        ArgumentNullException.ThrowIfNull(importResult);
 
-        Points.Clear();
-        var index = 1;
-        foreach (var (x, y) in points)
+        var importedLapLength = importResult.LapLengthMeters is > 0d
+            ? importResult.LapLengthMeters.Value
+            : LapLengthMeters;
+
+        var importedMetadata = BuildImportedAuthoringMetadata(importResult);
+        var importedDocument = BuildDocumentFromState() with
         {
-            var item = new GeometryPointEditorItem
+            LapLengthMeters = importedLapLength,
+            StartFinishDistanceMeters = NormalizeDistanceToLapLength(StartFinishDistanceMeters, importedLapLength),
+            Geometry = new TrackLayoutGeometry
             {
-                Sequence = index++,
-                X = x,
-                Y = y
-            };
-            item.PropertyChanged += EditorItemChanged;
-            Points.Add(item);
-        }
+                CoordinateSpace = TrackLayoutSchema.CoordinateSpaceNormalized2D,
+                IsClosedLoop = importResult.IsClosedLoop,
+                Points = importResult.Points
+                    .OrderBy(x => x.Sequence)
+                    .Select(x => new TrackLayoutPoint
+                    {
+                        Sequence = x.Sequence,
+                        X = x.X,
+                        Y = x.Y,
+                        DistanceMeters = 0d
+                    })
+                    .ToList()
+            },
+            AuthoringMetadata = importedMetadata
+        };
 
-        SelectedPoint = Points.FirstOrDefault();
-        NotifyStateChanged();
+        var normalizedDocument = _normalizer.Normalize(importedDocument);
+        var startFinishDistance = importResult.StartFinishHint is null
+            ? NormalizeDistanceToLapLength(StartFinishDistanceMeters, normalizedDocument.LapLengthMeters)
+            : ResolveImportedStartFinishDistance(importResult, normalizedDocument);
+
+        LoadDocument(normalizedDocument with
+        {
+            StartFinishDistanceMeters = startFinishDistance,
+            AuthoringMetadata = importedMetadata
+        }, CurrentFilePath);
+
+        StatusMessage = $"Imported {importResult.Points.Count} geometry points.";
     }
 
     public void AddPoint(double x, double y)
@@ -584,6 +607,125 @@ public sealed class MainWindowViewModel : ObservableObject
     {
         IsDirty = true;
         StateChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private TrackLayoutAuthoringMetadata BuildImportedAuthoringMetadata(TrackGeometryImportResult importResult)
+    {
+        var existing = _authoringMetadata ?? new TrackLayoutAuthoringMetadata();
+        var sourceLine = BuildImportSource(importResult);
+        return existing with
+        {
+            Source = string.IsNullOrWhiteSpace(sourceLine) ? existing.Source : sourceLine,
+            Notes = MergeNotes(existing.Notes, importResult.Notes),
+            LastModifiedUtc = DateTimeOffset.UtcNow
+        };
+    }
+
+    private static string? BuildImportSource(TrackGeometryImportResult importResult)
+    {
+        var parts = new List<string> { importResult.SourceType.ToString() };
+        if (!string.IsNullOrWhiteSpace(importResult.SourceName))
+            parts.Add(importResult.SourceName.Trim());
+
+        if (!string.IsNullOrWhiteSpace(importResult.SourceAttribution))
+            parts.Add(importResult.SourceAttribution.Trim());
+
+        return parts.Count == 0 ? null : string.Join(" | ", parts);
+    }
+
+    private static string? MergeNotes(string? existing, string? imported)
+    {
+        if (string.IsNullOrWhiteSpace(existing))
+            return string.IsNullOrWhiteSpace(imported) ? null : imported.Trim();
+
+        if (string.IsNullOrWhiteSpace(imported))
+            return existing.Trim();
+
+        return $"{existing.Trim()}{Environment.NewLine}{Environment.NewLine}{imported.Trim()}";
+    }
+
+    private static double NormalizeDistanceToLapLength(double distance, double lapLength)
+    {
+        if (lapLength <= 0d)
+            return 0d;
+
+        var normalized = distance % lapLength;
+        return normalized < 0d ? normalized + lapLength : normalized;
+    }
+
+    private static double ResolveImportedStartFinishDistance(
+        TrackGeometryImportResult importResult,
+        TrackLayoutDocument normalizedDocument)
+    {
+        if (importResult.StartFinishHint is null || importResult.Points.Count == 0)
+            return 0d;
+
+        var normalizedHint = NormalizeImportHint(importResult);
+        var geometryPoints = normalizedDocument.Geometry.Points
+            .OrderBy(x => x.Sequence)
+            .ToList();
+        if (geometryPoints.Count < 2)
+            return 0d;
+
+        var bestDistance = 0d;
+        var bestSquaredDistance = double.MaxValue;
+
+        for (var i = 1; i < geometryPoints.Count; i++)
+        {
+            var start = geometryPoints[i - 1];
+            var end = geometryPoints[i];
+            var segmentDx = end.X - start.X;
+            var segmentDy = end.Y - start.Y;
+            var segmentLengthSquared = (segmentDx * segmentDx) + (segmentDy * segmentDy);
+            var t = 0d;
+            if (segmentLengthSquared > 0d)
+            {
+                t = ((normalizedHint.X - start.X) * segmentDx + (normalizedHint.Y - start.Y) * segmentDy) / segmentLengthSquared;
+                t = Math.Clamp(t, 0d, 1d);
+            }
+
+            var projectedX = start.X + (segmentDx * t);
+            var projectedY = start.Y + (segmentDy * t);
+            var diffX = normalizedHint.X - projectedX;
+            var diffY = normalizedHint.Y - projectedY;
+            var squaredDistance = (diffX * diffX) + (diffY * diffY);
+
+            if (squaredDistance >= bestSquaredDistance)
+                continue;
+
+            bestSquaredDistance = squaredDistance;
+            bestDistance = start.DistanceMeters + ((end.DistanceMeters - start.DistanceMeters) * t);
+        }
+
+        return NormalizeDistanceToLapLength(bestDistance, normalizedDocument.LapLengthMeters);
+    }
+
+    private static TrackGeometryImportStartFinishHint NormalizeImportHint(TrackGeometryImportResult importResult)
+    {
+        var hint = importResult.StartFinishHint ?? new TrackGeometryImportStartFinishHint();
+        var points = importResult.Points
+            .OrderBy(x => x.Sequence)
+            .ToList();
+        if (points.Count == 0)
+            return hint;
+
+        var minX = points.Min(x => x.X);
+        var maxX = points.Max(x => x.X);
+        var minY = points.Min(x => x.Y);
+        var maxY = points.Max(x => x.Y);
+        var width = maxX - minX;
+        var height = maxY - minY;
+        var span = Math.Max(width, height);
+        if (span <= 0d)
+            span = 1d;
+
+        var xOffset = (span - width) / 2d;
+        var yOffset = (span - height) / 2d;
+        return new TrackGeometryImportStartFinishHint
+        {
+            X = Math.Clamp(((hint.X - minX) + xOffset) / span, 0d, 1d),
+            Y = Math.Clamp(((hint.Y - minY) + yOffset) / span, 0d, 1d)
+        };
     }
 
     private void EditorItemChanged(object? sender, PropertyChangedEventArgs e) => NotifyStateChanged();

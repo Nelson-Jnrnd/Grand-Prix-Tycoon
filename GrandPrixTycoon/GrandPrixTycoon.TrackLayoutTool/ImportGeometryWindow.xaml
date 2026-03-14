@@ -1,0 +1,73 @@
+<Window x:Class="GrandPrixTycoon.TrackLayoutTool.ImportGeometryWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Review Geometry Import"
+        Height="620"
+        Width="620"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <TextBlock Foreground="#4A5568" Text="Source File" />
+                <TextBlock Margin="0,6,0,12" TextWrapping="Wrap" Text="{Binding SourcePath}" />
+
+                <TextBlock Foreground="#4A5568" Text="Source Type" />
+                <TextBlock Margin="0,6,0,12" Text="{Binding SourceType}" />
+
+                <TextBlock Foreground="#4A5568" Text="Coordinate Space" />
+                <ComboBox Margin="0,6,0,12"
+                          ItemsSource="{Binding CoordinateSpaces}"
+                          SelectedItem="{Binding SelectedCoordinateSpace, Mode=TwoWay}"
+                          IsEnabled="{Binding AllowCoordinateSpaceEdit}" />
+
+                <TextBlock Foreground="#4A5568" Text="Point Count" />
+                <TextBlock Margin="0,6,0,12" Text="{Binding PointCountText}" />
+
+                <TextBlock Foreground="#4A5568" Text="Source Name" />
+                <TextBox Margin="0,6,0,12" Text="{Binding SourceName, UpdateSourceTrigger=PropertyChanged}" />
+
+                <TextBlock Foreground="#4A5568" Text="Source Attribution" />
+                <TextBox Margin="0,6,0,12" Text="{Binding SourceAttribution, UpdateSourceTrigger=PropertyChanged}" />
+
+                <TextBlock Foreground="#4A5568" Text="Lap Length Hint (m)" />
+                <TextBox Margin="0,6,0,12" Text="{Binding LapLengthText, UpdateSourceTrigger=PropertyChanged}" />
+
+                <TextBlock Foreground="#4A5568" Text="Notes" />
+                <TextBox Margin="0,6,0,12"
+                         Height="90"
+                         AcceptsReturn="True"
+                         TextWrapping="Wrap"
+                         VerticalScrollBarVisibility="Auto"
+                         Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}" />
+
+                <TextBlock Foreground="#4A5568" Text="Import Review Warnings" />
+                <ListBox Margin="0,6,0,0" ItemsSource="{Binding Issues}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Border Margin="0,0,0,6" Padding="8" Background="#F5F7FA" CornerRadius="6">
+                                <StackPanel>
+                                    <TextBlock FontWeight="Bold" Text="{Binding Severity}" />
+                                    <TextBlock Margin="0,4,0,0" TextWrapping="Wrap" Text="{Binding Message}" />
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </StackPanel>
+        </ScrollViewer>
+
+        <StackPanel Grid.Row="1"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    Margin="0,20,0,0">
+            <Button Content="Cancel" Width="90" Margin="0,0,8,0" IsCancel="True" />
+            <Button Content="Import" Width="90" IsDefault="True" Click="OkButton_Click" />
+        </StackPanel>
+    </Grid>
+</Window>

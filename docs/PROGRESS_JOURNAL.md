@@ -1333,3 +1333,63 @@ The repo now has a usable internal tool for creating/editing canonical layout JS
 * the live simulation path still uses the existing `TrackDemandProfileProvider` fallback and does not yet resolve authored layout JSON
 * `RaceWeekendContext` / runtime lookup still need the follow-up `TrackId`-based authored-layout loading pass
 * marker editing, richer import formats, and stronger review ergonomics remain later tool improvements
+
+## Entry 036 — Step 8 geometry import workflow specified
+
+**Area:** Simulation / track data / authoring workflow  
+**Status:** Design Locked
+
+### What changed
+
+The missing “how do we actually get the geometry” step is now specified explicitly.
+
+Locked outcomes:
+
+* geometry sourcing is now tiered into preferred direct point/vector inputs and assisted raster-image fallback
+* a dedicated geometry-import scaffold JSON format is now defined for import-only use
+* CSV point-list import is explicitly allowed as a lightweight fallback
+* raster track-map extraction is now defined as a review-first centerline generation workflow, not authoritative truth
+* provenance capture is now part of the expected import workflow
+
+### Why it matters
+
+The layout tool is much more practical once the repo has a documented answer to:
+
+* where geometry should come from
+* how images can be used when point data is unavailable
+* how imported geometry differs from the final authored layout document
+
+### What remains / next step
+
+* implement the richer import modes described by the new spec
+* keep the current direct CSV/JSON import path aligned with the new scaffold-format expectations
+* decide how much first-pass raster preprocessing should be exposed in the UI before overbuilding image-processing complexity
+
+## Entry 037 â€” Step 8 structured geometry import pass implemented
+
+**Area:** Simulation / track data / internal tooling  
+**Status:** Implemented (structured import first pass)
+
+### What changed
+
+The Step 8 track tool now has a real structured import workflow instead of a thin local point-list helper:
+
+* added shared application-layer geometry scaffold models and services under `Application/Tracks/Layouts/`
+* added scaffold JSON deserialization and validation for import-only geometry documents
+* added CSV point-list import supporting both `x,y` and `sequence,x,y` rows with optional headers
+* moved the WPF tool off its local geometry importer onto the shared import service
+* added an import review dialog for provenance, coordinate-space selection for CSV, lap-length hint review, and warning visibility
+* imported lap-length and start/finish hints now flow into the live editor state
+* authoring metadata now captures import provenance instead of dropping it during handoff
+* added unit coverage for scaffold JSON/CSV import plus view-model import handoff behavior
+
+### What this delivers
+
+The geometry-import workflow is no longer only specified on paper.
+The tool can now accept spec-aligned scaffold inputs, preserve provenance, and hand them off into the existing normalization/preview/editor pipeline safely.
+
+### What remains / next step
+
+* raster-image extraction is still deferred
+* runtime Step 8 still does not load authored layouts yet; the live simulation path still uses the fallback `TrackDemandProfileProvider`
+* richer import ergonomics such as image preprocessing and centerline cleanup remain later follow-up work

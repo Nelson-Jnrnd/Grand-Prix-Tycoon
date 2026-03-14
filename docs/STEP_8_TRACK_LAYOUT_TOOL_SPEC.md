@@ -18,7 +18,7 @@ It is a separate desktop authoring utility for building and reviewing the canoni
 
 ## Status
 
-**Task status:** Planned
+**Task status:** Implemented (structured import first pass)
 
 **Priority:** Near-term Step 8 support task
 
@@ -118,6 +118,10 @@ It must not become the place where gameplay-specific bridge formulas live.
 
 The tool reads and writes the same authored layout documents defined in the bridge spec.
 
+Geometry import behavior, source hierarchy, and raster track-map extraction are specified separately in:
+
+* `docs/STEP_8_TRACK_GEOMETRY_IMPORT_SPEC.md`
+
 ### Input
 
 * existing layout JSON files from:
@@ -127,6 +131,8 @@ GrandPrixTycoon.App/Resources/Raw/data/tracks/layouts/*.json
 ```
 
 * imported polyline-like geometry sources for scaffolding
+* geometry scaffold JSON and CSV point-list inputs as defined by the geometry import spec
+* raster track-map images processed through the assisted extraction workflow defined by the geometry import spec
 * optional track-catalog metadata lookup via the existing historical track catalog
 
 ### Output
@@ -500,3 +506,18 @@ The Step 8 authoring workflow is now locked to a separate desktop utility that:
 * validates the exact runtime schema before save
 
 The tool exists to make the geometry-backed Step 8 track dataset practical without turning authoring into raw JSON handwork or premature automation.
+
+## Implementation Update (2026-03-14)
+
+The first structured import pass is now implemented on top of the base tool:
+
+* shared application-layer geometry scaffold contracts now exist alongside the authored layout schema
+* the WPF tool now imports scaffold JSON and CSV point lists through shared serializer/validator/service code
+* import review now includes provenance fields, coordinate-space confirmation for CSV, and warning visibility before acceptance
+* imported lap-length hints and start/finish hints now flow into the live editor state
+
+Still deferred from this spec:
+
+* raster/image extraction workflow
+* richer marker authoring
+* stronger batch review ergonomics across many layouts

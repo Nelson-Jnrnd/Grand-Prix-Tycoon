@@ -20,7 +20,7 @@ public partial class MainWindow : Window
     private const double CanvasMargin = 36d;
     private const double PointHandleRadius = 6d;
 
-    private readonly GeometryImportService _geometryImportService = new();
+    private readonly ITrackGeometryImportService _geometryImportService;
     private readonly MainWindowViewModel _viewModel;
     private CancellationTokenSource? _refreshCts;
     private double _geometryZoom = 1d;
@@ -41,6 +41,9 @@ public partial class MainWindow : Window
         var projectionService = new TrackLayoutProjectionService();
         var demandBuilder = new TrackLayoutDemandProfileBuilder();
         var workspaceService = new TrackLayoutWorkspaceService(serializer);
+        var importSerializer = new TrackGeometryImportSerializer();
+        var importValidator = new TrackGeometryImportValidator();
+        _geometryImportService = new TrackGeometryImportService(importSerializer, importValidator);
 
         _viewModel = new MainWindowViewModel(
             workspacePaths,
@@ -159,7 +162,7 @@ public partial class MainWindow : Window
     {
         var dialog = new OpenFileDialog
         {
-            Filter = "Point sources (*.csv;*.json)|*.csv;*.json|CSV (*.csv)|*.csv|JSON (*.json)|*.json",
+            Filter = "Geometry scaffolds (*.json;*.csv)|*.json;*.csv|Geometry scaffold JSON (*.json)|*.json|CSV point list (*.csv)|*.csv",
             CheckFileExists = true
         };
 
@@ -168,9 +171,11 @@ public partial class MainWindow : Window
 
         try
         {
-            var points = _geometryImportService.Import(dialog.FileName);
-            _viewModel.ImportGeometry(points);
-            _viewModel.NormalizeGeometry();
+            var importResult = await ReviewAndImportGeometryAsync(dialog.FileName);
+            if (importResult is null)
+                return;
+
+            _viewModel.ImportGeometry(importResult);
             await RefreshAndRenderAsync();
         }
         catch (Exception ex)
@@ -380,6 +385,54 @@ public partial class MainWindow : Window
         {
             _viewModel.SetStatus($"Refresh failed: {ex.Message}");
         }
+    }
+
+    private async Task<TrackGeometryImportResult?> ReviewAndImportGeometryAsync(string path)
+    {
+        var extension = System.IO.Path.GetExtension(path).ToLowerInvariant();
+        if (extension == ".csv")
+        {
+            var csvPrompt = ImportGeometryWindow.CreateForCsv(path);
+            csvPrompt.Owner = this;
+
+            if (csvPrompt.ShowDialog() != true)
+                return null;
+
+            var csvImport = await _geometryImportService.ImportAsync(path, csvPrompt.SelectedCoordinateSpace);
+            var reviewedCsvImport = csvPrompt.ApplyOverrides(csvImport);
+            return ConfirmImportWarnings(reviewedCsvImport) ? reviewedCsvImport : null;
+        }
+
+        var importResult = await _geometryImportService.ImportAsync(path);
+        var reviewPrompt = ImportGeometryWindow.CreateForResult(path, importResult);
+        reviewPrompt.Owner = this;
+
+        if (reviewPrompt.ShowDialog() != true)
+            return null;
+
+        var reviewedImport = reviewPrompt.ApplyOverrides(importResult);
+        return ConfirmImportWarnings(reviewedImport) ? reviewedImport : null;
+    }
+
+    private bool ConfirmImportWarnings(TrackGeometryImportResult importResult)
+    {
+        var warnings = importResult.Issues
+            .Where(x => x.Severity == TrackLayoutIssueSeverity.Warning)
+            .Select(x => $"- {x.Message}")
+            .ToList();
+
+        if (warnings.Count == 0)
+            return true;
+
+        var message = string.Join(Environment.NewLine, warnings);
+        var result = MessageBox.Show(
+            this,
+            $"Import warnings:{Environment.NewLine}{Environment.NewLine}{message}{Environment.NewLine}{Environment.NewLine}Continue with this scaffold?",
+            Title,
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Warning);
+
+        return result == MessageBoxResult.Yes;
     }
 
     private void RenderGeometryCanvas()

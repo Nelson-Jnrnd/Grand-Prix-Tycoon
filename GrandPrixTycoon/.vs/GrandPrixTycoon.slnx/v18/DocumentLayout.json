@@ -198,7 +198,7 @@
               "RelativeDocumentMoniker": "GrandPrixTycoon.Application\\Game\\RaceWeekend\\RaceWeekendSimulationBridge.cs",
               "ToolTip": "C:\\Users\\nelson.jeanrena\\source\\private\\Grand-Prix-Tycoon\\GrandPrixTycoon\\GrandPrixTycoon.Application\\Game\\RaceWeekend\\RaceWeekendSimulationBridge.cs",
               "RelativeToolTip": "GrandPrixTycoon.Application\\Game\\RaceWeekend\\RaceWeekendSimulationBridge.cs",
-              "ViewState": "AgIAABoAAAAAAAAAAAAewC8AAABHAAAAAAAAAA==",
+              "ViewState": "AgIAABsAAAAAAAAAAAAiwC8AAABHAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-03-13T15:09:23.434Z",
               "EditorCaption": ""
@@ -249,7 +249,8 @@
               "RelativeToolTip": "GrandPrixTycoon.Infrastructure\\Drivers\\SqliteDriverCatalog.cs",
               "ViewState": "AgIAAFQAAAAAAAAAAAAewGUAAAAUAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-02-20T14:18:53.168Z"
+              "WhenOpened": "2026-02-20T14:18:53.168Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",

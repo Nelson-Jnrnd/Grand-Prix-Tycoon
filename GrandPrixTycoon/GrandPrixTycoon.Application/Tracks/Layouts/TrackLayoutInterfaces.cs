@@ -11,6 +11,27 @@ public interface ITrackLayoutSerializer
     Task SaveAsync(string path, TrackLayoutDocument document, CancellationToken ct = default);
 }
 
+public interface ITrackGeometryImportSerializer
+{
+    TrackGeometryImportDocument Deserialize(string json);
+    Task<TrackGeometryImportDocument> LoadAsync(string path, CancellationToken ct = default);
+}
+
+public interface ITrackGeometryImportValidator
+{
+    Task<TrackGeometryImportValidationResult> ValidateAsync(
+        TrackGeometryImportDocument document,
+        CancellationToken ct = default);
+}
+
+public interface ITrackGeometryImportService
+{
+    Task<TrackGeometryImportResult> ImportAsync(
+        string path,
+        TrackGeometryImportCoordinateSpace? csvCoordinateSpace = null,
+        CancellationToken ct = default);
+}
+
 public interface ITrackLayoutValidator
 {
     Task<TrackLayoutValidationResult> ValidateAsync(TrackLayoutDocument document, CancellationToken ct = default);

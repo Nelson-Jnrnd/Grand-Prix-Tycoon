@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
@@ -24,6 +24,7 @@
     <ProjectReference Include="..\GrandPrixTycoon.Application\GrandPrixTycoon.Application.csproj" />
     <ProjectReference Include="..\GrandPrixTycoon.Domain\GrandPrixTycoon.Domain.csproj" />
     <ProjectReference Include="..\GrandPrixTycoon.Infrastructure\GrandPrixTycoon.Infrastructure.csproj" />
+    <ProjectReference Include="..\GrandPrixTycoon.TrackLayoutTool\GrandPrixTycoon.TrackLayoutTool.csproj" />
     <ProjectReference Include="..\GrandPrixTycoon.Tests.Support\GrandPrixTycoon.Tests.Support.csproj" />
   </ItemGroup>
 
