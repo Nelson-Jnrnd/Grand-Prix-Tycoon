@@ -884,6 +884,12 @@ For the first serious pass, layout geometry should be tool-assisted while minise
 * tool-assisted: import/draw centerline, normalize points, compute cumulative distance, validate coverage
 * manual: choose the canonical layout variant, cut the lap into meaningful minisectors, assign phase/speed/stress semantics
 
+Current implementation note:
+
+* the first-pass separate Windows desktop authoring tool now exists for this workflow
+* the authored JSON contract, validation, normalization, projection preview helpers, and derived demand-summary builder now exist in shared code
+* the live runtime simulation path still needs a follow-up pass to load authored layout files instead of only the embedded fallback profiles
+
 ---
 
 ## 6.2 Effective Minisector Performance Layer

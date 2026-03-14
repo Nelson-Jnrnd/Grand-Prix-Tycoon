@@ -2,52 +2,45 @@
 
 ## Purpose
 
-This document defines the **simulation bridge** for Step 8.
+This document defines the Step 8 simulation bridge after the first bridge/resolver implementation pass.
 
-The bridge is the layer that converts the existing management-facing team state into simulation-facing pace inputs without turning the current car model into race-simulation spaghetti.
+It locks:
 
-It answers:
+* the concrete authored track-layout source of truth
+* how layout geometry and distance-based minisectors feed the bridge
+* the required runtime lookup boundary for resolving layouts
+* the migration path from the current code-embedded archetype profiles
 
-* what Step 8 should consume from the current codebase
-* what new intermediate simulation objects should exist
-* how car attributes should map into track minisector performance
-* where driver, setup, tire, and reliability hooks should connect later
-* what is in scope for the first advanced simulation pass versus later extensions
-
-This is a **feature specification**, not a code-complete architecture document.
+This remains a feature specification, not a line-by-line implementation document.
 
 ---
 
 ## Status
 
-**Design status:** Defined / partially implemented
+**Design status:** Locked for the next dataset/tool pass
 
-**Implementation status:** Implemented first pass; hardened contract pass completed on 2026-03-13
+**Implementation status:** Bridge/resolver foundation implemented; authored layout dataset and loader still planned
 
 ---
 
-## Why This Bridge Exists
+## Current Bridge Context
 
-The project already has:
+The current runtime already has:
 
-* `CarSnapshot` as the team car state
-* `CarPerformanceCalculator` as the part-to-attribute derivation layer
-* `RaceWeekendService` as the weekend orchestration layer
-* `IRaceWeekendResolver` as the replaceable sporting outcome entry point
+* `RaceWeekendSimulationContext`
+* `TrackDemandProfile`
+* `MinisectorDefinition`
+* `SeriesSimulationProfile`
+* `RaceWeekendSimulationBridge`
+* `TrackDemandProfileProvider` as the temporary code-embedded source
 
-What does **not** exist yet is the layer between:
+That current path is acceptable as a bridge-stage implementation, but it is no longer the long-term Step 8 track source of truth.
 
-* management-facing car attributes
-* track-specific simulated performance
+The next Step 8 dataset pass must move to:
 
-Without that bridge, the current car model is correct in structure but disconnected from actual on-track behavior.
-
-The Step 8 bridge exists to solve that gap while preserving these rules:
-
-* keep the placeholder resolver replaceable
-* keep rules/scoring outside the resolver
-* keep the car model readable to the player
-* avoid storing fake headline stats like top speed or overall pace as source-of-truth attributes
+* authored JSON layout documents
+* canonical layout identity tied to the historical track catalog
+* distance-based minisectors defined over explicit geometry
 
 ---
 
@@ -55,41 +48,43 @@ The Step 8 bridge exists to solve that gap while preserving these rules:
 
 ### Primary goals
 
-* convert current team car state into track-dependent simulated pace
-* preserve the locked minisector direction
-* let different cars feel different on different tracks
-* create a clean place for later driver/setup/tire/reliability inputs
-* keep formulas understandable enough to tune and test
+* keep the current bridge contract shape usable
+* replace archetype-only track profiles with authored layout-backed data
+* support both simulation semantics and minimap projection from one canonical layout document
+* keep authored minisector meaning as the simulation source of truth
+* keep the runtime derivation deterministic, testable, and easy to validate
 
-### Non-goals for the bridge
+### Non-goals
 
-The bridge does **not** try to fully define:
+This spec does not define:
 
-* overtaking and side-by-side racecraft
-* pit stop strategy depth
-* weather systems
-* detailed tire thermals
-* full failure-chain simulation
-* multi-session weekend format logic beyond what the current rules layer already owns
+* the full driver model
+* pit strategy
+* weather
+* safety cars
+* full tire thermals
+* the player-facing minimap UI
 
-Those can layer on top later.
+Those remain downstream Step 8 follow-up work.
 
 ---
 
-## Position in the Pipeline
+## Bridge Position in the Pipeline
 
-The intended Step 8 pipeline becomes:
+The intended runtime flow is:
 
 ```text
 Calendar Trigger
     ->
 RaceWeekendService
     ->
-Simulation Context Builder
+RaceWeekendSimulationContextFactory
+    ->
+Track Layout Resolver
     ->
 Simulation Bridge
     ->
-Advanced Race Weekend Resolver
+AdvancedRaceWeekendResolver
     ->
 Rules Engine
     ->
@@ -98,644 +93,463 @@ Official Result
 Championship / Finance / Progression
 ```
 
-The bridge sits **inside** the advanced resolver workflow, not inside the rules engine and not inside UI code.
+The layout resolver and authored track loader sit inside the Step 8 simulation path, not inside UI code and not inside the rules engine.
 
 ---
 
-## Current Inputs the Bridge Must Reuse
+## Runtime Contract Changes Required
 
-### Existing team/car inputs
+The authored layout dataset cannot be resolved cleanly from track names alone.
 
-Per entrant, the bridge should consume:
+The planned runtime boundary therefore changes as follows:
 
-* `CarSnapshot.Attributes`
-* `CarSnapshot.ReliabilityRating`
-* installed parts only indirectly through `CarSnapshot`
-* current team identity from the active season entry
+### `RaceWeekendContext`
 
-### Existing weekend inputs
+`RaceWeekendContext` must carry `TrackId` in addition to the current race and naming fields.
 
-From the current weekend pipeline, the bridge should consume:
+Required direction:
 
-* `RaceWeekendContext.Round`
-* `RaceWeekendContext.RaceId`
-* `RaceWeekendContext.RaceName`
-* `RaceWeekendContext.TrackName`
-* `RaceWeekendContext.Country`
-* `RaceWeekendContext.Locality`
-* `RaceWeekendContext.RaceDate`
-* `RaceWeekendContext.Entries`
+* preserve the existing `RaceName`, `TrackName`, `Country`, and `Locality` fields for display and temporary compatibility
+* add `int? TrackId`
+* populate it from `CalendarItem.TrackId`
 
-### Future extension hooks the bridge must allow
+This is a planned contract change, not yet the current code shape.
 
-The bridge must be designed to later accept:
+### Track profile resolution
 
-* driver performance inputs
-* setup effectiveness inputs
-* tire state inputs
-* weather-state inputs
-* reliability-risk modifiers
+The current `ITrackDemandProfileProvider` path should evolve into a layout-backed resolver that:
 
-These are hooks, not required Step 8 first-pass fully-fledged subsystems.
+1. resolves the canonical authored layout by `TrackId`
+2. applies a default `VariantSlug` for the event when no explicit layout override exists yet
+3. falls back to name-based matching only as a temporary compatibility path
+4. derives the bridge-facing `TrackDemandProfile` from the authored JSON document
+
+### Migration rule
+
+The existing code-embedded archetype profiles remain an explicit fallback only until authored layouts exist for the active track set.
+
+They are no longer the intended long-term track source of truth.
 
 ---
 
-## Core Bridge Concept
+## Authored Track Source of Truth
 
-The bridge uses a **two-layer model**:
+The Step 8 track dataset is one authored JSON document per canonical layout.
 
-### Layer 1: Stored team capability
+### Storage location
 
-This already exists:
+First-pass runtime content location:
 
-* management-facing car attributes
-* later driver ratings
-* later setup/tire/reliability state
+```text
+GrandPrixTycoon.App/Resources/Raw/data/tracks/layouts/*.json
+```
 
-### Layer 2: Derived event performance
+### File naming
 
-This is new:
+Each file should use:
 
-* track demand profile
-* minisector demand weights
-* derived entrant pace profile for the current event
-* derived lap-time contributors used by the advanced resolver
-
-The bridge should never persist its derived event-performance outputs as long-term source-of-truth state.
-
----
-
-## New Bridge Objects
-
-The first implementation pass should introduce the following conceptual objects.
-
-Names may vary in code, but responsibilities should stay close to this split.
-
-### 1. `TrackDemandProfile`
-
-Represents how a race rewards or punishes different technical strengths.
-
-Contains:
-
-* a list of minisectors
-* total lap demand weights
-* aggregate emphasis summaries for UI/debug/tuning
-
-### 2. `MinisectorDefinition`
-
-Represents one chunk of a lap.
-
-Fields:
-
-* phase: `Entry`, `Apex`, `Exit`, `Straight`
-* speed class: `Low`, `Medium`, `High`
-* length weight
-* overtaking relevance later
-* tire stress relevance later
-* reliability stress relevance later
-
-### 3. `EntrantSimulationProfile`
-
-Represents a single driver-car entry prepared for one event.
-
-Fields:
-
-* entrant identity
-* base car attribute values
-* derived minisector effectiveness values
-* consistency / variance inputs
-* reliability exposure inputs
-
-### 4. `MinisectorPerformanceProfile`
-
-Represents how strong one entrant is in each minisector type after the bridge combines car plus future modifiers.
-
-Contains:
-
-* effective entry pace by speed class
-* effective apex pace by speed class
-* effective exit pace by speed class
-* effective straight pace by speed class
-
-### 5. `SimulationBridgeResult`
-
-Represents the full event-ready pace layer returned to the resolver.
-
-Contains:
-
-* track demand profile
-* entrant simulation profiles
-* high-level debug summaries for tuning and validation
-
----
-
-## Track Representation
-
-The locked minisector model remains:
-
-* phase: `Corner Entry`, `Mid Corner/Apex`, `Corner Exit`, `Straight`
-* speed class: `Low`, `Medium`, `High`
-
-Not every combination needs to appear on every track.
+```text
+{TrackId}-{VariantSlug}.json
+```
 
 Example:
 
-* Monaco-style street track may heavily weight low-speed entry/apex/exit
-* Monza-style track may heavily weight straights plus a smaller number of high-speed entries and exits
-* Silverstone-style track may weight medium/high-speed apex and high-speed stability more strongly
+```text
+7-gp.json
+```
 
-### Geometry requirement
+### Canonical layout identity
 
-The project now also needs explicit layout geometry for UI and position projection.
+The authored layout is keyed by:
 
-The track dataset should therefore be split into:
+* `TrackId`
+* `VariantSlug`
 
-* **layout geometry** — ordered centerline points and layout identity for minimap rendering and lap-position projection
-* **simulation segmentation** — ordered minisectors defined over distance ranges on that geometry
+`VariantSlug` is a stable lowercase kebab-case identifier for the layout variant, for example:
 
-The bridge should consume the simulation segmentation layer directly, while UI-facing map features should consume the geometry layer and project lap progress onto it.
+* `gp`
+* `short`
+* `oval`
+* `historic`
 
-### First-pass track-data rule
+### `LayoutId`
 
-Step 8 should use a **curated authored track dataset** rather than trying to infer all track character from historical databases automatically.
+`LayoutId` is a stable composite string derived from those keys:
 
-This keeps the system explicit, tunable, and aligned with believable management realism.
+```text
+{TrackId}-{VariantSlug}
+```
+
+Example:
+
+```text
+7-gp
+```
+
+`LayoutId` exists for authored-content identity and tooling, but `TrackId + VariantSlug` remains the canonical logical key.
+
+---
+
+## Concrete Authored Document Contract
+
+Each authored layout document must use one concrete contract.
+
+### Top-level fields
+
+Required:
+
+* `SchemaVersion`
+* `LayoutId`
+* `TrackId`
+* `VariantSlug`
+* `TrackName`
+* `VariantName`
+* `LapLengthMeters`
+* `StartFinishDistanceMeters`
+* `Geometry`
+* `Minisectors`
+
+Optional:
+
+* `Country`
+* `Locality`
+* `Markers`
+* `AuthoringMetadata`
+
+### Concrete model
+
+```csharp
+public sealed record AuthoredTrackLayoutDocument(
+    int SchemaVersion,
+    string LayoutId,
+    int TrackId,
+    string VariantSlug,
+    string TrackName,
+    string VariantName,
+    string? Country,
+    string? Locality,
+    double LapLengthMeters,
+    double StartFinishDistanceMeters,
+    TrackLayoutGeometryDocument Geometry,
+    IReadOnlyList<TrackMinisectorDocument> Minisectors,
+    IReadOnlyList<TrackMarkerDocument>? Markers,
+    TrackAuthoringMetadataDocument? AuthoringMetadata);
+
+public sealed record TrackLayoutGeometryDocument(
+    string CoordinateSpace,
+    bool IsClosedLoop,
+    IReadOnlyList<TrackPointDocument> Points);
+
+public sealed record TrackPointDocument(
+    int Sequence,
+    double X,
+    double Y,
+    double DistanceMeters);
+
+public sealed record TrackMinisectorDocument(
+    int Sequence,
+    string Label,
+    double StartDistanceMeters,
+    double EndDistanceMeters,
+    MinisectorPhase Phase,
+    MinisectorSpeedClass SpeedClass,
+    double TireStress,
+    double ReliabilityStress,
+    double EnergyRelevance,
+    string? Notes);
+
+public sealed record TrackMarkerDocument(
+    int Sequence,
+    string Label,
+    string MarkerType,
+    double DistanceMeters);
+
+public sealed record TrackAuthoringMetadataDocument(
+    string? Source,
+    string? Notes,
+    string? Author,
+    DateTimeOffset? UpdatedAtUtc);
+```
+
+### Concrete field rules
+
+`SchemaVersion`
+* integer
+* first locked version is `1`
+
+`CoordinateSpace`
+* must be `Normalized2D` in v1
+
+`Normalized2D`
+* `X` and `Y` values are normalized preview-space coordinates
+* valid range is `0.0` to `1.0` inclusive
+* they are for geometry rendering and position projection, not world-scale meters
+
+`LapLengthMeters`
+* authoritative lap length for minisector distance coverage
+
+`StartFinishDistanceMeters`
+* authoritative lap-distance origin for projection and layout tools
+* v1 default is typically `0`, but the field remains explicit
+
+`Markers`
+* optional in v1
+* non-authoritative helper annotations only
+
+`AuthoringMetadata`
+* optional in v1
+* never used as simulation source data
+
+---
+
+## Geometry Layer
+
+The geometry layer exists for:
+
+* minimap rendering
+* lap-progress projection
+* visual validation during authoring
+
+It does not replace authored minisector semantics as the simulation source of truth.
+
+### Geometry rules
+
+* points are ordered by `Sequence`
+* the first point must have `DistanceMeters = 0`
+* point distances must be strictly increasing
+* the last point distance must match `LapLengthMeters` within the allowed validation tolerance
+* `IsClosedLoop` must be `true` for race layouts in v1
+
+### Projection rule
+
+Runtime minimap projection later maps entrant lap distance to the geometry polyline using `DistanceMeters`.
+
+Cars are therefore tracked in simulation by lap progress or lap distance, not by stored UI coordinates.
+
+---
+
+## Minisector Layer
+
+The minisector layer is the simulation-facing authored interpretation of the lap.
+
+### Required minisector fields
+
+* `Sequence`
+* `Label`
+* `StartDistanceMeters`
+* `EndDistanceMeters`
+* `Phase`
+* `SpeedClass`
+* `TireStress`
+* `ReliabilityStress`
+* `EnergyRelevance`
+
+### Enum semantics
+
+`Phase`
+
+* `Entry`
+* `Apex`
+* `Exit`
+* `Straight`
+
+`SpeedClass`
+
+* `Low`
+* `Medium`
+* `High`
+
+### Numeric bounds
+
+`TireStress`
+* `0.0` to `1.0`
+
+`ReliabilityStress`
+* `0.0` to `1.0`
+
+`EnergyRelevance`
+* `0.0` to `1.0`
 
 ### Source-of-truth rule
 
-Raw geometry alone should not become the simulation source of truth.
-Human-authored minisector semantics remain necessary because:
+The simulation bridge consumes authored minisector meaning.
 
-* equal-distance slicing does not produce good management-game simulation semantics
-* automatic phase and speed classification is likely to be brittle in the first serious pass
-* later balancing and explanation depend on interpretable authored semantics
+Raw geometry alone must not infer:
 
-### Recommended authored objects
+* final phase labels
+* final speed classes
+* final stress values
 
-The next dataset pass should introduce conceptual objects like:
-
-### 1. `TrackLayoutGeometry`
-
-Contains:
-
-* canonical layout id
-* ordered centerline points
-* cumulative distance along the lap
-* total layout length
-* optional named markers later
-
-### 2. `TrackMinisectorDefinition`
-
-Contains:
-
-* sequence
-* label
-* start distance
-* end distance
-* phase
-* speed class
-* tire stress
-* reliability stress
-* energy relevance
-* overtaking relevance later
-
-### 3. Derived `TrackDemandProfile`
-
-Contains:
-
-* normalized minisector weights
-* aggregate demand summaries
-* the bridge-facing representation used during event simulation
-
-The bridge should derive `TrackDemandProfile` from the authored geometry-backed minisector dataset rather than keeping the current archetype-only provider as the long-term source of truth.
-
-### First-pass authoring workflow
-
-The first serious dataset pass should use a hybrid process:
-
-1. tool-assisted geometry import or drawing of the canonical centerline
-2. tool-assisted normalization and cumulative-distance generation
-3. manual minisector boundary selection over the layout distance
-4. manual assignment of phase/speed/stress semantics
-5. tool-assisted validation, summary generation, and preview
-
-This should be optimized for trustworthy authoring rather than premature full automation.
+Human-authored minisector semantics remain authoritative in v1.
 
 ---
 
-## Car Attribute to Minisector Mapping
+## Runtime Derivation Rules
 
-The bridge should derive minisector effectiveness from the locked car attributes using weighted formulas.
+The bridge-facing `TrackDemandProfile` is derived from the authored JSON.
 
-### Corner Entry
+### `MinisectorDefinition.Weight`
 
-Primary car inputs:
-
-* `EntryStability`
-* `TurnInResponse`
-
-Secondary car inputs:
-
-* speed-matched cornering attribute
-* `HighSpeedStability` for high-speed entry only
-
-### Mid Corner / Apex
-
-Primary car inputs:
-
-* speed-matched cornering attribute
-
-Secondary car inputs:
-
-* `HighSpeedStability` for high-speed apex behavior
-* small setup hook later
-
-### Corner Exit
-
-Primary car inputs:
-
-* `Traction`
-* speed-matched cornering attribute
-
-Secondary car inputs:
-
-* `PowerOutput`
-* `EnergyDeployment` where relevant
-
-### Straight
-
-Primary car inputs:
-
-* `PowerOutput`
-* `DragEfficiency`
-
-Secondary car inputs:
-
-* `EnergyDeployment` where relevant
-* reliability derating later
-
----
-
-## Speed-Class Mapping Rules
-
-The bridge should use these locked speed-class associations:
-
-### Low-speed minisectors
-
-Strongest relevant attributes:
-
-* `LowSpeedCornering`
-* `Traction`
-* `TurnInResponse`
-* `EntryStability`
-
-### Medium-speed minisectors
-
-Strongest relevant attributes:
-
-* `MediumSpeedCornering`
-* `TurnInResponse`
-* `EntryStability`
-* `Traction`
-
-### High-speed minisectors
-
-Strongest relevant attributes:
-
-* `HighSpeedCornering`
-* `HighSpeedStability`
-* `EntryStability`
-* `DragEfficiency`
-
----
-
-## First-Pass Formula Direction
-
-The first implementation pass should use **weighted linear formulas with small bounded variance**, not a more opaque nonlinear model.
-
-That keeps the system:
-
-* debuggable
-* tuneable
-* easy to compare against expected car identity
-
-### Formula pattern
-
-Each minisector score should be built like:
+The weight for each runtime minisector is:
 
 ```text
-effective minisector score
-= weighted car contribution
-+ driver modifier later
-+ setup modifier later
-+ tire-state modifier later
-+ bounded randomness
+(EndDistanceMeters - StartDistanceMeters) / LapLengthMeters
 ```
 
-### First-pass car-only weighting guidance
+### Derived summaries
 
-These are target design weights, not exact code constants yet.
+`TrackDemandSummary` values are always derived at load or validation time.
 
-#### Entry, low speed
+They are not persisted as authored source truth.
 
-* Entry Stability: 0.40
-* Turn-In Response: 0.30
-* Low-Speed Cornering: 0.20
-* Traction: 0.10
+Derived examples include:
 
-#### Entry, medium speed
+* low-speed share
+* medium-speed share
+* high-speed share
+* straight-line share
+* aggregate tire stress
+* aggregate reliability stress
 
-* Entry Stability: 0.35
-* Turn-In Response: 0.30
-* Medium-Speed Cornering: 0.25
-* High-Speed Stability: 0.10
+### Authoritative derivation rule
 
-#### Entry, high speed
+Geometry supports projection and validation.
+Authored minisectors define simulation semantics.
+Derived demand summaries support the runtime bridge and validation output.
 
-* Entry Stability: 0.35
-* High-Speed Stability: 0.30
-* Turn-In Response: 0.15
-* High-Speed Cornering: 0.20
-
-#### Apex, low speed
-
-* Low-Speed Cornering: 0.70
-* Turn-In Response: 0.15
-* Entry Stability: 0.15
-
-#### Apex, medium speed
-
-* Medium-Speed Cornering: 0.70
-* Turn-In Response: 0.10
-* Entry Stability: 0.10
-* High-Speed Stability: 0.10
-
-#### Apex, high speed
-
-* High-Speed Cornering: 0.55
-* High-Speed Stability: 0.30
-* Entry Stability: 0.15
-
-#### Exit, low speed
-
-* Traction: 0.45
-* Low-Speed Cornering: 0.20
-* Power Output: 0.20
-* Turn-In Response: 0.05
-* Energy Deployment: 0.10 where relevant, otherwise reallocate to `PowerOutput`
-
-#### Exit, medium speed
-
-* Traction: 0.35
-* Medium-Speed Cornering: 0.25
-* Power Output: 0.25
-* Drag Efficiency: 0.15
-
-#### Exit, high speed
-
-* High-Speed Cornering: 0.25
-* High-Speed Stability: 0.20
-* Power Output: 0.30
-* Drag Efficiency: 0.25
-
-#### Straight
-
-* Power Output: 0.50
-* Drag Efficiency: 0.35
-* Energy Deployment: 0.15 where relevant, otherwise reallocate to `PowerOutput`
+This order must not be inverted.
 
 ---
 
-## Role of Setup Window, Tire Management, and Reliability
+## Example Authored JSON Shape
 
-These attributes should **not** be treated as pure raw pace stats in the bridge.
-
-They should act as conditional extraction modifiers.
-
-### Setup Window
-
-First-pass role:
-
-* modifies how much of the raw car pace the entrant can access on a given weekend
-* reduces susceptibility to poor baseline setup roll
-
-Design effect:
-
-* wide setup window cars are easier to extract pace from consistently
-* narrow-window cars can still be very fast, but less dependable
-
-### Tire Management
-
-First-pass role:
-
-* mild stint-degradation resistance modifier
-* mild consistency preservation modifier over race distance
-
-Step 8 implementation note:
-
-* this can start as a race-phase pace retention modifier rather than a full tire model
-
-### Reliability
-
-First-pass role:
-
-* controls exposure to pace derating and mechanical failure checks
-
-Important rule:
-
-* reliability should affect both finishing chance and some pace retention
-* reliability should not immediately become a hyper-detailed engineering failure simulator
-
----
-
-## Driver Hook Direction
-
-The bridge must leave a clean place for driver performance even if the full driver model lands in a later pass.
-
-### First-pass driver categories
-
-The bridge should be ready to consume future driver traits roughly aligned to:
-
-* braking / commitment
-* cornering precision
-* traction / throttle application
-* straight-line extraction / deployment use
-* consistency
-* tire preservation
-* wet-weather skill later
-* racecraft later
-
-### First-pass bridge rule
-
-Driver effects should be **modifiers on minisector extraction**, not replacements for the car model.
-
-The car remains the base technical platform.
+```json
+{
+  "schemaVersion": 1,
+  "layoutId": "7-gp",
+  "trackId": 7,
+  "variantSlug": "gp",
+  "trackName": "Monza",
+  "variantName": "Grand Prix",
+  "country": "Italy",
+  "locality": "Monza",
+  "lapLengthMeters": 5793.0,
+  "startFinishDistanceMeters": 0.0,
+  "geometry": {
+    "coordinateSpace": "Normalized2D",
+    "isClosedLoop": true,
+    "points": [
+      { "sequence": 1, "x": 0.91, "y": 0.48, "distanceMeters": 0.0 },
+      { "sequence": 2, "x": 0.88, "y": 0.55, "distanceMeters": 142.0 }
+    ]
+  },
+  "minisectors": [
+    {
+      "sequence": 1,
+      "label": "Start Straight",
+      "startDistanceMeters": 0.0,
+      "endDistanceMeters": 412.0,
+      "phase": "Straight",
+      "speedClass": "High",
+      "tireStress": 0.10,
+      "reliabilityStress": 0.22,
+      "energyRelevance": 0.35,
+      "notes": "Heavy tow and deployment relevance."
+    }
+  ],
+  "markers": [
+    {
+      "sequence": 1,
+      "label": "T1",
+      "markerType": "Corner",
+      "distanceMeters": 412.0
+    }
+  ]
+}
+```
 
 ---
 
-## Reliability and Failure Bridge
+## Validation Rules
 
-The bridge should support three reliability layers:
+### Hard validation failures
 
-### 1. Baseline survivability
+The authored file must fail validation when:
 
-Low complexity:
+* `TrackId` is missing
+* `TrackId` does not resolve in the historical track catalog
+* `VariantSlug` is missing, empty, or not stable lowercase kebab-case
+* `LayoutId` does not equal `{TrackId}-{VariantSlug}`
+* there are fewer than 2 geometry points
+* the first point does not start at `0`
+* point distances are not strictly increasing
+* the final point distance differs from `LapLengthMeters` by more than `1.0` meter
+* a minisector starts at or after its end
+* minisectors overlap
+* minisectors are not contiguous
+* minisectors do not cover the intended lap range from `0` to `LapLengthMeters`
+* minisector distances fall outside `[0, LapLengthMeters]`
+* stress or relevance fields fall outside `0.0` to `1.0`
+* an unknown enum value is present
+* `CoordinateSpace` is not `Normalized2D`
+* geometry coordinates fall outside `0.0` to `1.0`
 
-* a simple event-level failure probability derived from reliability
+### Warnings, not hard failures
 
-### 2. Pace derating risk
+The loader/tool should warn when:
 
-Medium importance for Step 8:
+* a minisector is shorter than `25` meters or `0.5%` of the lap, whichever is larger
+* an unlabeled minisector exceeds `18%` of lap length
+* four or more consecutive minisectors use identical `Phase` and `SpeedClass`
+* the authored layout contains no straight minisectors
+* more than `80%` of lap distance falls into one speed class
 
-* lower reliability can trigger small pace penalties before full retirement
-
-### 3. Future part-specific failure chains
-
-Deferred:
-
-* this belongs after the first advanced simulation pass works cleanly
-
----
-
-## Step 8 First-Pass Scope
-
-The first implementation of the bridge should support:
-
-* track demand profiles
-* per-entrant car-derived minisector performance
-* bounded random variance
-* setup-window extraction modifier
-* simple reliability failure and derating hooks
-* result differentiation that reflects track/car fit
-
-This first pass does **not** need:
-
-* pit strategy gameplay
-* dynamic safety cars
-* weather evolution
-* full tire compound simulation
-* detailed qualifying session elimination formats inside the bridge layer
+Warnings are review prompts only. They do not invalidate the file.
 
 ---
 
-## Integration Rules with Current Codebase
+## Acceptance Scenarios
 
-### 1. Keep `IRaceWeekendResolver` as the replacement seam
+Implementation and validation should cover the following:
 
-Do not push simulation formulas into:
-
-* `RaceWeekendService`
-* `ResultScorer`
-* UI pages
-
-The advanced resolver should replace the placeholder resolver behind the same seam where practical.
-
-### 2. Keep `CarPerformanceCalculator` focused on persistent car state
-
-Do not move track-specific simulation math into `CarPerformanceCalculator`.
-
-Its responsibility remains:
-
-* derive persistent team car attributes from installed parts
-
-Track/event-specific pace belongs in the bridge layer.
-
-### 3. Keep rules and scoring outside the bridge
-
-The bridge should produce:
-
-* pace inputs
-* lap performance inputs
-* finishing-risk inputs
-
-The bridge should not produce official points logic.
-
-### 4. Keep persistence minimal
-
-Do not persist derived minisector pace as saved long-term state unless needed for post-weekend analysis later.
-
-Persist results, not the whole transient simulation state, unless debugging support proves necessary.
+* load one authored layout JSON and derive the same bridge-facing `TrackDemandProfile` every time
+* project sample lap distances to geometry positions at `0%`, `25%`, `50%`, `75%`, and `100%`
+* reject layouts with minisector gaps, overlaps, or out-of-range distances
+* reject layouts whose `TrackId` does not exist in the historical track catalog
+* confirm multiple layout variants can exist for one `TrackId` through different `VariantSlug` values
+* confirm the current archetype fallback remains available only when no authored layout exists
 
 ---
 
-## Tuning and Validation Expectations
+## Migration Sequence
 
-The bridge needs explicit validation because the project now has first-pass automated coverage, but dataset breadth and cross-series behavior are still relatively lightly protected.
+### Phase 1
 
-### Tuning goals
+* add authored JSON model and loader
+* extend `RaceWeekendContext` with `TrackId`
+* add layout lookup by `TrackId + VariantSlug`
+* derive `TrackDemandProfile` from authored layouts
 
-When tuning the bridge, the following should be visibly true:
+### Phase 2
 
-* strong low-speed cars gain more at Monaco-like tracks
-* efficient power/drag packages gain more at Monza-like tracks
-* balanced cars perform more consistently across the calendar
-* narrow-window but high-peak cars show more variance
-* low-reliability cars suffer more race attrition and derating
+* add first approved authored layouts
+* use authored layouts for those events
+* leave the old archetype provider as fallback only
 
-### Minimum future tests
+### Phase 3
 
-When implementation starts, add tests covering:
-
-* attribute-to-minisector mapping correctness
-* track demand aggregation correctness
-* spec-series vs non-spec-series configuration behavior
-* setup-window extraction effects
-* reliability derating/failure thresholds
-
----
-
-## Recommended Implementation Sequence
-
-### Step 8A - Bridge foundations
-
-* add track demand profile data/config
-* add bridge models and formula service
-* produce entrant minisector performance profiles from `RaceWeekendContext`
-
-### Step 8B - Advanced resolver first pass
-
-* replace `PlaceholderRaceWeekendResolver` internals with the bridge-driven simulation
-* generate qualifying and race order from derived pace + bounded variance
-* keep result output contract compatible with current pipeline
-
-### Step 8C - Reliability and extraction pass
-
-* add setup-window extraction
-* add basic reliability derating and retirements
-* add race-distance pace retention hooks
-
-### Step 8D - Driver model integration
-
-* plug the future driver model into the existing bridge inputs
-* tune combined driver/car/track differentiation
-
----
-
-## Open Follow-Ups After This Spec
-
-This specification intentionally leaves some next-pass work open:
-
-* exact track demand datasets per circuit
-* exact driver attribute model
-* how qualifying differs numerically from race pace
-* how overtaking and dirty-air effects should work
-* how much transient simulation state should be exposed in the UI
-
-These are downstream design tasks, not blockers for implementing the bridge foundation.
+* expand coverage until the code-embedded archetype provider is no longer needed for supported series
 
 ---
 
 ## Summary
 
-The Step 8 simulation bridge is the missing layer between:
+Step 8 now has one locked track source-of-truth model:
 
-* the existing management-facing car model
-* the future advanced race weekend resolver
+* one authored JSON document per canonical layout
+* canonical identity keyed by `TrackId + VariantSlug`
+* normalized centerline geometry for minimap projection
+* ordered distance-based minisectors for simulation meaning
+* runtime-derived `TrackDemandProfile` summaries, never promoted to authored truth
 
-Its job is to:
-
-* translate `CarSnapshot` attributes into track-specific minisector effectiveness
-* provide a clean home for later driver/setup/tire/reliability modifiers
-* keep the simulation modular, testable, and replaceable
-
-The bridge should be implemented as a dedicated event-performance derivation layer, not by expanding the placeholder resolver or overloading the existing car calculator.
+The current code-embedded archetype profiles remain only as a temporary bridge-stage fallback until authored layouts cover the active track set.

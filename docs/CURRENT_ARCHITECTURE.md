@@ -97,7 +97,7 @@ This section should be updated with any codebase-specific architectural conventi
 
 **Solution:** `GrandPrixTycoon/GrandPrixTycoon.sln`
 
-**5 projects:**
+**6 projects:**
 
 ```
 GrandPrixTycoon.Domain/          Core entities, value objects, enums
@@ -105,6 +105,7 @@ GrandPrixTycoon.Application/     Interfaces, services, view models, use cases
 GrandPrixTycoon.Infrastructure/  SQLite + JSON implementations of application interfaces
 GrandPrixTycoon.UI/              Blazor .razor pages and components (MudBlazor)
 GrandPrixTycoon.App/             MAUI host, DI wiring (MauiProgram.cs), seed data
+GrandPrixTycoon.TrackLayoutTool/ Windows-only WPF authoring utility for Step 8 layout content
 ```
 
 **Stack:**
@@ -156,6 +157,27 @@ Implementation:
 * Coverage: ~2000–2025 historical data scraped from Wikipedia
 
 World data is read-only — never mutated during gameplay. Strictly separated from game state.
+
+### 1A. Step 8 Track Layout Authoring Content
+
+Responsibility:
+
+* defines the authored JSON contract for canonical track layouts
+* supports normalization, validation, projection preview, and derived demand-summary generation
+* powers the separate desktop authoring workflow without leaking editor UI concerns into runtime gameplay code
+
+Implementation:
+
+* Shared application-layer content contract under `Application/Tracks/Layouts/`
+* Main types: `TrackLayoutDocument`, `TrackLayoutGeometry`, `TrackLayoutPoint`, `TrackLayoutMinisector`, `TrackLayoutMarker`, `TrackLayoutAuthoringMetadata`
+* Shared services: `TrackLayoutSerializer`, `TrackLayoutValidator`, `TrackLayoutNormalizer`, `TrackLayoutProjectionService`, `TrackLayoutDemandProfileBuilder`, `TrackLayoutWorkspaceService`
+* Canonical content path: `GrandPrixTycoon.App/Resources/Raw/data/tracks/layouts/`
+* Desktop host: `GrandPrixTycoon.TrackLayoutTool` (WPF, Windows-only first pass)
+
+Current boundary:
+
+* this shared layer now owns authored layout schema and tooling helpers
+* the live runtime Step 8 simulation path still uses the existing `TrackDemandProfileProvider` fallback and does not yet load authored layout JSON
 
 ### 2. Encyclopedia / Exploration UI
 
@@ -864,7 +886,7 @@ The project is a 5-layer Clean Architecture (.NET MAUI + Blazor WebView) with:
 
 **Placeholder / in progress:** some dashboard stub values, placeholder/generated driver/setup/tire/reliability inputs inside the live Step 8 simulation path, and broader track-demand dataset coverage.
 
-**Immediate next target:** deepen Step 8 by broadening the track-demand/minisector dataset, then replace placeholder driver inputs with a real driver model.
+**Immediate next target:** connect the new authored Step 8 layout content path into runtime lookup/loading, then replace placeholder driver inputs with a real driver model.
 
 ## Step 7C Update (2026-03-12)
 

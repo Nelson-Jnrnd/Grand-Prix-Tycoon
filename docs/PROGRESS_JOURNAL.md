@@ -1264,3 +1264,72 @@ This aligns the Step 8 track dataset with two goals at once:
 
 * define the concrete data model for layout geometry and distance-based minisectors
 * create the separate specification for the authoring/preview tool
+
+---
+
+## Entry 034 â€” Step 8 layout contract and desktop tool direction locked
+
+**Area:** Simulation / track data / internal tooling
+**Status:** Design Locked
+
+### What changed
+
+The Step 8 track-layout pass now has a concrete authored-content contract and a concrete authoring-tool direction.
+
+Locked outcomes:
+
+* Step 8 track data uses one authored JSON document per canonical layout
+* canonical layout identity is `TrackId + VariantSlug`, not race-specific ids and not free-form name matching
+* authored geometry is stored as normalized centerline points with cumulative lap distance in meters
+* authored minisectors are stored as ordered distance ranges with explicit `Phase`, `SpeedClass`, `TireStress`, `ReliabilityStress`, and `EnergyRelevance`
+* derived `TrackDemandProfile` summaries remain runtime-generated and are no longer treated as authored source truth
+* the authored files are intended to live under app raw content at `Resources/Raw/data/tracks/layouts/*.json`
+* the first serious authoring workflow is now locked to a separate desktop utility rather than an internal in-app editor page
+
+### Why it matters
+
+This turns the Step 8 track-layout direction into an implementation-ready content model instead of a loose conceptual plan.
+It also clarifies the migration path from the current code-embedded archetype track profiles toward a geometry-backed dataset without pretending the existing bridge contract should be discarded.
+
+### What remains / next step
+
+* extend `RaceWeekendContext` so the runtime can resolve layouts by `TrackId`
+* implement the authored layout loader/validator and derive bridge-facing `TrackDemandProfile` data from it
+* build the separate desktop authoring utility around the locked JSON contract
+
+### Notes / risks
+
+No runtime code was changed in this pass.
+The current `TrackDemandProfileProvider` remains an explicit fallback until authored layout coverage exists for the active track set.
+
+## Entry 035 — Step 8 track layout utility and shared authored-layout layer implemented
+
+**Area:** Simulation / track data / internal tooling  
+**Status:** Implemented (first pass)
+
+### What changed
+
+The repo now includes a first-pass separate desktop authoring utility and the shared authored-layout code it depends on.
+
+Implemented changes:
+
+* added `GrandPrixTycoon.TrackLayoutTool`, a Windows-only WPF utility for Step 8 layout authoring
+* added shared application-layer layout contracts under `Application/Tracks/Layouts/`
+* added deterministic JSON serialization for the authored layout schema
+* added validator coverage for schema failures and content warnings
+* added geometry normalization and cumulative-distance rebuilding
+* added lap-distance projection helpers for minimap/sample-position preview
+* added a derived `TrackDemandProfile` preview builder from authored minisectors
+* added a workspace/file helper for canonical layout creation, naming, save, reopen, and duplication
+* added unit/integration coverage for serializer, validator, normalizer, projection, demand-summary derivation, and workspace file flow
+
+### What this delivers
+
+The Step 8 layout workflow is no longer only a design direction.
+The repo now has a usable internal tool for creating/editing canonical layout JSON and a shared content layer that the future runtime loader can reuse directly.
+
+### What remains / next step
+
+* the live simulation path still uses the existing `TrackDemandProfileProvider` fallback and does not yet resolve authored layout JSON
+* `RaceWeekendContext` / runtime lookup still need the follow-up `TrackId`-based authored-layout loading pass
+* marker editing, richer import formats, and stronger review ergonomics remain later tool improvements

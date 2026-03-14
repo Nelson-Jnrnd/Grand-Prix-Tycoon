@@ -1179,3 +1179,109 @@ This keeps Step 8 from depending on raw car internals or thin temporary bridge f
 
 * the advanced resolver should consume bridge-owned pace/exposure outputs rather than re-owning bridge formulas
 * future driver, setup, tire, and reliability systems should plug into the hook contracts instead of bypassing the bridge
+
+## 9.14 Authored Step 8 layout file contract
+
+**Status:** Locked
+
+**Decision**
+The Step 8 track source of truth is one authored JSON document per canonical layout, keyed by `TrackId + VariantSlug`.
+
+**Locked contract**
+
+Required authored fields:
+
+* `SchemaVersion`
+* `LayoutId`
+* `TrackId`
+* `VariantSlug`
+* `TrackName`
+* `VariantName`
+* `LapLengthMeters`
+* `StartFinishDistanceMeters`
+* `Geometry`
+* `Minisectors`
+
+Optional:
+
+* `Country`
+* `Locality`
+* `Markers`
+* `AuthoringMetadata`
+
+Geometry is locked to:
+
+* `CoordinateSpace = Normalized2D`
+* `IsClosedLoop`
+* ordered points with `Sequence`, `X`, `Y`, `DistanceMeters`
+
+Minisectors are locked to:
+
+* ordered `Sequence`
+* `Label`
+* `StartDistanceMeters`
+* `EndDistanceMeters`
+* `Phase`
+* `SpeedClass`
+* `TireStress`
+* `ReliabilityStress`
+* `EnergyRelevance`
+* optional `Notes`
+
+**Why**
+This gives Step 8 one explicit authored content contract that supports both minimap projection and simulation semantics without promoting derived runtime summaries to source truth.
+
+**Implications**
+
+* derived `TrackDemandProfile` summaries are runtime outputs, not authored source data
+* geometry supports projection and validation, but does not replace human-authored minisector meaning
+* layout files should live under app raw content rather than as code-embedded profile declarations
+
+## 9.15 Step 8 runtime lookup boundary
+
+**Status:** Locked
+
+**Decision**
+The runtime Step 8 path must resolve layouts by `TrackId` plus a default or explicit `VariantSlug`, not only by track-name matching.
+
+**Locked direction**
+
+* `RaceWeekendContext` must carry `TrackId`
+* the current `ITrackDemandProfileProvider` path should evolve into a layout-backed resolver
+* name-based matching is allowed only as a temporary compatibility fallback
+* the current code-embedded archetype profiles remain fallback-only until authored layouts exist for the active track set
+
+**Why**
+Track names are not a strong enough long-term identity for canonical layout reuse, variant support, or deterministic authored content lookup.
+
+**Implications**
+
+* `CalendarItem.TrackId` should flow into race-weekend simulation context creation
+* authored layout coverage can expand incrementally without breaking the existing bridge contract
+* the archetype provider is now explicitly transitional
+
+## 9.16 Separate Step 8 layout desktop utility
+
+**Status:** Locked
+
+**Decision**
+The first serious Step 8 layout authoring workflow should use a separate desktop utility, not an internal page in the main game app.
+
+**Locked direction**
+
+* the tool reads and writes the same JSON documents used by runtime code
+* the tool owns geometry authoring/import, minisector authoring, validation, and preview
+* the tool should expose three core views:
+  * geometry canvas
+  * lap-distance minisector timeline/editor
+  * validation and derived-summary preview
+* the tool may reuse shared schema and validation logic, but runtime gameplay UI must not depend on editor UI concerns
+
+**Why**
+This keeps the main game focused on runtime management flow while still allowing a strong internal authoring workflow for the Step 8 dataset.
+
+**Implications**
+
+* the content format should stay human-readable and git-diffable
+* the tool should save the exact runtime JSON contract rather than inventing a second compiled format in v1
+* any preview/cache artifacts remain non-authoritative

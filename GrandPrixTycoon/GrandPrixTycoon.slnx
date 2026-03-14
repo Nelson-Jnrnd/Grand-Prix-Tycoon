@@ -9,5 +9,6 @@
   <Project Path="GrandPrixTycoon.Tests.Support/GrandPrixTycoon.Tests.Support.csproj" />
   <Project Path="GrandPrixTycoon.Tests.Unit/GrandPrixTycoon.Tests.Unit.csproj" />
   <Project Path="GrandPrixTycoon.Tests.Integration/GrandPrixTycoon.Tests.Integration.csproj" />
+  <Project Path="GrandPrixTycoon.TrackLayoutTool/GrandPrixTycoon.TrackLayoutTool.csproj" />
   <Project Path="GrandPrixTycoon.UI/GrandPrixTycoon.UI.csproj" />
 </Solution>

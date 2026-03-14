@@ -385,6 +385,12 @@ Near-term clarification for Step 8A:
 * the track dataset should now be read as a geometry-backed layout dataset, not only a small set of abstract demand archetypes
 * a separate internal tool/task should support centerline authoring or import, distance-based minisector definition, validation, and preview for the minimap/simulation pipeline
 
+Implementation update:
+
+* the first-pass separate desktop authoring utility now exists as `GrandPrixTycoon.TrackLayoutTool`
+* shared schema/validation/normalization/projection logic now exists in the application layer for authored layout JSON
+* the next follow-up in this track is runtime authored-layout loading and lookup, not inventing the authoring workflow from scratch
+
 ---
 
 ## Why the Roadmap Is Split This Way
@@ -474,7 +480,7 @@ The placeholder resolver is replaced by a more credible motorsport simulation sy
 
 ### Immediate priority
 
-* **Deepen Step 8 through geometry-backed track/minisector data**: broaden the current curated demand profiles into canonical layout geometry plus authored distance-based minisectors and improve the event-performance foundation that the current advanced resolver already consumes
+* **Deepen Step 8 through geometry-backed track/minisector data**: start producing canonical layout JSON through the new authoring utility, then wire authored layout loading into the runtime Step 8 path so the bridge can consume real layout coverage instead of only code-embedded fallback profiles
 
 ### Secondary priority
 
@@ -538,7 +544,7 @@ The project roadmap is structured around progressive layers:
 
 The current long-term direction is to move from a functional season-management backbone toward a richer team-building and technical-performance simulation, while preserving modularity and avoiding premature overengineering.
 
-The current state: Milestone 1 (season backbone) and Milestone 2 (team management) are complete. Milestone 3 (technical identity) is implemented in first-pass playable form. Step 8 is now in progress with a live bridge/resolver foundation, and the next immediate target is to deepen the track/minisector dataset before driver, setup, tire, and reliability expansion.
+The current state: Milestone 1 (season backbone) and Milestone 2 (team management) are complete. Milestone 3 (technical identity) is implemented in first-pass playable form. Step 8 is now in progress with a live bridge/resolver foundation, a first-pass layout authoring utility now exists, and the next immediate target is to hook authored layouts into runtime loading before deeper driver, setup, tire, and reliability expansion.
 ## Layer 2 Note (2026-03-12)
 
 Step 2 should no longer be read as permanently complete just because standings exist.
