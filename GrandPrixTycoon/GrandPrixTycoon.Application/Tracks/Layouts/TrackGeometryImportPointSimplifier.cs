@@ -2,6 +2,9 @@ namespace GrandPrixTycoon.Application.Tracks.Layouts;
 
 public sealed class TrackGeometryImportPointSimplifier : ITrackGeometryImportPointSimplifier
 {
+    public const int MinimumClosedLoopPointFloor = 8;
+    public const int MinimumOpenPathPointFloor = 4;
+
     public IReadOnlyList<TrackGeometryImportPoint> Simplify(
         IReadOnlyList<TrackGeometryImportPoint> points,
         bool isClosedLoop,
@@ -21,7 +24,22 @@ public sealed class TrackGeometryImportPointSimplifier : ITrackGeometryImportPoi
             ? ordered.Take(ordered.Count - 1).ToList()
             : ordered;
 
+        var minimumPointFloor = isClosedLoop ? MinimumClosedLoopPointFloor : MinimumOpenPathPointFloor;
+        if (working.Count <= minimumPointFloor)
+        {
+            return CloseAndResequence(working, isClosedLoop);
+        }
+
         var simplified = DouglasPeucker(working, Math.Max(0.25d, tolerance));
+        if (simplified.Count < minimumPointFloor)
+        {
+            simplified = working.Count <= maxPointCount
+                ? working
+                : working
+                    .Where((_, index) => index % Math.Max(1, (int)Math.Floor(working.Count / (double)minimumPointFloor)) == 0)
+                    .ToList();
+        }
+
         if (simplified.Count > maxPointCount)
         {
             var stride = Math.Max(1, (int)Math.Ceiling(simplified.Count / (double)maxPointCount));
@@ -33,10 +51,18 @@ public sealed class TrackGeometryImportPointSimplifier : ITrackGeometryImportPoi
                 simplified.Add(working[^1]);
         }
 
-        if (isClosedLoop && !SamePoint(simplified[0], simplified[^1]))
-            simplified.Add(simplified[0] with { Sequence = simplified.Count + 1 });
+        return CloseAndResequence(simplified, isClosedLoop);
+    }
 
-        return simplified
+    private static IReadOnlyList<TrackGeometryImportPoint> CloseAndResequence(
+        IReadOnlyList<TrackGeometryImportPoint> points,
+        bool isClosedLoop)
+    {
+        var finalized = points.ToList();
+        if (isClosedLoop && finalized.Count > 0 && !SamePoint(finalized[0], finalized[^1]))
+            finalized.Add(finalized[0] with { Sequence = finalized.Count + 1 });
+
+        return finalized
             .Select((point, index) => point with { Sequence = index + 1 })
             .ToList();
     }

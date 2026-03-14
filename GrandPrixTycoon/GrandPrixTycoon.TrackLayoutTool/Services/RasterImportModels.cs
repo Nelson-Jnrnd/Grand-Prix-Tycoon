@@ -7,6 +7,9 @@ namespace GrandPrixTycoon.TrackLayoutTool.Services;
 public sealed record RasterProcessedImage(
     BitmapSource PreviewImage,
     bool[,] ForegroundMask,
+    TrackGeometryRasterForegroundPolarity AppliedForegroundPolarity,
+    bool AlphaMaskApplied,
+    double TransparentPixelRatio,
     int Width,
     int Height);
 

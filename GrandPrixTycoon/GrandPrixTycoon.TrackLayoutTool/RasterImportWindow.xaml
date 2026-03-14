@@ -75,6 +75,10 @@
                         <ComboBox ItemsSource="{Binding ExtractionModes}"
                                   SelectedItem="{Binding ExtractionMode, Mode=TwoWay}" />
 
+                        <TextBlock Margin="0,12,0,4" Foreground="#9BB0C4" Text="Foreground Polarity" />
+                        <ComboBox ItemsSource="{Binding ForegroundPolarities}"
+                                  SelectedItem="{Binding ForegroundPolarity, Mode=TwoWay}" />
+
                         <TextBlock Margin="0,12,0,4" Foreground="#9BB0C4" Text="Loop Direction" />
                         <ComboBox ItemsSource="{Binding LoopDirections}"
                                   SelectedItem="{Binding PreferredLoopDirection, Mode=TwoWay}" />
@@ -114,6 +118,13 @@
                                 TickFrequency="0.1"
                                 Value="{Binding BrightnessScale, Mode=TwoWay}" />
 
+                        <TextBlock Margin="0,12,0,4" Foreground="#9BB0C4" Text="Alpha Threshold" />
+                        <Slider Minimum="0"
+                                Maximum="64"
+                                TickFrequency="1"
+                                IsSnapToTickEnabled="True"
+                                Value="{Binding AlphaThreshold, Mode=TwoWay}" />
+
                         <TextBlock Margin="0,12,0,4" Foreground="#9BB0C4" Text="Crop (pixels)" />
                         <UniformGrid Columns="2" Rows="2" Margin="0,0,0,8">
                             <TextBox Margin="0,0,8,8" Text="{Binding CropLeft, UpdateSourceTrigger=PropertyChanged}" />
@@ -141,6 +152,7 @@
 
                         <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
                             <Button Content="Clear Start/Finish" Width="120" Margin="0,0,8,0" Click="ClearStartFinishButton_Click" />
+                            <Button Content="Try Opposite Polarity" Width="150" Margin="0,0,8,0" Click="TryOppositePolarityButton_Click" />
                             <Button Content="Regenerate Candidate" Width="150" Click="RegenerateButton_Click" />
                         </StackPanel>
 

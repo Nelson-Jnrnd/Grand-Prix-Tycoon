@@ -103,6 +103,22 @@ public sealed class TrackGeometryRasterExtractionValidator : ITrackGeometryRaste
                 nameof(result.RasterDiagnostics)));
         }
 
+        if (result.RasterDiagnostics is { SelectedComponentBorderTouchRatio: >= 0.18d })
+        {
+            issues.Add(Warning(
+                "Raster.Component.BorderTouch",
+                "Raster extraction selected a component with heavy border contact; verify that the image frame/background was not chosen.",
+                nameof(result.RasterDiagnostics)));
+        }
+
+        if (result.RasterDiagnostics is { SelectedComponentBoundingBoxCoverage: >= 0.92d })
+        {
+            issues.Add(Warning(
+                "Raster.Component.FrameLike",
+                "Raster extraction selected a component that spans almost the full image bounds and may represent the background/frame.",
+                nameof(result.RasterDiagnostics)));
+        }
+
         return new TrackGeometryRasterExtractionValidationResult(issues);
     }
 

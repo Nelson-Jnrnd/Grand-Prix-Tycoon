@@ -8,6 +8,9 @@ public sealed class RasterCenterlineExtractionService
     private const double SingleStrokeGapThreshold = 3d;
     private const double TrackBandGapThreshold = 6d;
     private const int MaxCandidateEndpointsForAutoBridge = 6;
+    private const double BorderTouchPenalty = 2500d;
+    private const double CanvasCoveragePenalty = 3500d;
+    private const double FullFrameCoverageThreshold = 0.92d;
 
     public RasterCenterlineCandidate Extract(
         RasterProcessedImage processedImage,
@@ -17,12 +20,16 @@ public sealed class RasterCenterlineExtractionService
     {
         ArgumentNullException.ThrowIfNull(processedImage);
 
-        var baseMask = extractionMode == TrackGeometryRasterExtractionMode.TrackBand
+        var effectiveMode = extractionMode == TrackGeometryRasterExtractionMode.Auto
+            ? InferExtractionMode(processedImage.ForegroundMask)
+            : extractionMode;
+
+        var baseMask = effectiveMode == TrackGeometryRasterExtractionMode.TrackBand
             ? PrepareTrackBandMask(processedImage.ForegroundMask)
             : PrepareSingleStrokeMask(processedImage.ForegroundMask);
 
         var components = FindComponents(baseMask)
-            .Select(component => AnalyzeComponent(component, extractionMode))
+            .Select(component => AnalyzeComponent(component, effectiveMode, processedImage.Width, processedImage.Height))
             .Where(candidate => candidate is not null)
             .Select(candidate => candidate!)
             .ToList();
@@ -46,10 +53,21 @@ public sealed class RasterCenterlineExtractionService
                 [new TrackLayoutIssue(TrackLayoutIssueSeverity.Error, "Raster.Component.Invalid", "The extracted centerline candidate was too fragmented to order into a path.")]);
         }
 
+        var bestDiagnostics = best.Diagnostics with
+        {
+            CandidateComponentCount = components.Count,
+            AlphaMaskApplied = processedImage.AlphaMaskApplied,
+            TransparentPixelRatio = processedImage.TransparentPixelRatio,
+            AppliedForegroundPolarity = processedImage.AppliedForegroundPolarity
+        };
+
         var ordered = best.IsClosedLoop
             ? RotateClosedLoopToHint(best.OrderedPoints, startFinishHint)
             : best.OrderedPoints;
         ordered = ApplyPreferredDirection(ordered, best.IsClosedLoop, preferredLoopDirection);
+        ordered = NormalizeOrderedPoints(ordered, best.IsClosedLoop);
+        if (best.IsClosedLoop && ordered.Count > 0 && ordered[^1] != ordered[0])
+            ordered.Add(ordered[0]);
 
         var issues = new List<TrackLayoutIssue>();
         if (best.Diagnostics.InitialBranchNodeCount > 0)
@@ -87,6 +105,22 @@ public sealed class RasterCenterlineExtractionService
                 "The extracted path is open or fragmented and may require manual cleanup."));
         }
 
+        if (best.Diagnostics.SelectedComponentBorderTouchRatio >= 0.18d)
+        {
+            issues.Add(new TrackLayoutIssue(
+                TrackLayoutIssueSeverity.Warning,
+                "Raster.Component.BorderTouch",
+                "The selected candidate touches the image border heavily and may still include background or frame artifacts."));
+        }
+
+        if (best.Diagnostics.SelectedComponentBoundingBoxCoverage >= FullFrameCoverageThreshold)
+        {
+            issues.Add(new TrackLayoutIssue(
+                TrackLayoutIssueSeverity.Warning,
+                "Raster.Component.FrameLike",
+                "The selected candidate spans almost the whole image bounds and may be frame-like rather than a track loop."));
+        }
+
         return new RasterCenterlineCandidate(
             ordered.Select((point, index) => new TrackGeometryImportPoint
             {
@@ -95,7 +129,7 @@ public sealed class RasterCenterlineExtractionService
                 Y = point.Y
             }).ToList(),
             best.IsClosedLoop,
-            best.Diagnostics,
+            bestDiagnostics,
             issues);
     }
 
@@ -119,11 +153,17 @@ public sealed class RasterCenterlineExtractionService
 
     private static CandidateAnalysis? AnalyzeComponent(
         HashSet<(int X, int Y)> component,
-        TrackGeometryRasterExtractionMode extractionMode)
+        TrackGeometryRasterExtractionMode extractionMode,
+        int imageWidth,
+        int imageHeight)
     {
         if (component.Count < 2)
             return null;
 
+        var bounds = ComputeBounds(component);
+        var borderTouchCount = CountBorderTouches(component, imageWidth, imageHeight);
+        var borderTouchRatio = component.Count == 0 ? 0d : borderTouchCount / (double)component.Count;
+        var boundingBoxCoverage = (bounds.Width * bounds.Height) / (double)Math.Max(1, imageWidth * imageHeight);
         var graph = BuildGraph(component);
         var initialBranchNodeCount = CountNodesByDegree(graph, minimumDegree: 3);
         var initialEndpointCount = CountNodesByDegree(graph, maximumDegree: 1);
@@ -166,6 +206,10 @@ public sealed class RasterCenterlineExtractionService
             new TrackGeometryRasterExtractionDiagnostics
             {
                 InitialComponentCount = component.Count,
+                SelectedComponentPixelCount = component.Count,
+                SelectedComponentBorderTouchCount = borderTouchCount,
+                SelectedComponentBorderTouchRatio = borderTouchRatio,
+                SelectedComponentBoundingBoxCoverage = boundingBoxCoverage,
                 InitialBranchNodeCount = initialBranchNodeCount,
                 InitialEndpointCount = initialEndpointCount,
                 FinalBranchNodeCount = finalBranchNodeCount,
@@ -173,14 +217,14 @@ public sealed class RasterCenterlineExtractionService
                 PrunedLeafPathCount = pruning.PrunedLeafPathCount,
                 PrunedPixelCount = pruning.PrunedPixelCount,
                 GapAutoBridged = gapRepair.Bridged,
-                GapBridgeDistance = gapRepair.Distance
+                GapBridgeDistance = gapRepair.Distance,
+                RawExtractedPointCount = ordered.Count
             });
     }
 
     private static CandidateAnalysis SelectBestCandidate(IReadOnlyList<CandidateAnalysis> candidates) =>
         candidates
-            .OrderByDescending(candidate => candidate.IsClosedLoop)
-            .ThenByDescending(candidate => Score(candidate))
+            .OrderByDescending(candidate => Score(candidate))
             .First();
 
     private static double Score(CandidateAnalysis candidate)
@@ -189,9 +233,26 @@ public sealed class RasterCenterlineExtractionService
         var diagnostics = candidate.Diagnostics;
         return count
                + (candidate.IsClosedLoop ? 10000d : 0d)
+               - (diagnostics.SelectedComponentBorderTouchRatio * BorderTouchPenalty)
+               - (diagnostics.SelectedComponentBoundingBoxCoverage * CanvasCoveragePenalty)
                - (diagnostics.FinalEndpointCount * 500d)
                - (diagnostics.FinalBranchNodeCount * 500d)
-               - (diagnostics.PrunedPixelCount * 0.1d);
+               - (diagnostics.PrunedPixelCount * 0.1d)
+               - (diagnostics.SelectedComponentBoundingBoxCoverage >= FullFrameCoverageThreshold ? 5000d : 0d);
+    }
+
+    private static TrackGeometryRasterExtractionMode InferExtractionMode(bool[,] mask)
+    {
+        var component = FindLargestComponent(mask);
+        if (component.Count == 0)
+            return TrackGeometryRasterExtractionMode.TrackBand;
+
+        var bounds = ComputeBounds(component);
+        var area = Math.Max(1, bounds.Width * bounds.Height);
+        var density = component.Count / (double)area;
+        return density <= 0.14d
+            ? TrackGeometryRasterExtractionMode.SingleStroke
+            : TrackGeometryRasterExtractionMode.TrackBand;
     }
 
     private static Dictionary<(int X, int Y), HashSet<(int X, int Y)>> BuildGraph(HashSet<(int X, int Y)> component)
@@ -520,6 +581,34 @@ public sealed class RasterCenterlineExtractionService
         return reversed;
     }
 
+    private static List<(int X, int Y)> NormalizeOrderedPoints(List<(int X, int Y)> ordered, bool isClosedLoop)
+    {
+        if (ordered.Count <= 2)
+            return ordered;
+
+        var normalized = new List<(int X, int Y)>();
+        var seen = new HashSet<(int X, int Y)>();
+        var loop = isClosedLoop && ordered[^1] == ordered[0]
+            ? ordered.Take(ordered.Count - 1)
+            : ordered.AsEnumerable();
+
+        foreach (var point in loop)
+        {
+            if (normalized.Count > 0 && normalized[^1] == point)
+                continue;
+
+            if (!seen.Add(point))
+                continue;
+
+            normalized.Add(point);
+        }
+
+        if (isClosedLoop && normalized.Count > 0)
+            normalized.Add(normalized[0]);
+
+        return normalized;
+    }
+
     private static List<HashSet<(int X, int Y)>> FindComponents(bool[,] mask)
     {
         var height = mask.GetLength(0);
@@ -586,6 +675,13 @@ public sealed class RasterCenterlineExtractionService
         var maxY = component.Max(point => point.Y);
         return new RasterPreviewRect(minX, minY, (maxX - minX) + 1, (maxY - minY) + 1);
     }
+
+    private static int CountBorderTouches(HashSet<(int X, int Y)> component, int width, int height) =>
+        component.Count(point =>
+            point.X == 0 ||
+            point.Y == 0 ||
+            point.X == width - 1 ||
+            point.Y == height - 1);
 
     private static bool[,] CloseMask(bool[,] mask, int radius)
     {

@@ -6,6 +6,7 @@ public sealed class TrackGeometryImportTests
 {
     private readonly TrackGeometryImportSerializer _serializer = new();
     private readonly TrackGeometryImportValidator _validator = new();
+    private readonly TrackGeometryImportPointSimplifier _simplifier = new();
     private readonly TrackGeometryImportService _service;
 
     public TrackGeometryImportTests()
@@ -186,5 +187,25 @@ public sealed class TrackGeometryImportTests
             if (File.Exists(tempPath))
                 File.Delete(tempPath);
         }
+    }
+
+    [Fact]
+    public void Simplify_ClosedLoopKeepsMinimumSafetyFloor()
+    {
+        var points = Enumerable.Range(0, 40)
+            .Select(index => new TrackGeometryImportPoint
+            {
+                Sequence = index + 1,
+                X = index,
+                Y = index % 2 == 0 ? 0d : 0.1d
+            })
+            .ToList();
+        points.Add(points[0] with { Sequence = points.Count + 1 });
+
+        var simplified = _simplifier.Simplify(points, isClosedLoop: true, tolerance: 5d, maxPointCount: 240);
+
+        Assert.True(simplified.Count >= TrackGeometryImportPointSimplifier.MinimumClosedLoopPointFloor);
+        Assert.Equal(simplified[0].X, simplified[^1].X, 6);
+        Assert.Equal(simplified[0].Y, simplified[^1].Y, 6);
     }
 }

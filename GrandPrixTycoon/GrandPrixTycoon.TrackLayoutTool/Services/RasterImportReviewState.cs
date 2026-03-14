@@ -404,7 +404,14 @@ public sealed class RasterImportReviewState
             SourceType = TrackGeometryImportSourceType.RasterExtracted,
             CoordinateSpace = TrackGeometryImportCoordinateSpace.ImagePixels,
             IsClosedLoop = isClosedLoop,
-            RasterDiagnostics = diagnostics,
+            RasterDiagnostics = diagnostics is null
+                ? null
+                : diagnostics with
+                {
+                    RequestedForegroundPolarity = request.Preprocess.ForegroundPolarity,
+                    RawExtractedPointCount = diagnostics.RawExtractedPointCount > 0 ? diagnostics.RawExtractedPointCount : points.Count,
+                    SimplifiedPointCount = importedPoints.Count
+                },
             LapLengthMeters = lapLengthMeters,
             StartFinishHint = startFinishHint,
             SourceName = sourceName,
@@ -414,13 +421,49 @@ public sealed class RasterImportReviewState
         };
 
         var validation = _validator.Validate(request, importResult);
+        var simplificationIssues = BuildSimplificationIssues(importResult);
         return importResult with
         {
             Issues = baseIssues
+                .Concat(simplificationIssues)
                 .Concat(validation.Issues)
                 .OrderByDescending(x => x.Severity)
                 .ThenBy(x => x.Code, StringComparer.Ordinal)
                 .ToList()
         };
+    }
+
+    private static IReadOnlyList<TrackLayoutIssue> BuildSimplificationIssues(TrackGeometryImportResult importResult)
+    {
+        if (importResult.RasterDiagnostics is null)
+            return [];
+
+        var diagnostics = importResult.RasterDiagnostics;
+        if (diagnostics.RawExtractedPointCount <= 0 || diagnostics.SimplifiedPointCount <= 0)
+            return [];
+
+        var issues = new List<TrackLayoutIssue>();
+        var simplifiedRatio = diagnostics.SimplifiedPointCount / (double)Math.Max(1, diagnostics.RawExtractedPointCount);
+        var pointFloor = importResult.IsClosedLoop
+            ? TrackGeometryImportPointSimplifier.MinimumClosedLoopPointFloor
+            : TrackGeometryImportPointSimplifier.MinimumOpenPathPointFloor;
+
+        if (diagnostics.SimplifiedPointCount <= pointFloor)
+        {
+            issues.Add(new TrackLayoutIssue(
+                TrackLayoutIssueSeverity.Warning,
+                "Raster.Simplification.MinimumFloor",
+                "Raster simplification hit the minimum safety floor. Review the candidate carefully before accepting it."));
+        }
+
+        if (diagnostics.RawExtractedPointCount >= 16 && simplifiedRatio <= 0.33d)
+        {
+            issues.Add(new TrackLayoutIssue(
+                TrackLayoutIssueSeverity.Warning,
+                "Raster.Simplification.Aggressive",
+                $"Raster simplification reduced the candidate from {diagnostics.RawExtractedPointCount} points to {diagnostics.SimplifiedPointCount} points. Review the geometry before accepting it."));
+        }
+
+        return issues;
     }
 }

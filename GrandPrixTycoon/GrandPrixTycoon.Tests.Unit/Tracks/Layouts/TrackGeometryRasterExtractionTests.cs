@@ -293,6 +293,54 @@ public sealed class TrackGeometryRasterExtractionTests
         Assert.Contains(candidate.Issues, x => x.Code == "Raster.Component.Open");
     }
 
+    [Fact]
+    public void Extract_AutoModeHandlesTransparentBackgroundWithoutChoosingCanvasBounds()
+    {
+        var processor = new RasterImageProcessingService();
+        var extractor = new RasterCenterlineExtractionService();
+        var processed = processor.Process(
+            BuildTransparentLoopBitmap(),
+            new TrackGeometryRasterPreprocessOptions
+            {
+                ForegroundPolarity = TrackGeometryRasterForegroundPolarity.Auto
+            });
+
+        var candidate = extractor.Extract(
+            processed,
+            TrackGeometryRasterExtractionMode.Auto,
+            TrackGeometryImportLoopDirection.Clockwise,
+            new TrackGeometryImportStartFinishHint { X = 40d, Y = 20d });
+
+        AssertClosedCandidate(candidate, minimumPointCount: 8);
+        Assert.True(candidate.Diagnostics.AlphaMaskApplied);
+        Assert.InRange(candidate.Diagnostics.TransparentPixelRatio, 0.10d, 1d);
+        Assert.True(candidate.Diagnostics.SelectedComponentBorderTouchRatio < 0.18d, Describe(candidate));
+    }
+
+    [Fact]
+    public void Extract_AutoModeRejectsBorderDominantDarkBackgroundCandidate()
+    {
+        var processor = new RasterImageProcessingService();
+        var extractor = new RasterCenterlineExtractionService();
+        var processed = processor.Process(
+            BuildDarkBackgroundTrackBitmap(),
+            new TrackGeometryRasterPreprocessOptions
+            {
+                ForegroundPolarity = TrackGeometryRasterForegroundPolarity.Auto,
+                Threshold = 0.45d
+            });
+
+        var candidate = extractor.Extract(
+            processed,
+            TrackGeometryRasterExtractionMode.Auto,
+            TrackGeometryImportLoopDirection.Clockwise,
+            new TrackGeometryImportStartFinishHint { X = 80d, Y = 24d });
+
+        AssertClosedCandidate(candidate, minimumPointCount: 8);
+        Assert.True(candidate.Diagnostics.SelectedComponentBoundingBoxCoverage < 0.92d, Describe(candidate));
+        Assert.True(candidate.Diagnostics.SelectedComponentBorderTouchRatio < 0.18d, Describe(candidate));
+    }
+
     private static BitmapSource BuildSyntheticLoopBitmap(TrackGeometryRasterExtractionMode mode)
     {
         const int width = 40;
@@ -318,6 +366,30 @@ public sealed class TrackGeometryRasterExtractionTests
             null,
             pixels,
             width * 4);
+    }
+
+    private static BitmapSource BuildTransparentLoopBitmap()
+    {
+        const int width = 64;
+        const int height = 48;
+        var pixels = new byte[width * height * 4];
+
+        DrawRectangleStroke(pixels, width, height, 12, 10, 36, 22, 2, r: 0, g: 0, b: 0, a: 255);
+        return BitmapSource.Create(width, height, 96d, 96d, PixelFormats.Bgra32, null, pixels, width * 4);
+    }
+
+    private static BitmapSource BuildDarkBackgroundTrackBitmap()
+    {
+        const int width = 120;
+        const int height = 64;
+        var pixels = new byte[width * height * 4];
+        FillColor(pixels, 24, 24, 24, 255);
+
+        DrawRectangleStroke(pixels, width, height, 8, 8, width - 16, height - 16, 2, r: 0, g: 0, b: 0, a: 255);
+        DrawRectangleStroke(pixels, width, height, 16, 14, 88, 36, 8, r: 70, g: 70, b: 70, a: 255);
+        DrawRectangleStroke(pixels, width, height, 14, 12, 92, 40, 2, r: 255, g: 150, b: 0, a: 255);
+
+        return BitmapSource.Create(width, height, 96d, 96d, PixelFormats.Bgra32, null, pixels, width * 4);
     }
 
     private static BitmapSource BuildBrokenLoopBitmap(TrackGeometryRasterExtractionMode mode)
@@ -375,7 +447,7 @@ public sealed class TrackGeometryRasterExtractionTests
         return BitmapSource.Create(width, height, 96d, 96d, PixelFormats.Bgra32, null, pixels, width * 4);
     }
 
-    private static void DrawRectangleStroke(byte[] pixels, int width, int height, int left, int top, int rectWidth, int rectHeight, int thickness)
+    private static void DrawRectangleStroke(byte[] pixels, int width, int height, int left, int top, int rectWidth, int rectHeight, int thickness, byte r = 0, byte g = 0, byte b = 0, byte a = 255)
     {
         for (var y = top; y < top + rectHeight; y++)
         {
@@ -390,7 +462,7 @@ public sealed class TrackGeometryRasterExtractionTests
                 if (!onBorder)
                     continue;
 
-                SetBlackPixel(pixels, width, height, x, y);
+                SetPixel(pixels, width, height, x, y, r, g, b, a);
             }
         }
     }
@@ -454,14 +526,28 @@ public sealed class TrackGeometryRasterExtractionTests
         $"issues=[{string.Join(", ", candidate.Issues.Select(x => x.Code))}]";
 
     private static void SetBlackPixel(byte[] pixels, int width, int height, int x, int y)
+        => SetPixel(pixels, width, height, x, y, 0, 0, 0, 255);
+
+    private static void SetPixel(byte[] pixels, int width, int height, int x, int y, byte r, byte g, byte b, byte a)
     {
         if (x < 0 || y < 0 || x >= width || y >= height)
             return;
 
         var index = ((y * width) + x) * 4;
-        pixels[index] = 0;
-        pixels[index + 1] = 0;
-        pixels[index + 2] = 0;
-        pixels[index + 3] = 255;
+        pixels[index] = b;
+        pixels[index + 1] = g;
+        pixels[index + 2] = r;
+        pixels[index + 3] = a;
+    }
+
+    private static void FillColor(byte[] pixels, byte r, byte g, byte b, byte a)
+    {
+        for (var index = 0; index < pixels.Length; index += 4)
+        {
+            pixels[index] = b;
+            pixels[index + 1] = g;
+            pixels[index + 2] = r;
+            pixels[index + 3] = a;
+        }
     }
 }

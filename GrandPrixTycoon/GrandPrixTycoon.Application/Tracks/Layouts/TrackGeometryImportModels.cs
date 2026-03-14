@@ -70,6 +70,7 @@ public sealed record TrackGeometryImportResult
 public sealed record TrackGeometryRasterExtractionDiagnostics
 {
     public int InitialComponentCount { get; init; }
+    public int CandidateComponentCount { get; init; }
     public int InitialBranchNodeCount { get; init; }
     public int InitialEndpointCount { get; init; }
     public int FinalBranchNodeCount { get; init; }
@@ -78,6 +79,16 @@ public sealed record TrackGeometryRasterExtractionDiagnostics
     public int PrunedPixelCount { get; init; }
     public bool GapAutoBridged { get; init; }
     public double? GapBridgeDistance { get; init; }
+    public int SelectedComponentPixelCount { get; init; }
+    public int SelectedComponentBorderTouchCount { get; init; }
+    public double SelectedComponentBorderTouchRatio { get; init; }
+    public double SelectedComponentBoundingBoxCoverage { get; init; }
+    public int RawExtractedPointCount { get; init; }
+    public int SimplifiedPointCount { get; init; }
+    public bool AlphaMaskApplied { get; init; }
+    public double TransparentPixelRatio { get; init; }
+    public TrackGeometryRasterForegroundPolarity RequestedForegroundPolarity { get; init; }
+    public TrackGeometryRasterForegroundPolarity AppliedForegroundPolarity { get; init; }
 }
 
 public sealed record TrackGeometryRasterImportRequest
@@ -99,12 +110,22 @@ public sealed record TrackGeometryRasterPreprocessOptions
     public bool InvertColors { get; init; }
     public double Threshold { get; init; } = 0.5d;
     public double BrightnessScale { get; init; } = 1d;
+    public TrackGeometryRasterForegroundPolarity ForegroundPolarity { get; init; } = TrackGeometryRasterForegroundPolarity.Auto;
+    public byte AlphaThreshold { get; init; } = 16;
 }
 
 public enum TrackGeometryRasterExtractionMode
 {
+    Auto,
     SingleStroke,
     TrackBand
+}
+
+public enum TrackGeometryRasterForegroundPolarity
+{
+    Auto,
+    DarkForeground,
+    LightForeground
 }
 
 public enum TrackGeometryImportLoopDirection

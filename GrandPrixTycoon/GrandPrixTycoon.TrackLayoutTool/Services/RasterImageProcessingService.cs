@@ -7,6 +7,10 @@ namespace GrandPrixTycoon.TrackLayoutTool.Services;
 
 public sealed class RasterImageProcessingService
 {
+    private const double TransparentBackgroundRatioThreshold = 0.05d;
+    private const double DarkBorderAverageThreshold = 96d;
+    private const double LightBorderAverageThreshold = 160d;
+
     public BitmapSource LoadSourceImage(string path)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
@@ -50,12 +54,46 @@ public sealed class RasterImageProcessingService
                 var blue = pixels[index];
                 var green = pixels[index + 1];
                 var red = pixels[index + 2];
-                var grayscale = ((red * 0.299d) + (green * 0.587d) + (blue * 0.114d)) * brightness;
-                if (options.InvertColors)
-                    grayscale = 255d - grayscale;
+                var alpha = pixels[index + 3];
+                var grayscale = ((red * 0.299d) + (green * 0.587d) + (blue * 0.114d));
+                if (alpha <= options.AlphaThreshold)
+                    grayscale = 255d;
 
-                grayscale = Math.Clamp(grayscale, 0d, 255d);
-                var isForeground = grayscale <= threshold;
+                grayscale = Math.Clamp(grayscale * brightness, 0d, 255d);
+                previewPixels[index] = (byte)grayscale;
+                previewPixels[index + 1] = (byte)grayscale;
+                previewPixels[index + 2] = (byte)grayscale;
+                previewPixels[index + 3] = 255;
+
+                pixels[index] = blue;
+                pixels[index + 1] = green;
+                pixels[index + 2] = red;
+                pixels[index + 3] = alpha;
+            }
+        }
+
+        var transparentPixelRatio = CalculateTransparentPixelRatio(pixels, stride, width, height, options.AlphaThreshold);
+        var appliedPolarity = ResolvePolarity(
+            pixels,
+            stride,
+            width,
+            height,
+            options,
+            transparentPixelRatio);
+        var alphaMaskApplied = transparentPixelRatio >= TransparentBackgroundRatioThreshold;
+
+        for (var y = 0; y < height; y++)
+        {
+            for (var x = 0; x < width; x++)
+            {
+                var index = (y * stride) + (x * 4);
+                var blue = pixels[index];
+                var green = pixels[index + 1];
+                var red = pixels[index + 2];
+                var alpha = pixels[index + 3];
+                var grayscale = Math.Clamp((((red * 0.299d) + (green * 0.587d) + (blue * 0.114d)) * brightness), 0d, 255d);
+
+                var isForeground = alpha > options.AlphaThreshold && IsForeground(grayscale, threshold, appliedPolarity, options.InvertColors);
                 foregroundMask[y, x] = isForeground;
 
                 var preview = isForeground ? (byte)0 : (byte)255;
@@ -77,7 +115,102 @@ public sealed class RasterImageProcessingService
             stride);
         previewImage.Freeze();
 
-        return new RasterProcessedImage(previewImage, foregroundMask, width, height);
+        return new RasterProcessedImage(
+            previewImage,
+            foregroundMask,
+            appliedPolarity,
+            alphaMaskApplied,
+            transparentPixelRatio,
+            width,
+            height);
+    }
+
+    private static bool IsForeground(
+        double grayscale,
+        double threshold,
+        TrackGeometryRasterForegroundPolarity polarity,
+        bool invertColors)
+    {
+        var adjustedPolarity = invertColors
+            ? polarity switch
+            {
+                TrackGeometryRasterForegroundPolarity.DarkForeground => TrackGeometryRasterForegroundPolarity.LightForeground,
+                TrackGeometryRasterForegroundPolarity.LightForeground => TrackGeometryRasterForegroundPolarity.DarkForeground,
+                _ => polarity
+            }
+            : polarity;
+
+        return adjustedPolarity switch
+        {
+            TrackGeometryRasterForegroundPolarity.LightForeground => grayscale >= (255d - threshold),
+            _ => grayscale <= threshold
+        };
+    }
+
+    private static TrackGeometryRasterForegroundPolarity ResolvePolarity(
+        byte[] pixels,
+        int stride,
+        int width,
+        int height,
+        TrackGeometryRasterPreprocessOptions options,
+        double transparentPixelRatio)
+    {
+        if (options.ForegroundPolarity != TrackGeometryRasterForegroundPolarity.Auto)
+            return options.ForegroundPolarity;
+
+        if (transparentPixelRatio >= TransparentBackgroundRatioThreshold)
+            return TrackGeometryRasterForegroundPolarity.DarkForeground;
+
+        var borderAverage = CalculateBorderAverage(pixels, stride, width, height, options.AlphaThreshold);
+        if (borderAverage <= DarkBorderAverageThreshold)
+            return TrackGeometryRasterForegroundPolarity.LightForeground;
+
+        if (borderAverage >= LightBorderAverageThreshold)
+            return TrackGeometryRasterForegroundPolarity.DarkForeground;
+
+        return TrackGeometryRasterForegroundPolarity.LightForeground;
+    }
+
+    private static double CalculateTransparentPixelRatio(byte[] pixels, int stride, int width, int height, byte alphaThreshold)
+    {
+        var transparentPixels = 0;
+        var totalPixels = Math.Max(1, width * height);
+        for (var y = 0; y < height; y++)
+        {
+            for (var x = 0; x < width; x++)
+            {
+                var index = (y * stride) + (x * 4) + 3;
+                if (pixels[index] <= alphaThreshold)
+                    transparentPixels++;
+            }
+        }
+
+        return transparentPixels / (double)totalPixels;
+    }
+
+    private static double CalculateBorderAverage(byte[] pixels, int stride, int width, int height, byte alphaThreshold)
+    {
+        var samples = new List<double>();
+        for (var y = 0; y < height; y++)
+        {
+            for (var x = 0; x < width; x++)
+            {
+                if (x != 0 && y != 0 && x != width - 1 && y != height - 1)
+                    continue;
+
+                var index = (y * stride) + (x * 4);
+                var alpha = pixels[index + 3];
+                if (alpha <= alphaThreshold)
+                    continue;
+
+                var blue = pixels[index];
+                var green = pixels[index + 1];
+                var red = pixels[index + 2];
+                samples.Add((red * 0.299d) + (green * 0.587d) + (blue * 0.114d));
+            }
+        }
+
+        return samples.Count == 0 ? 255d : samples.Average();
     }
 
     private static BitmapSource Crop(BitmapSource sourceImage, TrackGeometryRasterPreprocessOptions options)

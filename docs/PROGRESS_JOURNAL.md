@@ -1550,3 +1550,36 @@ Raster-map cleanup now has a lightweight geometry-straightening step that is use
 * smoothing is still a simple ordered-point straightening pass rather than a branch-aware repair tool
 * the review workflow still depends on explicit manual acceptance for especially messy source images
 * runtime gameplay still does not consume authored layouts yet
+
+---
+
+## Entry 043 - Step 8 raster import hardened for common PNG track maps
+
+**Area:** Simulation / track data / internal tooling  
+**Status:** Implemented (robustness and review pass)
+
+### What changed
+
+The raster import path was hardened around the failure mode where common PNG track maps collapsed into a tiny edge candidate instead of the circuit:
+
+* raster preprocessing now treats transparent pixels as background by default instead of ignoring alpha
+* raster preprocessing now supports explicit foreground polarity plus an auto-polarity mode for common transparent/dark-background maps
+* raster extraction now supports an `Auto` mode that picks `SingleStroke` vs `TrackBand` from mask density
+* candidate scoring now penalizes border-heavy and frame-like components instead of ranking mostly by closed-loop + point count
+* raster diagnostics now expose component count, border-touch ratio, bounding-box coverage, raw extracted point count, simplified point count, transparency ratio, and applied polarity
+* raster simplification now has a minimum safety floor so closed loops do not silently collapse to triangle-like geometry
+* the raster review window now exposes foreground polarity, alpha threshold, richer preview diagnostics, and a one-click opposite-polarity retry path
+* unit coverage now includes transparent-background and dark-background PNG fixtures plus simplification-floor regression checks
+
+### What this delivers
+
+The raster workflow is materially more reliable for common imported circuit images, especially:
+
+* transparent PNG track maps where the old path treated the empty canvas as black foreground
+* dark-background maps where the old path could prefer an image-edge/frame-like component
+
+### What remains / next step
+
+* raster extraction is still heuristic and review-first; especially messy source images can still require manual cleanup
+* runtime gameplay still does not consume authored layouts yet
+* broader branch-aware repair and richer freeform redraw remain deferred

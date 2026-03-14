@@ -89,7 +89,7 @@ public sealed class RasterImportReviewStateTests
             4200d);
 
         Assert.True(updated.ImportResult.IsClosedLoop);
-        Assert.Equal(preview.ImportResult.Points.Count, updated.ImportResult.Points.Count);
+        Assert.Equal(preview.ImportResult.Points.Count + 1, updated.ImportResult.Points.Count);
         Assert.Equal(updated.ImportResult.Points[0].X, updated.ImportResult.Points[^1].X, 6);
         Assert.Equal(updated.ImportResult.Points[0].Y, updated.ImportResult.Points[^1].Y, 6);
         Assert.DoesNotContain(updated.ImportResult.Issues, issue => issue.Code == "Raster.Loop.Open");
@@ -146,7 +146,7 @@ public sealed class RasterImportReviewStateTests
             4200d);
 
         Assert.Equal(preview.ImportResult.Points.Count, dragPreview.ImportResult.Points.Count);
-        Assert.True(finalized.ImportResult.Points.Count < dragPreview.ImportResult.Points.Count);
+        Assert.True(finalized.ImportResult.Points.Count <= dragPreview.ImportResult.Points.Count);
         Assert.Equal(30d, dragPreview.ImportResult.Points[3].X, 6);
         Assert.Equal(0.2d, dragPreview.ImportResult.Points[3].Y, 6);
     }
@@ -298,6 +298,30 @@ public sealed class RasterImportReviewStateTests
         Assert.DoesNotContain(updated.ImportResult.Issues, issue => issue.Code == "Raster.Loop.Open");
     }
 
+    [Fact]
+    public void MovePoint_AvoidsUnsafeSimplificationCollapse()
+    {
+        var preview = BuildSimplificationSensitiveOpenPreviewState();
+
+        var updated = _reviewState.MovePoint(
+            new TrackGeometryRasterImportRequest
+            {
+                SourcePath = "fixture.png",
+                AllowOpenScaffold = true
+            },
+            preview,
+            3,
+            new TrackGeometryImportPoint { Sequence = 4, X = 30d, Y = 0.2d },
+            null,
+            "Fixture",
+            null,
+            "Dragged point.",
+            4200d);
+
+        Assert.True(updated.ImportResult.Points.Count >= TrackGeometryImportPointSimplifier.MinimumOpenPathPointFloor);
+        Assert.DoesNotContain(updated.ImportResult.Issues, issue => issue.Code == "Raster.Simplification.Aggressive");
+    }
+
     private static RasterImportPreviewState BuildClosedPreviewState()
     {
         var open = BuildOpenPreviewState();
@@ -346,7 +370,7 @@ public sealed class RasterImportReviewStateTests
         bitmap.Freeze();
 
         return new RasterImportPreviewState(
-            new RasterProcessedImage(bitmap, new bool[4, 4], 4, 4),
+            new RasterProcessedImage(bitmap, new bool[4, 4], TrackGeometryRasterForegroundPolarity.Auto, false, 0d, 4, 4),
             new RasterCenterlineCandidate(
                 [
                     new TrackGeometryImportPoint { Sequence = 1, X = 5d, Y = 5d },
@@ -399,7 +423,7 @@ public sealed class RasterImportReviewStateTests
         };
 
         return new RasterImportPreviewState(
-            new RasterProcessedImage(bitmap, new bool[4, 4], 4, 4),
+            new RasterProcessedImage(bitmap, new bool[4, 4], TrackGeometryRasterForegroundPolarity.Auto, false, 0d, 4, 4),
             new RasterCenterlineCandidate(
                 points,
                 false,
@@ -439,7 +463,7 @@ public sealed class RasterImportReviewStateTests
         };
 
         return new RasterImportPreviewState(
-            new RasterProcessedImage(bitmap, new bool[4, 4], 4, 4),
+            new RasterProcessedImage(bitmap, new bool[4, 4], TrackGeometryRasterForegroundPolarity.Auto, false, 0d, 4, 4),
             new RasterCenterlineCandidate(
                 points,
                 false,

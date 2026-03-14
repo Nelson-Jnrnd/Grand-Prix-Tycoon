@@ -32,6 +32,8 @@ public partial class RasterImportWindow : Window
         private bool _allowOpenScaffold;
         private double _threshold = 0.5d;
         private double _brightnessScale = 1d;
+        private TrackGeometryRasterForegroundPolarity _foregroundPolarity = TrackGeometryRasterForegroundPolarity.Auto;
+        private byte _alphaThreshold = 16;
         private string _cropLeft = "0";
         private string _cropTop = "0";
         private string? _cropWidth;
@@ -49,6 +51,9 @@ public partial class RasterImportWindow : Window
 
         public IReadOnlyList<TrackGeometryRasterExtractionMode> ExtractionModes { get; } =
             Enum.GetValues<TrackGeometryRasterExtractionMode>();
+
+        public IReadOnlyList<TrackGeometryRasterForegroundPolarity> ForegroundPolarities { get; } =
+            Enum.GetValues<TrackGeometryRasterForegroundPolarity>();
 
         public IReadOnlyList<TrackGeometryImportLoopDirection> LoopDirections { get; } =
             Enum.GetValues<TrackGeometryImportLoopDirection>();
@@ -105,6 +110,18 @@ public partial class RasterImportWindow : Window
         {
             get => _brightnessScale;
             set => SetProperty(ref _brightnessScale, value);
+        }
+
+        public TrackGeometryRasterForegroundPolarity ForegroundPolarity
+        {
+            get => _foregroundPolarity;
+            set => SetProperty(ref _foregroundPolarity, value);
+        }
+
+        public byte AlphaThreshold
+        {
+            get => _alphaThreshold;
+            set => SetProperty(ref _alphaThreshold, value);
         }
 
         public string CropLeft
@@ -254,6 +271,18 @@ public partial class RasterImportWindow : Window
 
     private async void RegenerateButton_Click(object sender, RoutedEventArgs e) =>
         await RefreshPreviewAsync();
+
+    private async void TryOppositePolarityButton_Click(object sender, RoutedEventArgs e)
+    {
+        _viewModel.ForegroundPolarity = _viewModel.ForegroundPolarity switch
+        {
+            TrackGeometryRasterForegroundPolarity.Auto => TrackGeometryRasterForegroundPolarity.LightForeground,
+            TrackGeometryRasterForegroundPolarity.LightForeground => TrackGeometryRasterForegroundPolarity.DarkForeground,
+            _ => TrackGeometryRasterForegroundPolarity.LightForeground
+        };
+
+        await RefreshPreviewAsync();
+    }
 
     private async void RotateLeftButton_Click(object sender, RoutedEventArgs e)
     {
@@ -558,7 +587,9 @@ public partial class RasterImportWindow : Window
         ReplaceIssues(preview.ImportResult.Issues);
         _viewModel.PreviewSummary =
             $"Processed image: {preview.ProcessedImage.Width}x{preview.ProcessedImage.Height}px. " +
-            $"Candidate points: {preview.Candidate.Points.Count}. Imported points for review: {preview.ImportResult.Points.Count}.";
+            $"mode={_viewModel.ExtractionMode}, polarity={preview.ProcessedImage.AppliedForegroundPolarity}, alphaMask={preview.ProcessedImage.AlphaMaskApplied}, transparent={preview.ProcessedImage.TransparentPixelRatio:P0}. " +
+            $"components={preview.Candidate.Diagnostics.CandidateComponentCount}, selectedPixels={preview.Candidate.Diagnostics.SelectedComponentPixelCount}, borderTouch={preview.Candidate.Diagnostics.SelectedComponentBorderTouchRatio:P0}, bounds={preview.Candidate.Diagnostics.SelectedComponentBoundingBoxCoverage:P0}. " +
+            $"points raw={preview.Candidate.Diagnostics.RawExtractedPointCount}, review={preview.ImportResult.Points.Count}.";
         _viewModel.StatusMessage = preview.ImportResult.Issues.Any(x => x.Severity == TrackLayoutIssueSeverity.Error)
             ? "Raster extraction has blocking issues."
             : preview.ImportResult.IsClosedLoop
@@ -625,7 +656,9 @@ public partial class RasterImportWindow : Window
                 RotationDegrees = _viewModel.RotationDegrees,
                 InvertColors = _viewModel.InvertColors,
                 Threshold = _viewModel.Threshold,
-                BrightnessScale = _viewModel.BrightnessScale
+                BrightnessScale = _viewModel.BrightnessScale,
+                ForegroundPolarity = _viewModel.ForegroundPolarity,
+                AlphaThreshold = _viewModel.AlphaThreshold
             }
         };
 
@@ -844,10 +877,12 @@ public partial class RasterImportWindow : Window
         RasterImportNotesBuilder.Build(
             existing,
             _viewModel.ExtractionMode.ToString(),
+            _previewState?.ProcessedImage.AppliedForegroundPolarity.ToString() ?? _viewModel.ForegroundPolarity.ToString(),
             _viewModel.RotationLabel,
             _viewModel.Threshold,
             _viewModel.BrightnessScale,
             _viewModel.InvertColors,
+            _previewState?.ProcessedImage.AlphaMaskApplied ?? false,
             _manualCleanupNotes);
 
     private void InsertPointFromPreviewClick(Point click, BitmapSource bitmapSource)

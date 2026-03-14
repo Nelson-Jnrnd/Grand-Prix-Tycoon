@@ -924,12 +924,14 @@ Debt status correction after raster-import implementation:
 
 * raster track-map import is no longer fully deferred; the tool now has a first review-first image import path in production code
 * geometry provenance is now safer because raster imports append explicit source and preprocessing notes before authored save
-* the main remaining debt in the authoring workflow is no longer "no raster path exists", but "the raster path is intentionally conservative and still needs manual review"
+* alpha-blind preprocessing is no longer a known blocker; transparent-background PNGs are now masked correctly and common dark-background maps now use polarity-aware preprocessing plus border/frame-aware candidate scoring
+* the main remaining debt in the authoring workflow is no longer "no raster path exists" or "common PNG imports collapse to the canvas edge", but "the raster path is intentionally conservative and still needs manual review"
 
 Main remaining debt in this area:
 
 * runtime gameplay still does not consume authored layouts, so the content pipeline is stronger than the live Step 8 runtime path
 * raster extraction is now substantially more robust around loop closure, and the review window now has narrow cleanup actions plus reversible smoothing preview, but the cleanup model is still ordered-point-based rather than branch-aware for especially messy historical source images
+* auto-polarity and auto-mode heuristics are much safer for common PNG maps, but they are still heuristics and can still need manual opposite-polarity retry on unusual source art
 * direct raster preview editing now exists for point insertion, movement, and smoothing, but it is still intentionally limited to ordered scaffold edits rather than freeform redraw or point reordering
 * marker authoring and broader multi-layout review ergonomics remain deferred
 * canonical save is now correctly blocked for open scaffolds and self-crossing geometry, but that also means especially rough imports may require more cleanup passes before they can become authored runtime content
