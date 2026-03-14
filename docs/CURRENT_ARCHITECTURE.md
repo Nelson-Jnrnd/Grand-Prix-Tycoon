@@ -1007,12 +1007,15 @@ Current architecture update:
 * shared application-layer raster contracts now cover preprocessing/extraction requests plus post-extraction validation and point simplification helpers
 * bitmap loading, thresholding, rotation, and candidate centerline extraction remain WPF-local services inside the tool project rather than leaking image-processing concerns into runtime projects
 * raster preprocessing is now alpha-aware and polarity-aware; transparent pixels are treated as background by default and the tool can run explicit or auto foreground polarity selection for common PNG map styles
-* raster extraction now uses a mode-specific graph-based pipeline with spur pruning, near-loop repair, and extraction diagnostics instead of the original thin greedy ordering pass
+* raster extraction now uses two families:
+  * `SingleStroke` keeps the lightweight thinning/graph path for already-thin line art
+  * `TrackBand` now uses a distance-field-driven medial-axis approximation with ridge extraction, radius-aware pruning, dominant-cycle scoring, and final resampling/smoothing
 * raster extraction now also supports an `Auto` mode that infers `SingleStroke` vs `TrackBand` from mask density and scores candidates with border/frame penalties instead of relying mainly on closed-loop + point count
 * the raster review window now hands accepted `TrackGeometryImportResult` objects back into the existing `MainWindowViewModel.ImportGeometry(...)` path, so authored-layout normalization and save behavior remain unchanged
 * the tool now keeps `Geometry.IsClosedLoop` as real editor state instead of collapsing all imported scaffolds into closed loops
 * raster review now has a narrow cleanup layer over the imported point list before acceptance: selected-range removal, selected-point deletion, open-tail trimming, explicit close-loop, preview-stage point insertion, point dragging, and reversible smoothing preview/apply controls
 * raster review now exposes foreground-polarity selection, alpha-threshold tuning, richer preview diagnostics, and a one-click opposite-polarity retry path when auto mode misclassifies the image
+* preview diagnostics now surface extraction family, medial-axis pixel count, radius stats, dominant-cycle score, and final review-point count in addition to the earlier component/border metrics
 * raster smoothing is handled by a dedicated tool-local `RasterImportSmoothingService`, which preserves point count/order in pixel space and validates on apply without reusing the destructive point-simplification path
 * raster simplification now uses a minimum point floor so closed-loop candidates do not silently collapse into triangle-like geometry during review-state rebuilds
 * canonical authored-layout save now blocks open scaffolds and self-crossing geometry even though the editor can still preview/import them for cleanup

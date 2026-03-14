@@ -604,7 +604,7 @@ public sealed class MainWindowViewModel : ObservableObject
             Points.Add(item);
         }
 
-        SelectedPoint = Points.FirstOrDefault();
+        SelectedPoint = null;
     }
 
     private void ResetMinisectors(IReadOnlyList<TrackLayoutMinisector> minisectors)

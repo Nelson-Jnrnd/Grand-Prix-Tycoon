@@ -69,8 +69,10 @@ public sealed record TrackGeometryImportResult
 
 public sealed record TrackGeometryRasterExtractionDiagnostics
 {
+    public TrackGeometryRasterExtractionFamily ExtractionFamily { get; init; } = TrackGeometryRasterExtractionFamily.SingleStroke;
     public int InitialComponentCount { get; init; }
     public int CandidateComponentCount { get; init; }
+    public int MedialAxisPixelCount { get; init; }
     public int InitialBranchNodeCount { get; init; }
     public int InitialEndpointCount { get; init; }
     public int FinalBranchNodeCount { get; init; }
@@ -84,7 +86,13 @@ public sealed record TrackGeometryRasterExtractionDiagnostics
     public double SelectedComponentBorderTouchRatio { get; init; }
     public double SelectedComponentBoundingBoxCoverage { get; init; }
     public int RawExtractedPointCount { get; init; }
+    public int FinalResampledPointCount { get; init; }
     public int SimplifiedPointCount { get; init; }
+    public double MeanLocalRadius { get; init; }
+    public double MinLocalRadius { get; init; }
+    public double MaxLocalRadius { get; init; }
+    public int RadiusAwarePrunedBranchCount { get; init; }
+    public double DominantCycleScore { get; init; }
     public bool AlphaMaskApplied { get; init; }
     public double TransparentPixelRatio { get; init; }
     public TrackGeometryRasterForegroundPolarity RequestedForegroundPolarity { get; init; }
@@ -126,6 +134,12 @@ public enum TrackGeometryRasterForegroundPolarity
     Auto,
     DarkForeground,
     LightForeground
+}
+
+public enum TrackGeometryRasterExtractionFamily
+{
+    SingleStroke,
+    TrackBandMedialAxis
 }
 
 public enum TrackGeometryImportLoopDirection

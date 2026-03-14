@@ -285,6 +285,87 @@ public sealed class TrackLayoutToolViewModelTests
         }
     }
 
+    [Fact]
+    public async Task AddPoint_AppendsToEndWhenNoPointHasBeenExplicitlySelected()
+    {
+        var tempRoot = Path.Combine(Path.GetTempPath(), "gpt-track-layout-vm-tests", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(tempRoot);
+
+        try
+        {
+            var viewModel = await CreateViewModelAsync(tempRoot);
+            viewModel.ImportGeometry(new TrackGeometryImportResult
+            {
+                SourceType = TrackGeometryImportSourceType.VectorFlattened,
+                CoordinateSpace = TrackGeometryImportCoordinateSpace.ImagePixels,
+                IsClosedLoop = false,
+                Points =
+                [
+                    new TrackGeometryImportPoint { Sequence = 1, X = 10d, Y = 10d },
+                    new TrackGeometryImportPoint { Sequence = 2, X = 30d, Y = 10d },
+                    new TrackGeometryImportPoint { Sequence = 3, X = 30d, Y = 30d }
+                ]
+            });
+
+            Assert.Null(viewModel.SelectedPoint);
+
+            viewModel.AddPoint(0.9d, 0.8d);
+
+            Assert.Equal(4, viewModel.Points.Count);
+            Assert.Equal(4, viewModel.Points[^1].Sequence);
+            Assert.Equal(0.9d, viewModel.Points[^1].X);
+            Assert.Equal(0.8d, viewModel.Points[^1].Y);
+            Assert.Same(viewModel.Points[^1], viewModel.SelectedPoint);
+        }
+        finally
+        {
+            if (Directory.Exists(tempRoot))
+                Directory.Delete(tempRoot, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task AddPoint_InsertsAfterCurrentlySelectedPoint()
+    {
+        var tempRoot = Path.Combine(Path.GetTempPath(), "gpt-track-layout-vm-tests", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(tempRoot);
+
+        try
+        {
+            var viewModel = await CreateViewModelAsync(tempRoot);
+            viewModel.ImportGeometry(new TrackGeometryImportResult
+            {
+                SourceType = TrackGeometryImportSourceType.VectorFlattened,
+                CoordinateSpace = TrackGeometryImportCoordinateSpace.ImagePixels,
+                IsClosedLoop = false,
+                Points =
+                [
+                    new TrackGeometryImportPoint { Sequence = 1, X = 10d, Y = 10d },
+                    new TrackGeometryImportPoint { Sequence = 2, X = 30d, Y = 10d },
+                    new TrackGeometryImportPoint { Sequence = 3, X = 30d, Y = 30d }
+                ]
+            });
+
+            viewModel.SelectedPoint = viewModel.Points[1];
+
+            viewModel.AddPoint(0.4d, 0.6d);
+
+            Assert.Equal(4, viewModel.Points.Count);
+            Assert.Equal(1, viewModel.Points[0].Sequence);
+            Assert.Equal(2, viewModel.Points[1].Sequence);
+            Assert.Equal(3, viewModel.Points[2].Sequence);
+            Assert.Equal(4, viewModel.Points[3].Sequence);
+            Assert.Equal(0.4d, viewModel.Points[2].X);
+            Assert.Equal(0.6d, viewModel.Points[2].Y);
+            Assert.Same(viewModel.Points[2], viewModel.SelectedPoint);
+        }
+        finally
+        {
+            if (Directory.Exists(tempRoot))
+                Directory.Delete(tempRoot, recursive: true);
+        }
+    }
+
     private sealed class StubTrackCatalog : ITrackCatalog
     {
         private static readonly Track TestTrack = new(7, "Test Circuit", "UK", "Towcester");

@@ -589,6 +589,7 @@ public partial class RasterImportWindow : Window
             $"Processed image: {preview.ProcessedImage.Width}x{preview.ProcessedImage.Height}px. " +
             $"mode={_viewModel.ExtractionMode}, polarity={preview.ProcessedImage.AppliedForegroundPolarity}, alphaMask={preview.ProcessedImage.AlphaMaskApplied}, transparent={preview.ProcessedImage.TransparentPixelRatio:P0}. " +
             $"components={preview.Candidate.Diagnostics.CandidateComponentCount}, selectedPixels={preview.Candidate.Diagnostics.SelectedComponentPixelCount}, borderTouch={preview.Candidate.Diagnostics.SelectedComponentBorderTouchRatio:P0}, bounds={preview.Candidate.Diagnostics.SelectedComponentBoundingBoxCoverage:P0}. " +
+            $"family={preview.Candidate.Diagnostics.ExtractionFamily}, medialPixels={preview.Candidate.Diagnostics.MedialAxisPixelCount}, radius={preview.Candidate.Diagnostics.MeanLocalRadius:0.0}/{preview.Candidate.Diagnostics.MinLocalRadius:0.0}-{preview.Candidate.Diagnostics.MaxLocalRadius:0.0}, cycle={preview.Candidate.Diagnostics.DominantCycleScore:0.0}. " +
             $"points raw={preview.Candidate.Diagnostics.RawExtractedPointCount}, review={preview.ImportResult.Points.Count}.";
         _viewModel.StatusMessage = preview.ImportResult.Issues.Any(x => x.Severity == TrackLayoutIssueSeverity.Error)
             ? "Raster extraction has blocking issues."

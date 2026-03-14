@@ -1583,3 +1583,31 @@ The raster workflow is materially more reliable for common imported circuit imag
 * raster extraction is still heuristic and review-first; especially messy source images can still require manual cleanup
 * runtime gameplay still does not consume authored layouts yet
 * broader branch-aware repair and richer freeform redraw remain deferred
+
+---
+
+## Entry 044 - Step 8 track-band raster extraction moved to medial-axis workflow
+
+**Area:** Simulation / track data / internal tooling  
+**Status:** Implemented (centerline-quality pass)
+
+### What changed
+
+The `TrackBand` raster import path no longer relies only on thinning + greedy graph walking:
+
+* `TrackBand` extraction now builds a cleaned band mask, computes a distance field, derives a medial-ridge candidate, and fuses that with the thinned support mask
+* the extracted graph is now pruned partly by local radius instead of only fixed branch-length thresholds
+* closed-loop scoring now considers geometry and radius stability, not only topology
+* final track-band centerlines are resampled and smoothed before entering the review/import pipeline
+* raster diagnostics now capture extraction family, medial-axis pixel count, radius stats, dominant-cycle score, and final resampled point count
+
+### What this delivers
+
+The authoring tool now targets the actual track centerline more directly for filled/outlined band images instead of only recovering a plausible skeleton loop.
+This is materially better for top-down stylized track maps with visible track width.
+
+### What remains / next step
+
+* the medial-axis implementation is still an in-house approximation built on the current raster tool stack, not a dedicated image-processing library
+* especially messy artistic source images can still require manual cleanup and polarity/crop review
+* runtime gameplay still does not consume authored layouts yet

@@ -337,8 +337,31 @@ public sealed class TrackGeometryRasterExtractionTests
             new TrackGeometryImportStartFinishHint { X = 80d, Y = 24d });
 
         AssertClosedCandidate(candidate, minimumPointCount: 8);
+        Assert.Equal(TrackGeometryRasterExtractionFamily.TrackBandMedialAxis, candidate.Diagnostics.ExtractionFamily);
+        Assert.True(candidate.Diagnostics.MedialAxisPixelCount > 0, Describe(candidate));
+        Assert.True(candidate.Diagnostics.MeanLocalRadius > 0d, Describe(candidate));
+        Assert.True(candidate.Diagnostics.DominantCycleScore > 0d, Describe(candidate));
         Assert.True(candidate.Diagnostics.SelectedComponentBoundingBoxCoverage < 0.92d, Describe(candidate));
         Assert.True(candidate.Diagnostics.SelectedComponentBorderTouchRatio < 0.18d, Describe(candidate));
+    }
+
+    [Fact]
+    public void Extract_TrackBandVariableWidthPreservesRadiusDiagnostics()
+    {
+        var processor = new RasterImageProcessingService();
+        var extractor = new RasterCenterlineExtractionService();
+        var processed = processor.Process(BuildVariableWidthTrackBandBitmap(), new TrackGeometryRasterPreprocessOptions());
+
+        var candidate = extractor.Extract(
+            processed,
+            TrackGeometryRasterExtractionMode.TrackBand,
+            TrackGeometryImportLoopDirection.Clockwise,
+            new TrackGeometryImportStartFinishHint { X = 70d, Y = 24d });
+
+        AssertClosedCandidate(candidate, minimumPointCount: 8);
+        Assert.Equal(TrackGeometryRasterExtractionFamily.TrackBandMedialAxis, candidate.Diagnostics.ExtractionFamily);
+        Assert.True(candidate.Diagnostics.MaxLocalRadius > candidate.Diagnostics.MinLocalRadius, Describe(candidate));
+        Assert.True(candidate.Diagnostics.FinalResampledPointCount >= 8, Describe(candidate));
     }
 
     private static BitmapSource BuildSyntheticLoopBitmap(TrackGeometryRasterExtractionMode mode)
@@ -388,6 +411,19 @@ public sealed class TrackGeometryRasterExtractionTests
         DrawRectangleStroke(pixels, width, height, 8, 8, width - 16, height - 16, 2, r: 0, g: 0, b: 0, a: 255);
         DrawRectangleStroke(pixels, width, height, 16, 14, 88, 36, 8, r: 70, g: 70, b: 70, a: 255);
         DrawRectangleStroke(pixels, width, height, 14, 12, 92, 40, 2, r: 255, g: 150, b: 0, a: 255);
+
+        return BitmapSource.Create(width, height, 96d, 96d, PixelFormats.Bgra32, null, pixels, width * 4);
+    }
+
+    private static BitmapSource BuildVariableWidthTrackBandBitmap()
+    {
+        const int width = 120;
+        const int height = 64;
+        var pixels = new byte[width * height * 4];
+        Array.Fill(pixels, (byte)255);
+
+        DrawRectangleStroke(pixels, width, height, 18, 12, 84, 40, 10);
+        DrawRectangleStroke(pixels, width, height, 62, 10, 40, 44, 16);
 
         return BitmapSource.Create(width, height, 96d, 96d, PixelFormats.Bgra32, null, pixels, width * 4);
     }
