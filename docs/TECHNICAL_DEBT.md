@@ -917,3 +917,17 @@ Main remaining debt in this area:
 * driver inputs are still placeholder-generated, so long-term driver-model integration remains future work
 * setup/tire/reliability hooks are structurally ready but still use neutral/default first-pass values rather than mature systems
 * the bridge explanation payload now exists, but future UI/read-model work still needs to decide how much of it to surface to players
+
+## Track Tool Update (2026-03-14)
+
+Debt status correction after raster-import implementation:
+
+* raster track-map import is no longer fully deferred; the tool now has a first review-first image import path in production code
+* geometry provenance is now safer because raster imports append explicit source and preprocessing notes before authored save
+* the main remaining debt in the authoring workflow is no longer "no raster path exists", but "the raster path is intentionally conservative and still needs manual review"
+
+Main remaining debt in this area:
+
+* runtime gameplay still does not consume authored layouts, so the content pipeline is stronger than the live Step 8 runtime path
+* raster extraction heuristics are intentionally lightweight and may need more cleanup ergonomics if historical source images prove noisy
+* marker authoring and broader multi-layout review ergonomics remain deferred

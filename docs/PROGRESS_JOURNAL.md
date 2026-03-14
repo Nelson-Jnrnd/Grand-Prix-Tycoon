@@ -1393,3 +1393,36 @@ The tool can now accept spec-aligned scaffold inputs, preserve provenance, and h
 * raster-image extraction is still deferred
 * runtime Step 8 still does not load authored layouts yet; the live simulation path still uses the fallback `TrackDemandProfileProvider`
 * richer import ergonomics such as image preprocessing and centerline cleanup remain later follow-up work
+
+---
+
+## Entry 038 - Step 8 raster geometry import pass implemented
+
+**Area:** Simulation / track data / internal tooling  
+**Status:** Implemented (raster import first pass)
+
+### What changed
+
+The Step 8 track tool now supports review-first raster-map import in addition to scaffold JSON and CSV:
+
+* added shared raster-import request models plus post-extraction validation and point simplification helpers under `Application/Tracks/Layouts/`
+* added WPF-local raster preprocessing support for crop, rotate, invert, threshold, and brightness controls
+* added a dedicated raster import review window with source preview, start/finish click selection, extraction-mode selection, loop-direction selection, warning visibility, and accept/reject flow
+* added first-pass candidate centerline extraction for both `SingleStroke` and `TrackBand` raster workflows
+* raster imports now preserve provenance and append preprocessing/extraction notes into authored metadata before entering the normal layout editor pipeline
+* added deterministic unit coverage for raster validation heuristics, synthetic bitmap extraction, and raster provenance handoff into the main layout view model
+
+### What this delivers
+
+The geometry import workflow now covers the full intended first-pass source hierarchy:
+
+* structured point-list import when clean geometry already exists
+* assisted raster extraction when only a track-map image is available
+
+The tool can now generate a reviewable candidate centerline from a raster map without changing the canonical authored layout JSON contract.
+
+### What remains / next step
+
+* runtime Step 8 still does not load authored layouts yet; the live simulation path still uses the fallback `TrackDemandProfileProvider`
+* raster cleanup remains intentionally conservative; it favors explicit review over aggressive automation
+* marker authoring and stronger batch review ergonomics remain later tool improvements

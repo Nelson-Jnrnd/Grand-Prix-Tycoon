@@ -996,3 +996,18 @@ Current architecture update:
 Current limit:
 
 * the live bridge still uses curated built-in track profiles and placeholder driver inputs; future driver/setup/tire systems should plug into the established hook contracts rather than replacing the bridge contract
+
+## Track Tool Update (2026-03-14)
+
+Track authoring architecture is now broader than the earlier structured-import-only pass.
+
+Current architecture update:
+
+* `GrandPrixTycoon.TrackLayoutTool` now supports raster-map import alongside scaffold JSON and CSV
+* shared application-layer raster contracts now cover preprocessing/extraction requests plus post-extraction validation and point simplification helpers
+* bitmap loading, thresholding, rotation, and candidate centerline extraction remain WPF-local services inside the tool project rather than leaking image-processing concerns into runtime projects
+* the raster review window now hands accepted `TrackGeometryImportResult` objects back into the existing `MainWindowViewModel.ImportGeometry(...)` path, so authored-layout normalization and save behavior remain unchanged
+
+Current limit:
+
+* runtime gameplay still does not load authored layout JSON; the authored-content gap has shifted back to runtime lookup/loading rather than authoring/import workflow coverage

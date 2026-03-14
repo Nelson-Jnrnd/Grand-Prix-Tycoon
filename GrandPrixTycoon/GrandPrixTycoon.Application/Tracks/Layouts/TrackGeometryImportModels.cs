@@ -65,3 +65,44 @@ public sealed record TrackGeometryImportResult
     public IReadOnlyList<TrackGeometryImportPoint> Points { get; init; } = [];
     public IReadOnlyList<TrackLayoutIssue> Issues { get; init; } = [];
 }
+
+public sealed record TrackGeometryRasterImportRequest
+{
+    public string SourcePath { get; init; } = string.Empty;
+    public TrackGeometryRasterPreprocessOptions Preprocess { get; init; } = new();
+    public TrackGeometryRasterExtractionMode ExtractionMode { get; init; } = TrackGeometryRasterExtractionMode.SingleStroke;
+    public TrackGeometryImportLoopDirection PreferredLoopDirection { get; init; } = TrackGeometryImportLoopDirection.Auto;
+    public bool AllowOpenScaffold { get; init; }
+}
+
+public sealed record TrackGeometryRasterPreprocessOptions
+{
+    public int CropLeft { get; init; }
+    public int CropTop { get; init; }
+    public int? CropWidth { get; init; }
+    public int? CropHeight { get; init; }
+    public double RotationDegrees { get; init; }
+    public bool InvertColors { get; init; }
+    public double Threshold { get; init; } = 0.5d;
+    public double BrightnessScale { get; init; } = 1d;
+}
+
+public enum TrackGeometryRasterExtractionMode
+{
+    SingleStroke,
+    TrackBand
+}
+
+public enum TrackGeometryImportLoopDirection
+{
+    Auto,
+    Clockwise,
+    CounterClockwise
+}
+
+public sealed record TrackGeometryRasterExtractionValidationResult(
+    IReadOnlyList<TrackLayoutIssue> Issues)
+{
+    public bool HasErrors => Issues.Any(x => x.Severity == TrackLayoutIssueSeverity.Error);
+    public bool HasWarnings => Issues.Any(x => x.Severity == TrackLayoutIssueSeverity.Warning);
+}

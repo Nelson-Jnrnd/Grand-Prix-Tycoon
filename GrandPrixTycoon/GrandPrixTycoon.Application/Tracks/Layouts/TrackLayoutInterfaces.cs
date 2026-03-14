@@ -32,6 +32,22 @@ public interface ITrackGeometryImportService
         CancellationToken ct = default);
 }
 
+public interface ITrackGeometryRasterExtractionValidator
+{
+    TrackGeometryRasterExtractionValidationResult Validate(
+        TrackGeometryRasterImportRequest request,
+        TrackGeometryImportResult result);
+}
+
+public interface ITrackGeometryImportPointSimplifier
+{
+    IReadOnlyList<TrackGeometryImportPoint> Simplify(
+        IReadOnlyList<TrackGeometryImportPoint> points,
+        bool isClosedLoop,
+        double tolerance,
+        int maxPointCount);
+}
+
 public interface ITrackLayoutValidator
 {
     Task<TrackLayoutValidationResult> ValidateAsync(TrackLayoutDocument document, CancellationToken ct = default);

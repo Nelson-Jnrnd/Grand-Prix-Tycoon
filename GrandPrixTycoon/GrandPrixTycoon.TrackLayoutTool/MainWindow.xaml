@@ -25,7 +25,7 @@
                     <Button Content="Open" Width="90" Margin="0,0,8,0" Click="OpenButton_Click" />
                     <Button Content="Save" Width="90" Margin="0,0,8,0" Click="SaveButton_Click" />
                     <Button Content="Save As" Width="90" Margin="0,0,8,0" Click="SaveAsButton_Click" />
-                    <Button Content="Import Scaffold" Width="120" Margin="0,0,8,0" Click="ImportGeometryButton_Click" />
+                    <Button Content="Import Geometry" Width="130" Margin="0,0,8,0" Click="ImportGeometryButton_Click" />
                     <Button Content="Normalize" Width="100" Margin="0,0,8,0" Click="NormalizeButton_Click" />
                     <Button Content="Refresh Preview" Width="130" Click="RefreshButton_Click" />
                 </StackPanel>
@@ -110,7 +110,7 @@
                         <TextBlock DockPanel.Dock="Right"
                                    VerticalAlignment="Center"
                                    Foreground="#9BB0C4"
-                                   Text="Mouse wheel: zoom • Double-click: add point • Drag: move point" />
+                                   Text="Mouse wheel: zoom • Double-click: add point • Drag: move point • Import JSON/CSV or raster maps" />
                     </DockPanel>
 
                     <ScrollViewer x:Name="GeometryScrollViewer"

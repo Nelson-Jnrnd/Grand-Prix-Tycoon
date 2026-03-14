@@ -1,0 +1,173 @@
+<Window x:Class="GrandPrixTycoon.TrackLayoutTool.RasterImportWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Raster Geometry Import"
+        Height="860"
+        Width="1360"
+        MinHeight="760"
+        MinWidth="1180"
+        WindowStartupLocation="CenterOwner">
+    <Grid Background="#101418">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid Margin="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="400" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Padding="12" Margin="0,0,12,0" CornerRadius="8" Background="#182028">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Left"
+                                   FontSize="18"
+                                   FontWeight="Bold"
+                                   Foreground="#F2F5F8"
+                                   Text="Raster Preview" />
+                        <TextBlock DockPanel.Dock="Right"
+                                   Foreground="#9BB0C4"
+                                   VerticalAlignment="Center"
+                                   Text="Click preview to set start/finish." />
+                    </DockPanel>
+
+                    <ScrollViewer Grid.Row="1"
+                                  Margin="0,12,0,12"
+                                  HorizontalScrollBarVisibility="Auto"
+                                  VerticalScrollBarVisibility="Auto">
+                        <Grid>
+                            <Image x:Name="PreviewImage"
+                                   Stretch="None"
+                                   SnapsToDevicePixels="True"
+                                   MouseLeftButtonDown="PreviewImage_MouseLeftButtonDown" />
+                            <Canvas x:Name="OverlayCanvas"
+                                    IsHitTestVisible="False"
+                                    Background="Transparent" />
+                        </Grid>
+                    </ScrollViewer>
+
+                    <TextBlock Grid.Row="2"
+                               Foreground="#9BB0C4"
+                               TextWrapping="Wrap"
+                               Text="{Binding PreviewSummary}" />
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="1" Padding="12" CornerRadius="8" Background="#182028">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock FontSize="18" FontWeight="Bold" Foreground="#F2F5F8" Text="Raster Import Settings" />
+
+                        <TextBlock Margin="0,12,0,4" Foreground="#9BB0C4" Text="Source File" />
+                        <TextBlock Foreground="#D8E2EC" TextWrapping="Wrap" Text="{Binding SourcePath}" />
+
+                        <TextBlock Margin="0,12,0,4" Foreground="#9BB0C4" Text="Extraction Mode" />
+                        <ComboBox ItemsSource="{Binding ExtractionModes}"
+                                  SelectedItem="{Binding ExtractionMode, Mode=TwoWay}" />
+
+                        <TextBlock Margin="0,12,0,4" Foreground="#9BB0C4" Text="Loop Direction" />
+                        <ComboBox ItemsSource="{Binding LoopDirections}"
+                                  SelectedItem="{Binding PreferredLoopDirection, Mode=TwoWay}" />
+
+                        <DockPanel Margin="0,12,0,0">
+                            <TextBlock DockPanel.Dock="Left" Foreground="#9BB0C4" Text="Rotation" />
+                            <TextBlock DockPanel.Dock="Right" Foreground="#D8E2EC" Text="{Binding RotationLabel}" />
+                        </DockPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                            <Button Content="Rotate Left" Width="110" Margin="0,0,8,0" Click="RotateLeftButton_Click" />
+                            <Button Content="Rotate Right" Width="110" Click="RotateRightButton_Click" />
+                        </StackPanel>
+
+                        <CheckBox Margin="0,12,0,0"
+                                  Foreground="#D8E2EC"
+                                  Content="Invert Colors"
+                                  IsChecked="{Binding InvertColors, Mode=TwoWay}" />
+
+                        <CheckBox Margin="0,8,0,0"
+                                  Foreground="#D8E2EC"
+                                  Content="Allow Open Scaffold"
+                                  IsChecked="{Binding AllowOpenScaffold, Mode=TwoWay}" />
+
+                        <TextBlock Margin="0,12,0,4" Foreground="#9BB0C4" Text="Threshold" />
+                        <Slider Minimum="0.05"
+                                Maximum="0.95"
+                                TickFrequency="0.05"
+                                Value="{Binding Threshold, Mode=TwoWay}" />
+
+                        <TextBlock Margin="0,12,0,4" Foreground="#9BB0C4" Text="Brightness Scale" />
+                        <Slider Minimum="0.2"
+                                Maximum="3.0"
+                                TickFrequency="0.1"
+                                Value="{Binding BrightnessScale, Mode=TwoWay}" />
+
+                        <TextBlock Margin="0,12,0,4" Foreground="#9BB0C4" Text="Crop (pixels)" />
+                        <UniformGrid Columns="2" Rows="2" Margin="0,0,0,8">
+                            <TextBox Margin="0,0,8,8" Text="{Binding CropLeft, UpdateSourceTrigger=PropertyChanged}" />
+                            <TextBox Margin="0,0,0,8" Text="{Binding CropTop, UpdateSourceTrigger=PropertyChanged}" />
+                            <TextBox Margin="0,0,8,0" Text="{Binding CropWidth, UpdateSourceTrigger=PropertyChanged}" />
+                            <TextBox Text="{Binding CropHeight, UpdateSourceTrigger=PropertyChanged}" />
+                        </UniformGrid>
+                        <TextBlock Foreground="#9BB0C4" Text="Fields: left, top, width, height. Leave width/height blank for full remaining image." />
+
+                        <TextBlock Margin="0,12,0,4" Foreground="#9BB0C4" Text="Source Name" />
+                        <TextBox Text="{Binding SourceName, UpdateSourceTrigger=PropertyChanged}" />
+
+                        <TextBlock Margin="0,12,0,4" Foreground="#9BB0C4" Text="Source Attribution" />
+                        <TextBox Text="{Binding SourceAttribution, UpdateSourceTrigger=PropertyChanged}" />
+
+                        <TextBlock Margin="0,12,0,4" Foreground="#9BB0C4" Text="Lap Length Hint (m)" />
+                        <TextBox Text="{Binding LapLengthText, UpdateSourceTrigger=PropertyChanged}" />
+
+                        <TextBlock Margin="0,12,0,4" Foreground="#9BB0C4" Text="Notes" />
+                        <TextBox Height="84"
+                                 AcceptsReturn="True"
+                                 TextWrapping="Wrap"
+                                 VerticalScrollBarVisibility="Auto"
+                                 Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}" />
+
+                        <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                            <Button Content="Clear Start/Finish" Width="120" Margin="0,0,8,0" Click="ClearStartFinishButton_Click" />
+                            <Button Content="Regenerate Candidate" Width="150" Click="RegenerateButton_Click" />
+                        </StackPanel>
+
+                        <TextBlock Margin="0,16,0,4" FontSize="16" FontWeight="Bold" Foreground="#F2F5F8" Text="Warnings" />
+                        <ListBox ItemsSource="{Binding Issues}" BorderThickness="0" Background="Transparent">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Margin="0,0,0,8" Padding="8" CornerRadius="6" Background="#0C1116">
+                                        <StackPanel>
+                                            <TextBlock FontWeight="Bold" Foreground="#F2F5F8" Text="{Binding Severity}" />
+                                            <TextBlock Margin="0,4,0,0" Foreground="#D8E2EC" TextWrapping="Wrap" Text="{Binding Message}" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="1" Margin="16,0,16,16" Padding="12" CornerRadius="8" Background="#182028">
+            <DockPanel LastChildFill="False">
+                <TextBlock DockPanel.Dock="Left"
+                           VerticalAlignment="Center"
+                           Foreground="#D8E2EC"
+                           Text="{Binding StatusMessage}" />
+                <StackPanel DockPanel.Dock="Right"
+                            Orientation="Horizontal">
+                    <Button Content="Cancel" Width="90" Margin="0,0,8,0" IsCancel="True" />
+                    <Button Content="Accept Import" Width="110" IsDefault="True" Click="AcceptButton_Click" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

@@ -21,6 +21,7 @@ public partial class MainWindow : Window
     private const double PointHandleRadius = 6d;
 
     private readonly ITrackGeometryImportService _geometryImportService;
+    private readonly RasterImportReviewState _rasterImportReviewState;
     private readonly MainWindowViewModel _viewModel;
     private CancellationTokenSource? _refreshCts;
     private double _geometryZoom = 1d;
@@ -44,6 +45,13 @@ public partial class MainWindow : Window
         var importSerializer = new TrackGeometryImportSerializer();
         var importValidator = new TrackGeometryImportValidator();
         _geometryImportService = new TrackGeometryImportService(importSerializer, importValidator);
+        var rasterValidator = new TrackGeometryRasterExtractionValidator();
+        var pointSimplifier = new TrackGeometryImportPointSimplifier();
+        _rasterImportReviewState = new RasterImportReviewState(
+            new RasterImageProcessingService(),
+            new RasterCenterlineExtractionService(),
+            rasterValidator,
+            pointSimplifier);
 
         _viewModel = new MainWindowViewModel(
             workspacePaths,
@@ -162,7 +170,7 @@ public partial class MainWindow : Window
     {
         var dialog = new OpenFileDialog
         {
-            Filter = "Geometry scaffolds (*.json;*.csv)|*.json;*.csv|Geometry scaffold JSON (*.json)|*.json|CSV point list (*.csv)|*.csv",
+            Filter = "Supported geometry imports (*.json;*.csv;*.png;*.jpg;*.jpeg;*.bmp)|*.json;*.csv;*.png;*.jpg;*.jpeg;*.bmp|Geometry scaffold JSON (*.json)|*.json|CSV point list (*.csv)|*.csv|Raster maps (*.png;*.jpg;*.jpeg;*.bmp)|*.png;*.jpg;*.jpeg;*.bmp",
             CheckFileExists = true
         };
 
@@ -390,6 +398,18 @@ public partial class MainWindow : Window
     private async Task<TrackGeometryImportResult?> ReviewAndImportGeometryAsync(string path)
     {
         var extension = System.IO.Path.GetExtension(path).ToLowerInvariant();
+        if (extension is ".png" or ".jpg" or ".jpeg" or ".bmp")
+        {
+            var rasterWindow = new RasterImportWindow(path, _rasterImportReviewState)
+            {
+                Owner = this
+            };
+
+            return rasterWindow.ShowDialog() == true
+                ? rasterWindow.AcceptedImportResult
+                : null;
+        }
+
         if (extension == ".csv")
         {
             var csvPrompt = ImportGeometryWindow.CreateForCsv(path);

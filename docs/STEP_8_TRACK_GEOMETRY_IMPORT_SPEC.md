@@ -519,15 +519,16 @@ The practical answer to “what JSON format should it use?” is:
 
 ## Implementation Update (2026-03-14)
 
-The first non-raster slice of this workflow is now implemented:
+The first full source-coverage pass of this workflow is now implemented:
 
 * scaffold JSON import is live through a shared `TrackGeometryImportDocument` contract
 * CSV import now supports both `x,y` and `sequence,x,y` rows with optional headers
-* import validation now rejects malformed scaffold data and surfaces non-blocking warnings
+* raster image loading now supports `.png`, `.jpg`, `.jpeg`, and `.bmp`
+* raster preprocessing now includes crop, rotate, invert, threshold, and brightness controls
+* raster extraction now produces reviewable candidate centerlines for both `SingleStroke` and `TrackBand` workflows
+* import validation rejects malformed scaffold data, rejects unusable raster outputs, and surfaces non-blocking warnings for review-first acceptance
 * source provenance, lap-length hints, and start/finish hints now carry into the tool review flow and authored-layout handoff
 
 Still deferred from this spec:
 
-* raster image loading and preprocessing controls
-* candidate centerline extraction from raster maps
-* branch cleanup and loop-repair UI for raster-assisted imports
+* branch cleanup and loop-repair ergonomics beyond the current conservative review-first pass

@@ -509,15 +509,16 @@ The tool exists to make the geometry-backed Step 8 track dataset practical witho
 
 ## Implementation Update (2026-03-14)
 
-The first structured import pass is now implemented on top of the base tool:
+The tool now has both structured point-list import and a first raster-assisted import pass:
 
 * shared application-layer geometry scaffold contracts now exist alongside the authored layout schema
-* the WPF tool now imports scaffold JSON and CSV point lists through shared serializer/validator/service code
-* import review now includes provenance fields, coordinate-space confirmation for CSV, and warning visibility before acceptance
+* the WPF tool imports scaffold JSON and CSV point lists through shared serializer/validator/service code
+* the WPF tool now also supports raster-map review/import for `.png`, `.jpg`, `.jpeg`, and `.bmp`
+* raster review now includes crop, rotate, invert, threshold, brightness, extraction-mode selection, loop-direction selection, warning visibility, and start/finish click selection
 * imported lap-length hints and start/finish hints now flow into the live editor state
+* accepted raster imports preserve provenance and append preprocessing/extraction notes into authored metadata
 
 Still deferred from this spec:
 
-* raster/image extraction workflow
 * richer marker authoring
 * stronger batch review ergonomics across many layouts
