@@ -36,7 +36,7 @@
                         <TextBlock DockPanel.Dock="Right"
                                    Foreground="#9BB0C4"
                                    VerticalAlignment="Center"
-                                   Text="Click preview to set start/finish." />
+                                   Text="{Binding PreviewInstruction}" />
                     </DockPanel>
 
                     <ScrollViewer Grid.Row="1"
@@ -47,7 +47,9 @@
                             <Image x:Name="PreviewImage"
                                    Stretch="None"
                                    SnapsToDevicePixels="True"
-                                   MouseLeftButtonDown="PreviewImage_MouseLeftButtonDown" />
+                                   MouseLeftButtonDown="PreviewImage_MouseLeftButtonDown"
+                                   MouseLeftButtonUp="PreviewImage_MouseLeftButtonUp"
+                                   MouseMove="PreviewImage_MouseMove" />
                             <Canvas x:Name="OverlayCanvas"
                                     IsHitTestVisible="False"
                                     Background="Transparent" />
@@ -145,7 +147,7 @@
                         <TextBlock Margin="0,16,0,4" FontSize="16" FontWeight="Bold" Foreground="#F2F5F8" Text="Cleanup Points" />
                         <TextBlock Foreground="#9BB0C4"
                                    TextWrapping="Wrap"
-                                   Text="Switch Preview Click Mode to SelectCleanupPoint or select points directly below. Use Shift/Ctrl selection for ranges." />
+                                   Text="Use the preview mode to select, add, or drag points directly on the image. Shift/Ctrl still works for cleanup selections." />
                         <TextBlock Margin="0,6,0,6" Foreground="#D8E2EC" Text="{Binding SelectionSummary}" />
                         <ListBox x:Name="EditablePointsList"
                                  Height="180"
@@ -167,6 +169,27 @@
                             <Button Margin="0,0,0,8" Content="Delete Selected Point(s)" Click="DeleteSelectedPointsButton_Click" />
                             <Button Margin="0,0,8,0" Content="Trim Tail To Endpoint" Click="DeleteTailButton_Click" />
                             <Button Content="Close Loop" Click="CloseLoopButton_Click" />
+                        </UniformGrid>
+
+                        <TextBlock Margin="0,16,0,4" FontSize="16" FontWeight="Bold" Foreground="#F2F5F8" Text="Smoothing" />
+                        <TextBlock Foreground="#9BB0C4"
+                                   TextWrapping="Wrap"
+                                   Text="Preview a reversible point-smoothing pass for noisy straights. Apply commits it to the editable scaffold; reset discards it." />
+                        <DockPanel Margin="0,8,0,0">
+                            <TextBlock DockPanel.Dock="Left" Foreground="#9BB0C4" Text="Strength" />
+                            <TextBlock DockPanel.Dock="Right" Foreground="#D8E2EC" Text="{Binding SmoothingStrengthLabel}" />
+                        </DockPanel>
+                        <Slider x:Name="SmoothingSlider"
+                                Margin="0,6,0,0"
+                                Minimum="0"
+                                Maximum="1"
+                                TickFrequency="0.05"
+                                IsSnapToTickEnabled="False"
+                                Value="{Binding SmoothingStrength, Mode=TwoWay}"
+                                ValueChanged="SmoothingSlider_ValueChanged" />
+                        <UniformGrid Columns="2" Margin="0,12,0,0">
+                            <Button Margin="0,0,8,0" Content="Apply Smoothing" Click="ApplySmoothingButton_Click" />
+                            <Button Content="Reset Smoothing" Click="ResetSmoothingButton_Click" />
                         </UniformGrid>
 
                         <TextBlock Margin="0,16,0,4" FontSize="16" FontWeight="Bold" Foreground="#F2F5F8" Text="Warnings" />

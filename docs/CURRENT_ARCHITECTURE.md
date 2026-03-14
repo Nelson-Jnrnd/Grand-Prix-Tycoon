@@ -1009,7 +1009,8 @@ Current architecture update:
 * raster extraction now uses a mode-specific graph-based pipeline with spur pruning, near-loop repair, and extraction diagnostics instead of the original thin greedy ordering pass
 * the raster review window now hands accepted `TrackGeometryImportResult` objects back into the existing `MainWindowViewModel.ImportGeometry(...)` path, so authored-layout normalization and save behavior remain unchanged
 * the tool now keeps `Geometry.IsClosedLoop` as real editor state instead of collapsing all imported scaffolds into closed loops
-* raster review now has a narrow cleanup layer over the imported point list before acceptance: selected-range removal, selected-point deletion, open-tail trimming, and explicit close-loop
+* raster review now has a narrow cleanup layer over the imported point list before acceptance: selected-range removal, selected-point deletion, open-tail trimming, explicit close-loop, preview-stage point insertion, point dragging, and reversible smoothing preview/apply controls
+* raster smoothing is handled by a dedicated tool-local `RasterImportSmoothingService`, which preserves point count/order in pixel space and validates on apply without reusing the destructive point-simplification path
 * canonical authored-layout save now blocks open scaffolds and self-crossing geometry even though the editor can still preview/import them for cleanup
 
 Current limit:

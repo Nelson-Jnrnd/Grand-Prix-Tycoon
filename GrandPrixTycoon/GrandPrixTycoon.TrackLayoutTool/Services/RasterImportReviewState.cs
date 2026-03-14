@@ -9,19 +9,22 @@ public sealed class RasterImportReviewState
     private readonly ITrackGeometryRasterExtractionValidator _validator;
     private readonly ITrackGeometryImportPointSimplifier _pointSimplifier;
     private readonly RasterImportCleanupService _cleanupService;
+    private readonly RasterImportSmoothingService _smoothingService;
 
     public RasterImportReviewState(
         RasterImageProcessingService imageProcessingService,
         RasterCenterlineExtractionService centerlineExtractionService,
         ITrackGeometryRasterExtractionValidator validator,
         ITrackGeometryImportPointSimplifier pointSimplifier,
-        RasterImportCleanupService cleanupService)
+        RasterImportCleanupService cleanupService,
+        RasterImportSmoothingService smoothingService)
     {
         _imageProcessingService = imageProcessingService;
         _centerlineExtractionService = centerlineExtractionService;
         _validator = validator;
         _pointSimplifier = pointSimplifier;
         _cleanupService = cleanupService;
+        _smoothingService = smoothingService;
     }
 
     public RasterImportPreviewState Refresh(
@@ -86,6 +89,166 @@ public sealed class RasterImportReviewState
             sourceAttribution,
             notes,
             lapLengthMeters);
+    }
+
+    public RasterImportPreviewState InsertPointAtSegment(
+        TrackGeometryRasterImportRequest request,
+        RasterImportPreviewState previewState,
+        int segmentStartIndex,
+        TrackGeometryImportPoint point,
+        TrackGeometryImportStartFinishHint? startFinishHint,
+        string? sourceName,
+        string? sourceAttribution,
+        string? notes,
+        double? lapLengthMeters)
+    {
+        ArgumentNullException.ThrowIfNull(previewState);
+        ArgumentNullException.ThrowIfNull(point);
+
+        var updatedPoints = _cleanupService.InsertPointAtSegment(
+            previewState.ImportResult.Points,
+            segmentStartIndex,
+            point.X,
+            point.Y,
+            previewState.ImportResult.IsClosedLoop);
+
+        return RebuildEditedPreview(
+            request,
+            previewState,
+            updatedPoints,
+            previewState.ImportResult.IsClosedLoop,
+            startFinishHint,
+            sourceName,
+            sourceAttribution,
+            notes,
+            lapLengthMeters);
+    }
+
+    public RasterImportPreviewState MovePoint(
+        TrackGeometryRasterImportRequest request,
+        RasterImportPreviewState previewState,
+        int pointIndex,
+        TrackGeometryImportPoint point,
+        TrackGeometryImportStartFinishHint? startFinishHint,
+        string? sourceName,
+        string? sourceAttribution,
+        string? notes,
+        double? lapLengthMeters)
+    {
+        ArgumentNullException.ThrowIfNull(previewState);
+        ArgumentNullException.ThrowIfNull(point);
+
+        var updatedPoints = _cleanupService.MovePoint(
+            previewState.ImportResult.Points,
+            pointIndex,
+            point.X,
+            point.Y,
+            previewState.ImportResult.IsClosedLoop);
+
+        return RebuildEditedPreview(
+            request,
+            previewState,
+            updatedPoints,
+            previewState.ImportResult.IsClosedLoop,
+            startFinishHint,
+            sourceName,
+            sourceAttribution,
+            notes,
+            lapLengthMeters);
+    }
+
+    public RasterImportPreviewState PreviewMovePoint(
+        RasterImportPreviewState previewState,
+        int pointIndex,
+        TrackGeometryImportPoint point)
+    {
+        ArgumentNullException.ThrowIfNull(previewState);
+        ArgumentNullException.ThrowIfNull(point);
+
+        var updatedPoints = _cleanupService.MovePoint(
+            previewState.ImportResult.Points,
+            pointIndex,
+            point.X,
+            point.Y,
+            previewState.ImportResult.IsClosedLoop);
+
+        var importResult = previewState.ImportResult with
+        {
+            Points = updatedPoints
+        };
+
+        var editedCandidate = previewState.Candidate with
+        {
+            Points = updatedPoints,
+            IsClosedLoop = previewState.ImportResult.IsClosedLoop,
+            Issues = previewState.Candidate.Issues
+        };
+
+        return previewState with
+        {
+            Candidate = editedCandidate,
+            ImportResult = importResult
+        };
+    }
+
+    public RasterImportPreviewState PreviewSmoothPoints(
+        RasterImportPreviewState previewState,
+        double strength)
+    {
+        ArgumentNullException.ThrowIfNull(previewState);
+
+        var smoothedPoints = _smoothingService.Smooth(
+            previewState.ImportResult.Points,
+            previewState.ImportResult.IsClosedLoop,
+            strength);
+
+        var importResult = previewState.ImportResult with
+        {
+            Points = smoothedPoints
+        };
+
+        var editedCandidate = previewState.Candidate with
+        {
+            Points = smoothedPoints,
+            IsClosedLoop = previewState.ImportResult.IsClosedLoop,
+            Issues = previewState.Candidate.Issues
+        };
+
+        return previewState with
+        {
+            Candidate = editedCandidate,
+            ImportResult = importResult
+        };
+    }
+
+    public RasterImportPreviewState ApplySmoothedPoints(
+        TrackGeometryRasterImportRequest request,
+        RasterImportPreviewState previewState,
+        double strength,
+        TrackGeometryImportStartFinishHint? startFinishHint,
+        string? sourceName,
+        string? sourceAttribution,
+        string? notes,
+        double? lapLengthMeters)
+    {
+        ArgumentNullException.ThrowIfNull(previewState);
+
+        var smoothedPoints = _smoothingService.Smooth(
+            previewState.ImportResult.Points,
+            previewState.ImportResult.IsClosedLoop,
+            strength);
+
+        return RebuildEditedPreview(
+            request,
+            previewState,
+            smoothedPoints,
+            previewState.ImportResult.IsClosedLoop,
+            startFinishHint,
+            sourceName,
+            sourceAttribution,
+            notes,
+            lapLengthMeters,
+            simplifyPoints: false);
     }
 
     public RasterImportPreviewState DeleteSelectedPoints(
@@ -178,7 +341,8 @@ public sealed class RasterImportReviewState
         string? sourceName,
         string? sourceAttribution,
         string? notes,
-        double? lapLengthMeters)
+        double? lapLengthMeters,
+        bool simplifyPoints = true)
     {
         var importResult = BuildImportResult(
             request,
@@ -190,7 +354,8 @@ public sealed class RasterImportReviewState
             sourceName,
             sourceAttribution,
             notes,
-            lapLengthMeters);
+            lapLengthMeters,
+            simplifyPoints);
 
         var editedCandidate = previewState.Candidate with
         {
@@ -216,13 +381,23 @@ public sealed class RasterImportReviewState
         string? sourceName,
         string? sourceAttribution,
         string? notes,
-        double? lapLengthMeters)
+        double? lapLengthMeters,
+        bool simplifyPoints = true)
     {
-        var simplifiedPoints = _pointSimplifier.Simplify(
-            points,
-            isClosedLoop,
-            tolerance: 1.5d,
-            maxPointCount: 240);
+        var importedPoints = simplifyPoints
+            ? _pointSimplifier.Simplify(
+                points,
+                isClosedLoop,
+                tolerance: 1.5d,
+                maxPointCount: 240)
+            : points
+                .Select((point, index) => new TrackGeometryImportPoint
+                {
+                    Sequence = index + 1,
+                    X = point.X,
+                    Y = point.Y
+                })
+                .ToList();
 
         var importResult = new TrackGeometryImportResult
         {
@@ -235,7 +410,7 @@ public sealed class RasterImportReviewState
             SourceName = sourceName,
             SourceAttribution = sourceAttribution,
             Notes = notes,
-            Points = simplifiedPoints
+            Points = importedPoints
         };
 
         var validation = _validator.Validate(request, importResult);

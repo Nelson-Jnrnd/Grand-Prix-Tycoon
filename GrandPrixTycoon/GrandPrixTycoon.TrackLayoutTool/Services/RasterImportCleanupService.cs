@@ -4,6 +4,66 @@ namespace GrandPrixTycoon.TrackLayoutTool.Services;
 
 public sealed class RasterImportCleanupService
 {
+    public IReadOnlyList<TrackGeometryImportPoint> InsertPointAtSegment(
+        IReadOnlyList<TrackGeometryImportPoint> points,
+        int segmentStartIndex,
+        double x,
+        double y,
+        bool isClosedLoop)
+    {
+        ArgumentNullException.ThrowIfNull(points);
+
+        if (points.Count == 0)
+        {
+            return
+            [
+                new TrackGeometryImportPoint
+                {
+                    Sequence = 1,
+                    X = x,
+                    Y = y
+                }
+            ];
+        }
+
+        var normalized = NormalizeEditablePoints(points, isClosedLoop);
+        var insertAfter = Math.Clamp(segmentStartIndex, 0, normalized.Count - 1);
+        normalized.Insert(insertAfter + 1, new TrackGeometryImportPoint
+        {
+            Sequence = 0,
+            X = x,
+            Y = y
+        });
+
+        return NormalizeForLoopState(normalized, isClosedLoop);
+    }
+
+    public IReadOnlyList<TrackGeometryImportPoint> MovePoint(
+        IReadOnlyList<TrackGeometryImportPoint> points,
+        int pointIndex,
+        double x,
+        double y,
+        bool isClosedLoop)
+    {
+        ArgumentNullException.ThrowIfNull(points);
+
+        if (points.Count == 0 || pointIndex < 0 || pointIndex >= points.Count)
+            return Resequence(points);
+
+        var normalized = NormalizeEditablePoints(points, isClosedLoop);
+        var editableIndex = isClosedLoop && pointIndex == points.Count - 1
+            ? 0
+            : Math.Clamp(pointIndex, 0, normalized.Count - 1);
+
+        normalized[editableIndex] = normalized[editableIndex] with
+        {
+            X = x,
+            Y = y
+        };
+
+        return NormalizeForLoopState(normalized, isClosedLoop);
+    }
+
     public IReadOnlyList<TrackGeometryImportPoint> RemoveSelectedRange(
         IReadOnlyList<TrackGeometryImportPoint> points,
         int startIndex,
@@ -97,7 +157,7 @@ public sealed class RasterImportCleanupService
         IReadOnlyList<TrackGeometryImportPoint> points,
         bool isClosedLoop)
     {
-        var normalized = points.ToList();
+        var normalized = NormalizeEditablePoints(points, isClosedLoop);
         if (!isClosedLoop)
             return Resequence(normalized);
 
@@ -116,6 +176,21 @@ public sealed class RasterImportCleanupService
             Y = normalized[0].Y
         });
         return Resequence(normalized);
+    }
+
+    private static List<TrackGeometryImportPoint> NormalizeEditablePoints(
+        IReadOnlyList<TrackGeometryImportPoint> points,
+        bool isClosedLoop)
+    {
+        var normalized = points.ToList();
+        if (isClosedLoop &&
+            normalized.Count >= 2 &&
+            SameCoordinates(normalized[0], normalized[^1]))
+        {
+            normalized.RemoveAt(normalized.Count - 1);
+        }
+
+        return normalized;
     }
 
     private static IReadOnlyList<TrackGeometryImportPoint> Resequence(IReadOnlyList<TrackGeometryImportPoint> points) =>

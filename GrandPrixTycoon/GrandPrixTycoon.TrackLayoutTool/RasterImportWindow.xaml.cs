@@ -17,7 +17,9 @@ public partial class RasterImportWindow : Window
     private enum PreviewInteractionMode
     {
         StartFinishHint,
-        SelectCleanupPoint
+        SelectCleanupPoint,
+        AddPoint,
+        DragPoint
     }
 
     private sealed class RasterImportViewModel : ObservableObject
@@ -42,6 +44,8 @@ public partial class RasterImportWindow : Window
         private string _previewSummary = "Preview not generated yet.";
         private string _statusMessage = string.Empty;
         private string _selectionSummary = "No cleanup points selected.";
+        private string _previewInstruction = "Click preview to set start/finish.";
+        private double _smoothingStrength;
 
         public IReadOnlyList<TrackGeometryRasterExtractionMode> ExtractionModes { get; } =
             Enum.GetValues<TrackGeometryRasterExtractionMode>();
@@ -180,13 +184,40 @@ public partial class RasterImportWindow : Window
             get => _selectionSummary;
             set => SetProperty(ref _selectionSummary, value);
         }
+
+        public string PreviewInstruction
+        {
+            get => _previewInstruction;
+            set => SetProperty(ref _previewInstruction, value);
+        }
+
+        public double SmoothingStrength
+        {
+            get => _smoothingStrength;
+            set
+            {
+                if (SetProperty(ref _smoothingStrength, value))
+                    OnPropertyChanged(nameof(SmoothingStrengthLabel));
+            }
+        }
+
+        public string SmoothingStrengthLabel =>
+            SmoothingStrength <= 0.001d
+                ? "Off"
+                : SmoothingStrength.ToString("0.00", CultureInfo.InvariantCulture);
     }
 
     private readonly RasterImportReviewState _reviewState;
     private readonly RasterImportViewModel _viewModel;
     private readonly List<string> _manualCleanupNotes = [];
     private RasterImportPreviewState? _previewState;
+    private RasterImportPreviewState? _smoothingBasePreviewState;
     private TrackGeometryImportStartFinishHint? _startFinishHint;
+    private int? _draggingPointIndex;
+    private Point? _draggingPointPosition;
+    private bool _suppressSelectionChanged;
+    private bool _suppressSmoothingValueChanged;
+    private const double PreviewPointSelectionRadius = 16d;
 
     public RasterImportWindow(
         string path,
@@ -197,18 +228,29 @@ public partial class RasterImportWindow : Window
         {
             SourcePath = path,
             SourceName = System.IO.Path.GetFileNameWithoutExtension(path),
-            Notes = "Raster-extracted scaffold. Review geometry before saving authored layout."
+            Notes = "Raster-extracted scaffold. Review geometry before saving authored layout.",
+            PreviewMode = PreviewInteractionMode.StartFinishHint
         };
 
         InitializeComponent();
         DataContext = _viewModel;
         Loaded += RasterImportWindow_Loaded;
+        _viewModel.PropertyChanged += RasterImportViewModel_PropertyChanged;
     }
 
     public TrackGeometryImportResult? AcceptedImportResult { get; private set; }
 
     private async void RasterImportWindow_Loaded(object sender, RoutedEventArgs e) =>
         await RefreshPreviewAsync();
+
+    private void RasterImportViewModel_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(RasterImportViewModel.PreviewMode))
+        {
+            _viewModel.PreviewInstruction = BuildPreviewInstruction(_viewModel.PreviewMode);
+            RenderPreview();
+        }
+    }
 
     private async void RegenerateButton_Click(object sender, RoutedEventArgs e) =>
         await RefreshPreviewAsync();
@@ -233,6 +275,9 @@ public partial class RasterImportWindow : Window
 
     private void EditablePointsList_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
+        if (_suppressSelectionChanged)
+            return;
+
         UpdateSelectionSummary();
         RenderPreview();
     }
@@ -245,24 +290,90 @@ public partial class RasterImportWindow : Window
         var click = e.GetPosition(PreviewImage);
         if (_viewModel.PreviewMode == PreviewInteractionMode.StartFinishHint)
         {
-            var scaleX = bitmapSource.PixelWidth / Math.Max(1d, PreviewImage.ActualWidth);
-            var scaleY = bitmapSource.PixelHeight / Math.Max(1d, PreviewImage.ActualHeight);
+            var imagePoint = ToImagePoint(click, bitmapSource);
             _startFinishHint = new TrackGeometryImportStartFinishHint
             {
-                X = Math.Clamp(click.X * scaleX, 0d, bitmapSource.PixelWidth - 1d),
-                Y = Math.Clamp(click.Y * scaleY, 0d, bitmapSource.PixelHeight - 1d)
+                X = imagePoint.X,
+                Y = imagePoint.Y
             };
 
             RenderPreview();
             return;
         }
 
-        var nearestPoint = FindNearestPoint(click, bitmapSource);
-        if (nearestPoint is null)
+        if (_viewModel.PreviewMode == PreviewInteractionMode.AddPoint)
+        {
+            ClearSmoothingPreviewIfActive();
+            InsertPointFromPreviewClick(click, bitmapSource);
+            return;
+        }
+
+        if (_viewModel.PreviewMode == PreviewInteractionMode.DragPoint)
+        {
+            ClearSmoothingPreviewIfActive();
+            var nearestIndex = FindNearestPointIndex(click, bitmapSource, PreviewPointSelectionRadius);
+            if (nearestIndex is null)
+                return;
+
+            SetSelectedPointIndexes([nearestIndex.Value]);
+            _draggingPointIndex = nearestIndex.Value;
+            PreviewImage.CaptureMouse();
+            RenderPreview();
+            return;
+        }
+
+        SelectPointFromPreview(click, bitmapSource);
+    }
+
+    private void PreviewImage_MouseMove(object sender, MouseEventArgs e)
+    {
+        if (_draggingPointIndex is null || _previewState is null || PreviewImage.Source is not BitmapSource bitmapSource)
             return;
 
-        EditablePointsList.SelectedItem = nearestPoint;
-        EditablePointsList.ScrollIntoView(nearestPoint);
+        var imagePoint = ToImagePoint(e.GetPosition(PreviewImage), bitmapSource);
+        _draggingPointPosition = imagePoint;
+        ApplyPreviewDrag(
+            _reviewState.PreviewMovePoint(
+                _previewState,
+                _draggingPointIndex.Value,
+                new TrackGeometryImportPoint
+                {
+                    Sequence = _draggingPointIndex.Value + 1,
+                    X = imagePoint.X,
+                    Y = imagePoint.Y
+                }));
+    }
+
+    private void PreviewImage_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (_draggingPointIndex is null)
+            return;
+
+        if (_draggingPointPosition is not null && _previewState is not null)
+        {
+            ApplyEditedPreview(
+                preview => _reviewState.MovePoint(
+                    BuildRequest(),
+                    preview,
+                    _draggingPointIndex.Value,
+                    new TrackGeometryImportPoint
+                    {
+                        Sequence = _draggingPointIndex.Value + 1,
+                        X = _draggingPointPosition.Value.X,
+                        Y = _draggingPointPosition.Value.Y
+                    },
+                    _startFinishHint,
+                    NormalizeNullable(_viewModel.SourceName),
+                    NormalizeNullable(_viewModel.SourceAttribution),
+                    NormalizeNullable(_viewModel.Notes),
+                    ParseNullableDouble(_viewModel.LapLengthText)),
+                [_draggingPointIndex.Value]);
+        }
+
+        AppendCleanupNote($"Moved cleanup point {_draggingPointIndex.Value + 1} in the raster preview.");
+        _draggingPointIndex = null;
+        _draggingPointPosition = null;
+        PreviewImage.ReleaseMouseCapture();
         UpdateSelectionSummary();
         RenderPreview();
     }
@@ -273,6 +384,7 @@ public partial class RasterImportWindow : Window
         if (_previewState is null || selectedIndexes.Count < 2)
             return;
 
+        ClearSmoothingPreviewIfActive();
         ApplyEditedPreview(preview => _reviewState.RemoveSelectedRange(
             BuildRequest(),
             preview,
@@ -293,6 +405,7 @@ public partial class RasterImportWindow : Window
         if (_previewState is null || selectedIndexes.Count == 0)
             return;
 
+        ClearSmoothingPreviewIfActive();
         ApplyEditedPreview(preview => _reviewState.DeleteSelectedPoints(
             BuildRequest(),
             preview,
@@ -312,6 +425,7 @@ public partial class RasterImportWindow : Window
         if (_previewState is null || selectedIndexes.Count != 1 || _previewState.ImportResult.IsClosedLoop)
             return;
 
+        ClearSmoothingPreviewIfActive();
         ApplyEditedPreview(preview => _reviewState.DeleteTailToNearestEndpoint(
             BuildRequest(),
             preview,
@@ -330,6 +444,7 @@ public partial class RasterImportWindow : Window
         if (_previewState is null || _previewState.ImportResult.IsClosedLoop)
             return;
 
+        ClearSmoothingPreviewIfActive();
         ApplyEditedPreview(preview => _reviewState.CloseLoop(
             BuildRequest(),
             preview,
@@ -347,6 +462,17 @@ public partial class RasterImportWindow : Window
         var preview = _previewState;
         if (preview is null)
             return;
+
+        if (_smoothingBasePreviewState is not null && _viewModel.SmoothingStrength > 0d)
+        {
+            MessageBox.Show(
+                this,
+                "Apply or reset the smoothing preview before accepting the import.",
+                Title,
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+            return;
+        }
 
         var errors = preview.ImportResult.Issues
             .Where(x => x.Severity == TrackLayoutIssueSeverity.Error)
@@ -376,7 +502,11 @@ public partial class RasterImportWindow : Window
         try
         {
             _manualCleanupNotes.Clear();
-            EditablePointsList.SelectedItems.Clear();
+            ClearPreviewSelection();
+            _draggingPointIndex = null;
+            _draggingPointPosition = null;
+            _smoothingBasePreviewState = null;
+            SetSmoothingStrength(0d);
 
             var request = BuildRequest();
             var preview = _reviewState.Refresh(
@@ -402,31 +532,81 @@ public partial class RasterImportWindow : Window
         }
     }
 
-    private void ApplyEditedPreview(Func<RasterImportPreviewState, RasterImportPreviewState> edit)
+    private void ApplyEditedPreview(
+        Func<RasterImportPreviewState, RasterImportPreviewState> edit,
+        IReadOnlyCollection<int>? selectedIndexes = null)
     {
         if (_previewState is null)
             return;
 
         var updated = edit(_previewState);
-        EditablePointsList.SelectedItems.Clear();
-        SetPreviewState(updated);
+        SetPreviewState(updated, selectedIndexes);
     }
 
-    private void SetPreviewState(RasterImportPreviewState preview)
+    private void ApplyPreviewDrag(RasterImportPreviewState preview)
+    {
+        _previewState = preview;
+        RenderPreview();
+    }
+
+    private void SetPreviewState(RasterImportPreviewState preview, IReadOnlyCollection<int>? selectedIndexes = null)
     {
         _previewState = preview;
         SyncEditablePoints(preview.ImportResult.Points);
+        if (selectedIndexes is not null)
+            SetSelectedPointIndexes(selectedIndexes);
         ReplaceIssues(preview.ImportResult.Issues);
         _viewModel.PreviewSummary =
             $"Processed image: {preview.ProcessedImage.Width}x{preview.ProcessedImage.Height}px. " +
-            $"Candidate points: {preview.Candidate.Points.Count}. Imported points after simplification: {preview.ImportResult.Points.Count}.";
+            $"Candidate points: {preview.Candidate.Points.Count}. Imported points for review: {preview.ImportResult.Points.Count}.";
         _viewModel.StatusMessage = preview.ImportResult.Issues.Any(x => x.Severity == TrackLayoutIssueSeverity.Error)
             ? "Raster extraction has blocking issues."
             : preview.ImportResult.IsClosedLoop
                 ? "Raster extraction candidate ready for review."
                 : "Open scaffold accepted for further cleanup. Canonical save remains blocked until the loop is closed.";
+        _viewModel.PreviewInstruction = BuildPreviewInstruction(_viewModel.PreviewMode);
         UpdateSelectionSummary();
         RenderPreview();
+    }
+
+    private void SmoothingSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (_suppressSmoothingValueChanged)
+            return;
+
+        _viewModel.SmoothingStrength = e.NewValue;
+        UpdateSmoothingPreview(e.NewValue);
+    }
+
+    private void ApplySmoothingButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_previewState is null || _smoothingBasePreviewState is null || _viewModel.SmoothingStrength <= 0d)
+            return;
+
+        var strength = _viewModel.SmoothingStrength;
+        var selectedIndexes = GetSelectedPointIndices();
+        var updated = _reviewState.ApplySmoothedPoints(
+            BuildRequest(),
+            _smoothingBasePreviewState,
+            strength,
+            _startFinishHint,
+            NormalizeNullable(_viewModel.SourceName),
+            NormalizeNullable(_viewModel.SourceAttribution),
+            NormalizeNullable(_viewModel.Notes),
+            ParseNullableDouble(_viewModel.LapLengthText));
+
+        _smoothingBasePreviewState = null;
+        SetPreviewState(updated, selectedIndexes);
+        SetSmoothingStrength(0d);
+        AppendCleanupNote($"Applied preview smoothing at strength {strength:0.00}.");
+    }
+
+    private void ResetSmoothingButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_smoothingBasePreviewState is null && _viewModel.SmoothingStrength <= 0d)
+            return;
+
+        ResetSmoothingPreview(restoreBasePreview: true, "Smoothing preview reset.");
     }
 
     private TrackGeometryRasterImportRequest BuildRequest() =>
@@ -477,6 +657,7 @@ public partial class RasterImportWindow : Window
             OverlayCanvas.Children.Add(polyline);
         }
 
+        DrawEditableHandles();
         DrawSelectedCleanupPoints();
 
         if (_startFinishHint is not null)
@@ -520,6 +701,29 @@ public partial class RasterImportWindow : Window
         }
     }
 
+    private void DrawEditableHandles()
+    {
+        if (_previewState is null)
+            return;
+
+        var selected = new HashSet<int>(GetSelectedPointIndices());
+        for (var index = 0; index < _previewState.ImportResult.Points.Count; index++)
+        {
+            var point = _previewState.ImportResult.Points[index];
+            var marker = new Ellipse
+            {
+                Width = selected.Contains(index) ? 10d : 8d,
+                Height = selected.Contains(index) ? 10d : 8d,
+                Fill = selected.Contains(index) ? Brushes.Gold : Brushes.White,
+                Stroke = Brushes.Black,
+                StrokeThickness = 1d
+            };
+            Canvas.SetLeft(marker, point.X - (marker.Width / 2d));
+            Canvas.SetTop(marker, point.Y - (marker.Height / 2d));
+            OverlayCanvas.Children.Add(marker);
+        }
+    }
+
     private void SyncEditablePoints(IReadOnlyList<TrackGeometryImportPoint> points)
     {
         _viewModel.EditablePoints.Clear();
@@ -552,23 +756,29 @@ public partial class RasterImportWindow : Window
             .OrderBy(index => index)
             .ToList();
 
-    private TrackGeometryImportPoint? FindNearestPoint(Point click, BitmapSource bitmapSource)
+    private int? FindNearestPointIndex(Point click, BitmapSource bitmapSource, double radiusPixels)
     {
         if (_previewState is null || _previewState.ImportResult.Points.Count == 0)
             return null;
 
-        var scaleX = bitmapSource.PixelWidth / Math.Max(1d, PreviewImage.ActualWidth);
-        var scaleY = bitmapSource.PixelHeight / Math.Max(1d, PreviewImage.ActualHeight);
-        var imagePoint = new Point(click.X * scaleX, click.Y * scaleY);
+        var imagePoint = ToImagePoint(click, bitmapSource);
+        var bestIndex = -1;
+        var bestSquaredDistance = radiusPixels * radiusPixels;
 
-        return _previewState.ImportResult.Points
-            .OrderBy(point =>
-            {
-                var dx = point.X - imagePoint.X;
-                var dy = point.Y - imagePoint.Y;
-                return (dx * dx) + (dy * dy);
-            })
-            .FirstOrDefault();
+        for (var index = 0; index < _previewState.ImportResult.Points.Count; index++)
+        {
+            var point = _previewState.ImportResult.Points[index];
+            var dx = point.X - imagePoint.X;
+            var dy = point.Y - imagePoint.Y;
+            var squaredDistance = (dx * dx) + (dy * dy);
+            if (squaredDistance > bestSquaredDistance)
+                continue;
+
+            bestSquaredDistance = squaredDistance;
+            bestIndex = index;
+        }
+
+        return bestIndex >= 0 ? bestIndex : null;
     }
 
     private void AppendCleanupNote(string note)
@@ -577,19 +787,215 @@ public partial class RasterImportWindow : Window
         _viewModel.StatusMessage = note;
     }
 
-    private string BuildImportNotes(string? existing)
+    private void UpdateSmoothingPreview(double strength)
     {
-        var notes = new List<string>();
-        if (!string.IsNullOrWhiteSpace(existing))
-            notes.Add(existing.Trim());
+        if (_previewState is null)
+            return;
 
-        notes.Add($"Raster import settings: mode={_viewModel.ExtractionMode}, rotation={_viewModel.RotationLabel}, threshold={_viewModel.Threshold:F2}, brightness={_viewModel.BrightnessScale:F2}, invert={_viewModel.InvertColors}.");
+        if (strength <= 0d)
+        {
+            if (_smoothingBasePreviewState is not null)
+                ResetSmoothingPreview(restoreBasePreview: true, "Smoothing preview reset.");
 
-        if (_manualCleanupNotes.Count > 0)
-            notes.Add($"Review cleanup actions:{Environment.NewLine}- {string.Join(Environment.NewLine + "- ", _manualCleanupNotes)}");
+            return;
+        }
 
-        return string.Join($"{Environment.NewLine}{Environment.NewLine}", notes);
+        var selectedIndexes = GetSelectedPointIndices();
+        _smoothingBasePreviewState ??= _previewState;
+        var smoothedPreview = _reviewState.PreviewSmoothPoints(_smoothingBasePreviewState, strength);
+        SetPreviewState(smoothedPreview, selectedIndexes);
+        _viewModel.StatusMessage = $"Smoothing preview active at strength {strength:0.00}. Apply or reset before accepting the import.";
     }
+
+    private void ClearSmoothingPreviewIfActive()
+    {
+        if (_smoothingBasePreviewState is null || _viewModel.SmoothingStrength <= 0d)
+            return;
+
+        ResetSmoothingPreview(
+            restoreBasePreview: true,
+            "Smoothing preview cleared so manual point editing can continue on the base scaffold.");
+    }
+
+    private void ResetSmoothingPreview(bool restoreBasePreview, string? statusMessage = null)
+    {
+        var selectedIndexes = GetSelectedPointIndices();
+        var basePreview = _smoothingBasePreviewState;
+        _smoothingBasePreviewState = null;
+
+        if (restoreBasePreview && basePreview is not null)
+            SetPreviewState(basePreview, selectedIndexes);
+
+        SetSmoothingStrength(0d);
+        if (!string.IsNullOrWhiteSpace(statusMessage))
+            _viewModel.StatusMessage = statusMessage;
+    }
+
+    private void SetSmoothingStrength(double value)
+    {
+        _suppressSmoothingValueChanged = true;
+        _viewModel.SmoothingStrength = value;
+        if (SmoothingSlider is not null)
+            SmoothingSlider.Value = value;
+        _suppressSmoothingValueChanged = false;
+    }
+
+    private string BuildImportNotes(string? existing) =>
+        RasterImportNotesBuilder.Build(
+            existing,
+            _viewModel.ExtractionMode.ToString(),
+            _viewModel.RotationLabel,
+            _viewModel.Threshold,
+            _viewModel.BrightnessScale,
+            _viewModel.InvertColors,
+            _manualCleanupNotes);
+
+    private void InsertPointFromPreviewClick(Point click, BitmapSource bitmapSource)
+    {
+        if (_previewState is null)
+            return;
+
+        var imagePoint = ToImagePoint(click, bitmapSource);
+        var segmentIndex = FindNearestSegmentStartIndex(imagePoint);
+        if (segmentIndex is null)
+            return;
+
+        ApplyEditedPreview(
+            preview => _reviewState.InsertPointAtSegment(
+                BuildRequest(),
+                preview,
+                segmentIndex.Value,
+                new TrackGeometryImportPoint
+                {
+                    Sequence = segmentIndex.Value + 2,
+                    X = imagePoint.X,
+                    Y = imagePoint.Y
+                },
+                _startFinishHint,
+                NormalizeNullable(_viewModel.SourceName),
+                NormalizeNullable(_viewModel.SourceAttribution),
+                NormalizeNullable(_viewModel.Notes),
+                ParseNullableDouble(_viewModel.LapLengthText)),
+            [Math.Min(segmentIndex.Value + 1, Math.Max(0, _previewState.ImportResult.Points.Count - 1))]);
+
+        AppendCleanupNote($"Inserted a cleanup point after segment {segmentIndex.Value + 1} in the raster preview.");
+    }
+
+    private void SelectPointFromPreview(Point click, BitmapSource bitmapSource)
+    {
+        var nearestIndex = FindNearestPointIndex(click, bitmapSource, PreviewPointSelectionRadius);
+        if (nearestIndex is null)
+            return;
+
+        var selected = GetSelectedPointIndices();
+        if ((Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control)
+        {
+            if (selected.Contains(nearestIndex.Value))
+                selected.Remove(nearestIndex.Value);
+            else
+                selected.Add(nearestIndex.Value);
+        }
+        else if ((Keyboard.Modifiers & ModifierKeys.Shift) == ModifierKeys.Shift && selected.Count > 0)
+        {
+            var anchor = selected[0];
+            selected = Enumerable.Range(Math.Min(anchor, nearestIndex.Value), Math.Abs(anchor - nearestIndex.Value) + 1).ToList();
+        }
+        else
+        {
+            selected = [nearestIndex.Value];
+        }
+
+        SetSelectedPointIndexes(selected);
+        EditablePointsList.ScrollIntoView(_viewModel.EditablePoints[nearestIndex.Value]);
+        UpdateSelectionSummary();
+        RenderPreview();
+    }
+
+    private void SetSelectedPointIndexes(IReadOnlyCollection<int> indexes)
+    {
+        _suppressSelectionChanged = true;
+        EditablePointsList.SelectedItems.Clear();
+        foreach (var index in indexes.OrderBy(x => x))
+        {
+            if (index >= 0 && index < _viewModel.EditablePoints.Count)
+                EditablePointsList.SelectedItems.Add(_viewModel.EditablePoints[index]);
+        }
+
+        _suppressSelectionChanged = false;
+        UpdateSelectionSummary();
+    }
+
+    private void ClearPreviewSelection()
+    {
+        _suppressSelectionChanged = true;
+        EditablePointsList.SelectedItems.Clear();
+        _suppressSelectionChanged = false;
+    }
+
+    private int? FindNearestSegmentStartIndex(Point imagePoint)
+    {
+        if (_previewState is null || _previewState.ImportResult.Points.Count < 2)
+            return null;
+
+        var points = _previewState.ImportResult.Points;
+        var segmentCount = points.Count - 1;
+        var bestIndex = -1;
+        var bestSquaredDistance = double.MaxValue;
+
+        for (var index = 0; index < segmentCount; index++)
+        {
+            var start = new Point(points[index].X, points[index].Y);
+            var end = new Point(points[index + 1].X, points[index + 1].Y);
+            var squaredDistance = DistanceToSegmentSquared(imagePoint, start, end);
+            if (squaredDistance >= bestSquaredDistance)
+                continue;
+
+            bestSquaredDistance = squaredDistance;
+            bestIndex = index;
+        }
+
+        return bestIndex >= 0 ? bestIndex : null;
+    }
+
+    private static double DistanceToSegmentSquared(Point point, Point start, Point end)
+    {
+        var dx = end.X - start.X;
+        var dy = end.Y - start.Y;
+        var lengthSquared = (dx * dx) + (dy * dy);
+        if (lengthSquared <= 0d)
+        {
+            var sx = point.X - start.X;
+            var sy = point.Y - start.Y;
+            return (sx * sx) + (sy * sy);
+        }
+
+        var t = ((point.X - start.X) * dx + (point.Y - start.Y) * dy) / lengthSquared;
+        t = Math.Clamp(t, 0d, 1d);
+        var projectionX = start.X + (dx * t);
+        var projectionY = start.Y + (dy * t);
+        var px = point.X - projectionX;
+        var py = point.Y - projectionY;
+        return (px * px) + (py * py);
+    }
+
+    private Point ToImagePoint(Point previewPoint, BitmapSource bitmapSource)
+    {
+        var scaleX = bitmapSource.PixelWidth / Math.Max(1d, PreviewImage.ActualWidth);
+        var scaleY = bitmapSource.PixelHeight / Math.Max(1d, PreviewImage.ActualHeight);
+        return new Point(
+            Math.Clamp(previewPoint.X * scaleX, 0d, bitmapSource.PixelWidth - 1d),
+            Math.Clamp(previewPoint.Y * scaleY, 0d, bitmapSource.PixelHeight - 1d));
+    }
+
+    private static string BuildPreviewInstruction(PreviewInteractionMode mode) =>
+        mode switch
+        {
+            PreviewInteractionMode.StartFinishHint => "Click preview to set start/finish.",
+            PreviewInteractionMode.SelectCleanupPoint => "Click preview points to select cleanup handles. Shift/Ctrl extends selection.",
+            PreviewInteractionMode.AddPoint => "Click the preview near a segment to insert a new scaffold point.",
+            PreviewInteractionMode.DragPoint => "Drag an existing preview point to correct the scaffold.",
+            _ => "Review the raster preview."
+        };
 
     private static int ParseInt(string? raw)
     {

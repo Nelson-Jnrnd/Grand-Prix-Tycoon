@@ -53,7 +53,8 @@ public partial class MainWindow : Window
             new RasterCenterlineExtractionService(),
             rasterValidator,
             pointSimplifier,
-            cleanupService);
+            cleanupService,
+            new RasterImportSmoothingService());
 
         _viewModel = new MainWindowViewModel(
             workspacePaths,

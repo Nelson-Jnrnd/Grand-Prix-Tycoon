@@ -1493,3 +1493,60 @@ The raster import workflow is now more coherent:
 * cleanup remains intentionally narrow and ordered-point-based rather than branch-aware
 * runtime gameplay still does not consume authored layouts yet
 * broader multi-layout review ergonomics and marker authoring remain later follow-up work
+
+---
+
+## Entry 041 - Step 8 raster preview manual point editing implemented
+
+**Area:** Simulation / track data / internal tooling  
+**Status:** Implemented (review ergonomics pass)
+
+### What changed
+
+The raster import review window now supports direct scaffold editing on the preview image:
+
+* added preview interaction modes for start/finish marking, point selection, point insertion, and point dragging
+* added nearest-point and nearest-segment hit-testing on the raster preview overlay
+* users can now insert a new scaffold point by clicking on the preview and move an existing point by dragging it
+* preview edits now rebuild the reviewed `TrackGeometryImportResult` through the same validation path as the existing cleanup actions
+* accepted raster imports now append manual preview-edit actions into import notes/provenance
+* unit coverage now protects preview-stage point insertion, movement, deletion, and note-building behavior
+
+### What this delivers
+
+Bad raster auto-detection no longer forces the user to accept the scaffold first and fix the geometry later in the main editor.
+The review step can now correct obvious missing or misplaced points before the import enters the canonical layout-edit pipeline.
+
+### What remains / next step
+
+* raster preview editing is still intentionally narrow and ordered-point-based
+* v1 does not support branch-aware repair, freeform redraw, or arbitrary point reordering
+* runtime gameplay still does not consume authored layouts yet
+
+---
+
+## Entry 042 - Step 8 raster preview smoothing controls implemented
+
+**Area:** Simulation / track data / internal tooling  
+**Status:** Implemented
+
+### What changed
+
+The raster import review window now has a reversible smoothing pass for noisy imported scaffolds:
+
+* added a dedicated raster-preview smoothing service in the track-layout tool layer instead of reusing point simplification
+* smoothing now runs in image-pixel space and preserves ordered point count rather than deleting points
+* the review window now exposes a live smoothing strength slider plus explicit apply and reset actions
+* preview-only smoothing no longer commits automatically; accept is blocked until the user either applies or resets the preview
+* starting a manual point edit while smoothing preview is active now restores the unsmoothed editable scaffold first
+* unit coverage now protects smoothing preview count preservation, closed-loop closure, finalized apply behavior, and smoothing provenance notes
+
+### What this delivers
+
+Raster-map cleanup now has a lightweight geometry-straightening step that is useful for noisy straights without forcing destructive simplification or an immediate commit.
+
+### What remains / next step
+
+* smoothing is still a simple ordered-point straightening pass rather than a branch-aware repair tool
+* the review workflow still depends on explicit manual acceptance for especially messy source images
+* runtime gameplay still does not consume authored layouts yet
