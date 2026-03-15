@@ -13,6 +13,7 @@ namespace GrandPrixTycoon.TrackLayoutTool.ViewModels;
 
 public sealed class MainWindowViewModel : ObservableObject
 {
+    private readonly IUiDispatcher _uiDispatcher;
     private readonly WorkspacePaths _workspacePaths;
     private readonly ITrackCatalog _trackCatalog;
     private readonly ITrackLayoutSerializer _serializer;
@@ -42,6 +43,7 @@ public sealed class MainWindowViewModel : ObservableObject
     private IReadOnlyList<TrackLayoutMarker>? _markers;
 
     public MainWindowViewModel(
+        IUiDispatcher uiDispatcher,
         WorkspacePaths workspacePaths,
         ITrackCatalog trackCatalog,
         ITrackLayoutSerializer serializer,
@@ -51,6 +53,7 @@ public sealed class MainWindowViewModel : ObservableObject
         ITrackLayoutDemandProfileBuilder demandProfileBuilder,
         ITrackLayoutWorkspaceService workspaceService)
     {
+        _uiDispatcher = uiDispatcher ?? throw new ArgumentNullException(nameof(uiDispatcher));
         _workspacePaths = workspacePaths;
         _trackCatalog = trackCatalog;
         _serializer = serializer;
@@ -223,13 +226,16 @@ public sealed class MainWindowViewModel : ObservableObject
     public async Task InitializeAsync(CancellationToken ct = default)
     {
         var tracks = await _trackCatalog.GetAllAsync(ct).ConfigureAwait(false);
-        Tracks.Clear();
-        foreach (var track in tracks.OrderBy(x => x.Name, StringComparer.OrdinalIgnoreCase))
-            Tracks.Add(track);
+        await _uiDispatcher.InvokeAsync(() =>
+        {
+            Tracks.Clear();
+            foreach (var track in tracks.OrderBy(x => x.Name, StringComparer.OrdinalIgnoreCase))
+                Tracks.Add(track);
 
-        SelectedTrack ??= Tracks.FirstOrDefault();
-        if (SelectedTrack is not null)
-            CreateNewLayout();
+            SelectedTrack ??= Tracks.FirstOrDefault();
+            if (SelectedTrack is not null)
+                CreateNewLayout();
+        }, ct).ConfigureAwait(false);
     }
 
     public void CreateNewLayout()
@@ -261,26 +267,33 @@ public sealed class MainWindowViewModel : ObservableObject
     public async Task OpenAsync(string path, CancellationToken ct = default)
     {
         var document = await _workspaceService.OpenAsync(path, ct).ConfigureAwait(false);
-        LoadDocument(document, path);
-        StatusMessage = $"Opened {Path.GetFileName(path)}.";
+        await _uiDispatcher.InvokeAsync(() =>
+        {
+            LoadDocument(document, path);
+            StatusMessage = $"Opened {Path.GetFileName(path)}.";
+        }, ct).ConfigureAwait(false);
     }
 
     public async Task<bool> SaveAsync(string? path = null, CancellationToken ct = default)
     {
         var document = await RefreshPreviewAsync(ct).ConfigureAwait(false);
-        var saveIssues = BuildCanonicalSaveIssues(document, Issues);
+        var currentIssues = await _uiDispatcher.InvokeAsync(() => Issues.ToList(), ct).ConfigureAwait(false);
+        var saveIssues = BuildCanonicalSaveIssues(document, currentIssues);
         if (HasErrors || saveIssues.Count > 0)
         {
             if (saveIssues.Count > 0)
             {
-                ReplaceIssues(Issues
-                    .Concat(saveIssues)
-                    .DistinctBy(x => (x.Code, x.Path, x.Message))
-                    .ToList());
-                HasErrors = true;
+                await _uiDispatcher.InvokeAsync(() =>
+                {
+                    ReplaceIssues(Issues
+                        .Concat(saveIssues)
+                        .DistinctBy(x => (x.Code, x.Path, x.Message))
+                        .ToList());
+                    HasErrors = true;
+                }, ct).ConfigureAwait(false);
             }
 
-            StatusMessage = "Fix validation errors before saving.";
+            await _uiDispatcher.InvokeAsync(() => StatusMessage = "Fix validation errors before saving.", ct).ConfigureAwait(false);
             return false;
         }
 
@@ -306,9 +319,12 @@ public sealed class MainWindowViewModel : ObservableObject
         }
 
         await _serializer.SaveAsync(targetPath, document, ct).ConfigureAwait(false);
-        CurrentFilePath = targetPath;
-        LoadDocument(document, targetPath);
-        StatusMessage = $"Saved {Path.GetFileName(targetPath)}.";
+        await _uiDispatcher.InvokeAsync(() =>
+        {
+            CurrentFilePath = targetPath;
+            LoadDocument(document, targetPath);
+            StatusMessage = $"Saved {Path.GetFileName(targetPath)}.";
+        }, ct).ConfigureAwait(false);
         return true;
     }
 
@@ -510,11 +526,15 @@ public sealed class MainWindowViewModel : ObservableObject
         var demandProfile = _demandProfileBuilder.Build(normalized);
         var samples = _projectionService.CreateSampleProjectionPoints(normalized);
 
-        PreviewDocument = normalized;
-        ReplaceIssues(issues);
-        ReplaceDemandSummaries(demandProfile.DemandSummaries);
-        ReplaceProjectionSamples(samples);
-        HasErrors = issues.Any(x => x.Severity == TrackLayoutIssueSeverity.Error);
+        await _uiDispatcher.InvokeAsync(() =>
+        {
+            PreviewDocument = normalized;
+            ReplaceIssues(issues);
+            ReplaceDemandSummaries(demandProfile.DemandSummaries);
+            ReplaceProjectionSamples(samples);
+            HasErrors = issues.Any(x => x.Severity == TrackLayoutIssueSeverity.Error);
+        }, ct).ConfigureAwait(false);
+
         return normalized;
     }
 

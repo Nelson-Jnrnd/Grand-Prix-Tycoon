@@ -7,6 +7,7 @@ using System.Windows.Media;
 using System.Windows.Shapes;
 using GrandPrixTycoon.Application.Tracks.Layouts;
 using GrandPrixTycoon.Infrastructure.Tracks;
+using GrandPrixTycoon.TrackLayoutTool.Infrastructure;
 using GrandPrixTycoon.TrackLayoutTool.Models;
 using GrandPrixTycoon.TrackLayoutTool.Services;
 using GrandPrixTycoon.TrackLayoutTool.ViewModels;
@@ -42,6 +43,7 @@ public partial class MainWindow : Window
         var projectionService = new TrackLayoutProjectionService();
         var demandBuilder = new TrackLayoutDemandProfileBuilder();
         var workspaceService = new TrackLayoutWorkspaceService(serializer);
+        var uiDispatcher = new SynchronizationContextUiDispatcher();
         var importSerializer = new TrackGeometryImportSerializer();
         var importValidator = new TrackGeometryImportValidator();
         _geometryImportService = new TrackGeometryImportService(importSerializer, importValidator);
@@ -57,6 +59,7 @@ public partial class MainWindow : Window
             new RasterImportSmoothingService());
 
         _viewModel = new MainWindowViewModel(
+            uiDispatcher,
             workspacePaths,
             trackCatalog,
             serializer,

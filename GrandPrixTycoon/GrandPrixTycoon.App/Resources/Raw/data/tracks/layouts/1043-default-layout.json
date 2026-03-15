@@ -1,0 +1,238 @@
+{
+  "SchemaVersion": 1,
+  "LayoutId": "1043-default-layout",
+  "TrackId": 1043,
+  "VariantSlug": "default-layout",
+  "TrackName": "2007 ABC Supply Company A.J. Foyt 225",
+  "VariantName": "Default Layout",
+  "LapLengthMeters": 1000,
+  "StartFinishDistanceMeters": 0,
+  "Geometry": {
+    "CoordinateSpace": "Normalized2D",
+    "IsClosedLoop": true,
+    "Points": [
+      {
+        "Sequence": 1,
+        "X": 0.6457916830953585,
+        "Y": 0.7489434182869316,
+        "DistanceMeters": 0
+      },
+      {
+        "Sequence": 2,
+        "X": 0.3830354082004579,
+        "Y": 0.747839455342159,
+        "DistanceMeters": 102.36159415178227
+      },
+      {
+        "Sequence": 3,
+        "X": 0.37820190172855983,
+        "Y": 0.7349327965379361,
+        "DistanceMeters": 107.73059678847467
+      },
+      {
+        "Sequence": 4,
+        "X": 0.3669893406620819,
+        "Y": 0.7276479956581973,
+        "DistanceMeters": 112.9395630069686
+      },
+      {
+        "Sequence": 5,
+        "X": 0.3059210002762164,
+        "Y": 0.7468149596686666,
+        "DistanceMeters": 137.8739084516551
+      },
+      {
+        "Sequence": 6,
+        "X": 0.233350675409722,
+        "Y": 0.7454215733097428,
+        "DistanceMeters": 166.1499894654748
+      },
+      {
+        "Sequence": 7,
+        "X": 0.1710194375365236,
+        "Y": 0.7290725367996114,
+        "DistanceMeters": 191.2534494162016
+      },
+      {
+        "Sequence": 8,
+        "X": 0.1398055061111347,
+        "Y": 0.7040963346511279,
+        "DistanceMeters": 206.82689932964772
+      },
+      {
+        "Sequence": 9,
+        "X": 0.11920813121762257,
+        "Y": 0.6771108747912996,
+        "DistanceMeters": 220.05185854070797
+      },
+      {
+        "Sequence": 10,
+        "X": 0.10226309017288983,
+        "Y": 0.6353738511815055,
+        "DistanceMeters": 237.60008731500812
+      },
+      {
+        "Sequence": 11,
+        "X": 0.07162529646428209,
+        "Y": 0.4465356841347544,
+        "DistanceMeters": 312.1267920784588
+      },
+      {
+        "Sequence": 12,
+        "X": 0.05871863766005909,
+        "Y": 0.44071515803206984,
+        "DistanceMeters": 317.64241249541175
+      },
+      {
+        "Sequence": 13,
+        "X": 0.049765024083437005,
+        "Y": 0.4294457056236527,
+        "DistanceMeters": 323.2495497869061
+      },
+      {
+        "Sequence": 14,
+        "X": 0.006138395187805206,
+        "Y": 0.3188168790741793,
+        "DistanceMeters": 369.5767266227844
+      },
+      {
+        "Sequence": 15,
+        "X": 0,
+        "Y": 0.2894361131112758,
+        "DistanceMeters": 381.2695838678734
+      },
+      {
+        "Sequence": 16,
+        "X": 0.011519142186928018,
+        "Y": 0.2753374452378504,
+        "DistanceMeters": 388.3620568058931
+      },
+      {
+        "Sequence": 17,
+        "X": 0.11401747354355056,
+        "Y": 0.24811087445266078,
+        "DistanceMeters": 429.67652875573447
+      },
+      {
+        "Sequence": 18,
+        "X": 0.14760413514267362,
+        "Y": 0.25026506963037454,
+        "DistanceMeters": 442.78760684837806
+      },
+      {
+        "Sequence": 19,
+        "X": 0.2481135271243582,
+        "Y": 0.39091040031299273,
+        "DistanceMeters": 510.130846218844
+      },
+      {
+        "Sequence": 20,
+        "X": 0.43764387216470296,
+        "Y": 0.5762294314940761,
+        "DistanceMeters": 613.3949338632474
+      },
+      {
+        "Sequence": 21,
+        "X": 0.4589000126763842,
+        "Y": 0.5936657247612679,
+        "DistanceMeters": 624.1051268749537
+      },
+      {
+        "Sequence": 22,
+        "X": 0.48316958823649586,
+        "Y": 0.5911372206750812,
+        "DistanceMeters": 633.6108810776682
+      },
+      {
+        "Sequence": 23,
+        "X": 0.511151098098847,
+        "Y": 0.5960524520111935,
+        "DistanceMeters": 644.6784019060315
+      },
+      {
+        "Sequence": 24,
+        "X": 0.5309425123148871,
+        "Y": 0.6157359532849839,
+        "DistanceMeters": 655.5523672702519
+      },
+      {
+        "Sequence": 25,
+        "X": 0.5577663285206343,
+        "Y": 0.6223227064295004,
+        "DistanceMeters": 666.3124252476803
+      },
+      {
+        "Sequence": 26,
+        "X": 0.9591344072627667,
+        "Y": 0.6267299793554414,
+        "DistanceMeters": 822.6808718650947
+      },
+      {
+        "Sequence": 27,
+        "X": 0.9967364236544717,
+        "Y": 0.6471684197063932,
+        "DistanceMeters": 839.3533572985755
+      },
+      {
+        "Sequence": 28,
+        "X": 1,
+        "Y": 0.6833797588506955,
+        "DistanceMeters": 853.5172094963383
+      },
+      {
+        "Sequence": 29,
+        "X": 0.9829244700836764,
+        "Y": 0.7079672034959277,
+        "DistanceMeters": 865.1789202437532
+      },
+      {
+        "Sequence": 30,
+        "X": 0.9532032591063114,
+        "Y": 0.7284453774825196,
+        "DistanceMeters": 879.239502869485
+      },
+      {
+        "Sequence": 31,
+        "X": 0.8874693771628446,
+        "Y": 0.7462672676228551,
+        "DistanceMeters": 905.7716160594088
+      },
+      {
+        "Sequence": 32,
+        "X": 0.7966798257996139,
+        "Y": 0.7518891255473392,
+        "DistanceMeters": 941.2078043513588
+      },
+      {
+        "Sequence": 33,
+        "X": 0.6962982135779991,
+        "Y": 0.7497295121465835,
+        "DistanceMeters": 980.3220322828201
+      },
+      {
+        "Sequence": 34,
+        "X": 0.6457916830953585,
+        "Y": 0.7489434182869316,
+        "DistanceMeters": 1000
+      }
+    ]
+  },
+  "Minisectors": [
+    {
+      "Sequence": 1,
+      "Label": "Sector 1",
+      "StartDistanceMeters": 0,
+      "EndDistanceMeters": 1000,
+      "Phase": "Straight",
+      "SpeedClass": "Medium",
+      "TireStress": 0.5,
+      "ReliabilityStress": 0.5,
+      "EnergyRelevance": 0.5
+    }
+  ],
+  "AuthoringMetadata": {
+    "Source": "RasterExtracted | RaceCircuitAutodromaDiMonza",
+    "Notes": "Raster-extracted scaffold. Review geometry before saving authored layout.\r\n\r\nRaster import settings: mode=Auto, polarity=DarkForeground, rotation=0 deg, threshold=0,50, brightness=1,00, invert=False, alphaMask=True.\r\n\r\nReview cleanup actions:\r\n- Deleted 27 selected cleanup point(s).\r\n- Deleted 1 selected cleanup point(s).\r\n- Moved cleanup point 1 in the raster preview.\r\n- Moved cleanup point 2 in the raster preview.\r\n- Inserted a cleanup point after point 2 in the raster preview.\r\n- Inserted a cleanup point after point 3 in the raster preview.\r\n- Inserted a cleanup point after point 4 in the raster preview.\r\n- Appended a cleanup point in the raster preview.\r\n- Inserted a cleanup point after point 5 in the raster preview.\r\n- Inserted a cleanup point after point 6 in the raster preview.\r\n- Inserted a cleanup point after point 7 in the raster preview.\r\n- Inserted a cleanup point after point 8 in the raster preview.\r\n- Inserted a cleanup point after point 9 in the raster preview.\r\n- Inserted a cleanup point after point 10 in the raster preview.\r\n- Inserted a cleanup point after point 11 in the raster preview.\r\n- Inserted a cleanup point after point 12 in the raster preview.\r\n- Inserted a cleanup point after point 13 in the raster preview.\r\n- Inserted a cleanup point after point 14 in the raster preview.\r\n- Inserted a cleanup point after point 15 in the raster preview.\r\n- Inserted a cleanup point after point 16 in the raster preview.\r\n- Inserted a cleanup point after point 17 in the raster preview.\r\n- Inserted a cleanup point after point 18 in the raster preview.\r\n- Inserted a cleanup point after point 19 in the raster preview.\r\n- Inserted a cleanup point after point 20 in the raster preview.\r\n- Inserted a cleanup point after point 21 in the raster preview.\r\n- Inserted a cleanup point after point 22 in the raster preview.\r\n- Inserted a cleanup point after point 23 in the raster preview.\r\n- Inserted a cleanup point after point 24 in the raster preview.\r\n- Inserted a cleanup point after point 25 in the raster preview.\r\n- Moved cleanup point 26 in the raster preview.\r\n- Inserted a cleanup point after point 26 in the raster preview.\r\n- Inserted a cleanup point after point 27 in the raster preview.\r\n- Inserted a cleanup point after point 28 in the raster preview.\r\n- Appended a cleanup point in the raster preview.\r\n- Inserted a cleanup point after point 29 in the raster preview.\r\n- Inserted a cleanup point after point 30 in the raster preview.\r\n- Inserted a cleanup point after point 31 in the raster preview.\r\n- Inserted a cleanup point after point 32 in the raster preview.\r\n- Inserted a cleanup point after point 33 in the raster preview.\r\n- Inserted a cleanup point after point 34 in the raster preview.\r\n- Moved cleanup point 27 in the raster preview.\r\n- Moved cleanup point 28 in the raster preview.\r\n- Moved cleanup point 28 in the raster preview.\r\n- Moved cleanup point 29 in the raster preview.\r\n- Moved cleanup point 30 in the raster preview.\r\n- Moved cleanup point 34 in the raster preview.\r\n- Applied preview smoothing at strength 0,05.\r\n- Explicitly closed the scaffold loop during raster review.",
+    "LastModifiedUtc": "2026-03-15T11:20:25.4034826+00:00"
+  }
+}

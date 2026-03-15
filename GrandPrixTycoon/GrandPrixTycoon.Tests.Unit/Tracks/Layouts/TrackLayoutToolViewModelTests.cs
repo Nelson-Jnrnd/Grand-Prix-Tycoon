@@ -1,6 +1,7 @@
 using GrandPrixTycoon.Application.Tracks;
 using GrandPrixTycoon.Application.Tracks.Layouts;
 using GrandPrixTycoon.Domain.Racing;
+using GrandPrixTycoon.TrackLayoutTool.Infrastructure;
 using GrandPrixTycoon.TrackLayoutTool.Services;
 using GrandPrixTycoon.TrackLayoutTool.ViewModels;
 
@@ -24,8 +25,10 @@ public sealed class TrackLayoutToolViewModelTests
             var projection = new TrackLayoutProjectionService();
             var demandBuilder = new TrackLayoutDemandProfileBuilder();
             var workspaceService = new TrackLayoutWorkspaceService(serializer);
+            var uiDispatcher = new RecordingUiDispatcher();
 
             var viewModel = new MainWindowViewModel(
+                uiDispatcher,
                 workspacePaths,
                 trackCatalog,
                 serializer,
@@ -93,8 +96,10 @@ public sealed class TrackLayoutToolViewModelTests
             var projection = new TrackLayoutProjectionService();
             var demandBuilder = new TrackLayoutDemandProfileBuilder();
             var workspaceService = new TrackLayoutWorkspaceService(serializer);
+            var uiDispatcher = new RecordingUiDispatcher();
 
             var viewModel = new MainWindowViewModel(
+                uiDispatcher,
                 workspacePaths,
                 trackCatalog,
                 serializer,
@@ -154,8 +159,10 @@ public sealed class TrackLayoutToolViewModelTests
             var projection = new TrackLayoutProjectionService();
             var demandBuilder = new TrackLayoutDemandProfileBuilder();
             var workspaceService = new TrackLayoutWorkspaceService(serializer);
+            var uiDispatcher = new RecordingUiDispatcher();
 
             var viewModel = new MainWindowViewModel(
+                uiDispatcher,
                 workspacePaths,
                 trackCatalog,
                 serializer,
@@ -366,6 +373,97 @@ public sealed class TrackLayoutToolViewModelTests
         }
     }
 
+    [Fact]
+    public async Task InitializeAsync_UsesDispatcherForTrackPopulation()
+    {
+        var tempRoot = Path.Combine(Path.GetTempPath(), "gpt-track-layout-vm-tests", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(tempRoot);
+
+        try
+        {
+            var uiDispatcher = new RecordingUiDispatcher();
+            var viewModel = CreateViewModel(tempRoot, uiDispatcher, new AsyncTrackCatalog(), new TrackLayoutValidator(new AsyncTrackCatalog()));
+
+            await viewModel.InitializeAsync();
+
+            Assert.True(uiDispatcher.InvocationCount > 0);
+            Assert.NotEmpty(viewModel.Tracks);
+            Assert.NotNull(viewModel.SelectedTrack);
+        }
+        finally
+        {
+            if (Directory.Exists(tempRoot))
+                Directory.Delete(tempRoot, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task OpenAsync_UsesDispatcherForLoadedDocumentApplication()
+    {
+        var tempRoot = Path.Combine(Path.GetTempPath(), "gpt-track-layout-vm-tests", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(tempRoot);
+
+        try
+        {
+            var document = TrackLayoutTestData.CreateValidDocument();
+            var path = Path.Combine(tempRoot, "7-main-layout.json");
+            var serializer = new TrackLayoutSerializer();
+            await serializer.SaveAsync(path, document);
+
+            var uiDispatcher = new RecordingUiDispatcher();
+            var trackCatalog = new AsyncTrackCatalog();
+            var validator = new TrackLayoutValidator(trackCatalog);
+            var viewModel = CreateViewModel(tempRoot, uiDispatcher, trackCatalog, validator, serializer);
+
+            await viewModel.InitializeAsync();
+            var beforeOpenInvocations = uiDispatcher.InvocationCount;
+
+            await viewModel.OpenAsync(path);
+
+            Assert.True(uiDispatcher.InvocationCount > beforeOpenInvocations);
+            Assert.Equal(path, viewModel.CurrentFilePath);
+            Assert.Equal(document.TrackName, viewModel.TrackName);
+            Assert.Equal(document.VariantSlug, viewModel.VariantSlug);
+            Assert.Equal(document.Geometry.Points.Count, viewModel.Points.Count);
+        }
+        finally
+        {
+            if (Directory.Exists(tempRoot))
+                Directory.Delete(tempRoot, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task RefreshPreviewAsync_UsesDispatcherForPreviewCollections()
+    {
+        var tempRoot = Path.Combine(Path.GetTempPath(), "gpt-track-layout-vm-tests", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(tempRoot);
+
+        try
+        {
+            var uiDispatcher = new RecordingUiDispatcher();
+            var trackCatalog = new AsyncTrackCatalog();
+            var validator = new DelayedTrackLayoutValidator(trackCatalog);
+            var viewModel = CreateViewModel(tempRoot, uiDispatcher, trackCatalog, validator);
+
+            await viewModel.InitializeAsync();
+            var beforeRefreshInvocations = uiDispatcher.InvocationCount;
+
+            var preview = await viewModel.RefreshPreviewAsync();
+
+            Assert.True(uiDispatcher.InvocationCount > beforeRefreshInvocations);
+            Assert.Same(preview, viewModel.PreviewDocument);
+            Assert.NotEmpty(viewModel.Issues);
+            Assert.NotEmpty(viewModel.DemandSummaries);
+            Assert.NotEmpty(viewModel.ProjectionSamples);
+        }
+        finally
+        {
+            if (Directory.Exists(tempRoot))
+                Directory.Delete(tempRoot, recursive: true);
+        }
+    }
+
     private sealed class StubTrackCatalog : ITrackCatalog
     {
         private static readonly Track TestTrack = new(7, "Test Circuit", "UK", "Towcester");
@@ -377,18 +475,84 @@ public sealed class TrackLayoutToolViewModelTests
             Task.FromResult<Track?>(id == TestTrack.Id ? TestTrack : null);
     }
 
+    private sealed class AsyncTrackCatalog : ITrackCatalog
+    {
+        private static readonly Track TestTrack = new(7, "Test Circuit", "UK", "Towcester");
+
+        public async Task<IReadOnlyList<Track>> GetAllAsync(CancellationToken ct = default)
+        {
+            await Task.Yield();
+            return [TestTrack];
+        }
+
+        public async Task<Track?> FindByIdAsync(int id, CancellationToken ct = default)
+        {
+            await Task.Yield();
+            return id == TestTrack.Id ? TestTrack : null;
+        }
+    }
+
+    private sealed class DelayedTrackLayoutValidator : ITrackLayoutValidator
+    {
+        private readonly TrackLayoutValidator _inner;
+
+        public DelayedTrackLayoutValidator(ITrackCatalog trackCatalog)
+        {
+            _inner = new TrackLayoutValidator(trackCatalog);
+        }
+
+        public async Task<TrackLayoutValidationResult> ValidateAsync(TrackLayoutDocument document, CancellationToken ct = default)
+        {
+            await Task.Yield();
+            return await _inner.ValidateAsync(document, ct);
+        }
+    }
+
+    private sealed class RecordingUiDispatcher : IUiDispatcher
+    {
+        public int InvocationCount { get; private set; }
+
+        public Task InvokeAsync(Action action, CancellationToken ct = default)
+        {
+            InvocationCount++;
+            ct.ThrowIfCancellationRequested();
+            action();
+            return Task.CompletedTask;
+        }
+
+        public Task<T> InvokeAsync<T>(Func<T> action, CancellationToken ct = default)
+        {
+            InvocationCount++;
+            ct.ThrowIfCancellationRequested();
+            return Task.FromResult(action());
+        }
+    }
+
     private static async Task<MainWindowViewModel> CreateViewModelAsync(string tempRoot)
     {
+        var viewModel = CreateViewModel(tempRoot, new RecordingUiDispatcher(), new StubTrackCatalog(), new TrackLayoutValidator(new StubTrackCatalog()));
+
+        await viewModel.InitializeAsync();
+        return viewModel;
+    }
+
+    private static MainWindowViewModel CreateViewModel(
+        string tempRoot,
+        IUiDispatcher uiDispatcher,
+        ITrackCatalog trackCatalog,
+        ITrackLayoutValidator validator,
+        ITrackLayoutSerializer? serializer = null)
+    {
+        serializer ??= new TrackLayoutSerializer();
+
         var workspacePaths = new WorkspacePaths(tempRoot, "ignored.sqlite", tempRoot);
-        var trackCatalog = new StubTrackCatalog();
-        var serializer = new TrackLayoutSerializer();
-        var validator = new TrackLayoutValidator(trackCatalog);
         var normalizer = new TrackLayoutNormalizer();
         var projection = new TrackLayoutProjectionService();
         var demandBuilder = new TrackLayoutDemandProfileBuilder();
         var workspaceService = new TrackLayoutWorkspaceService(serializer);
 
-        var viewModel = new MainWindowViewModel(
+        return new MainWindowViewModel(
+            uiDispatcher,
             workspacePaths,
             trackCatalog,
             serializer,
@@ -397,8 +561,5 @@ public sealed class TrackLayoutToolViewModelTests
             projection,
             demandBuilder,
             workspaceService);
-
-        await viewModel.InitializeAsync();
-        return viewModel;
     }
 }
