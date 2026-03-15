@@ -67,7 +67,7 @@ public sealed class TrackGeometryRasterExtractionValidator : ITrackGeometryRaste
                 nameof(result.Points)));
         }
 
-        if (HasSelfCrossing(points, result.IsClosedLoop))
+        if (TrackLayoutGeometrySelfIntersectionDetector.HasSelfCrossing(points, result.IsClosedLoop))
         {
             issues.Add(Warning(
                 "Raster.Geometry.SelfCrossing",
@@ -149,34 +149,6 @@ public sealed class TrackGeometryRasterExtractionValidator : ITrackGeometryRaste
         return samples >= 8 && sharpTurns >= Math.Max(4, samples / 4);
     }
 
-    private static bool HasSelfCrossing(IReadOnlyList<TrackGeometryImportPoint> points, bool isClosedLoop)
-    {
-        var segmentCount = isClosedLoop ? points.Count : points.Count - 1;
-        if (segmentCount < 4)
-            return false;
-
-        for (var i = 0; i < segmentCount; i++)
-        {
-            var a1 = points[i];
-            var a2 = points[(i + 1) % points.Count];
-            for (var j = i + 1; j < segmentCount; j++)
-            {
-                if (Math.Abs(i - j) <= 1)
-                    continue;
-
-                if (isClosedLoop && i == 0 && j == segmentCount - 1)
-                    continue;
-
-                var b1 = points[j];
-                var b2 = points[(j + 1) % points.Count];
-                if (SegmentsIntersect(a1, a2, b1, b2))
-                    return true;
-            }
-        }
-
-        return false;
-    }
-
     private static bool LooksBranchLike(IReadOnlyList<TrackGeometryImportPoint> points, bool isClosedLoop)
     {
         var duplicates = new HashSet<(int X, int Y)>();
@@ -191,22 +163,6 @@ public sealed class TrackGeometryRasterExtractionValidator : ITrackGeometryRaste
         }
 
         return false;
-    }
-
-    private static bool SegmentsIntersect(
-        TrackGeometryImportPoint p1,
-        TrackGeometryImportPoint p2,
-        TrackGeometryImportPoint q1,
-        TrackGeometryImportPoint q2)
-    {
-        static double Orientation(TrackGeometryImportPoint a, TrackGeometryImportPoint b, TrackGeometryImportPoint c) =>
-            ((b.X - a.X) * (c.Y - a.Y)) - ((b.Y - a.Y) * (c.X - a.X));
-
-        var o1 = Orientation(p1, p2, q1);
-        var o2 = Orientation(p1, p2, q2);
-        var o3 = Orientation(q1, q2, p1);
-        var o4 = Orientation(q1, q2, p2);
-        return Math.Sign(o1) != Math.Sign(o2) && Math.Sign(o3) != Math.Sign(o4);
     }
 
     private static TrackLayoutIssue Error(string code, string message, string? path = null) =>

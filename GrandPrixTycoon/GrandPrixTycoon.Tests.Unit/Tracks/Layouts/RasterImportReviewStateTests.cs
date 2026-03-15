@@ -1,6 +1,7 @@
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using GrandPrixTycoon.Application.Tracks.Layouts;
+using GrandPrixTycoon.TrackLayoutTool;
 using GrandPrixTycoon.TrackLayoutTool.Services;
 
 namespace GrandPrixTycoon.Tests.Unit.Tracks.Layouts;
@@ -320,6 +321,51 @@ public sealed class RasterImportReviewStateTests
 
         Assert.True(updated.ImportResult.Points.Count >= TrackGeometryImportPointSimplifier.MinimumOpenPathPointFloor);
         Assert.DoesNotContain(updated.ImportResult.Issues, issue => issue.Code == "Raster.Simplification.Aggressive");
+    }
+
+    [Fact]
+    public void ResolveInsertSegmentStartIndex_AppendsToEndForOpenScaffoldWithoutSelection()
+    {
+        var index = RasterImportWindow.ResolveInsertSegmentStartIndex(
+            BuildOpenPreviewState().ImportResult.Points,
+            [],
+            isClosedLoop: false);
+
+        Assert.Equal(4, index);
+    }
+
+    [Fact]
+    public void ResolveInsertSegmentStartIndex_InsertsAfterSelectedPoint()
+    {
+        var index = RasterImportWindow.ResolveInsertSegmentStartIndex(
+            BuildOpenPreviewState().ImportResult.Points,
+            [2],
+            isClosedLoop: false);
+
+        Assert.Equal(2, index);
+    }
+
+    [Fact]
+    public void ResolveInsertSegmentStartIndex_AppendsBeforeClosureDuplicateForClosedLoopWithoutSelection()
+    {
+        var index = RasterImportWindow.ResolveInsertSegmentStartIndex(
+            BuildClosedPreviewState().ImportResult.Points,
+            [],
+            isClosedLoop: true);
+
+        Assert.Equal(4, index);
+    }
+
+    [Fact]
+    public void ResolveInsertSegmentStartIndex_TreatsClosedLoopTerminalDuplicateAsLastEditablePoint()
+    {
+        var closedPoints = BuildClosedPreviewState().ImportResult.Points;
+        var index = RasterImportWindow.ResolveInsertSegmentStartIndex(
+            closedPoints,
+            [closedPoints.Count - 1],
+            isClosedLoop: true);
+
+        Assert.Equal(4, index);
     }
 
     private static RasterImportPreviewState BuildClosedPreviewState()

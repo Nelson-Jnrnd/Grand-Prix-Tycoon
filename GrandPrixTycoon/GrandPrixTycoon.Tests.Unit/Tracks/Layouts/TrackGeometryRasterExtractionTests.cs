@@ -63,12 +63,19 @@ public sealed class TrackGeometryRasterExtractionTests
     [Fact]
     public void Validate_SurfacesDenseAndSelfCrossingWarnings()
     {
+        var template = new (double X, double Y)[]
+        {
+            (0d, 0d),
+            (10d, 10d),
+            (0d, 10d),
+            (10d, 0d)
+        };
         var densePoints = Enumerable.Range(0, 620)
             .Select(index => new TrackGeometryImportPoint
             {
                 Sequence = index + 1,
-                X = index % 2 == 0 ? index : index - 1,
-                Y = index
+                X = template[index % template.Length].X,
+                Y = template[index % template.Length].Y
             })
             .ToList();
         densePoints[^1] = densePoints[0] with { Sequence = densePoints.Count };
@@ -147,6 +154,33 @@ public sealed class TrackGeometryRasterExtractionTests
         var validation = _validator.Validate(request, result);
 
         Assert.Contains(validation.Issues, x => x.Code == "Raster.Geometry.SelfCrossing");
+    }
+
+    [Fact]
+    public void Validate_DoesNotWarnForExplicitlyClosedSimpleLoop()
+    {
+        var request = new TrackGeometryRasterImportRequest
+        {
+            SourcePath = "simple-loop.png"
+        };
+        var result = new TrackGeometryImportResult
+        {
+            SourceType = TrackGeometryImportSourceType.RasterExtracted,
+            CoordinateSpace = TrackGeometryImportCoordinateSpace.ImagePixels,
+            IsClosedLoop = true,
+            Points =
+            [
+                new TrackGeometryImportPoint { Sequence = 1, X = 0d, Y = 0d },
+                new TrackGeometryImportPoint { Sequence = 2, X = 10d, Y = 0d },
+                new TrackGeometryImportPoint { Sequence = 3, X = 10d, Y = 10d },
+                new TrackGeometryImportPoint { Sequence = 4, X = 0d, Y = 10d },
+                new TrackGeometryImportPoint { Sequence = 5, X = 0d, Y = 0d }
+            ]
+        };
+
+        var validation = _validator.Validate(request, result);
+
+        Assert.DoesNotContain(validation.Issues, x => x.Code == "Raster.Geometry.SelfCrossing");
     }
 
     [Fact]

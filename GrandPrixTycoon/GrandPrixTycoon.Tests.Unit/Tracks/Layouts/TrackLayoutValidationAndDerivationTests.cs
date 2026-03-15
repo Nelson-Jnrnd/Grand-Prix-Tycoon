@@ -120,6 +120,42 @@ public sealed class TrackLayoutValidationAndDerivationTests
     }
 
     [Fact]
+    public async Task ValidateAsync_DoesNotWarnForExplicitlyClosedSimpleLoop()
+    {
+        var document = TrackLayoutTestData.CreateValidDocument();
+
+        var result = await _validator.ValidateAsync(document);
+
+        Assert.DoesNotContain(result.Issues, x => x.Code == "Geometry.SelfCrossing");
+    }
+
+    [Fact]
+    public async Task ValidateAsync_DoesNotWarnForClosedLoopWithDuplicateConsecutivePoint()
+    {
+        var document = TrackLayoutTestData.CreateValidDocument() with
+        {
+            Geometry = new TrackLayoutGeometry
+            {
+                CoordinateSpace = TrackLayoutSchema.CoordinateSpaceNormalized2D,
+                IsClosedLoop = true,
+                Points =
+                [
+                    new TrackLayoutPoint { Sequence = 1, X = 0.1, Y = 0.1, DistanceMeters = 0d },
+                    new TrackLayoutPoint { Sequence = 2, X = 0.9, Y = 0.1, DistanceMeters = 1000d },
+                    new TrackLayoutPoint { Sequence = 3, X = 0.9, Y = 0.9, DistanceMeters = 2000d },
+                    new TrackLayoutPoint { Sequence = 4, X = 0.9, Y = 0.9, DistanceMeters = 3000d },
+                    new TrackLayoutPoint { Sequence = 5, X = 0.1, Y = 0.9, DistanceMeters = 4000d },
+                    new TrackLayoutPoint { Sequence = 6, X = 0.1, Y = 0.1, DistanceMeters = 5000d }
+                ]
+            }
+        };
+
+        var result = await _validator.ValidateAsync(document);
+
+        Assert.DoesNotContain(result.Issues, x => x.Code == "Geometry.SelfCrossing");
+    }
+
+    [Fact]
     public void Build_CreatesDemandSummariesFromMinisectorRanges()
     {
         var profile = _builder.Build(TrackLayoutTestData.CreateValidDocument());

@@ -892,18 +892,20 @@ public partial class RasterImportWindow : Window
             return;
 
         var imagePoint = ToImagePoint(click, bitmapSource);
-        var segmentIndex = FindNearestSegmentStartIndex(imagePoint);
-        if (segmentIndex is null)
-            return;
+        var selectedIndexes = GetSelectedPointIndices();
+        var segmentIndex = ResolveInsertSegmentStartIndex(
+            _previewState.ImportResult.Points,
+            selectedIndexes,
+            _previewState.ImportResult.IsClosedLoop);
 
         ApplyEditedPreview(
             preview => _reviewState.InsertPointAtSegment(
                 BuildRequest(),
                 preview,
-                segmentIndex.Value,
+                segmentIndex,
                 new TrackGeometryImportPoint
                 {
-                    Sequence = segmentIndex.Value + 2,
+                    Sequence = segmentIndex + 2,
                     X = imagePoint.X,
                     Y = imagePoint.Y
                 },
@@ -912,9 +914,11 @@ public partial class RasterImportWindow : Window
                 NormalizeNullable(_viewModel.SourceAttribution),
                 NormalizeNullable(_viewModel.Notes),
                 ParseNullableDouble(_viewModel.LapLengthText)),
-            [Math.Min(segmentIndex.Value + 1, Math.Max(0, _previewState.ImportResult.Points.Count - 1))]);
+            [Math.Min(segmentIndex + 1, Math.Max(0, _previewState.ImportResult.Points.Count))]);
 
-        AppendCleanupNote($"Inserted a cleanup point after segment {segmentIndex.Value + 1} in the raster preview.");
+        AppendCleanupNote(selectedIndexes.Count == 1
+            ? $"Inserted a cleanup point after point {Math.Min(selectedIndexes[0] + 1, _previewState.ImportResult.Points.Count)} in the raster preview."
+            : "Appended a cleanup point in the raster preview.");
     }
 
     private void SelectPointFromPreview(Point click, BitmapSource bitmapSource)
@@ -968,50 +972,31 @@ public partial class RasterImportWindow : Window
         _suppressSelectionChanged = false;
     }
 
-    private int? FindNearestSegmentStartIndex(Point imagePoint)
+    internal static int ResolveInsertSegmentStartIndex(
+        IReadOnlyList<TrackGeometryImportPoint> points,
+        IReadOnlyCollection<int> selectedIndexes,
+        bool isClosedLoop)
     {
-        if (_previewState is null || _previewState.ImportResult.Points.Count < 2)
-            return null;
+        ArgumentNullException.ThrowIfNull(points);
+        ArgumentNullException.ThrowIfNull(selectedIndexes);
 
-        var points = _previewState.ImportResult.Points;
-        var segmentCount = points.Count - 1;
-        var bestIndex = -1;
-        var bestSquaredDistance = double.MaxValue;
+        if (points.Count == 0)
+            return 0;
 
-        for (var index = 0; index < segmentCount; index++)
+        var editablePointCount = isClosedLoop && points.Count >= 2
+            ? Math.Max(1, points.Count - 1)
+            : points.Count;
+
+        if (selectedIndexes.Count == 1)
         {
-            var start = new Point(points[index].X, points[index].Y);
-            var end = new Point(points[index + 1].X, points[index + 1].Y);
-            var squaredDistance = DistanceToSegmentSquared(imagePoint, start, end);
-            if (squaredDistance >= bestSquaredDistance)
-                continue;
+            var selectedIndex = selectedIndexes.First();
+            if (isClosedLoop && selectedIndex >= editablePointCount)
+                return editablePointCount - 1;
 
-            bestSquaredDistance = squaredDistance;
-            bestIndex = index;
+            return Math.Clamp(selectedIndex, 0, editablePointCount - 1);
         }
 
-        return bestIndex >= 0 ? bestIndex : null;
-    }
-
-    private static double DistanceToSegmentSquared(Point point, Point start, Point end)
-    {
-        var dx = end.X - start.X;
-        var dy = end.Y - start.Y;
-        var lengthSquared = (dx * dx) + (dy * dy);
-        if (lengthSquared <= 0d)
-        {
-            var sx = point.X - start.X;
-            var sy = point.Y - start.Y;
-            return (sx * sx) + (sy * sy);
-        }
-
-        var t = ((point.X - start.X) * dx + (point.Y - start.Y) * dy) / lengthSquared;
-        t = Math.Clamp(t, 0d, 1d);
-        var projectionX = start.X + (dx * t);
-        var projectionY = start.Y + (dy * t);
-        var px = point.X - projectionX;
-        var py = point.Y - projectionY;
-        return (px * px) + (py * py);
+        return editablePointCount - 1;
     }
 
     private Point ToImagePoint(Point previewPoint, BitmapSource bitmapSource)
@@ -1028,7 +1013,7 @@ public partial class RasterImportWindow : Window
         {
             PreviewInteractionMode.StartFinishHint => "Click preview to set start/finish.",
             PreviewInteractionMode.SelectCleanupPoint => "Click preview points to select cleanup handles. Shift/Ctrl extends selection.",
-            PreviewInteractionMode.AddPoint => "Click the preview near a segment to insert a new scaffold point.",
+            PreviewInteractionMode.AddPoint => "Click the preview to place a new scaffold point. With one point selected it inserts after that point; otherwise it appends.",
             PreviewInteractionMode.DragPoint => "Drag an existing preview point to correct the scaffold.",
             _ => "Review the raster preview."
         };
