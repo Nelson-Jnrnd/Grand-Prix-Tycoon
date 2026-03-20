@@ -391,7 +391,7 @@ public partial class MainWindow : Window
     {
         try
         {
-            await _viewModel.RefreshPreviewAsync(ct);
+            _ = await _viewModel.RefreshPreviewAsync(ct);
             RenderGeometryCanvas();
             RenderTimelineCanvas();
         }

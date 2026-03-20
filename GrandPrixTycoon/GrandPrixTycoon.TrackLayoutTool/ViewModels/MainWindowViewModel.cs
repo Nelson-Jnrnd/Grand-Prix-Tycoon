@@ -41,6 +41,7 @@ public sealed class MainWindowViewModel : ObservableObject
     private TrackLayoutDocument? _previewDocument;
     private TrackLayoutAuthoringMetadata? _authoringMetadata;
     private IReadOnlyList<TrackLayoutMarker>? _markers;
+    private bool _isSaving;
 
     public MainWindowViewModel(
         IUiDispatcher uiDispatcher,
@@ -276,8 +277,23 @@ public sealed class MainWindowViewModel : ObservableObject
 
     public async Task<bool> SaveAsync(string? path = null, CancellationToken ct = default)
     {
-        var document = await RefreshPreviewAsync(ct).ConfigureAwait(false);
-        var currentIssues = await _uiDispatcher.InvokeAsync(() => Issues.ToList(), ct).ConfigureAwait(false);
+        if (_isSaving)
+            return false;
+
+        _isSaving = true;
+        try
+        {
+            return await SaveCoreAsync(path, ct).ConfigureAwait(false);
+        }
+        finally
+        {
+            _isSaving = false;
+        }
+    }
+
+    private async Task<bool> SaveCoreAsync(string? path, CancellationToken ct)
+    {
+        var (document, currentIssues) = await RefreshPreviewAsync(ct).ConfigureAwait(false);
         var saveIssues = BuildCanonicalSaveIssues(document, currentIssues);
         if (HasErrors || saveIssues.Count > 0)
         {
@@ -509,7 +525,7 @@ public sealed class MainWindowViewModel : ObservableObject
         StatusMessage = "Geometry normalized.";
     }
 
-    public async Task<TrackLayoutDocument> RefreshPreviewAsync(CancellationToken ct = default)
+    public async Task<(TrackLayoutDocument Document, List<TrackLayoutIssue> Issues)> RefreshPreviewAsync(CancellationToken ct = default)
     {
         var normalized = _normalizer.Normalize(BuildDocumentFromState());
         var validation = await _validator.ValidateAsync(normalized, ct).ConfigureAwait(false);
@@ -535,7 +551,7 @@ public sealed class MainWindowViewModel : ObservableObject
             HasErrors = issues.Any(x => x.Severity == TrackLayoutIssueSeverity.Error);
         }, ct).ConfigureAwait(false);
 
-        return normalized;
+        return (normalized, issues);
     }
 
     public TrackLayoutDocument BuildDocumentFromState()

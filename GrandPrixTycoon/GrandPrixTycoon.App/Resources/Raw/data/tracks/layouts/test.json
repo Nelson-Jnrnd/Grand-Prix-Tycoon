@@ -1,0 +1,67 @@
+{
+  "SchemaVersion": 1,
+  "LayoutId": "1043-default-layout",
+  "TrackId": 1043,
+  "VariantSlug": "default-layout",
+  "TrackName": "2007 ABC Supply Company A.J. Foyt 225",
+  "VariantName": "Default Layout",
+  "LapLengthMeters": 1000,
+  "StartFinishDistanceMeters": 0,
+  "Geometry": {
+    "CoordinateSpace": "Normalized2D",
+    "IsClosedLoop": true,
+    "Points": [
+      {
+        "Sequence": 1,
+        "X": 0,
+        "Y": 0,
+        "DistanceMeters": 0
+      },
+      {
+        "Sequence": 2,
+        "X": 1,
+        "Y": 0,
+        "DistanceMeters": 292.8932188134525
+      },
+      {
+        "Sequence": 3,
+        "X": 1,
+        "Y": 1,
+        "DistanceMeters": 585.786437626905
+      },
+      {
+        "Sequence": 4,
+        "X": 0,
+        "Y": 0,
+        "DistanceMeters": 1000
+      }
+    ]
+  },
+  "Minisectors": [
+    {
+      "Sequence": 1,
+      "Label": "Sector 1",
+      "StartDistanceMeters": 0,
+      "EndDistanceMeters": 500,
+      "Phase": "Straight",
+      "SpeedClass": "Medium",
+      "TireStress": 0.5,
+      "ReliabilityStress": 0.5,
+      "EnergyRelevance": 0.5
+    },
+    {
+      "Sequence": 2,
+      "Label": "Sector 1 B",
+      "StartDistanceMeters": 500,
+      "EndDistanceMeters": 1000,
+      "Phase": "Straight",
+      "SpeedClass": "Medium",
+      "TireStress": 0.5,
+      "ReliabilityStress": 0.5,
+      "EnergyRelevance": 0.5
+    }
+  ],
+  "AuthoringMetadata": {
+    "LastModifiedUtc": "2026-03-20T16:11:51.3357727+00:00"
+  }
+}

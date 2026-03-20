@@ -145,7 +145,7 @@ public sealed class TrackLayoutValidator : ITrackLayoutValidator
                 issues.Add(Error("Minisectors.SpeedClass", "Minisector speed class must be a known enum value.", $"Minisectors[{i}].SpeedClass"));
 
             var length = minisector.EndDistanceMeters - minisector.StartDistanceMeters;
-            if (length < Math.Max(lapLength * 0.01d, 10d))
+            if (length < Math.Max(lapLength * 0.01d, 15d))
                 issues.Add(Warning("Minisectors.Tiny", "Minisector is suspiciously small.", $"Minisectors[{i}]"));
 
             if (length > Math.Max(lapLength * 0.25d, 250d) && string.IsNullOrWhiteSpace(minisector.Label))

@@ -5,20 +5,22 @@ namespace GrandPrixTycoon.TrackLayoutTool.Infrastructure;
 
 internal sealed class SynchronizationContextUiDispatcher : IUiDispatcher
 {
+    private readonly Dispatcher _dispatcher;
     private readonly SynchronizationContext _synchronizationContext;
 
     public SynchronizationContextUiDispatcher(SynchronizationContext? synchronizationContext = null)
     {
+        _dispatcher = Dispatcher.CurrentDispatcher;
         _synchronizationContext = synchronizationContext
             ?? SynchronizationContext.Current
-            ?? new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher);
+            ?? new DispatcherSynchronizationContext(_dispatcher);
     }
 
     public Task InvokeAsync(Action action, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(action);
 
-        if (SynchronizationContext.Current == _synchronizationContext)
+        if (_dispatcher.CheckAccess())
         {
             ct.ThrowIfCancellationRequested();
             action();
