@@ -253,9 +253,9 @@ Current first-pass implementation:
 Remaining Step 8 depth:
 
 * broaden and improve the curated track-demand dataset
-* replace the neutral placeholder stage logic with real driver/wet/tire/racecraft/mental behavior
+* deepen the remaining placeholder driver-model layers: wet, racecraft, and mental behavior
 * decide when and how driver-model truth/runtime state should persist across weekend/session boundaries
-* deepen setup, tire, and reliability systems on top of the established bridge contracts
+* deepen setup and reliability systems on top of the established bridge contracts
 
 Why it comes later:
 A strong simulation depends on the existence of rules, teams, finances, staff, and car development foundations.
@@ -380,8 +380,8 @@ Examples:
 Steps 5, 6, and 7 are now implemented in usable first-pass form. Step 8 has also started with a hardened bridge/resolver foundation. The recommended next sequence is:
 
 1. **Expand the Step 8 track-demand dataset** — move from a narrow curated set toward geometry-backed layout data with distance-based minisectors
-2. **Build the driver model on top of the bridge hooks** — replace placeholder/generated driver inputs with a real management-facing driver-performance layer
-3. **Deepen setup, tire, and reliability systems** — use the existing hook contracts rather than bypassing the bridge
+2. **Deepen the live driver model on top of the bridge hooks** — shared derived outputs and Tire Model V2 dry-path behavior now exist, so the next work is wet, racecraft, mental, and richer setup/reliability follow-through
+3. **Deepen setup and reliability systems** — use the existing hook contracts rather than bypassing the bridge
 4. Continue season-transition planning once the fuller competitive loop is clearer in play
 
 Near-term clarification for Step 8A:
@@ -485,12 +485,12 @@ The placeholder resolver is replaced by a more credible motorsport simulation sy
 
 ### Immediate priority
 
-* **Expand authored track layout coverage**: runtime layout loading is now implemented; the next step is to author more track layouts and polish existing ones (Monza stress values are still placeholder 0.5) so the simulation uses real authored data for the most common calendar tracks
+* **Expand Step 8 behavior depth on the live shell**: shared driver-derived outputs and Tire Model V2 dry-path behavior are now real deterministic runtime systems; the next immediate simulation pass is remaining wet, racecraft, mental, setup, and reliability depth on top of the same bridge/pipeline seam
 
 ### Secondary priority
 
-* replace placeholder/generated driver inputs with a real driver-performance model
-* deepen setup, tire, and reliability behavior through the existing simulation bridge hooks
+* expand authored track layout coverage so more active calendar tracks use authored minisector data instead of archetype fallback
+* deepen setup and reliability behavior through the existing simulation bridge hooks
 * keep documentation synchronized with code and current design direction
 
 ### Longer-term priority
@@ -549,7 +549,7 @@ The project roadmap is structured around progressive layers:
 
 The current long-term direction is to move from a functional season-management backbone toward a richer team-building and technical-performance simulation, while preserving modularity and avoiding premature overengineering.
 
-The current state: Milestone 1 (season backbone) and Milestone 2 (team management) are complete. Milestone 3 (technical identity) is implemented in first-pass playable form. Step 8 is now in progress with a live bridge/resolver foundation, a first-pass layout authoring utility now exists, and the next immediate target is to hook authored layouts into runtime loading before deeper driver, setup, tire, and reliability expansion.
+The current state: Milestone 1 (season backbone) and Milestone 2 (team management) are complete. Milestone 3 (technical identity) is implemented in first-pass playable form. Step 8 is now in progress with a live bridge/resolver foundation, runtime authored-layout loading, a real first-pass shared driver-derived output layer, and a real Tire Model V2 dry path. The next immediate target is to deepen the remaining placeholder wet/racecraft/mental/setup/reliability layers without replacing the established Step 8 seam.
 ## Layer 2 Note (2026-03-12)
 
 Step 2 should no longer be read as permanently complete just because standings exist.

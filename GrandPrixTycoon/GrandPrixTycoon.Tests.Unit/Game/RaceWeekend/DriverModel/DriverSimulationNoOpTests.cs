@@ -36,7 +36,8 @@ public sealed class DriverSimulationNoOpTests
 
         Assert.Equal(1.0, result.MentalRuntimeInfluenceOutputs.DeliveryRealizationFactor);
         Assert.Equal(0d, result.WetWeatherBehaviorOutput.WeatherGripContext.WetApplicabilityFactor);
-        Assert.Equal(1.0, result.TireModelOutput.EntrySupportFactor);
+        Assert.NotEqual(1.0, result.TireModelOutput.EntrySupportFactor);
+        Assert.True(result.TireModelOutput.FrontAxle.WearFraction > 0d || result.TireModelOutput.RearAxle.WearFraction > 0d);
         Assert.Equal(DriverEventTriggerType.None, result.RacecraftEvaluation.TriggerType);
         Assert.Equal(RacecraftOutcomeState.NoResolution, result.RacecraftResolutionOutput.OutcomeState);
     }

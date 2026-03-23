@@ -1671,3 +1671,45 @@ The authoring-to-simulation loop is now closed. Tracks with authored layout JSON
 * expand the authored layout dataset to cover more active calendar tracks
 * polish Monza's placeholder stress values (currently all 0.5) with believable authored values
 * the code-embedded archetype profiles remain active as fallback until authored layout coverage is broad enough
+
+---
+
+## Entry 046 - Step 8 driver-model batch 2 implemented: real shared outputs + Tire Model V2 dry path
+
+**Area:** Race weekend simulation / driver model / tire model
+**Status:** Implemented
+
+### What changed
+
+The next live driver-model execution batch is now implemented behind the existing Step 8 shell:
+
+* `PlaceholderSharedDriverDerivationStage` now produces real deterministic shared runtime outputs instead of neutral placeholders
+* phase execution quality now reacts to permanent truth, confidence/pressure/form, familiarity, current phase/speed class, current tire condition awareness, and setup mismatch tolerance
+* mistake exposure now reacts deterministically to execution loss pressure, mismatch severity, tire-condition strain, composure/discipline/consistency, and local speed class
+* tire interaction outputs now produce real entry slip, apex scrub, exit traction-slip, and condition-adaptation signals rather than flat neutral values
+* Tire Model V2 dry-path behavior is now live: front and rear axle state update per minisector, temperatures/wear/condition evolve deterministically, and aggregate entry/apex/exit support plus stability exposure are now derived from post-update axle truth
+* `PlaceholderBaselineDriverPerformanceStage` now uses real tire support and tire stability exposure so the live bridge aggregation path responds to the new dry-path outputs instead of treating them as neutral
+* deterministic unit coverage was expanded for shared derived outputs, dry tire behavior, pipeline integration, and architectural non-regression around forbidden persistent stats
+
+### What this delivers
+
+The Step 8 bridge no longer runs through a dry-path no-op for driver-derived execution and tire behavior.
+The live runtime now has:
+
+* real shared driver-derived outputs
+* real Tire Model V2 dry-path state progression
+* deterministic bridge-visible consequences from starting tire condition and local driver demand
+
+without changing the canonical contracts, the 12-stage update order, or the existing Step 8 bridge-facing result family.
+
+### What remains / next step
+
+* wet-weather, racecraft, and mental stages are still placeholder/compatibility layers
+* setup mismatch seeding is still neutral in the live factory path even though the runtime now honors non-neutral mismatch inputs
+* driver-model truth/runtime persistence is still intentionally deferred
+* the next recommended batch is remaining wet/racecraft/mental depth plus richer setup/reliability follow-through on the same Step 8 seam
+
+### Notes / risks
+
+* this is still a first real behavior pass, not a balancing pass
+* the live formulas are intentionally isolated as deterministic first-pass code so later tuning/config work can replace coefficients without reopening architecture

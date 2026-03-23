@@ -684,7 +684,7 @@ Current status:
 
 * `AdvancedRaceWeekendResolver` is now the live `IRaceWeekendResolver` implementation
 * `PlaceholderRaceWeekendResolver` still exists in the codebase as a legacy replaceable implementation, but is no longer the active runtime path
-* the current advanced flow is structurally stronger than the original placeholder, but still relies on placeholder/generated driver inputs and neutral/default setup/tire/reliability hooks
+* the current advanced flow is structurally stronger than the original placeholder, and the live driver shell now has real shared derived outputs plus a real Tire Model V2 dry path, but setup remains neutrally seeded and wet/racecraft/mental behavior are still placeholder layers
 
 ### Car/R&D UI
 
@@ -730,7 +730,7 @@ Confirmed risks from codebase inspection:
 * **No transactional integrity** — multiple SQLite repositories called in sequence during season progression; partial failures are undetected
 * **`DashboardService` is a broad aggregator** — risk of becoming a god-service if business logic accumulates there
 * **Configuration profiles are code-based** — adding a new series requires modifying multiple C# files (`ScoringProfiles`, `SeasonRulesProfiles`, etc.)
-* **Simulation depth is still partial** — the live advanced resolver uses a strong bridge contract, but driver inputs and several hook systems are still first-pass placeholders
+* **Simulation depth is still partial** — the live advanced resolver now has real shared driver outputs and dry tire behavior, but wet/racecraft/mental plus richer setup/reliability depth are still first-pass placeholders
 * **Track-demand data breadth is still limited** — the simulation bridge depends on curated profile coverage that remains relatively small and code-embedded
 * **All DI services are singleton** — if stateful services are added that need per-request scoping, the current pattern will need revisiting
 
@@ -884,9 +884,9 @@ The project is a 5-layer Clean Architecture (.NET MAUI + Blazor WebView) with:
 
 **Fully implemented systems:** historical data, encyclopedia browsing, save/team selection, dashboard, calendar progression, championship state, rules engine, finance, staff management, car/development management UI and backend, contracts, negotiations, inbox.
 
-**Placeholder / in progress:** some dashboard stub values, placeholder/generated driver/setup/tire/reliability inputs inside the live Step 8 simulation path, and broader track-demand dataset coverage.
+**Placeholder / in progress:** some dashboard stub values, neutrally seeded setup/reliability context plus placeholder wet/racecraft/mental layers inside the live Step 8 simulation path, and broader track-demand dataset coverage.
 
-**Immediate next target:** connect the new authored Step 8 layout content path into runtime lookup/loading, then replace placeholder driver inputs with a real driver model.
+**Immediate next target:** deepen the remaining Step 8 wet/racecraft/mental/setup/reliability layers on top of the live shared-derived-output and dry-tire shell.
 
 ## Step 7C Update (2026-03-12)
 
@@ -995,7 +995,7 @@ Current architecture update:
 
 Current limit:
 
-* the live bridge still uses curated built-in track profiles and placeholder driver inputs; future driver/setup/tire systems should plug into the established hook contracts rather than replacing the bridge contract
+* the live bridge still uses curated built-in track profiles, neutral setup seeding, and placeholder wet/racecraft/mental stages; future driver/setup/tire systems should keep plugging into the established hook contracts rather than replacing the bridge contract
 
 ## Driver Model Foundation Update (2026-03-23)
 
@@ -1012,7 +1012,7 @@ Current architecture update:
 
 Current limit:
 
-* wet-weather, tire, racecraft, and mental transition stages are still deterministic placeholder implementations that preserve packet shape and ownership but do not provide tuned gameplay behavior
+* shared derived outputs and the Tire Model V2 dry path are now real deterministic implementations, but wet-weather, racecraft, and mental transition stages are still placeholder implementations that preserve packet shape and ownership without claiming tuned gameplay behavior
 * driver-model truth/runtime state is not yet persisted outside the current race-weekend assembly path
 
 ## Track Tool Update (2026-03-14)

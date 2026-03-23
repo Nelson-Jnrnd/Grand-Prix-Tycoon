@@ -120,28 +120,28 @@ Systems like finance, staff, development, and race simulation must interact stro
 
 ---
 
-## 1.3 Driver-model shell is live, but behavior stages are still placeholder
+## 1.3 Driver-model shell is live, but remaining behavior depth is still partial
 
 **Status:** Confirmed
 **Severity:** Medium
 
 ### Issue
 
-The first driver-model architecture batch is implemented, but the wet-weather, tire, racecraft, and mental stages are still neutral deterministic placeholder services.
+The driver-model architecture batch is implemented, and the next execution batch has now replaced the shared derived-output layer and Tire Model V2 dry path with real deterministic behavior. Wet-weather, racecraft, and mental stages remain placeholder services, and setup/reliability follow-through is still shallow.
 
 ### Why this matters
 
-The new contracts and ownership boundaries are now safe to build on, but the behavior produced by those stages is intentionally not a final gameplay model.
+The new contracts and ownership boundaries are now safe to build on, and the dry driver+tire path is no longer a no-op. The remaining risk is that later work could still treat the unfinished layers as if they were final gameplay behavior.
 
 ### Main risk
 
-Future work could accidentally start tuning around placeholder identity outputs instead of replacing the stage implementations behind the existing interfaces.
+Future work could accidentally start tuning around first-pass dry-path outputs or leave the unfinished wet/racecraft/mental layers in place longer than intended.
 
 ### Current affected areas
 
 * `DriverSimulationPipeline`
-* placeholder wet/tire/racecraft/mental stage classes under `Application/Game/RaceWeekend/DriverModel`
-* current race-weekend bridge aggregation, which now depends on shell outputs that are structurally correct but behaviorally neutral
+* placeholder wet/racecraft/mental stage classes under `Application/Game/RaceWeekend/DriverModel`
+* current race-weekend bridge aggregation, which now depends on real dry-path outputs but still lacks the remaining contextual layers
 
 ### Desired direction
 
@@ -851,8 +851,7 @@ The project’s current main technical debt comes from three sources:
 The most important near-term architectural priorities are:
 
 * **Broaden the Step 8 track-demand dataset** — the bridge contract is live, but the data breadth behind it is still limited
-* **Replace placeholder/generated driver inputs** — the current runtime path still lacks a real driver-performance layer
-* **Deepen setup, tire, and reliability behavior** through the existing simulation hook contracts
+* **Deepen remaining Step 8 behavior layers** — wet, racecraft, mental, setup, and reliability are still the main unfinished runtime hooks
 * **Expand repository-backed orchestration tests** where cross-layer regressions become a proven blocker
 * **Keep bridge/resolver boundaries isolated** — do not couple future systems to smoke-harness or placeholder-shaped assumptions
 * **Keep documentation synchronized** with code after each major pass
@@ -944,8 +943,8 @@ Debt status correction after code verification:
 Main remaining debt in this area:
 
 * the curated track-demand dataset is still small and embedded in code rather than being a larger maintained data set
-* driver inputs are still placeholder-generated, so long-term driver-model integration remains future work
-* setup/tire/reliability hooks are structurally ready but still use neutral/default first-pass values rather than mature systems
+* permanent driver truth is still deterministically seeded scaffolding rather than a persisted/player-facing management system
+* setup and reliability hooks are structurally ready but still use neutral/default first-pass values rather than mature systems
 * the bridge explanation payload now exists, but future UI/read-model work still needs to decide how much of it to surface to players
 
 ## Track Tool Update (2026-03-14)

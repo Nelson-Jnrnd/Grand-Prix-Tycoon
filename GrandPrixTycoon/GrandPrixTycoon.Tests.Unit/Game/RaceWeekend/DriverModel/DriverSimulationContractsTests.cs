@@ -37,6 +37,25 @@ public sealed class DriverSimulationContractsTests
         Assert.Equal(60d, neutralDerivedOutputs.PhaseExecution.EntryExecutionQuality);
         Assert.Equal(68d, foundation.Driver.ProfileTruth.PaceProfile.EntryExecutionBaseline);
     }
+
+    [Fact]
+    public void DriverTruthContracts_DoNotExposeForbiddenPersistentWetOrRacecraftStats()
+    {
+        var truthPropertyNames =
+            typeof(DriverProfileTruth).GetProperties().Select(x => x.Name)
+            .Concat(typeof(DriverPaceProfile).GetProperties().Select(x => x.Name))
+            .Concat(typeof(DriverExecutionDescriptorProfile).GetProperties().Select(x => x.Name))
+            .Concat(typeof(DriverMentalDescriptorProfile).GetProperties().Select(x => x.Name))
+            .Concat(typeof(DriverSensitivityProfile).GetProperties().Select(x => x.Name))
+            .Concat(typeof(DriverDynamicState).GetProperties().Select(x => x.Name))
+            .ToList();
+
+        Assert.DoesNotContain(truthPropertyNames, name => name.Contains("WetSkill", StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(truthPropertyNames, name => name.Contains("Overtake", StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(truthPropertyNames, name => name.Contains("Defense", StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(truthPropertyNames, name => name.Contains("Traffic", StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(truthPropertyNames, name => name.Contains("Start", StringComparison.OrdinalIgnoreCase));
+    }
 }
 
 internal static class DriverSimulationTestData

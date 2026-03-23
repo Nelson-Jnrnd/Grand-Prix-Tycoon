@@ -9,60 +9,22 @@ public sealed class PlaceholderSharedDriverDerivationStage : ISharedDriverDeriva
     {
         ArgumentNullException.ThrowIfNull(input);
 
-        var confidenceFactor = ScaleFactor(input.DynamicState.ConfidenceState.ConfidenceLevel, 0.97, 1.03);
-        var trackFamiliarityFactor = ScaleFactor(input.FamiliarityState.TrackFamiliarityState.TrackFamiliarity, 0.97, 1.03);
-        var teamFamiliarityFactor = ScaleFactor(input.FamiliarityState.TeamFamiliarityState.TeamFamiliarity, 0.98, 1.02);
-        var pressureFactor = ScaleFactor(input.DynamicState.PressureState.PressureLoad, 1.02, 0.98);
-
-        var phaseExecution = new PhaseExecutionOutputs(
-            input.ProfileTruth.PaceProfile.EntryExecutionBaseline * confidenceFactor * trackFamiliarityFactor,
-            input.ProfileTruth.PaceProfile.ApexExecutionBaseline * confidenceFactor * trackFamiliarityFactor,
-            input.ProfileTruth.PaceProfile.ExitExecutionBaseline * confidenceFactor * teamFamiliarityFactor,
-            input.ProfileTruth.PaceProfile.StraightExecutionBaseline * confidenceFactor * pressureFactor);
-
-        var consistencyInverse = ScaleFactor(input.ProfileTruth.ExecutionDescriptors.ConsistencyBaseline, 0.12, 0.03);
-        var composureInverse = ScaleFactor(input.ProfileTruth.MentalDescriptors.ComposureBaseline, 0.08, 0.02);
-
-        var mistakeExposure = new MistakeExposureOutputs(
-            SmallMistakeTendencyEntry: consistencyInverse,
-            SmallMistakeTendencyApex: consistencyInverse * 1.02,
-            SmallMistakeTendencyExit: consistencyInverse * 0.98,
-            SmallMistakeTendencyStraight: consistencyInverse * 0.95,
-            LargeMistakeEscalationEntry: composureInverse,
-            LargeMistakeEscalationApex: composureInverse * 1.03,
-            LargeMistakeEscalationExit: composureInverse * 0.97,
-            LargeMistakeEscalationStraight: composureInverse * 0.92);
-
-        var tireInteraction = new TireInteractionOutputs(
-            EntrySlipDemand: 0.45 + ((1d - input.ProfileTruth.Sensitivities.TirePreservationTendency) * 0.15),
-            ApexScrubDemand: 0.45 + ((1d - input.ProfileTruth.Sensitivities.TirePreservationTendency) * 0.12),
-            ExitTractionSlipDemand: 0.45 + ((1d - input.ProfileTruth.Sensitivities.TirePreservationTendency) * 0.18),
-            ConditionAdaptationQuality: ScaleFactor(input.ProfileTruth.ExecutionDescriptors.AdaptationBaseline, 0.95, 1.05));
-
-        var balanceInteraction = new BalanceInteractionOutputs(
-            EntryBalanceMismatchTolerance: 1.0 - (input.ProfileTruth.Sensitivities.EntryBalanceSensitivity * 0.25),
-            ApexBalanceMismatchTolerance: 1.0 - (input.ProfileTruth.Sensitivities.ApexBalanceSensitivity * 0.25),
-            ExitBalanceMismatchTolerance: 1.0 - (input.ProfileTruth.Sensitivities.ExitBalanceSensitivity * 0.25));
-
-        var racecraftBase = new RacecraftBaseOutputs(
-            StartReactionQuality: Average(
-                input.ProfileTruth.ExecutionDescriptors.RecoveryBaseline,
-                input.ProfileTruth.MentalDescriptors.PressureToleranceBaseline),
-            RestartReactionQuality: Average(
-                input.ProfileTruth.ExecutionDescriptors.RecoveryBaseline,
-                input.ProfileTruth.MentalDescriptors.ComposureBaseline),
-            TrafficAdaptationQuality: Average(
-                input.ProfileTruth.ExecutionDescriptors.AdaptationBaseline,
-                input.ProfileTruth.MentalDescriptors.CooperationBaseline),
-            AttackDecisionQuality: Average(
-                input.ProfileTruth.PaceProfile.ExitExecutionBaseline,
-                input.ProfileTruth.MentalDescriptors.PressureToleranceBaseline),
-            DefenseStabilityQuality: Average(
-                input.ProfileTruth.ExecutionDescriptors.ConsistencyBaseline,
-                input.ProfileTruth.MentalDescriptors.DisciplineBaseline),
-            IssueManagementQuality: Average(
-                input.ProfileTruth.ExecutionDescriptors.AdaptationBaseline,
-                input.ProfileTruth.MentalDescriptors.DisciplineBaseline));
+        var balanceInteraction = DriverSimulationDeterministicDryModel.BuildBalanceInteractionOutputs(input);
+        var tireInteraction = DriverSimulationDeterministicDryModel.BuildTireInteractionOutputs(input, balanceInteraction);
+        var phaseExecution = DriverSimulationDeterministicDryModel.BuildPhaseExecutionOutputs(
+            input,
+            balanceInteraction,
+            tireInteraction);
+        var mistakeExposure = DriverSimulationDeterministicDryModel.BuildMistakeExposureOutputs(
+            input,
+            phaseExecution,
+            balanceInteraction,
+            tireInteraction);
+        var racecraftBase = DriverSimulationDeterministicDryModel.BuildRacecraftBaseOutputs(
+            input,
+            phaseExecution,
+            balanceInteraction,
+            tireInteraction);
 
         return new DriverDerivedOutputs(
             phaseExecution,
@@ -70,14 +32,6 @@ public sealed class PlaceholderSharedDriverDerivationStage : ISharedDriverDeriva
             tireInteraction,
             balanceInteraction,
             racecraftBase);
-    }
-
-    private static double Average(double left, double right) => (left + right) / 2d;
-
-    private static double ScaleFactor(double value, double min, double max)
-    {
-        var normalized = Math.Clamp(value, 1d, 99d);
-        return min + (((normalized - 1d) / 98d) * (max - min));
     }
 }
 
@@ -138,6 +92,16 @@ public sealed class PlaceholderTireInputAssemblyStage : ITireInputAssemblyStage
         ArgumentNullException.ThrowIfNull(finalDerivedOutputs);
         ArgumentNullException.ThrowIfNull(wetWeatherBehaviorOutput);
 
+        var effectiveMassKg = 798d;
+        var (brakeDemand, lateralDemand, tractionDemand) = ResolveDemandChannels(
+            input.MinisectorContext.Phase,
+            input.MinisectorContext.SpeedClass);
+        var (frontAxleLoadN, rearAxleLoadN) = ResolveAxleLoads(
+            effectiveMassKg + input.LapContext.FuelMassKg,
+            brakeDemand,
+            tractionDemand,
+            input.MinisectorContext.Phase);
+
         return new TireModelInput(
             CurrentState: input.TireSetState,
             Compound: input.TireCompoundDefinition,
@@ -151,13 +115,13 @@ public sealed class PlaceholderTireInputAssemblyStage : ITireInputAssemblyStage
             TrackRubberFraction: input.WeatherTrackState.TrackRubberFraction,
             SurfaceWetnessFraction: input.WeatherTrackState.SurfaceWetnessFraction,
             StandingWaterFraction: input.WeatherTrackState.StandingWaterFraction,
-            CarMassKg: 800d,
+            CarMassKg: effectiveMassKg,
             FuelMassKg: input.LapContext.FuelMassKg,
-            FrontAxleLoadN: 4200d,
-            RearAxleLoadN: 4600d,
-            BrakeDemandFraction: ResolveBrakeDemand(input.MinisectorContext.Phase),
-            LateralDemandFraction: ResolveLateralDemand(input.MinisectorContext.SpeedClass),
-            TractionDemandFraction: ResolveTractionDemand(input.MinisectorContext.Phase),
+            FrontAxleLoadN: frontAxleLoadN,
+            RearAxleLoadN: rearAxleLoadN,
+            BrakeDemandFraction: brakeDemand,
+            LateralDemandFraction: lateralDemand,
+            TractionDemandFraction: tractionDemand,
             DriverInteractionInput: new DriverTireInteractionInput(
                 finalDerivedOutputs.TireInteraction.EntrySlipDemand * wetWeatherBehaviorOutput.TireInterface.EntrySlipModifier,
                 finalDerivedOutputs.TireInteraction.ApexScrubDemand * wetWeatherBehaviorOutput.TireInterface.ApexScrubModifier,
@@ -166,30 +130,44 @@ public sealed class PlaceholderTireInputAssemblyStage : ITireInputAssemblyStage
                 input.DrivingIntentContext.PreservationIntent));
     }
 
-    private static double ResolveBrakeDemand(MinisectorPhase phase) =>
-        phase switch
+    private static (double BrakeDemand, double LateralDemand, double TractionDemand) ResolveDemandChannels(
+        MinisectorPhase phase,
+        MinisectorSpeedClass speedClass)
+    {
+        var speedBias = speedClass switch
         {
-            MinisectorPhase.Entry => 0.75,
-            MinisectorPhase.Apex => 0.20,
-            MinisectorPhase.Exit => 0.05,
-            _ => 0.0
+            MinisectorSpeedClass.Low => 0.90d,
+            MinisectorSpeedClass.Medium => 1.00d,
+            _ => 1.08d
         };
 
-    private static double ResolveLateralDemand(MinisectorSpeedClass speedClass) =>
-        speedClass switch
+        return phase switch
         {
-            MinisectorSpeedClass.Low => 0.55,
-            MinisectorSpeedClass.Medium => 0.70,
-            _ => 0.82
+            MinisectorPhase.Entry => (Math.Clamp(0.74d * speedBias, 0d, 1d), Math.Clamp(0.22d * speedBias, 0d, 1d), 0.08d),
+            MinisectorPhase.Apex => (0.18d, Math.Clamp(0.58d * speedBias, 0d, 1d), 0.14d),
+            MinisectorPhase.Exit => (0.06d, Math.Clamp(0.26d * speedBias, 0d, 1d), speedClass == MinisectorSpeedClass.Low ? 0.82d : speedClass == MinisectorSpeedClass.Medium ? 0.70d : 0.58d),
+            _ => (0.02d, 0.10d, speedClass == MinisectorSpeedClass.Low ? 0.48d : speedClass == MinisectorSpeedClass.Medium ? 0.40d : 0.34d)
+        };
+    }
+
+    private static (double FrontAxleLoadN, double RearAxleLoadN) ResolveAxleLoads(
+        double effectiveMassKg,
+        double brakeDemand,
+        double tractionDemand,
+        MinisectorPhase phase)
+    {
+        var totalLoadN = effectiveMassKg * 9.81d;
+        var frontShare = phase switch
+        {
+            MinisectorPhase.Entry => 0.52d + (brakeDemand * 0.08d),
+            MinisectorPhase.Apex => 0.50d,
+            MinisectorPhase.Exit => 0.48d - (tractionDemand * 0.05d),
+            _ => 0.49d - (tractionDemand * 0.03d)
         };
 
-    private static double ResolveTractionDemand(MinisectorPhase phase) =>
-        phase switch
-        {
-            MinisectorPhase.Exit => 0.80,
-            MinisectorPhase.Straight => 0.30,
-            _ => 0.15
-        };
+        frontShare = Math.Clamp(frontShare, 0.42d, 0.58d);
+        return (totalLoadN * frontShare, totalLoadN * (1d - frontShare));
+    }
 }
 
 public sealed class PlaceholderTireModelStage : ITireModelStage
@@ -198,37 +176,51 @@ public sealed class PlaceholderTireModelStage : ITireModelStage
     {
         ArgumentNullException.ThrowIfNull(input);
 
+        var stress = DriverSimulationDeterministicDryModel.BuildAxleStressProfile(input);
+        var updatedFront = DriverSimulationDeterministicDryModel.UpdateAxleState(
+            input.CurrentState.FrontAxle,
+            input.Compound,
+            input,
+            stress.Front,
+            isFrontAxle: true);
+        var updatedRear = DriverSimulationDeterministicDryModel.UpdateAxleState(
+            input.CurrentState.RearAxle,
+            input.Compound,
+            input,
+            stress.Rear,
+            isFrontAxle: false);
+
         var updatedState = input.CurrentState with
         {
             DistanceKmOnSet = input.CurrentState.DistanceKmOnSet + (input.MinisectorLengthMeters / 1000d),
             LapsOnSet = Math.Max(input.CurrentState.LapsOnSet, input.LapNumber),
-            IsNewSet = false
+            IsNewSet = false,
+            FrontAxle = updatedFront,
+            RearAxle = updatedRear
         };
 
-        var frontAxle = new AxleTireDerivedState(
-            SupportFactor: 1.0,
-            StabilityExposure: 1.0,
-            SurfaceTemperatureC: updatedState.FrontAxle.SurfaceTemperatureC,
-            CarcassTemperatureC: updatedState.FrontAxle.CarcassTemperatureC,
-            WearFraction: updatedState.FrontAxle.WearFraction,
-            ConditionLossFraction: updatedState.FrontAxle.ConditionLossFraction);
+        var frontAxle = DriverSimulationDeterministicDryModel.BuildAxleDerivedState(
+            updatedState.FrontAxle,
+            input.Compound,
+            stress.Front);
+        var rearAxle = DriverSimulationDeterministicDryModel.BuildAxleDerivedState(
+            updatedState.RearAxle,
+            input.Compound,
+            stress.Rear);
 
-        var rearAxle = new AxleTireDerivedState(
-            SupportFactor: 1.0,
-            StabilityExposure: 1.0,
-            SurfaceTemperatureC: updatedState.RearAxle.SurfaceTemperatureC,
-            CarcassTemperatureC: updatedState.RearAxle.CarcassTemperatureC,
-            WearFraction: updatedState.RearAxle.WearFraction,
-            ConditionLossFraction: updatedState.RearAxle.ConditionLossFraction);
+        var entrySupport = DriverSimulationDeterministicDryModel.BuildEntrySupportFactor(frontAxle, rearAxle);
+        var apexSupport = DriverSimulationDeterministicDryModel.BuildApexSupportFactor(frontAxle, rearAxle);
+        var exitSupport = DriverSimulationDeterministicDryModel.BuildExitSupportFactor(frontAxle, rearAxle);
+        var stabilityExposure = DriverSimulationDeterministicDryModel.BuildStabilityExposureFactor(frontAxle, rearAxle);
 
         return new TireModelOutput(
             UpdatedState: updatedState,
             FrontAxle: frontAxle,
             RearAxle: rearAxle,
-            EntrySupportFactor: 1.0,
-            ApexSupportFactor: 1.0,
-            ExitSupportFactor: 1.0,
-            StabilityExposureFactor: 1.0,
+            EntrySupportFactor: entrySupport,
+            ApexSupportFactor: apexSupport,
+            ExitSupportFactor: exitSupport,
+            StabilityExposureFactor: stabilityExposure,
             Telemetry: new TireTelemetrySnapshot(
                 FrontSurfaceTemperatureC: updatedState.FrontAxle.SurfaceTemperatureC,
                 RearSurfaceTemperatureC: updatedState.RearAxle.SurfaceTemperatureC,
@@ -256,6 +248,12 @@ public sealed class PlaceholderBaselineDriverPerformanceStage : IBaselineDriverP
 
         var key = new MinisectorKey(request.Minisector.Phase, request.Minisector.SpeedClass);
         var setupOffset = input.SetupBalanceState.MinisectorOffsets?.GetValueOrDefault(key) ?? 0d;
+        var setupMismatch = DriverSimulationDeterministicDryModel.ResolveSetupMismatch(
+            input.SetupBalanceState,
+            request.Minisector.Phase);
+        var balanceTolerance = DriverSimulationDeterministicDryModel.ResolveBalanceTolerance(
+            finalDerivedOutputs,
+            request.Minisector.Phase);
         var setupExtraction = Math.Clamp(input.SetupBalanceState.GlobalExtraction + setupOffset, 0.88, 1.12);
         var consistencyRetention = Math.Clamp(
             input.SetupBalanceState.Consistency *
@@ -264,27 +262,38 @@ public sealed class PlaceholderBaselineDriverPerformanceStage : IBaselineDriverP
             1.08);
 
         var tireRetentionFactor = Math.Clamp(
-            ResolveSupportFactor(request.Minisector.Phase, tireModelOutput) *
+            DriverSimulationDeterministicDryModel.ResolveSupportFactor(request.Minisector.Phase, tireModelOutput) *
             wetWeatherBehaviorOutput.TireInterface.SupportLossFactor,
-            0.90,
-            1.10);
+            0.84,
+            1.08);
 
         var reliabilityBuffer = (
             input.VehiclePerformanceState.ReliabilityBuffer +
             input.VehiclePerformanceState.DeratingResistance +
             input.VehiclePerformanceState.FailureResistance) / 3d;
 
-        var activeExecution = finalDerivedOutputs.ActivePhaseExecutionQuality(request.Minisector.Phase);
+        var effectiveSetupFactor = Math.Clamp(
+            setupExtraction - (setupMismatch * (1d - balanceTolerance) * 0.10d),
+            0.84d,
+            1.08d);
+        var activeExecution = Math.Clamp(
+            finalDerivedOutputs.ActivePhaseExecutionQuality(request.Minisector.Phase) *
+            effectiveSetupFactor *
+            tireRetentionFactor *
+            (0.92d + (balanceTolerance * 0.12d)),
+            20d,
+            99d);
         var localPaceScore = activeExecution *
-                             setupExtraction *
-                             tireRetentionFactor *
+                             consistencyRetention *
                              mentalRuntimeInfluenceOutputs.DeliveryRealizationFactor *
                              mentalRuntimeInfluenceOutputs.PressureExecutionModifier;
 
         var mistakeExposureFactor = Math.Clamp(
             (finalDerivedOutputs.ActivePhaseSmallMistakeTendency(request.Minisector.Phase) *
              mentalRuntimeInfluenceOutputs.MistakeEscalationModifier) +
-            finalDerivedOutputs.ActivePhaseLargeMistakeEscalation(request.Minisector.Phase),
+            finalDerivedOutputs.ActivePhaseLargeMistakeEscalation(request.Minisector.Phase) +
+            ((tireModelOutput.StabilityExposureFactor - 1d) * 0.45d) +
+            (setupMismatch * (1d - balanceTolerance) * 0.35d),
             0d,
             1d);
 
@@ -293,7 +302,7 @@ public sealed class PlaceholderBaselineDriverPerformanceStage : IBaselineDriverP
             ActivePhaseExecutionQuality: activeExecution,
             LocalPaceScore: localPaceScore,
             MistakeExposureFactor: mistakeExposureFactor,
-            SetupExtraction: setupExtraction,
+            SetupExtraction: effectiveSetupFactor,
             ConsistencyRetention: consistencyRetention,
             TireRetentionFactor: tireRetentionFactor,
             ReliabilityBuffer: reliabilityBuffer);
@@ -304,15 +313,6 @@ public sealed class PlaceholderBaselineDriverPerformanceStage : IBaselineDriverP
         var normalized = Math.Clamp(value, 1d, 99d);
         return min + (((normalized - 1d) / 98d) * (max - min));
     }
-
-    private static double ResolveSupportFactor(MinisectorPhase phase, TireModelOutput tireModelOutput) =>
-        phase switch
-        {
-            MinisectorPhase.Entry => tireModelOutput.EntrySupportFactor,
-            MinisectorPhase.Apex => tireModelOutput.ApexSupportFactor,
-            MinisectorPhase.Exit => tireModelOutput.ExitSupportFactor,
-            _ => (tireModelOutput.EntrySupportFactor + tireModelOutput.ApexSupportFactor + tireModelOutput.ExitSupportFactor) / 3d
-        };
 }
 
 public sealed class PlaceholderRacecraftTriggerStage : IRacecraftTriggerStage
