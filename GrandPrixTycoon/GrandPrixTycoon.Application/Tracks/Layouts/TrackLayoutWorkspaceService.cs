@@ -1,4 +1,5 @@
 using GrandPrixTycoon.Domain.Racing;
+using GrandPrixTycoon.Domain.Simulation.Drivers;
 
 namespace GrandPrixTycoon.Application.Tracks.Layouts;
 
@@ -48,8 +49,8 @@ public sealed class TrackLayoutWorkspaceService : ITrackLayoutWorkspaceService
                     Label = "Sector 1",
                     StartDistanceMeters = 0d,
                     EndDistanceMeters = 1000d,
-                    Phase = Game.RaceWeekend.MinisectorPhase.Straight,
-                    SpeedClass = Game.RaceWeekend.MinisectorSpeedClass.Medium,
+                    Phase = MinisectorPhase.Straight,
+                    SpeedClass = MinisectorSpeedClass.Medium,
                     TireStress = 0.5d,
                     ReliabilityStress = 0.5d,
                     EnergyRelevance = 0.5d

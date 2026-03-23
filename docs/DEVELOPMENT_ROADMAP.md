@@ -245,12 +245,16 @@ Current first-pass implementation:
 
 * `AdvancedRaceWeekendResolver` is now the live resolver behind `IRaceWeekendResolver`
 * `RaceWeekendSimulationBridge` produces event-specific pace and risk outputs from current car state
-* series simulation profiles, track-demand profiles, and bounded driver/setup/tire/reliability hook inputs are in place
+* `GrandPrixTycoon.Domain/Simulation/Drivers` now owns canonical driver-model contracts and minisector enums
+* `SimulationEntrant` now carries a `DriverSimulationFoundation` packet instead of scalar generated driver inputs
+* a 12-stage minisector `DriverSimulationPipeline` is now wired into the live bridge with deterministic placeholder wet/tire/racecraft/mental stages
+* series simulation profiles, track-demand profiles, and bounded external driver-context refs are in place
 
 Remaining Step 8 depth:
 
 * broaden and improve the curated track-demand dataset
-* replace placeholder/generated driver inputs with a real driver model
+* replace the neutral placeholder stage logic with real driver/wet/tire/racecraft/mental behavior
+* decide when and how driver-model truth/runtime state should persist across weekend/session boundaries
 * deepen setup, tire, and reliability systems on top of the established bridge contracts
 
 Why it comes later:

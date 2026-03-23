@@ -1,5 +1,5 @@
-using GrandPrixTycoon.Application.Game.RaceWeekend;
 using GrandPrixTycoon.Application.Tracks.Layouts;
+using GrandPrixTycoon.Domain.Simulation.Drivers;
 
 namespace GrandPrixTycoon.Tests.Unit.Tracks.Layouts;
 

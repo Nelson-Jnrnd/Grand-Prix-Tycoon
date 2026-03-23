@@ -64,6 +64,38 @@ Contributors do not need to follow this rigidly every time, but entries should r
 
 ---
 
+## Entry 016 - Step 8 driver-model foundation batch
+
+**Area:** Race weekend simulation / driver model / track layout contracts
+**Status:** Implemented
+
+### What changed
+
+The first executable driver-model foundation batch is now live in code:
+
+* `GrandPrixTycoon.Domain/Simulation/Drivers` now owns the canonical minisector enums plus the first stable driver-model contract families for truth, dynamic state, familiarity, directional relationships, player belief, shared derivation packets, wet/tire/racecraft/mental packets, and runtime outputs
+* `SimulationEntrant` now carries a `DriverSimulationFoundation` packet instead of the earlier scalar `DriverBridgeInput` placeholder
+* `DriverPerformanceProfileFactory` now seeds deterministic driver truth/runtime containers and neutral external refs rather than emitting headline scalar execution stats
+* the new `DriverSimulationPipeline` makes the 12-step minisector order explicit in code and returns traceable stage outputs
+* placeholder wet, tire, racecraft, and mental stages are wired as neutral deterministic adapters so the shell compiles and runs without claiming final behavior
+* `RaceWeekendSimulationBridge` now executes the driver shell across track minisectors and aggregates the results back into the existing `EntrantEventPerformanceProfile` contract
+* track-layout application/tool/test code now consumes the shared domain minisector enums instead of Application-local duplicates
+* deterministic unit tests were added for contract ownership separation, canonical pipeline order, neutral no-op execution, and bridge integration
+* the unrelated `TrackLayoutToolViewModelTests` preview tuple blocker was repaired as part of the verification pass
+
+### What remains / next step
+
+* replace the neutral wet/tire/racecraft/mental placeholder stages with real behavior implementations batch by batch
+* decide when driver-model truth/dynamic state should be persisted into save-state repositories
+* deepen authored track-demand usage and later session/lap lifecycle wiring on top of the new shell
+
+### Notes / risks
+
+* the shell is architectural scaffolding, not a balancing pass
+* placeholder outputs are intentionally neutral and should not be mistaken for tuned gameplay behavior
+
+---
+
 ## Entry 015 - Cross-cutting architecture hardening pass
 
 **Area:** Architecture / progression / dashboard / validation

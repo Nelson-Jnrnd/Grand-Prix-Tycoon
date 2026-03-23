@@ -5,6 +5,7 @@ using GrandPrixTycoon.Application.Game.RaceWeekend;
 using GrandPrixTycoon.Application.Tracks;
 using GrandPrixTycoon.Application.Tracks.Layouts;
 using GrandPrixTycoon.Domain.Racing;
+using GrandPrixTycoon.Domain.Simulation.Drivers;
 using GrandPrixTycoon.TrackLayoutTool.Infrastructure;
 using GrandPrixTycoon.TrackLayoutTool.Models;
 using GrandPrixTycoon.TrackLayoutTool.Services;

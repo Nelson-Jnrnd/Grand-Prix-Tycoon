@@ -799,12 +799,12 @@ public partial class MainWindow : Window
         return normalized * lapLength;
     }
 
-    private static Brush CreatePhaseBrush(GrandPrixTycoon.Application.Game.RaceWeekend.MinisectorPhase phase) =>
+    private static Brush CreatePhaseBrush(GrandPrixTycoon.Domain.Simulation.Drivers.MinisectorPhase phase) =>
         phase switch
         {
-            GrandPrixTycoon.Application.Game.RaceWeekend.MinisectorPhase.Entry => new SolidColorBrush(Color.FromRgb(197, 90, 17)),
-            GrandPrixTycoon.Application.Game.RaceWeekend.MinisectorPhase.Apex => new SolidColorBrush(Color.FromRgb(35, 123, 212)),
-            GrandPrixTycoon.Application.Game.RaceWeekend.MinisectorPhase.Exit => new SolidColorBrush(Color.FromRgb(18, 160, 95)),
+            GrandPrixTycoon.Domain.Simulation.Drivers.MinisectorPhase.Entry => new SolidColorBrush(Color.FromRgb(197, 90, 17)),
+            GrandPrixTycoon.Domain.Simulation.Drivers.MinisectorPhase.Apex => new SolidColorBrush(Color.FromRgb(35, 123, 212)),
+            GrandPrixTycoon.Domain.Simulation.Drivers.MinisectorPhase.Exit => new SolidColorBrush(Color.FromRgb(18, 160, 95)),
             _ => new SolidColorBrush(Color.FromRgb(112, 123, 141))
         };
 

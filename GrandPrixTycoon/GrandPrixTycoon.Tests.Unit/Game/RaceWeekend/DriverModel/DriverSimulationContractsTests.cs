@@ -1,0 +1,179 @@
+using GrandPrixTycoon.Application.Game.RaceWeekend;
+using GrandPrixTycoon.Application.Game.RaceWeekend.DriverModel;
+using GrandPrixTycoon.Domain.Management.Car;
+using GrandPrixTycoon.Domain.Simulation.Drivers;
+
+namespace GrandPrixTycoon.Tests.Unit.Game.RaceWeekend.DriverModel;
+
+public sealed class DriverSimulationContractsTests
+{
+    [Fact]
+    public void FoundationContracts_InstantiateWithSeparatedOwnership()
+    {
+        var foundation = DriverSimulationTestData.CreateFoundation();
+        var updatedBelief = foundation with
+        {
+            PlayerBeliefState = foundation.PlayerBeliefState with
+            {
+                EstimatedEntryExecution = foundation.PlayerBeliefState.EstimatedEntryExecution - 7d
+            }
+        };
+
+        var neutralDerivedOutputs = new DriverDerivedOutputs(
+            new PhaseExecutionOutputs(60d, 61d, 62d, 63d),
+            new MistakeExposureOutputs(0.05d, 0.05d, 0.05d, 0.05d, 0.02d, 0.02d, 0.02d, 0.02d),
+            new TireInteractionOutputs(0.5d, 0.5d, 0.5d, 1.0d),
+            new BalanceInteractionOutputs(1.0d, 1.0d, 1.0d),
+            new RacecraftBaseOutputs(55d, 55d, 55d, 55d, 55d, 55d));
+
+        Assert.NotNull(foundation.Driver);
+        Assert.NotNull(foundation.PlayerBeliefState);
+        Assert.NotNull(foundation.TireState);
+        Assert.NotNull(foundation.ExternalContextRefs);
+        Assert.Equal(foundation.Driver.ProfileTruth, updatedBelief.Driver.ProfileTruth);
+        Assert.NotEqual(
+            updatedBelief.PlayerBeliefState.EstimatedEntryExecution,
+            updatedBelief.Driver.ProfileTruth.PaceProfile.EntryExecutionBaseline);
+        Assert.Equal(60d, neutralDerivedOutputs.PhaseExecution.EntryExecutionQuality);
+        Assert.Equal(68d, foundation.Driver.ProfileTruth.PaceProfile.EntryExecutionBaseline);
+    }
+}
+
+internal static class DriverSimulationTestData
+{
+    public static DriverSimulationFoundation CreateFoundation(
+        long driverPageId = 44,
+        string driverName = "Test Driver",
+        int teamId = 12,
+        string teamName = "Test Team")
+    {
+        var profileTruth = new DriverProfileTruth(
+            new DriverPaceProfile(68d, 66d, 67d, 69d),
+            new DriverExecutionDescriptorProfile(64d, 63d, 62d),
+            new DriverMentalDescriptorProfile(65d, 64d, 61d, 63d),
+            new DriverSensitivityProfile(0.40d, 0.42d, 0.41d, 0.50d, 0.50d, 0.55d, 0.45d));
+
+        return new DriverSimulationFoundation(
+            new DriverModelRoot(
+                new DriverIdentity(driverPageId, driverName, teamId, teamName),
+                profileTruth,
+                new DriverDynamicState(
+                    new ConfidenceState(56d, 0d, 50d, 0d),
+                    new MoraleState(55d, 0d, 55d, 55d),
+                    new PressureState(44d, 0d, 0d),
+                    new FormState(50d, 0d),
+                    new AvailabilityState(10d, 10d)),
+                new DriverFamiliarityState(
+                    new CarFamiliarityState(61d, 60d, 58d),
+                    new TeamFamiliarityState(60d, 58d, 58d),
+                    new TrackFamiliarityState(14, 57d, 57d)),
+                new DriverRelationshipState(new Dictionary<RelationshipTargetKey, DirectionalRelationshipRecord>
+                {
+                    [new RelationshipTargetKey($"{teamId}:engineer", RelationshipTargetRole.RaceEngineer, "test")] =
+                        new(55d, 55d, 55d, 55d, 0d, 55d, 55d)
+                })),
+            DriverSimulationPlaceholderDefaults.BuildBeliefStateFromTruth(profileTruth) with
+            {
+                EstimatedEntryExecution = 63d
+            },
+            DriverSimulationPlaceholderDefaults.BuildNeutralTireState(compoundId: "test-compound"),
+            new DriverExternalContextRefs(
+                DriverSimulationPlaceholderDefaults.BuildNeutralTireCompound("test-compound"),
+                DriverSimulationPlaceholderDefaults.BuildNeutralVehiclePerformanceState(),
+                DriverSimulationPlaceholderDefaults.BuildNeutralSetupBalanceState(),
+                DriverSimulationPlaceholderDefaults.BuildNeutralWeatherTrackState(),
+                DriverSimulationPlaceholderDefaults.BuildNeutralSessionContext("Unit Test", 14, "Silverstone"),
+                DriverSimulationPlaceholderDefaults.BuildNeutralDrivingIntent()));
+    }
+
+    public static SimulationEntrant CreateEntrant(
+        long driverPageId = 44,
+        string driverName = "Test Driver",
+        int teamId = 12,
+        string teamName = "Test Team") =>
+        new(
+            driverPageId,
+            driverName,
+            teamId,
+            teamName,
+            EntryId: teamId,
+            CreateSnapshot(teamId),
+            CreateFoundation(driverPageId, driverName, teamId, teamName));
+
+    public static DriverMinisectorExecutionRequest CreateRequest(
+        SimulationEntrant? entrant = null,
+        MinisectorDefinition? minisector = null) =>
+        new(
+            entrant ?? CreateEntrant(),
+            CreateSeriesProfile(),
+            minisector ?? CreateTrackProfile().Minisectors[0],
+            new LapContext(1, FuelMassKg: 0d, TrafficDensity: 0d),
+            MinisectorIndex: 0,
+            BaseSeed: 12345,
+            MinisectorLengthMeters: 250d,
+            NominalDeltaTimeSeconds: 4.5d);
+
+    public static RaceWeekendSimulationContext CreateContext(params SimulationEntrant[] entrants)
+    {
+        var weekend = new RaceWeekendContext(
+            SeriesId: 1,
+            Round: 1,
+            RaceId: 100,
+            TrackId: 14,
+            RaceName: "British Grand Prix",
+            TrackName: "Silverstone",
+            Country: "United Kingdom",
+            Locality: "Silverstone",
+            RaceDate: new DateOnly(2026, 7, 5),
+            Entries: []);
+
+        return new RaceWeekendSimulationContext(
+            Guid.Parse("11111111-1111-1111-1111-111111111111"),
+            weekend,
+            "f1",
+            CreateTrackProfile(),
+            CreateSeriesProfile(),
+            entrants,
+            BaseSeed: 12345);
+    }
+
+    public static TrackDemandProfile CreateTrackProfile() =>
+        new(
+            "Unit Test Track",
+            [
+                new MinisectorDefinition(MinisectorPhase.Entry, MinisectorSpeedClass.Medium, 0.4d, 0.08d, 0.05d, 0.04d),
+                new MinisectorDefinition(MinisectorPhase.Apex, MinisectorSpeedClass.Medium, 0.3d, 0.07d, 0.04d, 0.02d),
+                new MinisectorDefinition(MinisectorPhase.Straight, MinisectorSpeedClass.High, 0.3d, 0.03d, 0.05d, 0.10d)
+            ],
+            [
+                new TrackDemandSummary("Medium-Speed", 0.7d),
+                new TrackDemandSummary("High-Speed", 0.3d)
+            ]);
+
+    public static SeriesSimulationProfile CreateSeriesProfile() =>
+        new(
+            "f1",
+            IsSpecSeries: false,
+            UsesEnergyDeployment: true,
+            HardwareDifferentiationFactor: 1.0,
+            SetupInfluence: 0.7,
+            TireInfluence: 0.8,
+            ReliabilityInfluence: 0.9,
+            SpecPerformanceCompression: 1.0,
+            DeratingRiskScale: 1.0,
+            FailureRiskScale: 1.0);
+
+    private static CarSnapshot CreateSnapshot(int teamId)
+    {
+        var attributes = Enum.GetValues<CarAttribute>().ToDictionary(attr => attr, _ => 60);
+        attributes[CarAttribute.SetupWindow] = 64;
+        attributes[CarAttribute.TireManagement] = 63;
+        attributes[CarAttribute.Reliability] = 62;
+        attributes[CarAttribute.PowerOutput] = 67;
+        attributes[CarAttribute.DragEfficiency] = 66;
+        attributes[CarAttribute.EntryStability] = 65;
+        attributes[CarAttribute.MediumSpeedCornering] = 64;
+        attributes[CarAttribute.HighSpeedCornering] = 66;
+        return new CarSnapshot(teamId, attributes, 62, 62, []);
+    }
+}

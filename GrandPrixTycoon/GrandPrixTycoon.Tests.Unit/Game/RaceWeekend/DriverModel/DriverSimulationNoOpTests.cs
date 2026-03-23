@@ -1,0 +1,43 @@
+using GrandPrixTycoon.Application.Game.RaceWeekend.DriverModel;
+using GrandPrixTycoon.Domain.Simulation.Drivers;
+
+namespace GrandPrixTycoon.Tests.Unit.Game.RaceWeekend.DriverModel;
+
+public sealed class DriverSimulationNoOpTests
+{
+    [Fact]
+    public void ExecuteMinisector_DryNoOp_IsDeterministicWithoutWritingTruth()
+    {
+        var pipeline = new DriverSimulationPipeline();
+        var request = DriverSimulationTestData.CreateRequest();
+        var originalTruth = request.Entrant.DriverFoundation.Driver.ProfileTruth;
+        var originalBelief = request.Entrant.DriverFoundation.PlayerBeliefState;
+        var originalDistance = request.Entrant.DriverFoundation.TireState.DistanceKmOnSet;
+
+        var first = pipeline.ExecuteMinisector(request);
+        var second = pipeline.ExecuteMinisector(request);
+
+        Assert.Equal(first.FinalDerivedOutputs, second.FinalDerivedOutputs);
+        Assert.Equal(first.BaselinePerformanceOutput, second.BaselinePerformanceOutput);
+        Assert.Equal(originalTruth, first.UpdatedEntrant.DriverFoundation.Driver.ProfileTruth);
+        Assert.Equal(originalBelief, first.UpdatedEntrant.DriverFoundation.PlayerBeliefState);
+        Assert.NotEqual(
+            first.UpdatedEntrant.DriverFoundation.PlayerBeliefState.EstimatedEntryExecution,
+            first.UpdatedEntrant.DriverFoundation.Driver.ProfileTruth.PaceProfile.EntryExecutionBaseline);
+        Assert.True(first.UpdatedEntrant.DriverFoundation.TireState.DistanceKmOnSet > originalDistance);
+    }
+
+    [Fact]
+    public void ExecuteMinisector_NeutralWetRacecraftAndMentalStagesStayNeutral()
+    {
+        var pipeline = new DriverSimulationPipeline();
+
+        var result = pipeline.ExecuteMinisector(DriverSimulationTestData.CreateRequest());
+
+        Assert.Equal(1.0, result.MentalRuntimeInfluenceOutputs.DeliveryRealizationFactor);
+        Assert.Equal(0d, result.WetWeatherBehaviorOutput.WeatherGripContext.WetApplicabilityFactor);
+        Assert.Equal(1.0, result.TireModelOutput.EntrySupportFactor);
+        Assert.Equal(DriverEventTriggerType.None, result.RacecraftEvaluation.TriggerType);
+        Assert.Equal(RacecraftOutcomeState.NoResolution, result.RacecraftResolutionOutput.OutcomeState);
+    }
+}

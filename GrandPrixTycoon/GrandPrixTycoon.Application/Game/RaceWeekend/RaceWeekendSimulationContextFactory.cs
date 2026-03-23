@@ -71,10 +71,14 @@ public sealed class RaceWeekendSimulationContextFactory : IRaceWeekendSimulation
                     entry.TeamDisplayName,
                     entry.EntryId,
                     snapshot,
-                    _driverProfiles.Create(gameId, weekend.RaceId, driver, entry.TeamId),
-                    BuildNeutralSetupInput(),
-                    BuildNeutralTireInput(),
-                    BuildNeutralReliabilityInput()));
+                    _driverProfiles.Create(
+                        gameId,
+                        weekend,
+                        seriesSlug,
+                        driver,
+                        entry.TeamId,
+                        entry.TeamDisplayName,
+                        snapshot)));
             }
         }
 
@@ -96,21 +100,4 @@ public sealed class RaceWeekendSimulationContextFactory : IRaceWeekendSimulation
 
         return new CarSnapshot(teamId, attributes, 50, 50, []);
     }
-
-    private static SetupBridgeInput BuildNeutralSetupInput() =>
-        new(
-            GlobalExtraction: 1.0,
-            Consistency: 1.0,
-            MinisectorOffsets: null);
-
-    private static TireBridgeInput BuildNeutralTireInput() =>
-        new(
-            RaceRetention: 1.0,
-            DegradationResistance: 1.0);
-
-    private static ReliabilityBridgeInput BuildNeutralReliabilityInput() =>
-        new(
-            ReliabilityBuffer: 1.0,
-            DeratingResistance: 1.0,
-            FailureResistance: 1.0);
 }

@@ -1,26 +1,7 @@
 using GrandPrixTycoon.Domain.Management.Car;
-using GrandPrixTycoon.Domain.Racing;
+using GrandPrixTycoon.Domain.Simulation.Drivers;
 
 namespace GrandPrixTycoon.Application.Game.RaceWeekend;
-
-public enum MinisectorPhase
-{
-    Entry,
-    Apex,
-    Exit,
-    Straight
-}
-
-public enum MinisectorSpeedClass
-{
-    Low,
-    Medium,
-    High
-}
-
-public sealed record MinisectorKey(
-    MinisectorPhase Phase,
-    MinisectorSpeedClass SpeedClass);
 
 public sealed record MinisectorDefinition(
     MinisectorPhase Phase,
@@ -51,27 +32,29 @@ public sealed record SeriesSimulationProfile(
     double DeratingRiskScale,
     double FailureRiskScale);
 
-public sealed record DriverBridgeInput(
-    double EntryExecution,
-    double ApexExecution,
-    double ExitExecution,
-    double StraightExecution,
-    double Consistency,
-    double TirePreservation);
+public sealed record DriverExternalContextRefs(
+    TireCompoundDefinition TireCompoundDefinition,
+    VehiclePerformanceState VehiclePerformanceState,
+    SetupBalanceState SetupBalanceState,
+    WeatherTrackState WeatherTrackState,
+    SessionContext SessionContext,
+    DriverDrivingIntentContext DrivingIntentContext);
 
-public sealed record SetupBridgeInput(
-    double GlobalExtraction,
-    double Consistency,
-    IReadOnlyDictionary<MinisectorKey, double>? MinisectorOffsets = null);
+public sealed record DriverSimulationFoundation(
+    DriverModelRoot Driver,
+    DriverBeliefState PlayerBeliefState,
+    TireSetState TireState,
+    DriverExternalContextRefs ExternalContextRefs)
+{
+    public DriverSimulationFoundation WithTireState(TireSetState tireState) =>
+        this with { TireState = tireState };
 
-public sealed record TireBridgeInput(
-    double RaceRetention,
-    double DegradationResistance);
+    public DriverSimulationFoundation WithDriver(DriverModelRoot driver) =>
+        this with { Driver = driver };
 
-public sealed record ReliabilityBridgeInput(
-    double ReliabilityBuffer,
-    double DeratingResistance,
-    double FailureResistance);
+    public DriverSimulationFoundation WithBeliefState(DriverBeliefState beliefState) =>
+        this with { PlayerBeliefState = beliefState };
+}
 
 public sealed record SimulationEntrant(
     long? DriverPageId,
@@ -80,10 +63,11 @@ public sealed record SimulationEntrant(
     string TeamName,
     int EntryId,
     CarSnapshot CarSnapshot,
-    DriverBridgeInput DriverInput,
-    SetupBridgeInput SetupInput,
-    TireBridgeInput TireInput,
-    ReliabilityBridgeInput ReliabilityInput);
+    DriverSimulationFoundation DriverFoundation)
+{
+    public SimulationEntrant WithDriverFoundation(DriverSimulationFoundation driverFoundation) =>
+        this with { DriverFoundation = driverFoundation };
+}
 
 public sealed record RaceWeekendSimulationContext(
     Guid GameId,

@@ -997,6 +997,24 @@ Current limit:
 
 * the live bridge still uses curated built-in track profiles and placeholder driver inputs; future driver/setup/tire systems should plug into the established hook contracts rather than replacing the bridge contract
 
+## Driver Model Foundation Update (2026-03-23)
+
+Step 8 now has a real driver-model foundation layer rather than only scalar bridge hooks.
+
+Current architecture update:
+
+* `GrandPrixTycoon.Domain/Simulation/Drivers` is now the shared source of truth for `MinisectorPhase`, `MinisectorSpeedClass`, update-boundary enums, and the first canonical driver-model contract families
+* the root ownership split is explicit in code: `DriverProfileTruth`, `DriverDynamicState`, `DriverFamiliarityState`, `DriverRelationshipState`, `DriverBeliefState`, and non-persistent `DriverDerivedOutputs` are separate types
+* `SimulationEntrant` now carries `DriverSimulationFoundation`, which groups driver-owned state with external refs (`SetupBalanceState`, `VehiclePerformanceState`, `WeatherTrackState`, `TireSetState`, `TireCompoundDefinition`, `SessionContext`, `DriverDrivingIntentContext`) without merging those ownership domains
+* `RaceWeekendSimulationBridge` now runs a dedicated `IDriverSimulationPipeline` across each minisector before aggregating back into the unchanged `SimulationBridgeResult` / `EntrantEventPerformanceProfile` surface consumed by `AdvancedRaceWeekendResolver`
+* the pipeline order is explicit and traceable: load local truth/context, derive shared outputs, fold mental runtime influence, resolve wet layer, assemble tire input, update tire truth, resolve baseline pace/mistake exposure, evaluate racecraft triggers, resolve racecraft, apply immediate consequences, process mental triggers, finalize minisector
+* track-layout runtime/tool code now references the domain minisector enums directly, so authored layout JSON and the Step 8 shell share one enum source
+
+Current limit:
+
+* wet-weather, tire, racecraft, and mental transition stages are still deterministic placeholder implementations that preserve packet shape and ownership but do not provide tuned gameplay behavior
+* driver-model truth/runtime state is not yet persisted outside the current race-weekend assembly path
+
 ## Track Tool Update (2026-03-14)
 
 Track authoring architecture is now broader than the earlier structured-import-only pass.

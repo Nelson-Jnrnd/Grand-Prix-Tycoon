@@ -1,3 +1,4 @@
+using GrandPrixTycoon.Domain.Simulation.Drivers;
 using System.Text.RegularExpressions;
 
 namespace GrandPrixTycoon.Application.Tracks.Layouts;
@@ -170,7 +171,7 @@ public sealed class TrackLayoutValidator : ITrackLayoutValidator
             issues.Add(Error("Minisectors.End", "Minisectors must cover the lap through LapLengthMeters.", $"Minisectors[{minisectors.Count - 1}].EndDistanceMeters"));
 
         var straightShare = minisectors
-            .Where(x => x.Phase == Game.RaceWeekend.MinisectorPhase.Straight)
+            .Where(x => x.Phase == MinisectorPhase.Straight)
             .Sum(x => x.EndDistanceMeters - x.StartDistanceMeters) / Math.Max(lapLength, 1d);
         if (straightShare is < 0.02d or > 0.85d)
             issues.Add(Warning("Minisectors.SemanticsDistribution", "Straight-line share looks implausible for a circuit layout.", nameof(document.Minisectors)));

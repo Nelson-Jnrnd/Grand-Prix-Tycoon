@@ -1,4 +1,4 @@
-using GrandPrixTycoon.Application.Game.RaceWeekend;
+using GrandPrixTycoon.Domain.Simulation.Drivers;
 using GrandPrixTycoon.TrackLayoutTool.Infrastructure;
 
 namespace GrandPrixTycoon.TrackLayoutTool.Models;

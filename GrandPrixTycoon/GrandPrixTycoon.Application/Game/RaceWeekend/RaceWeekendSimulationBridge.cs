@@ -1,9 +1,23 @@
+using GrandPrixTycoon.Application.Game.RaceWeekend.DriverModel;
 using GrandPrixTycoon.Domain.Management.Car;
+using GrandPrixTycoon.Domain.Simulation.Drivers;
 
 namespace GrandPrixTycoon.Application.Game.RaceWeekend;
 
 public sealed class RaceWeekendSimulationBridge : IRaceWeekendSimulationBridge
 {
+    private readonly IDriverSimulationPipeline _driverSimulationPipeline;
+
+    public RaceWeekendSimulationBridge()
+        : this(new DriverSimulationPipeline())
+    {
+    }
+
+    public RaceWeekendSimulationBridge(IDriverSimulationPipeline driverSimulationPipeline)
+    {
+        _driverSimulationPipeline = driverSimulationPipeline ?? throw new ArgumentNullException(nameof(driverSimulationPipeline));
+    }
+
     public SimulationBridgeResult Build(RaceWeekendSimulationContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -19,28 +33,29 @@ public sealed class RaceWeekendSimulationBridge : IRaceWeekendSimulationBridge
             entrants);
     }
 
-    private static EntrantEventPerformanceProfile BuildEntrantProfile(
+    private EntrantEventPerformanceProfile BuildEntrantProfile(
         RaceWeekendSimulationContext context,
         SimulationEntrant entrant)
     {
+        var shellAggregation = ExecuteDriverModel(context, entrant);
         var effectivePerformance = new MinisectorPerformanceProfile(
-            EntryLow: BuildScore(context, entrant, MinisectorPhase.Entry, MinisectorSpeedClass.Low),
-            EntryMedium: BuildScore(context, entrant, MinisectorPhase.Entry, MinisectorSpeedClass.Medium),
-            EntryHigh: BuildScore(context, entrant, MinisectorPhase.Entry, MinisectorSpeedClass.High),
-            ApexLow: BuildScore(context, entrant, MinisectorPhase.Apex, MinisectorSpeedClass.Low),
-            ApexMedium: BuildScore(context, entrant, MinisectorPhase.Apex, MinisectorSpeedClass.Medium),
-            ApexHigh: BuildScore(context, entrant, MinisectorPhase.Apex, MinisectorSpeedClass.High),
-            ExitLow: BuildScore(context, entrant, MinisectorPhase.Exit, MinisectorSpeedClass.Low),
-            ExitMedium: BuildScore(context, entrant, MinisectorPhase.Exit, MinisectorSpeedClass.Medium),
-            ExitHigh: BuildScore(context, entrant, MinisectorPhase.Exit, MinisectorSpeedClass.High),
-            StraightLow: BuildScore(context, entrant, MinisectorPhase.Straight, MinisectorSpeedClass.Low),
-            StraightMedium: BuildScore(context, entrant, MinisectorPhase.Straight, MinisectorSpeedClass.Medium),
-            StraightHigh: BuildScore(context, entrant, MinisectorPhase.Straight, MinisectorSpeedClass.High));
+            EntryLow: BuildScore(context, shellAggregation, MinisectorPhase.Entry, MinisectorSpeedClass.Low),
+            EntryMedium: BuildScore(context, shellAggregation, MinisectorPhase.Entry, MinisectorSpeedClass.Medium),
+            EntryHigh: BuildScore(context, shellAggregation, MinisectorPhase.Entry, MinisectorSpeedClass.High),
+            ApexLow: BuildScore(context, shellAggregation, MinisectorPhase.Apex, MinisectorSpeedClass.Low),
+            ApexMedium: BuildScore(context, shellAggregation, MinisectorPhase.Apex, MinisectorSpeedClass.Medium),
+            ApexHigh: BuildScore(context, shellAggregation, MinisectorPhase.Apex, MinisectorSpeedClass.High),
+            ExitLow: BuildScore(context, shellAggregation, MinisectorPhase.Exit, MinisectorSpeedClass.Low),
+            ExitMedium: BuildScore(context, shellAggregation, MinisectorPhase.Exit, MinisectorSpeedClass.Medium),
+            ExitHigh: BuildScore(context, shellAggregation, MinisectorPhase.Exit, MinisectorSpeedClass.High),
+            StraightLow: BuildScore(context, shellAggregation, MinisectorPhase.Straight, MinisectorSpeedClass.Low),
+            StraightMedium: BuildScore(context, shellAggregation, MinisectorPhase.Straight, MinisectorSpeedClass.Medium),
+            StraightHigh: BuildScore(context, shellAggregation, MinisectorPhase.Straight, MinisectorSpeedClass.High));
 
-        var setupExtraction = BuildSetupExtraction(context.SeriesProfile, entrant);
-        var consistencyRetention = BuildConsistencyRetention(context.SeriesProfile, entrant);
-        var racePaceRetention = BuildRacePaceRetention(context, entrant);
-        var reliabilityBuffer = BuildReliabilityBuffer(context.SeriesProfile, entrant);
+        var setupExtraction = BuildSetupExtraction(context.SeriesProfile, shellAggregation);
+        var consistencyRetention = BuildConsistencyRetention(context.SeriesProfile, shellAggregation);
+        var racePaceRetention = BuildRacePaceRetention(context, shellAggregation);
+        var reliabilityBuffer = BuildReliabilityBuffer(context.SeriesProfile, shellAggregation);
         var trackTireStress = context.TrackProfile.Minisectors.Sum(x => x.Weight * x.TireStress);
         var trackReliabilityStress = context.TrackProfile.Minisectors.Sum(x => x.Weight * x.ReliabilityStress);
 
@@ -73,34 +88,162 @@ public sealed class RaceWeekendSimulationBridge : IRaceWeekendSimulationBridge
             DeratingExposure: deratingExposure,
             FailureExposure: failureExposure);
 
-        var explanation = BuildExplanation(context, entrant, modifiers, trackTireStress, trackReliabilityStress);
+        var explanation = BuildExplanation(
+            context,
+            shellAggregation.FinalEntrant,
+            modifiers,
+            trackTireStress,
+            trackReliabilityStress);
 
         return new EntrantEventPerformanceProfile(
-            entrant,
-            entrant.CarSnapshot.Attributes,
+            shellAggregation.FinalEntrant,
+            shellAggregation.FinalEntrant.CarSnapshot.Attributes,
             effectivePerformance,
             modifiers,
             sessionPace,
             explanation);
     }
 
+    private DriverShellAggregation ExecuteDriverModel(
+        RaceWeekendSimulationContext context,
+        SimulationEntrant entrant)
+    {
+        var currentEntrant = entrant;
+        var results = new List<DriverMinisectorExecutionResult>();
+
+        for (var index = 0; index < context.TrackProfile.Minisectors.Count; index++)
+        {
+            var minisector = context.TrackProfile.Minisectors[index];
+            var request = new DriverMinisectorExecutionRequest(
+                currentEntrant,
+                context.SeriesProfile,
+                minisector,
+                new LapContext(1, FuelMassKg: 0d, TrafficDensity: 0d),
+                index,
+                context.BaseSeed,
+                Math.Max(50d, minisector.Weight * DriverSimulationPlaceholderDefaults.EstimatedLapLengthMeters),
+                Math.Max(1d, minisector.Weight * DriverSimulationPlaceholderDefaults.EstimatedLapTimeSeconds));
+
+            var result = _driverSimulationPipeline.ExecuteMinisector(request);
+            results.Add(result);
+            currentEntrant = result.UpdatedEntrant;
+        }
+
+        return new DriverShellAggregation(currentEntrant, results);
+    }
+
     private static double BuildScore(
         RaceWeekendSimulationContext context,
-        SimulationEntrant entrant,
+        DriverShellAggregation shellAggregation,
         MinisectorPhase phase,
         MinisectorSpeedClass speedClass)
     {
         var key = new MinisectorKey(phase, speedClass);
         var weights = GetWeights(key, context.SeriesProfile.UsesEnergyDeployment);
-        var weightedCarScore = weights.Sum(x => GetCar(entrant.CarSnapshot, x.Attribute) * x.Weight);
+        var weightedCarScore = weights.Sum(x => GetCar(shellAggregation.FinalEntrant.CarSnapshot, x.Attribute) * x.Weight);
         var hardwareDelta = weightedCarScore - 50d;
         var hardwareFactor = context.SeriesProfile.HardwareDifferentiationFactor *
             (context.SeriesProfile.IsSpecSeries ? context.SeriesProfile.SpecPerformanceCompression : 1.0);
         var compressedScore = 50d + (hardwareDelta * hardwareFactor);
-        var driverModifier = ResolveDriverModifier(entrant.DriverInput, phase);
-        var setupOffset = entrant.SetupInput.MinisectorOffsets?.GetValueOrDefault(key) ?? 0d;
+        var phaseExecutionQuality = ResolvePhaseExecutionQuality(shellAggregation, phase, speedClass);
+        var driverModifier = ResolveDriverModifier(phaseExecutionQuality, phase);
+        var setupOffset = shellAggregation.FinalEntrant.DriverFoundation.ExternalContextRefs
+            .SetupBalanceState.MinisectorOffsets?.GetValueOrDefault(key) ?? 0d;
 
         return Math.Clamp((compressedScore + setupOffset) * driverModifier, 1d, 99d);
+    }
+
+    private static double BuildSetupExtraction(
+        SeriesSimulationProfile seriesProfile,
+        DriverShellAggregation shellAggregation)
+    {
+        var setupWindow = Scale(shellAggregation.FinalEntrant.CarSnapshot, CarAttribute.SetupWindow, 0.92, 1.08);
+        var shellSetupExtraction = WeightedAverage(shellAggregation.Results, x => x.BaselinePerformanceOutput.SetupExtraction, 1.0);
+        var blended = 1.0 + ((setupWindow * shellSetupExtraction) - 1.0) * seriesProfile.SetupInfluence;
+        return Math.Clamp(blended, 0.88, 1.12);
+    }
+
+    private static double BuildConsistencyRetention(
+        SeriesSimulationProfile seriesProfile,
+        DriverShellAggregation shellAggregation)
+    {
+        var shellConsistency = WeightedAverage(shellAggregation.Results, x => x.BaselinePerformanceOutput.ConsistencyRetention, 1.0);
+        var setupWindow = Scale(shellAggregation.FinalEntrant.CarSnapshot, CarAttribute.SetupWindow, 0.98, 1.03);
+        var blended = 1.0 + (((shellConsistency * setupWindow) - 1.0) * seriesProfile.SetupInfluence);
+        return Math.Clamp(blended, 0.92, 1.08);
+    }
+
+    private static double BuildRacePaceRetention(
+        RaceWeekendSimulationContext context,
+        DriverShellAggregation shellAggregation)
+    {
+        var carRetention = Scale(shellAggregation.FinalEntrant.CarSnapshot, CarAttribute.TireManagement, 0.95, 1.06);
+        var driverRetention = WeightedAverage(shellAggregation.Results, x => x.BaselinePerformanceOutput.TireRetentionFactor, 1.0);
+        var trackTireStress = context.TrackProfile.Minisectors.Sum(x => x.Weight * x.TireStress);
+        var stressPenalty = 1.0 - (trackTireStress * 0.08 * context.SeriesProfile.TireInfluence);
+        var blended = 1.0 + (((carRetention * driverRetention * stressPenalty) - 1.0)
+            * context.SeriesProfile.TireInfluence);
+        return Math.Clamp(blended, 0.90, 1.10);
+    }
+
+    private static double BuildReliabilityBuffer(
+        SeriesSimulationProfile seriesProfile,
+        DriverShellAggregation shellAggregation)
+    {
+        var carReliability = Scale(
+            (shellAggregation.FinalEntrant.CarSnapshot.ReliabilityRating +
+             GetCar(shellAggregation.FinalEntrant.CarSnapshot, CarAttribute.Reliability)) / 2.0,
+            0.78,
+            1.08);
+
+        var shellReliability = WeightedAverage(shellAggregation.Results, x => x.BaselinePerformanceOutput.ReliabilityBuffer, 1.0);
+        var blended = 1.0 + (((carReliability * shellReliability) - 1.0) * seriesProfile.ReliabilityInfluence);
+        return Math.Clamp(blended, 0.75, 1.10);
+    }
+
+    private static double ResolvePhaseExecutionQuality(
+        DriverShellAggregation shellAggregation,
+        MinisectorPhase phase,
+        MinisectorSpeedClass speedClass)
+    {
+        var matching = shellAggregation.Results
+            .Where(x => x.Minisector.Phase == phase && x.Minisector.SpeedClass == speedClass)
+            .ToList();
+
+        if (matching.Count == 0)
+            return ResolveFallbackExecutionQuality(shellAggregation.FinalEntrant, phase);
+
+        var totalWeight = matching.Sum(x => x.Minisector.Weight);
+        if (totalWeight <= 0d)
+            return ResolveFallbackExecutionQuality(shellAggregation.FinalEntrant, phase);
+
+        return matching.Sum(x => x.BaselinePerformanceOutput.ActivePhaseExecutionQuality * x.Minisector.Weight) / totalWeight;
+    }
+
+    private static double ResolveFallbackExecutionQuality(
+        SimulationEntrant entrant,
+        MinisectorPhase phase) =>
+        phase switch
+        {
+            MinisectorPhase.Entry => entrant.DriverFoundation.Driver.ProfileTruth.PaceProfile.EntryExecutionBaseline,
+            MinisectorPhase.Apex => entrant.DriverFoundation.Driver.ProfileTruth.PaceProfile.ApexExecutionBaseline,
+            MinisectorPhase.Exit => entrant.DriverFoundation.Driver.ProfileTruth.PaceProfile.ExitExecutionBaseline,
+            _ => entrant.DriverFoundation.Driver.ProfileTruth.PaceProfile.StraightExecutionBaseline
+        };
+
+    private static double WeightedAverage(
+        IReadOnlyList<DriverMinisectorExecutionResult> results,
+        Func<DriverMinisectorExecutionResult, double> selector,
+        double fallbackValue)
+    {
+        if (results.Count == 0)
+            return fallbackValue;
+
+        var totalWeight = results.Sum(x => x.Minisector.Weight);
+        if (totalWeight <= 0d)
+            return fallbackValue;
+
+        return results.Sum(x => selector(x) * x.Minisector.Weight) / totalWeight;
     }
 
     private static EntrantPerformanceExplanation BuildExplanation(
@@ -164,57 +307,13 @@ public sealed class RaceWeekendSimulationBridge : IRaceWeekendSimulationBridge
         return new EntrantPerformanceExplanation(strengths, weaknesses, modifierNotes);
     }
 
-    private static double BuildSetupExtraction(SeriesSimulationProfile seriesProfile, SimulationEntrant entrant)
-    {
-        var setupWindow = Scale(entrant.CarSnapshot, CarAttribute.SetupWindow, 0.92, 1.08);
-        var setupOverlay = entrant.SetupInput.GlobalExtraction;
-        var blended = 1.0 + ((setupWindow * setupOverlay) - 1.0) * seriesProfile.SetupInfluence;
-        return Math.Clamp(blended, 0.88, 1.12);
-    }
-
-    private static double BuildConsistencyRetention(SeriesSimulationProfile seriesProfile, SimulationEntrant entrant)
-    {
-        var driverConsistency = Scale(entrant.DriverInput.Consistency, 0.95, 1.05);
-        var setupConsistency = entrant.SetupInput.Consistency;
-        var setupWindow = Scale(entrant.CarSnapshot, CarAttribute.SetupWindow, 0.98, 1.03);
-        var blended = 1.0 + (((driverConsistency * setupConsistency * setupWindow) - 1.0) * seriesProfile.SetupInfluence);
-        return Math.Clamp(blended, 0.92, 1.08);
-    }
-
-    private static double BuildRacePaceRetention(RaceWeekendSimulationContext context, SimulationEntrant entrant)
-    {
-        var carRetention = Scale(entrant.CarSnapshot, CarAttribute.TireManagement, 0.95, 1.06);
-        var driverRetention = Scale(entrant.DriverInput.TirePreservation, 0.97, 1.04);
-        var hookRetention = entrant.TireInput.RaceRetention * entrant.TireInput.DegradationResistance;
-        var trackTireStress = context.TrackProfile.Minisectors.Sum(x => x.Weight * x.TireStress);
-        var stressPenalty = 1.0 - (trackTireStress * 0.08 * context.SeriesProfile.TireInfluence);
-        var blended = 1.0 + (((carRetention * driverRetention * hookRetention * stressPenalty) - 1.0)
-            * context.SeriesProfile.TireInfluence);
-        return Math.Clamp(blended, 0.90, 1.10);
-    }
-
-    private static double BuildReliabilityBuffer(SeriesSimulationProfile seriesProfile, SimulationEntrant entrant)
-    {
-        var carReliability = Scale(
-            (entrant.CarSnapshot.ReliabilityRating + GetCar(entrant.CarSnapshot, CarAttribute.Reliability)) / 2.0,
-            0.78,
-            1.08);
-
-        var hookReliability = (entrant.ReliabilityInput.ReliabilityBuffer +
-                               entrant.ReliabilityInput.DeratingResistance +
-                               entrant.ReliabilityInput.FailureResistance) / 3.0;
-
-        var blended = 1.0 + (((carReliability * hookReliability) - 1.0) * seriesProfile.ReliabilityInfluence);
-        return Math.Clamp(blended, 0.75, 1.10);
-    }
-
-    private static double ResolveDriverModifier(DriverBridgeInput driverInput, MinisectorPhase phase) =>
+    private static double ResolveDriverModifier(double phaseExecutionQuality, MinisectorPhase phase) =>
         phase switch
         {
-            MinisectorPhase.Entry => Scale(driverInput.EntryExecution, 0.96, 1.05),
-            MinisectorPhase.Apex => Scale(driverInput.ApexExecution, 0.96, 1.05),
-            MinisectorPhase.Exit => Scale(driverInput.ExitExecution, 0.96, 1.05),
-            _ => Scale(driverInput.StraightExecution, 0.97, 1.04)
+            MinisectorPhase.Entry => Scale(phaseExecutionQuality, 0.96, 1.05),
+            MinisectorPhase.Apex => Scale(phaseExecutionQuality, 0.96, 1.05),
+            MinisectorPhase.Exit => Scale(phaseExecutionQuality, 0.96, 1.05),
+            _ => Scale(phaseExecutionQuality, 0.97, 1.04)
         };
 
     private static IReadOnlyList<(CarAttribute Attribute, double Weight)> GetWeights(
@@ -356,4 +455,8 @@ public sealed class RaceWeekendSimulationBridge : IRaceWeekendSimulationBridge
         CarAttribute.EnergyDeployment => "Energy Deployment",
         _ => attr.ToString()
     };
+
+    private sealed record DriverShellAggregation(
+        SimulationEntrant FinalEntrant,
+        IReadOnlyList<DriverMinisectorExecutionResult> Results);
 }

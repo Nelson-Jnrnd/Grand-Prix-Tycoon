@@ -63,15 +63,15 @@ public sealed class TrackLayoutToolViewModelTests
 
             Assert.Equal(4000d, viewModel.LapLengthMeters);
             Assert.InRange(viewModel.StartFinishDistanceMeters, 950d, 1050d);
-            Assert.All(preview.Geometry.Points, point =>
+            Assert.All(preview.Document.Geometry.Points, point =>
             {
                 Assert.InRange(point.X, 0d, 1d);
                 Assert.InRange(point.Y, 0d, 1d);
             });
-            Assert.NotNull(preview.AuthoringMetadata);
-            Assert.Contains("VectorFlattened", preview.AuthoringMetadata!.Source!, StringComparison.Ordinal);
-            Assert.Contains("Reference Map", preview.AuthoringMetadata.Source!, StringComparison.Ordinal);
-            Assert.Contains("Imported for test coverage.", preview.AuthoringMetadata.Notes!, StringComparison.Ordinal);
+            Assert.NotNull(preview.Document.AuthoringMetadata);
+            Assert.Contains("VectorFlattened", preview.Document.AuthoringMetadata!.Source!, StringComparison.Ordinal);
+            Assert.Contains("Reference Map", preview.Document.AuthoringMetadata.Source!, StringComparison.Ordinal);
+            Assert.Contains("Imported for test coverage.", preview.Document.AuthoringMetadata.Notes!, StringComparison.Ordinal);
         }
         finally
         {
@@ -131,10 +131,10 @@ public sealed class TrackLayoutToolViewModelTests
 
             var preview = await viewModel.RefreshPreviewAsync();
 
-            Assert.NotNull(preview.AuthoringMetadata);
-            Assert.Contains("RasterExtracted", preview.AuthoringMetadata!.Source!, StringComparison.Ordinal);
-            Assert.Contains("Synthetic Raster", preview.AuthoringMetadata.Source!, StringComparison.Ordinal);
-            Assert.Contains("Raster import settings", preview.AuthoringMetadata.Notes!, StringComparison.Ordinal);
+            Assert.NotNull(preview.Document.AuthoringMetadata);
+            Assert.Contains("RasterExtracted", preview.Document.AuthoringMetadata!.Source!, StringComparison.Ordinal);
+            Assert.Contains("Synthetic Raster", preview.Document.AuthoringMetadata.Source!, StringComparison.Ordinal);
+            Assert.Contains("Raster import settings", preview.Document.AuthoringMetadata.Notes!, StringComparison.Ordinal);
         }
         finally
         {
@@ -198,10 +198,10 @@ public sealed class TrackLayoutToolViewModelTests
 
             var preview = await viewModel.RefreshPreviewAsync();
 
-            Assert.True(preview.Geometry.IsClosedLoop);
-            Assert.Equal(preview.Geometry.Points[0].X, preview.Geometry.Points[^1].X, 6);
-            Assert.Equal(preview.Geometry.Points[0].Y, preview.Geometry.Points[^1].Y, 6);
-            Assert.Contains("Repaired Raster", preview.AuthoringMetadata!.Source!, StringComparison.Ordinal);
+            Assert.True(preview.Document.Geometry.IsClosedLoop);
+            Assert.Equal(preview.Document.Geometry.Points[0].X, preview.Document.Geometry.Points[^1].X, 6);
+            Assert.Equal(preview.Document.Geometry.Points[0].Y, preview.Document.Geometry.Points[^1].Y, 6);
+            Assert.Contains("Repaired Raster", preview.Document.AuthoringMetadata!.Source!, StringComparison.Ordinal);
         }
         finally
         {
@@ -240,7 +240,7 @@ public sealed class TrackLayoutToolViewModelTests
             var saved = await viewModel.SaveAsync();
 
             Assert.False(viewModel.IsGeometryClosedLoop);
-            Assert.False(preview.Geometry.IsClosedLoop);
+            Assert.False(preview.Document.Geometry.IsClosedLoop);
             Assert.False(saved);
             Assert.Contains(viewModel.Issues, x => x.Code == "Geometry.OpenScaffold.SaveBlocked");
         }
@@ -282,7 +282,7 @@ public sealed class TrackLayoutToolViewModelTests
 
             Assert.Contains(viewModel.Issues, x => x.Code == "Geometry.SelfCrossing");
             Assert.Contains(viewModel.Issues, x => x.Code == "Geometry.SelfCrossing.SaveBlocked");
-            Assert.True(preview.Geometry.IsClosedLoop);
+            Assert.True(preview.Document.Geometry.IsClosedLoop);
             Assert.False(saved);
         }
         finally
@@ -452,7 +452,7 @@ public sealed class TrackLayoutToolViewModelTests
             var preview = await viewModel.RefreshPreviewAsync();
 
             Assert.True(uiDispatcher.InvocationCount > beforeRefreshInvocations);
-            Assert.Same(preview, viewModel.PreviewDocument);
+            Assert.Same(preview.Document, viewModel.PreviewDocument);
             Assert.NotEmpty(viewModel.Issues);
             Assert.NotEmpty(viewModel.DemandSummaries);
             Assert.NotEmpty(viewModel.ProjectionSamples);

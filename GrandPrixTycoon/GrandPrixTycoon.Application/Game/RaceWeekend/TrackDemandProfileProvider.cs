@@ -1,3 +1,5 @@
+using GrandPrixTycoon.Domain.Simulation.Drivers;
+
 namespace GrandPrixTycoon.Application.Game.RaceWeekend;
 
 public sealed class TrackDemandProfileProvider : ITrackDemandProfileProvider

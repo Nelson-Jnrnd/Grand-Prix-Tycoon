@@ -118,6 +118,36 @@ The project is being built in layers, which is correct, but later layers can eas
 
 Systems like finance, staff, development, and race simulation must interact strongly, but should still remain cleanly separated by ownership and explicit integration.
 
+---
+
+## 1.3 Driver-model shell is live, but behavior stages are still placeholder
+
+**Status:** Confirmed
+**Severity:** Medium
+
+### Issue
+
+The first driver-model architecture batch is implemented, but the wet-weather, tire, racecraft, and mental stages are still neutral deterministic placeholder services.
+
+### Why this matters
+
+The new contracts and ownership boundaries are now safe to build on, but the behavior produced by those stages is intentionally not a final gameplay model.
+
+### Main risk
+
+Future work could accidentally start tuning around placeholder identity outputs instead of replacing the stage implementations behind the existing interfaces.
+
+### Current affected areas
+
+* `DriverSimulationPipeline`
+* placeholder wet/tire/racecraft/mental stage classes under `Application/Game/RaceWeekend/DriverModel`
+* current race-weekend bridge aggregation, which now depends on shell outputs that are structurally correct but behaviorally neutral
+
+### Desired direction
+
+Replace placeholder stages incrementally behind the existing contracts.
+Keep persistence and tuning work separate from the architecture boundary that was introduced in this batch.
+
 ### Main risk
 
 * cross-domain leakage

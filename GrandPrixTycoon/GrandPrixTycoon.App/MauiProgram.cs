@@ -7,6 +7,7 @@ using GrandPrixTycoon.Application.Finance;
 using GrandPrixTycoon.Application.Game;
 using GrandPrixTycoon.Application.Game.Finance;
 using GrandPrixTycoon.Application.Game.RaceWeekend;
+using GrandPrixTycoon.Application.Game.RaceWeekend.DriverModel;
 using GrandPrixTycoon.Application.Game.Rules;
 using GrandPrixTycoon.Application.Game.Contracts;
 using GrandPrixTycoon.Application.Game.Inbox;
@@ -240,8 +241,30 @@ namespace GrandPrixTycoon.App
             builder.Services.AddSingleton<ISeriesSimulationProfileValidator, SeriesSimulationProfileValidator>();
             builder.Services.AddSingleton<ISeriesSimulationProfileProvider, SeriesSimulationProfileProvider>();
             builder.Services.AddSingleton<IDriverPerformanceProfileFactory, DriverPerformanceProfileFactory>();
+            builder.Services.AddSingleton<ISharedDriverDerivationStage, PlaceholderSharedDriverDerivationStage>();
+            builder.Services.AddSingleton<IMentalRuntimeInfluenceStage, PlaceholderMentalRuntimeInfluenceStage>();
+            builder.Services.AddSingleton<IWetWeatherResolutionStage, PlaceholderWetWeatherResolutionStage>();
+            builder.Services.AddSingleton<ITireInputAssemblyStage, PlaceholderTireInputAssemblyStage>();
+            builder.Services.AddSingleton<ITireModelStage, PlaceholderTireModelStage>();
+            builder.Services.AddSingleton<IBaselineDriverPerformanceStage, PlaceholderBaselineDriverPerformanceStage>();
+            builder.Services.AddSingleton<IRacecraftTriggerStage, PlaceholderRacecraftTriggerStage>();
+            builder.Services.AddSingleton<IRacecraftResolutionStage, PlaceholderRacecraftResolutionStage>();
+            builder.Services.AddSingleton<IImmediateDriverConsequenceStage, PlaceholderImmediateDriverConsequenceStage>();
+            builder.Services.AddSingleton<IMentalTransitionStage, PlaceholderMentalTransitionStage>();
+            builder.Services.AddSingleton<IDriverSimulationPipeline>(sp => new DriverSimulationPipeline(
+                sp.GetRequiredService<ISharedDriverDerivationStage>(),
+                sp.GetRequiredService<IMentalRuntimeInfluenceStage>(),
+                sp.GetRequiredService<IWetWeatherResolutionStage>(),
+                sp.GetRequiredService<ITireInputAssemblyStage>(),
+                sp.GetRequiredService<ITireModelStage>(),
+                sp.GetRequiredService<IBaselineDriverPerformanceStage>(),
+                sp.GetRequiredService<IRacecraftTriggerStage>(),
+                sp.GetRequiredService<IRacecraftResolutionStage>(),
+                sp.GetRequiredService<IImmediateDriverConsequenceStage>(),
+                sp.GetRequiredService<IMentalTransitionStage>()));
             builder.Services.AddSingleton<IRaceWeekendSimulationContextFactory, RaceWeekendSimulationContextFactory>();
-            builder.Services.AddSingleton<IRaceWeekendSimulationBridge, RaceWeekendSimulationBridge>();
+            builder.Services.AddSingleton<IRaceWeekendSimulationBridge>(sp =>
+                new RaceWeekendSimulationBridge(sp.GetRequiredService<IDriverSimulationPipeline>()));
             builder.Services.AddSingleton<IRaceWeekendResolver, AdvancedRaceWeekendResolver>();
             builder.Services.AddSingleton<IRaceWeekendCompletionRepository>(sp =>
                 new SqliteRaceWeekendCompletionRepository(sp.GetRequiredService<SqliteGameStateDatabase>()));

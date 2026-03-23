@@ -6,6 +6,7 @@ using GrandPrixTycoon.Application.Game.Car;
 using GrandPrixTycoon.Application.Game.Finance;
 using GrandPrixTycoon.Application.Game.Inbox;
 using GrandPrixTycoon.Application.Game.RaceWeekend;
+using GrandPrixTycoon.Application.Game.RaceWeekend.DriverModel;
 using GrandPrixTycoon.Application.Game.Rules;
 using GrandPrixTycoon.Application.Game.Staff;
 using GrandPrixTycoon.Application.Seasons;
@@ -17,6 +18,7 @@ using GrandPrixTycoon.Domain.Management.Countries;
 using GrandPrixTycoon.Domain.Management.Finance;
 using GrandPrixTycoon.Domain.Management.Personnel;
 using GrandPrixTycoon.Domain.Racing;
+using GrandPrixTycoon.Domain.Simulation.Drivers;
 using GrandPrixTycoon.Infrastructure.Championship;
 using GrandPrixTycoon.Infrastructure.Contracts;
 using GrandPrixTycoon.Infrastructure.RaceWeekend;
@@ -233,7 +235,11 @@ internal static class TestRunner
                 10,
                 "Team A",
                 BalancedSnapshot(10),
-                setupInput: new SetupBridgeInput(0.94, 0.97))]));
+                setupBalanceState: DriverSimulationPlaceholderDefaults.BuildNeutralSetupBalanceState() with
+                {
+                    GlobalExtraction = 0.94,
+                    Consistency = 0.97
+                })]));
 
         Assert(
             weakSetup.Entrants.Single().SessionPace.QualifyingPace < baseline.Entrants.Single().SessionPace.QualifyingPace,
@@ -982,10 +988,10 @@ internal static class TestRunner
         int teamId,
         string teamName,
         CarSnapshot snapshot,
-        DriverBridgeInput? driverInput = null,
-        SetupBridgeInput? setupInput = null,
-        TireBridgeInput? tireInput = null,
-        ReliabilityBridgeInput? reliabilityInput = null)
+        DriverSimulationFoundation? driverFoundation = null,
+        SetupBalanceState? setupBalanceState = null,
+        TireSetState? tireState = null,
+        VehiclePerformanceState? vehiclePerformanceState = null)
     {
         return new SimulationEntrant(
             driverPageId,
@@ -994,10 +1000,58 @@ internal static class TestRunner
             teamName,
             teamId,
             snapshot,
-            driverInput ?? new DriverBridgeInput(65, 65, 65, 65, 65, 65),
-            setupInput ?? new SetupBridgeInput(1.0, 1.0),
-            tireInput ?? new TireBridgeInput(1.0, 1.0),
-            reliabilityInput ?? new ReliabilityBridgeInput(1.0, 1.0, 1.0));
+            driverFoundation ?? BuildDriverFoundation(
+                driverPageId,
+                driverName,
+                teamId,
+                teamName,
+                setupBalanceState,
+                tireState,
+                vehiclePerformanceState));
+    }
+
+    private static DriverSimulationFoundation BuildDriverFoundation(
+        long driverPageId,
+        string driverName,
+        int teamId,
+        string teamName,
+        SetupBalanceState? setupBalanceState = null,
+        TireSetState? tireState = null,
+        VehiclePerformanceState? vehiclePerformanceState = null)
+    {
+        var profileTruth = new DriverProfileTruth(
+            new DriverPaceProfile(65d, 65d, 65d, 65d),
+            new DriverExecutionDescriptorProfile(65d, 65d, 65d),
+            new DriverMentalDescriptorProfile(65d, 65d, 65d, 65d),
+            new DriverSensitivityProfile(0.5d, 0.5d, 0.5d, 0.5d, 0.5d, 0.5d, 0.5d));
+
+        var driverModel = new DriverModelRoot(
+            new DriverIdentity(driverPageId, driverName, teamId, teamName),
+            profileTruth,
+            new DriverDynamicState(
+                new ConfidenceState(55d, 0d, 50d, 0d),
+                new MoraleState(55d, 0d, 55d, 55d),
+                new PressureState(45d, 0d, 0d),
+                new FormState(50d, 0d),
+                new AvailabilityState(10d, 10d)),
+            new DriverFamiliarityState(
+                new CarFamiliarityState(60d, 60d, 55d),
+                new TeamFamiliarityState(60d, 58d, 58d),
+                new TrackFamiliarityState(null, 55d, 55d)),
+            new DriverRelationshipState(new Dictionary<RelationshipTargetKey, DirectionalRelationshipRecord>()));
+
+        var compound = DriverSimulationPlaceholderDefaults.BuildNeutralTireCompound();
+        return new DriverSimulationFoundation(
+            driverModel,
+            DriverSimulationPlaceholderDefaults.BuildBeliefStateFromTruth(profileTruth),
+            tireState ?? DriverSimulationPlaceholderDefaults.BuildNeutralTireState(compoundId: compound.CompoundId),
+            new DriverExternalContextRefs(
+                compound,
+                vehiclePerformanceState ?? DriverSimulationPlaceholderDefaults.BuildNeutralVehiclePerformanceState(),
+                setupBalanceState ?? DriverSimulationPlaceholderDefaults.BuildNeutralSetupBalanceState(),
+                DriverSimulationPlaceholderDefaults.BuildNeutralWeatherTrackState(),
+                DriverSimulationPlaceholderDefaults.BuildNeutralSessionContext("Program Test", null, null),
+                DriverSimulationPlaceholderDefaults.BuildNeutralDrivingIntent()));
     }
 
     private static CarDevelopmentHarness BuildCarDevelopmentHarness(
