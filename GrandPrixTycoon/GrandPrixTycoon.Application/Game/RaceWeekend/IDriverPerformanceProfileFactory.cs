@@ -9,6 +9,8 @@ public interface IDriverPerformanceProfileFactory
         Guid gameId,
         RaceWeekendContext weekend,
         string seriesSlug,
+        TrackDemandProfile trackProfile,
+        SeriesSimulationProfile seriesProfile,
         EntryDriverInfo driver,
         int? teamId,
         string teamName,

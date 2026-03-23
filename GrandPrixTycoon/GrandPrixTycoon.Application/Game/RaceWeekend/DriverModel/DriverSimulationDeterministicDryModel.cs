@@ -382,6 +382,8 @@ internal static class DriverSimulationDeterministicDryModel
                 outputs.BalanceInteraction.ExitBalanceMismatchTolerance)
         };
 
+    public static double NormalizeDriverRating(double value) => NormalizeRating(value);
+
     public static double ResolveSetupMismatch(SetupBalanceState setupBalanceState, MinisectorPhase phase) =>
         phase switch
         {
@@ -393,6 +395,40 @@ internal static class DriverSimulationDeterministicDryModel
                 setupBalanceState.ApexBalanceMismatch,
                 setupBalanceState.ExitBalanceMismatch) * 0.35d)
         };
+
+    public static double ResolveWetPhaseAmplification(
+        WetWeatherBehaviorOutput wetWeatherBehaviorOutput,
+        MinisectorPhase phase) =>
+        phase switch
+        {
+            MinisectorPhase.Entry => wetWeatherBehaviorOutput.WeatherGripContext.GripLossEntry +
+                                     (wetWeatherBehaviorOutput.WeatherGripContext.StandingWaterExposureEntry * 0.60d),
+            MinisectorPhase.Apex => wetWeatherBehaviorOutput.WeatherGripContext.GripLossApex +
+                                    (wetWeatherBehaviorOutput.WeatherGripContext.StandingWaterExposureApex * 0.45d),
+            MinisectorPhase.Exit => wetWeatherBehaviorOutput.WeatherGripContext.GripLossExit +
+                                    (wetWeatherBehaviorOutput.WeatherGripContext.StandingWaterExposureExit * 0.50d),
+            _ => (wetWeatherBehaviorOutput.WeatherGripContext.WetApplicabilityFactor * 0.60d) +
+                 ((1d - wetWeatherBehaviorOutput.WeatherGripContext.VisibilityConstraintFactor) * 0.40d)
+        };
+
+    public static double ResolveVehicleIssuePressure(
+        VehiclePerformanceState vehiclePerformanceState,
+        double minisectorReliabilityStress,
+        double issueManagementQuality)
+    {
+        var baseReliabilityExposure = Clamp01(1d - vehiclePerformanceState.ReliabilityBuffer);
+        var activeIssueSeverity = vehiclePerformanceState.HasActiveIssue
+            ? Math.Clamp(vehiclePerformanceState.IssueSeverity, 0d, 1d)
+            : 0d;
+        var issueManagement = Clamp01(issueManagementQuality);
+
+        return Math.Clamp(
+            (baseReliabilityExposure * (0.30d + (minisectorReliabilityStress * 0.60d))) +
+            (activeIssueSeverity * (0.35d + (minisectorReliabilityStress * 0.75d))) -
+            (issueManagement * 0.18d),
+            0d,
+            0.95d);
+    }
 
     public static AxleStressProfile BuildAxleStressProfile(TireModelInput input)
     {

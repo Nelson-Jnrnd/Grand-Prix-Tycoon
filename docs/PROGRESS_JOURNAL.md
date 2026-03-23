@@ -64,6 +64,42 @@ Contributors do not need to follow this rigidly every time, but entries should r
 
 ---
 
+## Entry 047 - Step 8 driver-model batch 3 implemented: wet layer + richer setup/reliability follow-through
+
+**Area:** Race weekend simulation / driver model / bridge runtime
+**Status:** Implemented
+
+### What changed
+
+The next real behavior layer is now live on top of the existing Step 8 driver-model shell:
+
+* `RaceWeekendSimulationContextFactory` now resolves track and series simulation profiles before entrant assembly and passes both into `IDriverPerformanceProfileFactory`
+* `DriverPerformanceProfileFactory` no longer seeds mostly flat runtime setup/reliability refs:
+  * `SetupBalanceState` is now deterministically seeded from car `SetupWindow`, track minisector mix, driver balance sensitivities, comfort biases, and stable keys
+  * `VehiclePerformanceState` is now deterministically seeded from car reliability plus track/series reliability stress, including first runtime use of `HasActiveIssue` and `IssueSeverity`
+  * the live factory still seeds dry-neutral `WeatherTrackState` because no upstream weekend-weather source exists yet
+* the old wet no-op stage was replaced by a real deterministic wet modifier layer through `DeterministicWetWeatherResolutionStage` and `DriverSimulationDeterministicWetModel`
+* wet behavior now modifies shared execution outputs, mistake exposure, balance tolerance, tire interaction context, wet mental hooks, and racecraft-base context through the existing canonical packets rather than creating a second simulation path
+* tire-input assembly and baseline local pace/mistake resolution now carry wet/setup/reliability context through the live runtime:
+  * setup mismatch now has stronger local extraction, balance-tolerance, and mistake-exposure consequences
+  * active issues and non-neutral reliability now affect local execution, tire demand shaping, preservation intent, reliability buffer, and mistake exposure
+* the 12-stage minisector order, the single authoritative runtime path, and the existing Step 8 bridge result family were preserved
+* deterministic regression coverage was expanded for wet behavior, setup seeding/propagation, reliability follow-through, and bridge integration on the unchanged result surface
+
+### What remains / next step
+
+* mental and racecraft stages are still placeholder-compatible beyond consuming richer wet/setup/reliability-aware base context
+* the live factory still has no upstream weather source, so wet behavior is only active when non-neutral `WeatherTrackState` is supplied to the shell
+* drying-line/off-line wet sophistication remains deferred because the live weather contracts do not yet expose the required packet detail
+* persistence for driver-model truth/runtime state remains intentionally deferred
+
+### Notes / risks
+
+* this remains an implementation pass, not a balancing pass
+* the wet layer is real, but it is intentionally constrained to the current canonical weather/tire packet shapes
+
+---
+
 ## Entry 016 - Step 8 driver-model foundation batch
 
 **Area:** Race weekend simulation / driver model / track layout contracts

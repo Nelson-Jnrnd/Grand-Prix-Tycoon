@@ -19,7 +19,7 @@ public sealed class DriverSimulationPipeline : IDriverSimulationPipeline
         : this(
             new PlaceholderSharedDriverDerivationStage(),
             new PlaceholderMentalRuntimeInfluenceStage(),
-            new PlaceholderWetWeatherResolutionStage(),
+            new DeterministicWetWeatherResolutionStage(),
             new PlaceholderTireInputAssemblyStage(),
             new PlaceholderTireModelStage(),
             new PlaceholderBaselineDriverPerformanceStage(),

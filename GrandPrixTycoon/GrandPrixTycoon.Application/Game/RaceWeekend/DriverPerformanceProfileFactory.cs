@@ -11,6 +11,8 @@ public sealed class DriverPerformanceProfileFactory : IDriverPerformanceProfileF
         Guid gameId,
         RaceWeekendContext weekend,
         string seriesSlug,
+        TrackDemandProfile trackProfile,
+        SeriesSimulationProfile seriesProfile,
         EntryDriverInfo driver,
         int? teamId,
         string teamName,
@@ -18,6 +20,8 @@ public sealed class DriverPerformanceProfileFactory : IDriverPerformanceProfileF
     {
         ArgumentNullException.ThrowIfNull(driver);
         ArgumentNullException.ThrowIfNull(weekend);
+        ArgumentNullException.ThrowIfNull(trackProfile);
+        ArgumentNullException.ThrowIfNull(seriesProfile);
         ArgumentNullException.ThrowIfNull(snapshot);
 
         // Deterministic placeholder until later driver-model batches replace seeded scaffolding.
@@ -74,7 +78,23 @@ public sealed class DriverPerformanceProfileFactory : IDriverPerformanceProfileF
             new DriverRelationshipState(relationships));
 
         var beliefState = DriverSimulationPlaceholderDefaults.BuildBeliefStateFromTruth(profileTruth);
-        var reliabilityScalar = ScaleReliability(snapshot);
+        var reliabilitySeed = BuildVehiclePerformanceState(
+            gameId,
+            weekend,
+            driver,
+            teamId,
+            snapshot,
+            trackProfile,
+            seriesProfile);
+        var setupSeed = BuildSetupBalanceState(
+            gameId,
+            weekend,
+            driver,
+            teamId,
+            snapshot,
+            profileTruth,
+            trackProfile,
+            seriesProfile);
         var compound = DriverSimulationPlaceholderDefaults.BuildNeutralTireCompound();
 
         return new DriverSimulationFoundation(
@@ -83,11 +103,8 @@ public sealed class DriverPerformanceProfileFactory : IDriverPerformanceProfileF
             DriverSimulationPlaceholderDefaults.BuildNeutralTireState(compoundId: compound.CompoundId),
             new DriverExternalContextRefs(
                 TireCompoundDefinition: compound,
-                VehiclePerformanceState: DriverSimulationPlaceholderDefaults.BuildNeutralVehiclePerformanceState(
-                    reliabilityScalar,
-                    reliabilityScalar,
-                    reliabilityScalar),
-                SetupBalanceState: DriverSimulationPlaceholderDefaults.BuildNeutralSetupBalanceState(),
+                VehiclePerformanceState: reliabilitySeed,
+                SetupBalanceState: setupSeed,
                 WeatherTrackState: DriverSimulationPlaceholderDefaults.BuildNeutralWeatherTrackState(),
                 SessionContext: DriverSimulationPlaceholderDefaults.BuildNeutralSessionContext(
                     $"{seriesSlug} Weekend",
@@ -96,11 +113,171 @@ public sealed class DriverPerformanceProfileFactory : IDriverPerformanceProfileF
                 DrivingIntentContext: DriverSimulationPlaceholderDefaults.BuildNeutralDrivingIntent()));
     }
 
-    private static double ScaleReliability(CarSnapshot snapshot)
+    private static SetupBalanceState BuildSetupBalanceState(
+        Guid gameId,
+        RaceWeekendContext weekend,
+        EntryDriverInfo driver,
+        int? teamId,
+        CarSnapshot snapshot,
+        DriverProfileTruth profileTruth,
+        TrackDemandProfile trackProfile,
+        SeriesSimulationProfile seriesProfile)
     {
-        var reliabilityRating = (snapshot.ReliabilityRating + ResolveAttribute(snapshot, CarAttribute.Reliability)) / 2d;
-        return 0.90 + (((Math.Clamp(reliabilityRating, 1d, 99d) - 1d) / 98d) * 0.15);
+        var keyPrefix = $"{gameId:N}:{weekend.RaceId}:{driver.PageId}:{teamId}:{seriesProfile.SeriesSlug}";
+        var setupWindow = ScaleAttribute(snapshot, CarAttribute.SetupWindow);
+        var adaptation = NormalizeRating(profileTruth.ExecutionDescriptors.AdaptationBaseline);
+        var consistency = NormalizeRating(profileTruth.ExecutionDescriptors.ConsistencyBaseline);
+        var trackFamiliarity = 0.55d;
+
+        var entryDemand = trackProfile.Minisectors
+            .Where(static x => x.Phase == MinisectorPhase.Entry)
+            .Sum(x => x.Weight * ResolveSpeedWeight(x.SpeedClass));
+        var apexDemand = trackProfile.Minisectors
+            .Where(static x => x.Phase == MinisectorPhase.Apex)
+            .Sum(x => x.Weight * ResolveSpeedWeight(x.SpeedClass));
+        var exitDemand = trackProfile.Minisectors
+            .Where(static x => x.Phase == MinisectorPhase.Exit)
+            .Sum(x => x.Weight * ResolveSpeedWeight(x.SpeedClass));
+
+        var understeerBias = Math.Clamp(profileTruth.Sensitivities.UndersteerComfortBias - 0.5d, -0.25d, 0.25d);
+        var oversteerBias = Math.Clamp(profileTruth.Sensitivities.OversteerComfortBias - 0.5d, -0.25d, 0.25d);
+        var balanceComfortSpread = oversteerBias - understeerBias;
+        var setupStability = Math.Clamp(
+            0.92d +
+            ((setupWindow - 0.5d) * 0.10d) +
+            ((adaptation - 0.5d) * 0.06d),
+            0.90d,
+            1.08d);
+
+        var globalExtraction = Math.Clamp(
+            setupStability +
+            ((consistency - 0.5d) * 0.03d) +
+            ((trackFamiliarity - 0.5d) * 0.02d) -
+            ((entryDemand + apexDemand + exitDemand) * 0.012d),
+            0.92d,
+            1.08d);
+
+        var setupConsistency = Math.Clamp(
+            0.94d +
+            ((setupWindow - 0.5d) * 0.08d) +
+            ((consistency - 0.5d) * 0.08d) -
+            ((seriesProfile.SetupInfluence - 0.75d) * 0.04d),
+            0.92d,
+            1.08d);
+
+        var entryMismatch = ResolvePhaseMismatch(
+            baseDemand: entryDemand,
+            sensitivity: profileTruth.Sensitivities.EntryBalanceSensitivity,
+            bias: -balanceComfortSpread,
+            randomBias: StableRandom.Range(-0.08d, 0.08d, keyPrefix, "setup-entry"));
+        var apexMismatch = ResolvePhaseMismatch(
+            baseDemand: apexDemand,
+            sensitivity: profileTruth.Sensitivities.ApexBalanceSensitivity,
+            bias: (understeerBias + oversteerBias) * 0.5d,
+            randomBias: StableRandom.Range(-0.08d, 0.08d, keyPrefix, "setup-apex"));
+        var exitMismatch = ResolvePhaseMismatch(
+            baseDemand: exitDemand,
+            sensitivity: profileTruth.Sensitivities.ExitBalanceSensitivity,
+            bias: balanceComfortSpread,
+            randomBias: StableRandom.Range(-0.08d, 0.08d, keyPrefix, "setup-exit"));
+
+        var minisectorOffsets = trackProfile.Minisectors
+            .GroupBy(static x => new MinisectorKey(x.Phase, x.SpeedClass))
+            .ToDictionary(
+                static x => x.Key,
+                x =>
+                {
+                    var demand = x.Sum(y => y.Weight * ResolveSpeedWeight(y.SpeedClass));
+                    var randomOffset = StableRandom.Range(-1.4d, 1.4d, keyPrefix, $"setup-offset-{x.Key.Phase}-{x.Key.SpeedClass}");
+                    var setupOffset = ((setupWindow - 0.5d) * 3.0d) - (demand * 1.8d) + randomOffset;
+                    return Math.Clamp(setupOffset, -3.5d, 3.5d);
+                });
+
+        return new SetupBalanceState(
+            GlobalExtraction: globalExtraction,
+            Consistency: setupConsistency,
+            EntryBalanceMismatch: entryMismatch,
+            ApexBalanceMismatch: apexMismatch,
+            ExitBalanceMismatch: exitMismatch,
+            MinisectorOffsets: minisectorOffsets);
     }
+
+    private static VehiclePerformanceState BuildVehiclePerformanceState(
+        Guid gameId,
+        RaceWeekendContext weekend,
+        EntryDriverInfo driver,
+        int? teamId,
+        CarSnapshot snapshot,
+        TrackDemandProfile trackProfile,
+        SeriesSimulationProfile seriesProfile)
+    {
+        var keyPrefix = $"{gameId:N}:{weekend.RaceId}:{driver.PageId}:{teamId}:{seriesProfile.SeriesSlug}";
+        var reliabilityRating = (snapshot.ReliabilityRating + ResolveAttribute(snapshot, CarAttribute.Reliability)) / 2d;
+        var reliability = NormalizeRating(reliabilityRating);
+        var trackReliabilityStress = trackProfile.Minisectors.Sum(x => x.Weight * x.ReliabilityStress);
+        var trackSeverity = Math.Clamp(trackReliabilityStress * (0.85d + (seriesProfile.ReliabilityInfluence * 0.30d)), 0d, 0.22d);
+
+        var reliabilityBuffer = Math.Clamp(
+            0.84d +
+            (reliability * 0.22d) -
+            (trackSeverity * 0.18d),
+            0.78d,
+            1.08d);
+        var deratingResistance = Math.Clamp(
+            0.82d +
+            (reliability * 0.18d) -
+            (trackSeverity * 0.12d),
+            0.76d,
+            1.05d);
+        var failureResistance = Math.Clamp(
+            0.80d +
+            (reliability * 0.20d) -
+            (trackSeverity * 0.14d),
+            0.74d,
+            1.04d);
+
+        var deterministicIssueLoad = Math.Clamp(
+            trackSeverity +
+            ((1d - reliability) * 0.22d) +
+            StableRandom.Range(0d, 0.08d, keyPrefix, "issue-load"),
+            0d,
+            0.34d);
+        var hasActiveIssue = deterministicIssueLoad >= 0.18d;
+        var issueSeverity = hasActiveIssue
+            ? Math.Clamp((deterministicIssueLoad - 0.12d) / 0.22d, 0.12d, 0.88d)
+            : 0d;
+
+        return new VehiclePerformanceState(
+            ReliabilityBuffer: reliabilityBuffer,
+            DeratingResistance: deratingResistance,
+            FailureResistance: failureResistance,
+            HasActiveIssue: hasActiveIssue,
+            IssueSeverity: issueSeverity);
+    }
+
+    private static double ResolvePhaseMismatch(
+        double baseDemand,
+        double sensitivity,
+        double bias,
+        double randomBias)
+    {
+        var mismatch = ((baseDemand - 0.18d) * 0.52d) + ((sensitivity - 0.5d) * 0.40d) + (bias * 0.55d) + randomBias;
+        return Math.Clamp(mismatch, -0.85d, 0.85d);
+    }
+
+    private static double ResolveSpeedWeight(MinisectorSpeedClass speedClass) =>
+        speedClass switch
+        {
+            MinisectorSpeedClass.Low => 0.95d,
+            MinisectorSpeedClass.Medium => 1.00d,
+            _ => 1.12d
+        };
+
+    private static double ScaleAttribute(CarSnapshot snapshot, CarAttribute attribute) =>
+        NormalizeRating(ResolveAttribute(snapshot, attribute));
+
+    private static double NormalizeRating(double value) =>
+        (Math.Clamp(value, 1d, 99d) - 1d) / 98d;
 
     private static double ResolveAttribute(CarSnapshot snapshot, CarAttribute attribute) =>
         snapshot.Attributes.TryGetValue(attribute, out var value)

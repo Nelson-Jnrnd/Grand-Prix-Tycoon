@@ -36,6 +36,7 @@ public sealed class RaceWeekendSimulationContextFactory : IRaceWeekendSimulation
         var seriesSlug = await _seriesSlugResolver.ResolveSlugAsync(weekend.SeriesId, ct).ConfigureAwait(false)
             ?? "default";
         var seriesProfile = _seriesProfiles.GetProfile(seriesSlug);
+        var trackProfile = _trackProfiles.GetProfile(weekend);
         var entrants = new List<SimulationEntrant>();
         var snapshotCache = new Dictionary<int, CarSnapshot>();
 
@@ -75,6 +76,8 @@ public sealed class RaceWeekendSimulationContextFactory : IRaceWeekendSimulation
                         gameId,
                         weekend,
                         seriesSlug,
+                        trackProfile,
+                        seriesProfile,
                         driver,
                         entry.TeamId,
                         entry.TeamDisplayName,
@@ -86,7 +89,7 @@ public sealed class RaceWeekendSimulationContextFactory : IRaceWeekendSimulation
             gameId,
             weekend,
             seriesSlug,
-            _trackProfiles.GetProfile(weekend),
+            trackProfile,
             seriesProfile,
             entrants,
             StableRandom.Seed(gameId, weekend.Round, weekend.RaceId, weekend.RaceName));

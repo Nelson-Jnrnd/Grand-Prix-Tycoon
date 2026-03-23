@@ -243,7 +243,7 @@ namespace GrandPrixTycoon.App
             builder.Services.AddSingleton<IDriverPerformanceProfileFactory, DriverPerformanceProfileFactory>();
             builder.Services.AddSingleton<ISharedDriverDerivationStage, PlaceholderSharedDriverDerivationStage>();
             builder.Services.AddSingleton<IMentalRuntimeInfluenceStage, PlaceholderMentalRuntimeInfluenceStage>();
-            builder.Services.AddSingleton<IWetWeatherResolutionStage, PlaceholderWetWeatherResolutionStage>();
+            builder.Services.AddSingleton<IWetWeatherResolutionStage, DeterministicWetWeatherResolutionStage>();
             builder.Services.AddSingleton<ITireInputAssemblyStage, PlaceholderTireInputAssemblyStage>();
             builder.Services.AddSingleton<ITireModelStage, PlaceholderTireModelStage>();
             builder.Services.AddSingleton<IBaselineDriverPerformanceStage, PlaceholderBaselineDriverPerformanceStage>();

@@ -127,26 +127,27 @@ Systems like finance, staff, development, and race simulation must interact stro
 
 ### Issue
 
-The driver-model architecture batch is implemented, and the next execution batch has now replaced the shared derived-output layer and Tire Model V2 dry path with real deterministic behavior. Wet-weather, racecraft, and mental stages remain placeholder services, and setup/reliability follow-through is still shallow.
+The driver-model architecture batch is implemented, and the live shell now includes real shared derived outputs, Tire Model V2 dry behavior, a real wet-weather modifier layer, and richer setup/reliability follow-through. Mental and racecraft stages still remain placeholder-compatible, and the live factory still lacks an upstream weekend-weather source.
 
 ### Why this matters
 
-The new contracts and ownership boundaries are now safe to build on, and the dry driver+tire path is no longer a no-op. The remaining risk is that later work could still treat the unfinished layers as if they were final gameplay behavior.
+The new contracts and ownership boundaries are now safe to build on, and the live shell is no longer mostly neutral outside the dry path. The remaining risk is that later work could still treat the unfinished mental/racecraft/weather-sourcing layers as if they were final gameplay behavior.
 
 ### Main risk
 
-Future work could accidentally start tuning around first-pass dry-path outputs or leave the unfinished wet/racecraft/mental layers in place longer than intended.
+Future work could accidentally start tuning around first-pass wet/setup/reliability behavior, or leave the unfinished mental/racecraft and weather-sourcing gaps in place longer than intended.
 
 ### Current affected areas
 
 * `DriverSimulationPipeline`
-* placeholder wet/racecraft/mental stage classes under `Application/Game/RaceWeekend/DriverModel`
-* current race-weekend bridge aggregation, which now depends on real dry-path outputs but still lacks the remaining contextual layers
+* placeholder-compatible mental/racecraft stage classes under `Application/Game/RaceWeekend/DriverModel`
+* `DriverPerformanceProfileFactory`, which still seeds neutral weather until a real weekend-weather source exists
+* current race-weekend bridge aggregation, which now depends on real dry/wet/setup/reliability outputs but still lacks the remaining mental/racecraft depth
 
 ### Desired direction
 
-Replace placeholder stages incrementally behind the existing contracts.
-Keep persistence and tuning work separate from the architecture boundary that was introduced in this batch.
+Keep replacing unfinished layers incrementally behind the existing contracts.
+Add upstream weather sourcing and deeper mental/racecraft follow-through before doing balancing or persistence work.
 
 ### Main risk
 
@@ -944,7 +945,7 @@ Main remaining debt in this area:
 
 * the curated track-demand dataset is still small and embedded in code rather than being a larger maintained data set
 * permanent driver truth is still deterministically seeded scaffolding rather than a persisted/player-facing management system
-* setup and reliability hooks are structurally ready but still use neutral/default first-pass values rather than mature systems
+* live setup and reliability follow-through are now richer, but upstream weather sourcing and deeper mental/racecraft behavior are still unfinished
 * the bridge explanation payload now exists, but future UI/read-model work still needs to decide how much of it to surface to players
 
 ## Track Tool Update (2026-03-14)

@@ -884,9 +884,9 @@ The project is a 5-layer Clean Architecture (.NET MAUI + Blazor WebView) with:
 
 **Fully implemented systems:** historical data, encyclopedia browsing, save/team selection, dashboard, calendar progression, championship state, rules engine, finance, staff management, car/development management UI and backend, contracts, negotiations, inbox.
 
-**Placeholder / in progress:** some dashboard stub values, neutrally seeded setup/reliability context plus placeholder wet/racecraft/mental layers inside the live Step 8 simulation path, and broader track-demand dataset coverage.
+**Placeholder / in progress:** some dashboard stub values, placeholder-compatible mental/racecraft layers inside the live Step 8 simulation path, no upstream weekend-weather source for the live shell yet, and broader track-demand dataset coverage.
 
-**Immediate next target:** deepen the remaining Step 8 wet/racecraft/mental/setup/reliability layers on top of the live shared-derived-output and dry-tire shell.
+**Immediate next target:** deepen the remaining Step 8 mental/racecraft follow-through and weather sourcing on top of the live shared-derived-output, wet-context, setup, reliability, and dry-tire shell.
 
 ## Step 7C Update (2026-03-12)
 
@@ -995,7 +995,9 @@ Current architecture update:
 
 Current limit:
 
-* the live bridge still uses curated built-in track profiles, neutral setup seeding, and placeholder wet/racecraft/mental stages; future driver/setup/tire systems should keep plugging into the established hook contracts rather than replacing the bridge contract
+* the live bridge still uses curated built-in track profiles as authored-layout fallback
+* wet behavior is now real in the shell, but the live factory still seeds dry-neutral weather because no upstream weekend-weather source is wired yet
+* mental and racecraft stages remain placeholder-compatible; future driver/setup/tire/weather systems should keep plugging into the established hook contracts rather than replacing the bridge contract
 
 ## Driver Model Foundation Update (2026-03-23)
 
@@ -1009,10 +1011,14 @@ Current architecture update:
 * `RaceWeekendSimulationBridge` now runs a dedicated `IDriverSimulationPipeline` across each minisector before aggregating back into the unchanged `SimulationBridgeResult` / `EntrantEventPerformanceProfile` surface consumed by `AdvancedRaceWeekendResolver`
 * the pipeline order is explicit and traceable: load local truth/context, derive shared outputs, fold mental runtime influence, resolve wet layer, assemble tire input, update tire truth, resolve baseline pace/mistake exposure, evaluate racecraft triggers, resolve racecraft, apply immediate consequences, process mental triggers, finalize minisector
 * track-layout runtime/tool code now references the domain minisector enums directly, so authored layout JSON and the Step 8 shell share one enum source
+* shared derived outputs and Tire Model V2 dry behavior are now real deterministic stages, and the wet-weather stage is also now a real deterministic modifier layer on the same single runtime path
+* setup and reliability runtime refs are now seeded non-neutrally in `DriverPerformanceProfileFactory` from live car/track/series context rather than entering the shell as mostly flat defaults
+* tire input assembly and baseline local pace resolution now propagate wet/setup/reliability context through the live runtime without widening the bridge-facing result family
 
 Current limit:
 
-* shared derived outputs and the Tire Model V2 dry path are now real deterministic implementations, but wet-weather, racecraft, and mental transition stages are still placeholder implementations that preserve packet shape and ownership without claiming tuned gameplay behavior
+* shared derived outputs, the Tire Model V2 dry path, and the wet-weather modifier layer are now real deterministic implementations, but mental and racecraft stages are still placeholder-compatible implementations that preserve packet shape and ownership without claiming tuned gameplay behavior
+* the live factory still seeds neutral weather until an upstream weekend-weather source is introduced, so wet behavior is active only when non-neutral `WeatherTrackState` is supplied to the shell
 * driver-model truth/runtime state is not yet persisted outside the current race-weekend assembly path
 
 ## Track Tool Update (2026-03-14)

@@ -1,6 +1,7 @@
 using GrandPrixTycoon.Application.Game.RaceWeekend;
 using GrandPrixTycoon.Application.Game.RaceWeekend.DriverModel;
 using GrandPrixTycoon.Domain.Management.Car;
+using GrandPrixTycoon.Domain.Racing;
 using GrandPrixTycoon.Domain.Simulation.Drivers;
 
 namespace GrandPrixTycoon.Tests.Unit.Game.RaceWeekend.DriverModel;
@@ -119,6 +120,37 @@ internal static class DriverSimulationTestData
             CreateSnapshot(teamId),
             CreateFoundation(driverPageId, driverName, teamId, teamName));
 
+    public static EntryDriverInfo CreateDriverInfo(
+        long driverPageId = 44,
+        string driverName = "Test Driver",
+        string? position = "Driver") =>
+        new(driverPageId, driverName, position);
+
+    public static EntryWithDrivers CreateEntry(
+        int entryId = 12,
+        int? teamId = 12,
+        string teamName = "Test Team",
+        params EntryDriverInfo[] drivers) =>
+        new(
+            entryId,
+            CarNumber: "12",
+            teamId,
+            teamName,
+            drivers.Length == 0 ? [CreateDriverInfo()] : drivers);
+
+    public static RaceWeekendContext CreateWeekend(params EntryWithDrivers[] entries) =>
+        new(
+            SeriesId: 1,
+            Round: 1,
+            RaceId: 100,
+            TrackId: 14,
+            RaceName: "British Grand Prix",
+            TrackName: "Silverstone",
+            Country: "United Kingdom",
+            Locality: "Silverstone",
+            RaceDate: new DateOnly(2026, 7, 5),
+            Entries: entries.Length == 0 ? [] : entries);
+
     public static DriverMinisectorExecutionRequest CreateRequest(
         SimulationEntrant? entrant = null,
         MinisectorDefinition? minisector = null) =>
@@ -134,17 +166,7 @@ internal static class DriverSimulationTestData
 
     public static RaceWeekendSimulationContext CreateContext(params SimulationEntrant[] entrants)
     {
-        var weekend = new RaceWeekendContext(
-            SeriesId: 1,
-            Round: 1,
-            RaceId: 100,
-            TrackId: 14,
-            RaceName: "British Grand Prix",
-            TrackName: "Silverstone",
-            Country: "United Kingdom",
-            Locality: "Silverstone",
-            RaceDate: new DateOnly(2026, 7, 5),
-            Entries: []);
+        var weekend = CreateWeekend();
 
         return new RaceWeekendSimulationContext(
             Guid.Parse("11111111-1111-1111-1111-111111111111"),
@@ -182,17 +204,26 @@ internal static class DriverSimulationTestData
             DeratingRiskScale: 1.0,
             FailureRiskScale: 1.0);
 
-    private static CarSnapshot CreateSnapshot(int teamId)
+    public static CarSnapshot CreateSnapshot(
+        int teamId = 12,
+        int setupWindow = 64,
+        int tireManagement = 63,
+        int reliability = 62,
+        int powerOutput = 67,
+        int dragEfficiency = 66,
+        int entryStability = 65,
+        int mediumSpeedCornering = 64,
+        int highSpeedCornering = 66)
     {
         var attributes = Enum.GetValues<CarAttribute>().ToDictionary(attr => attr, _ => 60);
-        attributes[CarAttribute.SetupWindow] = 64;
-        attributes[CarAttribute.TireManagement] = 63;
-        attributes[CarAttribute.Reliability] = 62;
-        attributes[CarAttribute.PowerOutput] = 67;
-        attributes[CarAttribute.DragEfficiency] = 66;
-        attributes[CarAttribute.EntryStability] = 65;
-        attributes[CarAttribute.MediumSpeedCornering] = 64;
-        attributes[CarAttribute.HighSpeedCornering] = 66;
-        return new CarSnapshot(teamId, attributes, 62, 62, []);
+        attributes[CarAttribute.SetupWindow] = setupWindow;
+        attributes[CarAttribute.TireManagement] = tireManagement;
+        attributes[CarAttribute.Reliability] = reliability;
+        attributes[CarAttribute.PowerOutput] = powerOutput;
+        attributes[CarAttribute.DragEfficiency] = dragEfficiency;
+        attributes[CarAttribute.EntryStability] = entryStability;
+        attributes[CarAttribute.MediumSpeedCornering] = mediumSpeedCornering;
+        attributes[CarAttribute.HighSpeedCornering] = highSpeedCornering;
+        return new CarSnapshot(teamId, attributes, reliability, reliability, []);
     }
 }
