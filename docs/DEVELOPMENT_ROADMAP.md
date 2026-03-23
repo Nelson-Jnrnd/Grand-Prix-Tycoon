@@ -389,7 +389,8 @@ Implementation update:
 
 * the first-pass separate desktop authoring utility now exists as `GrandPrixTycoon.TrackLayoutTool`
 * shared schema/validation/normalization/projection logic now exists in the application layer for authored layout JSON
-* the next follow-up in this track is runtime authored-layout loading and lookup, not inventing the authoring workflow from scratch
+* runtime authored-layout loading is now implemented: `AuthoredTrackDemandProfileProvider` resolves authored layouts by TrackId, falling back to archetype profiles for uncovered tracks
+* the next follow-up is expanding the authored layout dataset to cover more active calendar tracks
 
 ---
 
@@ -480,7 +481,7 @@ The placeholder resolver is replaced by a more credible motorsport simulation sy
 
 ### Immediate priority
 
-* **Deepen Step 8 through geometry-backed track/minisector data**: start producing canonical layout JSON through the new authoring utility, then wire authored layout loading into the runtime Step 8 path so the bridge can consume real layout coverage instead of only code-embedded fallback profiles
+* **Expand authored track layout coverage**: runtime layout loading is now implemented; the next step is to author more track layouts and polish existing ones (Monza stress values are still placeholder 0.5) so the simulation uses real authored data for the most common calendar tracks
 
 ### Secondary priority
 

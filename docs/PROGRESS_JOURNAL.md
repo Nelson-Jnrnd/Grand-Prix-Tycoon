@@ -1611,3 +1611,31 @@ This is materially better for top-down stylized track maps with visible track wi
 * the medial-axis implementation is still an in-house approximation built on the current raster tool stack, not a dedicated image-processing library
 * especially messy artistic source images can still require manual cleanup and polarity/crop review
 * runtime gameplay still does not consume authored layouts yet
+
+---
+
+## Entry 045 - Step 8A runtime authored layout loading implemented
+
+**Area:** Simulation / track data / runtime integration
+**Status:** Implemented
+
+### What changed
+
+The runtime simulation now loads and consumes authored track layout JSON files instead of relying exclusively on hardcoded archetype profiles:
+
+* `RaceWeekendContext` now carries `int? TrackId`, populated from `CalendarItem.TrackId`
+* new `IAuthoredTrackLayoutProvider` interface in the Application layer defines runtime access to authored layout documents
+* new `MauiAuthoredTrackLayoutProvider` in the App layer eagerly loads layout JSON from `Resources/Raw/data/tracks/layouts/` at startup using the existing MAUI resource pattern
+* new `AuthoredTrackDemandProfileProvider` decorator implements `ITrackDemandProfileProvider` with a two-tier resolution: authored layout first (by TrackId), archetype fallback second (by name matching)
+* the existing `TrackLayoutSerializer` and `TrackLayoutDemandProfileBuilder` are reused without modification
+* DI wiring updated in `MauiProgram.cs` to compose the decorator chain
+
+### What this delivers
+
+The authoring-to-simulation loop is now closed. Tracks with authored layout JSON (currently Monza TrackId=14 and track 1043) will use their authored minisector data in the simulation. Tracks without authored layouts continue to use the existing archetype name-matching fallback.
+
+### What remains / next step
+
+* expand the authored layout dataset to cover more active calendar tracks
+* polish Monza's placeholder stress values (currently all 0.5) with believable authored values
+* the code-embedded archetype profiles remain active as fallback until authored layout coverage is broad enough

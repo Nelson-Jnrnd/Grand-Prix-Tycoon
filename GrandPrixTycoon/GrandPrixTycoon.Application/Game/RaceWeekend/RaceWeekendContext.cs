@@ -9,6 +9,7 @@ public sealed record RaceWeekendContext(
     int SeriesId,
     int Round,
     int RaceId,
+    int? TrackId,
     string RaceName,
     string? TrackName,
     string? Country,

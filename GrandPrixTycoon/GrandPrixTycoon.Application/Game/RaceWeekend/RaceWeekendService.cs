@@ -83,6 +83,7 @@ public sealed class RaceWeekendService : IRaceWeekendService
             session.SeriesId,
             calendarItem.Round,
             calendarItem.RaceId,
+            calendarItem.TrackId,
             calendarItem.RaceName,
             calendarItem.TrackName,
             calendarItem.Country,

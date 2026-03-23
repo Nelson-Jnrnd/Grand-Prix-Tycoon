@@ -28,7 +28,10 @@
       "Bash(xargs grep -l \"RaceWeekendResult\\\\|AdvanceResult\")",
       "Bash(xargs grep -l \"class SkillSet\\\\|record SkillSet\")",
       "Bash(xargs grep -l \"SkillSet\")",
-      "Bash(find C:/Users/nelson.jeanrena/source/private/Grand-Prix-Tycoon/GrandPrixTycoon/GrandPrixTycoon.TrackLayoutTool -name *.cs -path *Window* -o -name *.cs -path *View*)"
+      "Bash(find C:/Users/nelson.jeanrena/source/private/Grand-Prix-Tycoon/GrandPrixTycoon/GrandPrixTycoon.TrackLayoutTool -name *.cs -path *Window* -o -name *.cs -path *View*)",
+      "Bash(find C:Usersnelson.jeanrenasourceprivateGrand-Prix-Tycoon -name *.json -path *tracks* -o -name *.json -path *layout*)",
+      "Bash(find C:Usersnelson.jeanrenasourceprivateGrand-Prix-Tycoon -path *Resources* -name *.sqlite -o -name *.db)",
+      "Bash(xargs grep:*)"
     ]
   }
 }

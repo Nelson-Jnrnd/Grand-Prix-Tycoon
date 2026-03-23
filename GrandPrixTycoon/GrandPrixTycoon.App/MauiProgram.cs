@@ -23,6 +23,7 @@ using GrandPrixTycoon.Application.Seasons;
 using GrandPrixTycoon.Application.Series;
 using GrandPrixTycoon.Application.Teams;
 using GrandPrixTycoon.Application.Tracks;
+using GrandPrixTycoon.Application.Tracks.Layouts;
 using GrandPrixTycoon.Infrastructure.Championship;
 using GrandPrixTycoon.Infrastructure.Contracts;
 using GrandPrixTycoon.Infrastructure.Countries;
@@ -219,7 +220,23 @@ namespace GrandPrixTycoon.App
                     sp.GetRequiredService<IResultScorer>(),
                     sp.GetRequiredService<IChampionshipRulesValidator>()));
 
-            builder.Services.AddSingleton<ITrackDemandProfileProvider, TrackDemandProfileProvider>();
+            // Track layout loading: authored layouts → archetype fallback
+            builder.Services.AddSingleton<ITrackLayoutSerializer, TrackLayoutSerializer>();
+            builder.Services.AddSingleton<ITrackLayoutDemandProfileBuilder, TrackLayoutDemandProfileBuilder>();
+            builder.Services.AddSingleton<IAuthoredTrackLayoutProvider>(sp =>
+                new MauiAuthoredTrackLayoutProvider(
+                    new[]
+                    {
+                        "data/tracks/layouts/14-default-layout.json",
+                        "data/tracks/layouts/1043-default-layout.json"
+                    },
+                    sp.GetRequiredService<ITrackLayoutSerializer>()));
+            builder.Services.AddSingleton<TrackDemandProfileProvider>();
+            builder.Services.AddSingleton<ITrackDemandProfileProvider>(sp =>
+                new AuthoredTrackDemandProfileProvider(
+                    sp.GetRequiredService<IAuthoredTrackLayoutProvider>(),
+                    sp.GetRequiredService<ITrackLayoutDemandProfileBuilder>(),
+                    sp.GetRequiredService<TrackDemandProfileProvider>()));
             builder.Services.AddSingleton<ISeriesSimulationProfileValidator, SeriesSimulationProfileValidator>();
             builder.Services.AddSingleton<ISeriesSimulationProfileProvider, SeriesSimulationProfileProvider>();
             builder.Services.AddSingleton<IDriverPerformanceProfileFactory, DriverPerformanceProfileFactory>();
