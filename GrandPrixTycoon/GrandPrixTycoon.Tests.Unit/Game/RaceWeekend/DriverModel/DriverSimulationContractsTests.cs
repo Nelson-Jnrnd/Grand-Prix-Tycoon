@@ -181,16 +181,22 @@ internal static class DriverSimulationTestData
 
     public static DriverMinisectorExecutionRequest CreateRequest(
         SimulationEntrant? entrant = null,
-        MinisectorDefinition? minisector = null) =>
+        MinisectorDefinition? minisector = null,
+        LapContext? lapContext = null,
+        int minisectorIndex = 0,
+        DriverEventTriggerType requestedTriggerType = DriverEventTriggerType.None,
+        RacecraftEventContext? eventContext = null) =>
         new(
             entrant ?? CreateEntrant(),
             CreateSeriesProfile(),
             minisector ?? CreateTrackProfile().Minisectors[0],
-            new LapContext(1, FuelMassKg: 0d, TrafficDensity: 0d),
-            MinisectorIndex: 0,
+            lapContext ?? new LapContext(1, FuelMassKg: 0d, TrafficDensity: 0d),
+            MinisectorIndex: minisectorIndex,
             BaseSeed: 12345,
             MinisectorLengthMeters: 250d,
-            NominalDeltaTimeSeconds: 4.5d);
+            NominalDeltaTimeSeconds: 4.5d,
+            RequestedTriggerType: requestedTriggerType,
+            EventContext: eventContext);
 
     public static RaceWeekendSimulationContext CreateContext(params SimulationEntrant[] entrants) =>
         CreateContext(entrants, weekendWeatherTruth: null);
@@ -237,6 +243,83 @@ internal static class DriverSimulationTestData
             SpecPerformanceCompression: 1.0,
             DeratingRiskScale: 1.0,
             FailureRiskScale: 1.0);
+
+    public static RacecraftEventContext CreateEventContext(
+        DriverEventTriggerType triggerType,
+        RacecraftEventType? eventType = null,
+        double relativePaceDelta = 0.18d,
+        double overlapFraction = 0.55d,
+        double congestionSeverity = 0.18d,
+        double issueSeverity = 0d,
+        double opponentIssueSeverity = 0d,
+        bool brakingOpportunity = true,
+        bool tractionOpportunity = false,
+        bool sideBySide = false,
+        bool visibilityCompromised = false)
+    {
+        return new RacecraftEventContext(
+            EventType: eventType ?? triggerType switch
+            {
+                DriverEventTriggerType.OvertakeAttempt => RacecraftEventType.OvertakeAttempt,
+                DriverEventTriggerType.DefenseResponse => RacecraftEventType.DefensiveResponse,
+                DriverEventTriggerType.StartSequence => RacecraftEventType.StartLaunch,
+                DriverEventTriggerType.RestartSequence => RacecraftEventType.RestartLaunch,
+                DriverEventTriggerType.IssueManagement => RacecraftEventType.IssueManagementIntervention,
+                _ => RacecraftEventType.TrafficInteraction
+            },
+            TriggerPoint: triggerType switch
+            {
+                DriverEventTriggerType.StartSequence => RacecraftEventTriggerPoint.StartPhase,
+                DriverEventTriggerType.RestartSequence => RacecraftEventTriggerPoint.RestartPhase,
+                DriverEventTriggerType.IssueManagement => RacecraftEventTriggerPoint.IssueTriggered,
+                _ => RacecraftEventTriggerPoint.InMinisectorWindow
+            },
+            DriverEventTriggerType: triggerType,
+            IsAuthorized: true,
+            RaceOrderContext: new RaceOrderContext(
+                ActorPosition: 6,
+                OpponentPosition: 5,
+                GapToOpponentSeconds: 0.42d,
+                GapFrontSeconds: 0.42d,
+                GapBackSeconds: 0.58d,
+                SameLapBattle: true,
+                BlueFlagContext: false,
+                SafetyCarOrRestartContext: triggerType == DriverEventTriggerType.RestartSequence,
+                DrsOrEquivalentAssistAvailable: triggerType == DriverEventTriggerType.OvertakeAttempt),
+            LocalBattleContext: new LocalBattleContext(
+                RelativePaceDelta: relativePaceDelta,
+                OverlapFraction: overlapFraction,
+                ApproachDeltaSpeedKph: Math.Clamp(relativePaceDelta * 12d, -8d, 16d),
+                DirtyAirSeverity: 0.18d,
+                SlipstreamAssistFactor: triggerType == DriverEventTriggerType.OvertakeAttempt ? 0.28d : 0.08d,
+                LineCommitmentPressure: 0.34d,
+                OffLineRequirementSeverity: 0.20d,
+                CongestionSeverity: congestionSeverity,
+                OpponentAttackQuality: 0.58d,
+                OpponentDefenseQuality: 0.60d,
+                OpponentStabilityQuality: 0.57d,
+                OpponentIssuePressure: opponentIssueSeverity,
+                SideBySideState: sideBySide,
+                BrakingZoneOpportunity: brakingOpportunity,
+                TractionZoneOpportunity: tractionOpportunity,
+                VisibilityCompromised: visibilityCompromised),
+            ActorIssueManagementContext: new CarIssueManagementContext(
+                ActiveIssueManagement: issueSeverity > 0d,
+                IssueSeverity: issueSeverity,
+                AllowedRiskBudgetFraction: Math.Clamp(1d - (issueSeverity * 0.60d), 0.12d, 1d),
+                RequiredConservatismFraction: Math.Clamp(issueSeverity * 0.58d, 0d, 1d),
+                PowerLimitationFraction: issueSeverity * 0.24d,
+                BrakingLimitationFraction: issueSeverity * 0.28d,
+                StabilityPenaltyFraction: issueSeverity * 0.22d),
+            OpponentIssueManagementContext: new CarIssueManagementContext(
+                ActiveIssueManagement: opponentIssueSeverity > 0d,
+                IssueSeverity: opponentIssueSeverity,
+                AllowedRiskBudgetFraction: Math.Clamp(1d - (opponentIssueSeverity * 0.60d), 0.12d, 1d),
+                RequiredConservatismFraction: Math.Clamp(opponentIssueSeverity * 0.58d, 0d, 1d),
+                PowerLimitationFraction: opponentIssueSeverity * 0.24d,
+                BrakingLimitationFraction: opponentIssueSeverity * 0.28d,
+                StabilityPenaltyFraction: opponentIssueSeverity * 0.22d));
+    }
 
     public static CarSnapshot CreateSnapshot(
         int teamId = 12,

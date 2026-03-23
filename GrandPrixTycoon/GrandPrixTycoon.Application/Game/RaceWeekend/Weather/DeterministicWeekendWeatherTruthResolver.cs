@@ -97,7 +97,7 @@ public sealed class DeterministicWeekendWeatherTruthResolver : IWeekendWeatherTr
             visibility);
     }
 
-    private static SurfaceStateClass ResolveSurfaceStateClass(
+    internal static SurfaceStateClass ResolveSurfaceStateClass(
         double wetness,
         double standingWater)
     {

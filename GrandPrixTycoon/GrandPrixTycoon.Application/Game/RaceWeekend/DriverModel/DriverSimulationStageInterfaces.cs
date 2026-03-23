@@ -47,13 +47,21 @@ public interface IRacecraftTriggerStage
     DriverRacecraftEvaluation Evaluate(
         DriverMinisectorExecutionRequest request,
         DriverDerivationInput input,
-        DriverBaselinePerformanceOutput baselinePerformanceOutput);
+        DriverBaselinePerformanceOutput baselinePerformanceOutput,
+        MentalRuntimeInfluenceOutputs mentalRuntimeInfluenceOutputs,
+        WetWeatherBehaviorOutput wetWeatherBehaviorOutput,
+        TireModelOutput tireModelOutput);
 }
 
 public interface IRacecraftResolutionStage
 {
     RacecraftEventResolutionOutput Resolve(
         DriverMinisectorExecutionRequest request,
+        DriverDerivationInput input,
+        DriverBaselinePerformanceOutput baselinePerformanceOutput,
+        MentalRuntimeInfluenceOutputs mentalRuntimeInfluenceOutputs,
+        WetWeatherBehaviorOutput wetWeatherBehaviorOutput,
+        TireModelOutput tireModelOutput,
         DriverRacecraftEvaluation racecraftEvaluation);
 }
 
@@ -61,8 +69,11 @@ public interface IImmediateDriverConsequenceStage
 {
     DriverImmediateConsequenceOutput Apply(
         DriverMinisectorExecutionRequest request,
+        DriverDerivationInput input,
         DriverDerivedOutputs finalDerivedOutputs,
         DriverBaselinePerformanceOutput baselinePerformanceOutput,
+        MentalRuntimeInfluenceOutputs mentalRuntimeInfluenceOutputs,
+        WetWeatherBehaviorOutput wetWeatherBehaviorOutput,
         RacecraftEventResolutionOutput racecraftResolutionOutput);
 }
 
@@ -70,6 +81,11 @@ public interface IMentalTransitionStage
 {
     MentalStateTransitionOutput Process(
         DriverMinisectorExecutionRequest request,
+        DriverDerivationInput input,
+        DriverDerivedOutputs finalDerivedOutputs,
+        MentalRuntimeInfluenceOutputs mentalRuntimeInfluenceOutputs,
+        WetWeatherBehaviorOutput wetWeatherBehaviorOutput,
+        DriverBaselinePerformanceOutput baselinePerformanceOutput,
         DriverImmediateConsequenceOutput immediateConsequenceOutput,
         RacecraftEventResolutionOutput racecraftResolutionOutput);
 }

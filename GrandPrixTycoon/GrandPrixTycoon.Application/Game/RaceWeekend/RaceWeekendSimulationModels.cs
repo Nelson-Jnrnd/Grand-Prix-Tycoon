@@ -78,6 +78,8 @@ public sealed record RaceWeekendSimulationContext(
     SeriesSimulationProfile SeriesProfile,
     IReadOnlyList<SimulationEntrant> Entrants,
     int BaseSeed,
+    // Nullable default supports test construction and prevents hard failures on legacy bridge calls.
+    // RaceWeekendSimulationContextFactory always resolves a non-null WeekendWeatherTruth in production.
     WeekendWeatherTruth? WeekendWeatherTruth = null);
 
 public sealed record MinisectorPerformanceProfile(

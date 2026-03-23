@@ -13,6 +13,14 @@ public sealed record CooperationAndObedienceOutputs(
     double ObedienceQuality,
     double CommunicationQuality);
 
+public sealed record CompetitivePressureContext(
+    double ChampionshipStakesSignal,
+    double PositionThreatSignal,
+    double StartOrRestartIntensitySignal,
+    double WetUncertaintyCarrySignal,
+    double IssueSeveritySignal,
+    double TrafficCompressionSignal);
+
 public sealed record MentalPerformanceSummary(
     double ExecutionCleanlinessSignal,
     double ExecutionErrorLoad,
@@ -32,6 +40,18 @@ public sealed record MentalTransitionSignalSet(
     double RecoveryOpportunitySignal,
     double CooperationStrainSignal,
     double CooperationSupportSignal);
+
+public sealed record MentalStateTransitionInput(
+    MentalTransitionTriggerType TriggerType,
+    DriverProfileTruth ProfileTruth,
+    DriverDynamicState DynamicState,
+    DriverFamiliarityState FamiliarityState,
+    DriverRelationshipState RelationshipState,
+    DriverDerivedOutputs BaseDriverOutputs,
+    WetMentalHooks WetMentalHooks,
+    RacecraftMentalHooks RacecraftMentalHooks,
+    MentalPerformanceSummary PerformanceSummary,
+    CompetitivePressureContext CompetitivePressureContext);
 
 public sealed record MentalStateTransitionOutput(
     DriverDynamicState UpdatedDynamicState,

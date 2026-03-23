@@ -125,10 +125,10 @@ public static class DriverSimulationPlaceholderDefaults
         new(
             RacecraftEventType.TrafficInteraction,
             RacecraftOutcomeState.NoResolution,
-            new RacecraftTimingConsequences(0d, 0d),
+            new RacecraftTimingConsequences(0d, 0d, 0d),
             new RacecraftPositionConsequences(0, PassCompleted: false, PositionMaintained: true, SideBySideContinues: false),
-            new RacecraftStabilityConsequences(0d, 0d),
-            new RacecraftMentalHooks(0d, 0d, 0d, 0d, 0d),
+            new RacecraftStabilityConsequences(0d, 1d),
+            new RacecraftMentalHooks(0d, 0d, 0d, 0d, 0d, 0d, 0d),
             ActorAdvantageSignal: 0d,
             OpponentAdvantageSignal: 0d,
             EventIntensity: 0d,

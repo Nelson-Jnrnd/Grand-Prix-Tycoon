@@ -10,4 +10,10 @@
     <ProjectReference Include="..\GrandPrixTycoon.Domain\GrandPrixTycoon.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
+      <_Parameter1>GrandPrixTycoon.Tests.Unit</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+
 </Project>

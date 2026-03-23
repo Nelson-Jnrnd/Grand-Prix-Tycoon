@@ -247,15 +247,19 @@ Current first-pass implementation:
 * `RaceWeekendSimulationBridge` produces event-specific pace and risk outputs from current car state
 * `GrandPrixTycoon.Domain/Simulation/Drivers` now owns canonical driver-model contracts and minisector enums
 * `SimulationEntrant` now carries a `DriverSimulationFoundation` packet instead of scalar generated driver inputs
-* a 12-stage minisector `DriverSimulationPipeline` is now wired into the live bridge with real shared derived outputs, real Tire Model V2 dry behavior, a real deterministic wet modifier layer, and placeholder-compatible mental/racecraft stages
+* a 12-stage minisector `DriverSimulationPipeline` is now wired into the live bridge with real shared derived outputs, real Tire Model V2 dry behavior, a real deterministic wet modifier layer, real deterministic mental runtime/transitions, and real deterministic racecraft event resolution
 * series simulation profiles, track-demand profiles, and bounded external driver-context refs are in place
 * setup mismatch and reliability/issue context now propagate more meaningfully through the live runtime without widening the public bridge result family
 * weekend weather truth is now resolved once per weekend through a dedicated Step 8 weather resolver and projected session-locally into `WeatherTrackState` when qualifying and feature-race shell runs are assembled
+* issue-management follow-through is now part of the live shell rather than only a passive baseline penalty, and `RaceWeekendSimulationBridge` now synthesizes a temporary internal local battle/traffic context so event-driven racecraft can run on the same single Step 8 path
 
 Remaining Step 8 depth:
 
 * broaden and improve the curated track-demand dataset
-* deepen the remaining placeholder-compatible driver-model layers: racecraft and mental behavior
+* deepen lifecycle depth on top of the now-live mental/racecraft shell:
+  * broader lap/session/weekend mental commit cadence
+  * richer ongoing battle continuity
+  * replacement of the current synthetic local battle context with a stronger upstream race-state owner
 * extend the current fixed per-session weather model later with intra-session evolution only when the surrounding lifecycle justifies it
 * decide when and how driver-model truth/runtime state should persist across weekend/session boundaries
 * continue deepening setup/reliability and issue-management behavior on top of the established bridge contracts
@@ -488,7 +492,7 @@ The placeholder resolver is replaced by a more credible motorsport simulation sy
 
 ### Immediate priority
 
-* **Expand Step 8 behavior depth on the live shell**: shared driver-derived outputs, Tire Model V2 dry-path behavior, wet behavior, and upstream weekend weather sourcing are now real deterministic runtime systems; the next immediate simulation pass is remaining mental, racecraft, and issue-management depth on top of the same bridge/pipeline seam
+* **Expand Step 8 lifecycle depth on the live shell**: shared driver-derived outputs, Tire Model V2 dry-path behavior, wet behavior, mental runtime/transitions, racecraft event resolution, and richer issue-management follow-through are now real deterministic runtime systems; the next immediate simulation pass is lap/session/weekend mental cadence plus stronger upstream race-state ownership on top of the same bridge/pipeline seam
 
 ### Secondary priority
 
@@ -558,11 +562,11 @@ The current state: Milestone 1 (season backbone) and Milestone 2 (team managemen
 
 Roadmap status correction after the latest driver-model batch:
 
-* the live Step 8 shell no longer has a placeholder wet stage; wet behavior is now a real deterministic modifier layer on the existing pipeline
-* setup mismatch and reliability/issue context are no longer mostly flat in the live runtime path; the factory now seeds richer runtime refs and the shell follows them through into local execution, tire demand, and bridge-visible modifiers
+* the live Step 8 shell no longer has placeholder wet, mental, or racecraft runtime stages; those layers are now real deterministic behavior on the existing pipeline
+* setup mismatch and reliability/issue context are no longer mostly flat in the live runtime path; the factory now seeds richer runtime refs and the shell follows them through into local execution, racecraft, issue-management behavior, and mental pressure/recovery
 * upstream weekend weather sourcing is now live through the main weekend/session context path; the wet layer no longer depends on manually supplied runtime weather to activate in production
-* mental and racecraft remain the main placeholder-compatible stages
-* the next Step 8 priority is no longer "add wet/setup/reliability/weather sourcing at all", but "deepen mental/racecraft and issue-management behavior on the same seam"
+* the main remaining bounded placeholders are lifecycle depth and upstream race-state ownership, not neutral event/runtime stages
+* the next Step 8 priority is no longer "make mental/racecraft real at all", but "carry the now-live shell forward into stronger lap/session/weekend continuity and replace the temporary synthetic local battle context when a broader race-state feed exists"
 ## Layer 2 Note (2026-03-12)
 
 Step 2 should no longer be read as permanently complete just because standings exist.

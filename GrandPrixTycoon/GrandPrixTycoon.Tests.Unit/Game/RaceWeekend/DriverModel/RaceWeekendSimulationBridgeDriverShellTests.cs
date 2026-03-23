@@ -53,6 +53,38 @@ public sealed class RaceWeekendSimulationBridgeDriverShellTests
     }
 
     [Fact]
+    public void Build_WetQualifyingDoesNotContaminateRaceWhenRaceIsDry()
+    {
+        // Regression guard for session independence. The bridge must source each session's weather
+        // projection from the authoritative WeekendWeatherTruth, not from a previous session's
+        // FinalEntrant state. If race were accidentally projected from qualifyingAggregation.FinalEntrant
+        // (which carries wet state), racePace would be degraded — and this test would fail.
+        var bridge = new RaceWeekendSimulationBridge(new DriverSimulationPipeline(), new SessionWeatherTrackStateProjector());
+        var entrant = DriverSimulationTestData.CreateEntrant();
+        var dryBaseline = Assert.Single(bridge.Build(DriverSimulationTestData.CreateContext([entrant])).Entrants);
+
+        var weekendWeatherTruth = new WeekendWeatherTruth(
+            13579,
+            new Dictionary<SessionType, SessionWeatherTruth>
+            {
+                [SessionType.Qualifying] = new(SurfaceStateClass.Wet, 0.70d, 0.18d, 0.76d),
+                [SessionType.FeatureRace] = new(SurfaceStateClass.Dry, 0d, 0d, 1d)
+            });
+
+        var sessionProfile = Assert.Single(
+            bridge.Build(DriverSimulationTestData.CreateContext([entrant], weekendWeatherTruth)).Entrants);
+
+        // Qualifying is wet: its pace must be penalised relative to the dry baseline.
+        Assert.True(
+            sessionProfile.SessionPace.QualifyingPace < dryBaseline.SessionPace.QualifyingPace,
+            "Wet qualifying must produce lower qualifying pace than dry baseline.");
+
+        // Race is dry: its pace must be identical to the dry baseline.
+        // Any degradation here proves contamination from the wet qualifying run.
+        Assert.Equal(dryBaseline.SessionPace.RacePace, sessionProfile.SessionPace.RacePace);
+    }
+
+    [Fact]
     public void Build_MissingWeekendWeatherTruthFallsBackToDryBaseline()
     {
         var bridge = new RaceWeekendSimulationBridge(new DriverSimulationPipeline(), new SessionWeatherTrackStateProjector());

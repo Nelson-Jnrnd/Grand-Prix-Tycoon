@@ -418,11 +418,17 @@ public sealed class PlaceholderRacecraftTriggerStage : IRacecraftTriggerStage
     public DriverRacecraftEvaluation Evaluate(
         DriverMinisectorExecutionRequest request,
         DriverDerivationInput input,
-        DriverBaselinePerformanceOutput baselinePerformanceOutput)
+        DriverBaselinePerformanceOutput baselinePerformanceOutput,
+        MentalRuntimeInfluenceOutputs mentalRuntimeInfluenceOutputs,
+        WetWeatherBehaviorOutput wetWeatherBehaviorOutput,
+        TireModelOutput tireModelOutput)
     {
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(baselinePerformanceOutput);
+        ArgumentNullException.ThrowIfNull(mentalRuntimeInfluenceOutputs);
+        ArgumentNullException.ThrowIfNull(wetWeatherBehaviorOutput);
+        ArgumentNullException.ThrowIfNull(tireModelOutput);
 
         return new DriverRacecraftEvaluation(DriverEventTriggerType.None, null);
     }
@@ -432,9 +438,19 @@ public sealed class PlaceholderRacecraftResolutionStage : IRacecraftResolutionSt
 {
     public RacecraftEventResolutionOutput Resolve(
         DriverMinisectorExecutionRequest request,
+        DriverDerivationInput input,
+        DriverBaselinePerformanceOutput baselinePerformanceOutput,
+        MentalRuntimeInfluenceOutputs mentalRuntimeInfluenceOutputs,
+        WetWeatherBehaviorOutput wetWeatherBehaviorOutput,
+        TireModelOutput tireModelOutput,
         DriverRacecraftEvaluation racecraftEvaluation)
     {
         ArgumentNullException.ThrowIfNull(request);
+        ArgumentNullException.ThrowIfNull(input);
+        ArgumentNullException.ThrowIfNull(baselinePerformanceOutput);
+        ArgumentNullException.ThrowIfNull(mentalRuntimeInfluenceOutputs);
+        ArgumentNullException.ThrowIfNull(wetWeatherBehaviorOutput);
+        ArgumentNullException.ThrowIfNull(tireModelOutput);
         ArgumentNullException.ThrowIfNull(racecraftEvaluation);
 
         return DriverSimulationPlaceholderDefaults.BuildNoRacecraftResolution();
@@ -445,16 +461,27 @@ public sealed class PlaceholderImmediateDriverConsequenceStage : IImmediateDrive
 {
     public DriverImmediateConsequenceOutput Apply(
         DriverMinisectorExecutionRequest request,
+        DriverDerivationInput input,
         DriverDerivedOutputs finalDerivedOutputs,
         DriverBaselinePerformanceOutput baselinePerformanceOutput,
+        MentalRuntimeInfluenceOutputs mentalRuntimeInfluenceOutputs,
+        WetWeatherBehaviorOutput wetWeatherBehaviorOutput,
         RacecraftEventResolutionOutput racecraftResolutionOutput)
     {
         ArgumentNullException.ThrowIfNull(request);
+        ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(finalDerivedOutputs);
         ArgumentNullException.ThrowIfNull(baselinePerformanceOutput);
+        ArgumentNullException.ThrowIfNull(mentalRuntimeInfluenceOutputs);
+        ArgumentNullException.ThrowIfNull(wetWeatherBehaviorOutput);
         ArgumentNullException.ThrowIfNull(racecraftResolutionOutput);
 
-        return new DriverImmediateConsequenceOutput(request.Entrant.DriverFoundation.PlayerBeliefState);
+        return new DriverImmediateConsequenceOutput(
+            request.Entrant.DriverFoundation.PlayerBeliefState,
+            baselinePerformanceOutput.ActivePhaseExecutionQuality,
+            baselinePerformanceOutput.LocalPaceScore,
+            baselinePerformanceOutput.MistakeExposureFactor,
+            new MentalPerformanceSummary(0.5d, 0d, 0d, 0.5d, 0.5d, 0d, 0d));
     }
 }
 
@@ -462,10 +489,20 @@ public sealed class PlaceholderMentalTransitionStage : IMentalTransitionStage
 {
     public MentalStateTransitionOutput Process(
         DriverMinisectorExecutionRequest request,
+        DriverDerivationInput input,
+        DriverDerivedOutputs finalDerivedOutputs,
+        MentalRuntimeInfluenceOutputs mentalRuntimeInfluenceOutputs,
+        WetWeatherBehaviorOutput wetWeatherBehaviorOutput,
+        DriverBaselinePerformanceOutput baselinePerformanceOutput,
         DriverImmediateConsequenceOutput immediateConsequenceOutput,
         RacecraftEventResolutionOutput racecraftResolutionOutput)
     {
         ArgumentNullException.ThrowIfNull(request);
+        ArgumentNullException.ThrowIfNull(input);
+        ArgumentNullException.ThrowIfNull(finalDerivedOutputs);
+        ArgumentNullException.ThrowIfNull(mentalRuntimeInfluenceOutputs);
+        ArgumentNullException.ThrowIfNull(wetWeatherBehaviorOutput);
+        ArgumentNullException.ThrowIfNull(baselinePerformanceOutput);
         ArgumentNullException.ThrowIfNull(immediateConsequenceOutput);
         ArgumentNullException.ThrowIfNull(racecraftResolutionOutput);
 

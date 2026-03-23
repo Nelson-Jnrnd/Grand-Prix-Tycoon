@@ -18,15 +18,15 @@ public sealed class DriverSimulationPipeline : IDriverSimulationPipeline
     public DriverSimulationPipeline()
         : this(
             new PlaceholderSharedDriverDerivationStage(),
-            new PlaceholderMentalRuntimeInfluenceStage(),
+            new DeterministicMentalRuntimeInfluenceStage(),
             new DeterministicWetWeatherResolutionStage(),
             new PlaceholderTireInputAssemblyStage(),
             new PlaceholderTireModelStage(),
             new PlaceholderBaselineDriverPerformanceStage(),
-            new PlaceholderRacecraftTriggerStage(),
-            new PlaceholderRacecraftResolutionStage(),
-            new PlaceholderImmediateDriverConsequenceStage(),
-            new PlaceholderMentalTransitionStage())
+            new DeterministicRacecraftTriggerStage(),
+            new DeterministicRacecraftResolutionStage(),
+            new DeterministicImmediateDriverConsequenceStage(),
+            new DeterministicMentalTransitionStage())
     {
     }
 
@@ -94,21 +94,42 @@ public sealed class DriverSimulationPipeline : IDriverSimulationPipeline
             tireModelOutput);
 
         AppendStage(trace, DriverSimulationPipelineStage.EvaluateRacecraftTriggers);
-        var racecraftEvaluation = _racecraftTriggerStage.Evaluate(request, derivationInput, baselinePerformanceOutput);
+        var racecraftEvaluation = _racecraftTriggerStage.Evaluate(
+            request,
+            derivationInput,
+            baselinePerformanceOutput,
+            mentalRuntimeInfluenceOutputs,
+            wetWeatherBehaviorOutput,
+            tireModelOutput);
 
         AppendStage(trace, DriverSimulationPipelineStage.ResolveRacecraft);
-        var racecraftResolutionOutput = _racecraftResolutionStage.Resolve(request, racecraftEvaluation);
+        var racecraftResolutionOutput = _racecraftResolutionStage.Resolve(
+            request,
+            derivationInput,
+            baselinePerformanceOutput,
+            mentalRuntimeInfluenceOutputs,
+            wetWeatherBehaviorOutput,
+            tireModelOutput,
+            racecraftEvaluation);
 
         AppendStage(trace, DriverSimulationPipelineStage.ApplyImmediateLocalConsequences);
         var immediateConsequenceOutput = _immediateDriverConsequenceStage.Apply(
             request,
+            derivationInput,
             finalDerivedOutputs,
             baselinePerformanceOutput,
+            mentalRuntimeInfluenceOutputs,
+            wetWeatherBehaviorOutput,
             racecraftResolutionOutput);
 
         AppendStage(trace, DriverSimulationPipelineStage.EmitProcessMentalTriggers);
         var mentalTransitionOutput = _mentalTransitionStage.Process(
             request,
+            derivationInput,
+            finalDerivedOutputs,
+            mentalRuntimeInfluenceOutputs,
+            wetWeatherBehaviorOutput,
+            baselinePerformanceOutput,
             immediateConsequenceOutput,
             racecraftResolutionOutput);
 
@@ -198,9 +219,53 @@ public sealed class DriverSimulationPipeline : IDriverSimulationPipeline
                 mentalRuntimeInfluenceOutputs.MistakeEscalationModifier,
                 sharedDerivedOutputs.MistakeExposure.LargeMistakeEscalationStraight *
                 mentalRuntimeInfluenceOutputs.MistakeEscalationModifier),
-            sharedDerivedOutputs.TireInteraction,
+            new TireInteractionOutputs(
+                sharedDerivedOutputs.TireInteraction.EntrySlipDemand,
+                sharedDerivedOutputs.TireInteraction.ApexScrubDemand,
+                sharedDerivedOutputs.TireInteraction.ExitTractionSlipDemand,
+                Math.Clamp(
+                    sharedDerivedOutputs.TireInteraction.ConditionAdaptationQuality *
+                    mentalRuntimeInfluenceOutputs.AdaptationTrustFactor *
+                    mentalRuntimeInfluenceOutputs.RecoveryMomentumFactor,
+                    0.10d,
+                    0.99d)),
             sharedDerivedOutputs.BalanceInteraction,
-            sharedDerivedOutputs.RacecraftBase);
+            new RacecraftBaseOutputs(
+                StartReactionQuality: Math.Clamp(
+                    sharedDerivedOutputs.RacecraftBase.StartReactionQuality *
+                    mentalRuntimeInfluenceOutputs.PressureExecutionModifier *
+                    mentalRuntimeInfluenceOutputs.RiskCompressionFactor,
+                    20d,
+                    99d),
+                RestartReactionQuality: Math.Clamp(
+                    sharedDerivedOutputs.RacecraftBase.RestartReactionQuality *
+                    mentalRuntimeInfluenceOutputs.PressureExecutionModifier *
+                    mentalRuntimeInfluenceOutputs.RiskCompressionFactor,
+                    20d,
+                    99d),
+                TrafficAdaptationQuality: Math.Clamp(
+                    sharedDerivedOutputs.RacecraftBase.TrafficAdaptationQuality *
+                    mentalRuntimeInfluenceOutputs.AdaptationTrustFactor,
+                    20d,
+                    99d),
+                AttackDecisionQuality: Math.Clamp(
+                    sharedDerivedOutputs.RacecraftBase.AttackDecisionQuality *
+                    mentalRuntimeInfluenceOutputs.RiskCompressionFactor *
+                    mentalRuntimeInfluenceOutputs.DeliveryRealizationFactor,
+                    20d,
+                    99d),
+                DefenseStabilityQuality: Math.Clamp(
+                    sharedDerivedOutputs.RacecraftBase.DefenseStabilityQuality *
+                    mentalRuntimeInfluenceOutputs.PressureExecutionModifier *
+                    mentalRuntimeInfluenceOutputs.RecoveryMomentumFactor,
+                    20d,
+                    99d),
+                IssueManagementQuality: Math.Clamp(
+                    sharedDerivedOutputs.RacecraftBase.IssueManagementQuality *
+                    mentalRuntimeInfluenceOutputs.AdaptationTrustFactor *
+                    mentalRuntimeInfluenceOutputs.RecoveryMomentumFactor,
+                    20d,
+                    99d)));
     }
 
     private static SimulationEntrant FinalizeEntrantState(

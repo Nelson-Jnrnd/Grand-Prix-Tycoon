@@ -127,7 +127,7 @@ Systems like finance, staff, development, and race simulation must interact stro
 
 ### Issue
 
-The driver-model architecture batch is implemented, and the live shell now includes real shared derived outputs, Tire Model V2 dry behavior, a real wet-weather modifier layer, richer setup/reliability follow-through, and a deterministic upstream weekend-weather source. Mental and racecraft stages still remain placeholder-compatible.
+The live driver-model shell now includes real shared derived outputs, Tire Model V2 dry behavior, a real wet-weather modifier layer, deterministic mental runtime/transitions, deterministic racecraft event resolution, richer issue-management follow-through, and a deterministic upstream weekend-weather source. The main remaining incompleteness is no longer "placeholder mental/racecraft", but bounded lifecycle depth and the temporary internal source of local battle context.
 
 ### Why this matters
 
@@ -135,20 +135,21 @@ The new contracts and ownership boundaries are now safe to build on, and the liv
 
 ### Main risk
 
-Future work could accidentally start tuning around first-pass wet/setup/reliability/weather behavior, or leave the unfinished mental/racecraft gaps in place longer than intended.
+Future work could accidentally start treating the bridge-synthesized battle/traffic context as permanent upstream race-state ownership, or could tune around the first real mental/racecraft formulas before the later lifecycle/race-state passes exist.
 
 ### Current affected areas
 
 * `DriverSimulationPipeline`
-* placeholder-compatible mental/racecraft stage classes under `Application/Game/RaceWeekend/DriverModel`
+* deterministic mental/racecraft stage implementations and helper models under `Application/Game/RaceWeekend/DriverModel`
+* `RaceWeekendSimulationBridge`, which now synthesizes internal local battle/traffic context as a temporary racecraft source
 * `DriverPerformanceProfileFactory`, which now only retains neutral weather as a defensive baseline rather than the production owner of weather truth
 * weekend weather resolver/projector wiring under `Application/Game/RaceWeekend/Weather`
-* current race-weekend bridge aggregation, which now depends on real dry/wet/setup/reliability/weather outputs but still lacks the remaining mental/racecraft depth
+* current race-weekend bridge aggregation, which now depends on real dry/wet/setup/reliability/weather/mental/racecraft outputs while still keeping public result shapes unchanged
 
 ### Desired direction
 
-Keep replacing unfinished layers incrementally behind the existing contracts.
-Deepen mental/racecraft behavior first, and defer broader weather evolution/forecast work until the surrounding lifecycle justifies it.
+Keep replacing unfinished lifecycle depth incrementally behind the existing contracts.
+The next safe work is lap/session/weekend mental cadence and a richer upstream race-state feed that can replace the current synthetic local battle context without widening the public bridge family.
 
 ### Main risk
 
@@ -328,6 +329,60 @@ If too many later systems start assuming placeholder-style outcomes, replacing t
 ### Desired direction
 
 Keep the resolver interface stable if possible, but plan for the internals to be replaced by the advanced simulation layer.
+
+---
+
+## 3.3 `WetTireInterfaceOutputs` is a scope-reduced subset of the spec
+
+**Status:** Confirmed
+**Severity:** Medium
+
+### Issue
+
+`WetTireInterfaceOutputs` currently exposes four fields: `EntrySlipModifier`, `ApexScrubModifier`, `ExitTractionSlipModifier`, `SupportLossFactor`.
+
+The locked spec (`WET_WEATHER_BEHAVIOR_IMPLEMENTATION_SPEC.md`) defines nine fields, including: `carcassHeatGenerationWetMultiplier`, `surfaceHeatGenerationWetMultiplier`, `coolingAssistWetFactor`, `standingWaterStressSpikeFactor`, `aquaplaneRiskFactor`, `lineSensitivityFactor`.
+
+The five missing fields cover thermodynamic wet behavior and aquaplaning-style instability.
+
+### Why this matters
+
+The reduction is safe while the tire model is a placeholder. Once the real tire model is implemented, if these fields are not added at that point, the wet-to-tire interface will be permanently incomplete. The tire model will be blind to wet thermal assumptions and aquaplaning risk signals even though the spec explicitly requires it to consume them.
+
+### Main risk
+
+The missing fields are forgotten at tire model implementation time and the incomplete interface silently becomes the permanent architecture.
+
+### Desired direction
+
+When the real tire model is implemented, restore the full nine-field `WetTireInterfaceOutputs` contract as defined in the spec. The wet model already derives the necessary intermediate values to produce them.
+
+---
+
+## 3.4 `WetMentalHooks` are computed but not yet consumed by `MentalTransitionStage`
+
+**Status:** Confirmed
+**Severity:** Medium
+
+### Issue
+
+`DeterministicWetWeatherResolutionStage` correctly computes and emits `WetMentalHooks` (confidence strain, pressure increase, adaptation relief, visibility stress signals) every minisector.
+
+`MentalTransitionStage.Process()` currently receives only `DriverImmediateConsequenceOutput` and `RacecraftEventResolutionOutput`. It does not receive `WetWeatherBehaviorOutput` and therefore ignores all wet mental hooks.
+
+This is safe while `MentalTransitionStage` is a placeholder, because the placeholder produces neutral output regardless of inputs. It is not safe once the real mental transition logic is implemented.
+
+### Why this matters
+
+If the wet hooks are not wired in when the mental transition stage is implemented, the mental state will be weather-blind. Drivers will never accumulate confidence strain or pressure from difficult wet conditions, and the adaptation relief signal will be permanently discarded.
+
+### Main risk
+
+The mental transition stage is implemented without noticing the missing wet hook input. The model appears to work correctly in dry conditions, and the wet-weather gap is only visible through comparative wet/dry confidence behavior.
+
+### Desired direction
+
+When `MentalTransitionStage` is replaced with real behavior, `WetWeatherBehaviorOutput` must be added as an input, and all four `WetMentalHooks` signals must be consumed by the mental transition formulas. The `DriverSimulationPipeline.cs` wiring at lines 109–113 must be updated at the same time.
 
 ---
 

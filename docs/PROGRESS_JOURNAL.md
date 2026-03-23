@@ -64,6 +64,50 @@ Contributors do not need to follow this rigidly every time, but entries should r
 
 ---
 
+## Entry 049 - Step 8 driver-model batch 5 implemented: mental runtime, racecraft events, and richer issue follow-through
+
+**Area:** Race weekend simulation / driver model / bridge runtime
+**Status:** Implemented (bounded first real behavior pass)
+
+### What changed
+
+The next real Step 8 driver-model batch is now live on the existing single authoritative minisector shell:
+
+* placeholder-compatible mental stages were replaced by deterministic runtime mental behavior:
+  * `DeterministicMentalRuntimeInfluenceStage` now produces non-neutral delivery, adaptation-trust, mistake-escalation, risk-compression, pressure-execution, and recovery-momentum modifiers from current dynamic state plus runtime context
+  * `DeterministicMentalTransitionStage` now owns bounded confidence, pressure, recovery, form, and limited morale transitions from wet hooks, racecraft hooks, issue burden, and local execution summaries
+  * permanent `DriverProfileTruth` still remains immutable; mental effects continue to modify realization rather than talent truth
+* placeholder-compatible racecraft stages were replaced by deterministic event-driven resolution:
+  * `DeterministicRacecraftTriggerStage` now authorizes one event at a time from the existing trigger family instead of always returning `None`
+  * `DeterministicRacecraftResolutionStage` now resolves overtakes, defense, starts/restarts, traffic interactions, and issue-management interventions from shared outputs, wet context, tire support, local geometry, issue context, and mental runtime influence
+  * racecraft outputs remain event-local only: timing, spacing/position, stability exposure, and mental hooks
+* issue-management follow-through is now materially richer on the live shell:
+  * active issues and issue severity now compress execution and racecraft willingness more explicitly
+  * issue-management quality now matters in issue-event resolution, local pace follow-through, and mental burden signaling
+  * issue burden now flows into mental pressure/recovery handling instead of stopping at baseline pace penalties
+* `RaceWeekendSimulationBridge` now synthesizes a temporary internal local battle/traffic context per minisector/session run so the existing Step 8 shell can resolve real racecraft events without widening public bridge results or introducing a second path
+* the bridge aggregation still returns the same `SimulationBridgeResult` / `EntrantEventPerformanceProfile` family, but its effective performance now reads the immediate adjusted execution coming out of the single Step 8 shell
+* deterministic coverage was expanded to prove confidence shock/recovery, pressure growth under wet/issue/battle stress, overtakes/defense/traffic outcomes, issue-management mental hooks, canonical order preservation, public contract stability, and forbidden-stat guardrails
+
+### What remains / next step
+
+* relationship write-backs are now minimally live only for narrow engineer-support continuity; broader interaction-driven relationship management remains intentionally conservative
+* the synthetic local battle/traffic context inside `RaceWeekendSimulationBridge` is a temporary internal source until a richer upstream race-state feed exists
+* persistence/save-schema work for driver dynamic state, relationship state, and weekend weather truth remains intentionally deferred
+* bridge/result surfaces remain unchanged and still do not expose racecraft/mental diagnostics publicly
+* the next recommended batch is Step 8 lifecycle depth:
+  * lap/session/weekend mental commit cadence
+  * broader ongoing battle continuity
+  * deeper race-state ownership upstream of the current synthetic local context
+
+### Notes / risks
+
+* this is still not a balancing pass
+* the pipeline order, wet/tire ordering, and single authoritative Step 8 path were preserved
+* no persisted `wetSkill`, `overtakeSkill`, `defenseSkill`, `trafficSkill`, or `startSkill` were introduced
+
+---
+
 ## Entry 048 - Step 8 driver-model batch 4 implemented: upstream weekend weather truth
 
 **Area:** Race weekend simulation / driver model / weekend context assembly

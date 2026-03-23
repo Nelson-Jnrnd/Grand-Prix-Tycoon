@@ -31,7 +31,8 @@ public sealed record DriverMinisectorExecutionRequest(
     int BaseSeed,
     double MinisectorLengthMeters,
     double NominalDeltaTimeSeconds,
-    DriverEventTriggerType RequestedTriggerType = DriverEventTriggerType.None);
+    DriverEventTriggerType RequestedTriggerType = DriverEventTriggerType.None,
+    RacecraftEventContext? EventContext = null);
 
 public sealed record DriverBaselinePerformanceOutput(
     DriverDerivedOutputs FinalDerivedOutputs,
@@ -48,7 +49,11 @@ public sealed record DriverRacecraftEvaluation(
     RacecraftEventContext? EventContext);
 
 public sealed record DriverImmediateConsequenceOutput(
-    DriverBeliefState UpdatedBeliefState);
+    DriverBeliefState UpdatedBeliefState,
+    double AdjustedActivePhaseExecutionQuality,
+    double AdjustedLocalPaceScore,
+    double AdjustedMistakeExposureFactor,
+    MentalPerformanceSummary PerformanceSummary);
 
 public sealed record DriverMinisectorExecutionResult(
     SimulationEntrant UpdatedEntrant,

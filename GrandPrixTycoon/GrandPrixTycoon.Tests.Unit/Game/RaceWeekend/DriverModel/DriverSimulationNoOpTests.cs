@@ -11,7 +11,6 @@ public sealed class DriverSimulationNoOpTests
         var pipeline = new DriverSimulationPipeline();
         var request = DriverSimulationTestData.CreateRequest();
         var originalTruth = request.Entrant.DriverFoundation.Driver.ProfileTruth;
-        var originalBelief = request.Entrant.DriverFoundation.PlayerBeliefState;
         var originalDistance = request.Entrant.DriverFoundation.TireState.DistanceKmOnSet;
 
         var first = pipeline.ExecuteMinisector(request);
@@ -19,26 +18,27 @@ public sealed class DriverSimulationNoOpTests
 
         Assert.Equal(first.FinalDerivedOutputs, second.FinalDerivedOutputs);
         Assert.Equal(first.BaselinePerformanceOutput, second.BaselinePerformanceOutput);
+        Assert.Equal(first.ImmediateConsequenceOutput, second.ImmediateConsequenceOutput);
         Assert.Equal(originalTruth, first.UpdatedEntrant.DriverFoundation.Driver.ProfileTruth);
-        Assert.Equal(originalBelief, first.UpdatedEntrant.DriverFoundation.PlayerBeliefState);
         Assert.NotEqual(
             first.UpdatedEntrant.DriverFoundation.PlayerBeliefState.EstimatedEntryExecution,
-            first.UpdatedEntrant.DriverFoundation.Driver.ProfileTruth.PaceProfile.EntryExecutionBaseline);
+            request.Entrant.DriverFoundation.PlayerBeliefState.EstimatedEntryExecution);
         Assert.True(first.UpdatedEntrant.DriverFoundation.TireState.DistanceKmOnSet > originalDistance);
     }
 
     [Fact]
-    public void ExecuteMinisector_NeutralWetRacecraftAndMentalStagesStayNeutral()
+    public void ExecuteMinisector_DryRequestKeepsWetNeutralAndLeavesRacecraftDormantWithoutContext()
     {
         var pipeline = new DriverSimulationPipeline();
 
         var result = pipeline.ExecuteMinisector(DriverSimulationTestData.CreateRequest());
 
-        Assert.Equal(1.0, result.MentalRuntimeInfluenceOutputs.DeliveryRealizationFactor);
+        Assert.InRange(result.MentalRuntimeInfluenceOutputs.DeliveryRealizationFactor, 0.85d, 1.05d);
         Assert.Equal(0d, result.WetWeatherBehaviorOutput.WeatherGripContext.WetApplicabilityFactor);
         Assert.NotEqual(1.0, result.TireModelOutput.EntrySupportFactor);
         Assert.True(result.TireModelOutput.FrontAxle.WearFraction > 0d || result.TireModelOutput.RearAxle.WearFraction > 0d);
         Assert.Equal(DriverEventTriggerType.None, result.RacecraftEvaluation.TriggerType);
         Assert.Equal(RacecraftOutcomeState.NoResolution, result.RacecraftResolutionOutput.OutcomeState);
+        Assert.True(result.MentalStateTransitionOutput.UpdatedDynamicState.ConfidenceState.ConfidenceLevel > 0d);
     }
 }

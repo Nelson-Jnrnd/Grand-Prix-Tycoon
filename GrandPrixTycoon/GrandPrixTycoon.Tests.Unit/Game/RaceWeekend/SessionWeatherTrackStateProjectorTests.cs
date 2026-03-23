@@ -50,4 +50,30 @@ public sealed class SessionWeatherTrackStateProjectorTests
 
         Assert.Equal(baseline, projected);
     }
+
+    [Fact]
+    public void Project_SessionKeyMissingFromTruthMapFallsBackToBaseline()
+    {
+        // Covers the case where WeekendWeatherTruth exists but does not contain an entry for the
+        // requested session type. The projector must fall back to baseline unchanged — it must not
+        // invent a new surface state or silently default to dry. This ensures the fallback path is
+        // bounded, deterministic, and does not create a second authority.
+        var baseline = DriverModel.DriverSimulationTestData.CreateFoundation().ExternalContextRefs.WeatherTrackState;
+        var weekendTruth = new WeekendWeatherTruth(
+            99999,
+            new Dictionary<SessionType, SessionWeatherTruth>
+            {
+                // Only FeatureRace is present; Qualifying is intentionally absent.
+                [SessionType.FeatureRace] = new(SurfaceStateClass.Wet, 0.60d, 0.12d, 0.80d)
+            });
+
+        var projected = _projector.Project(baseline, weekendTruth, SessionType.Qualifying);
+
+        Assert.Equal(baseline, projected);
+        // Verify no fields from the FeatureRace truth leaked into the Qualifying result.
+        Assert.Equal(SurfaceStateClass.Dry, projected.SurfaceStateClass);
+        Assert.Equal(0d, projected.SurfaceWetnessFraction);
+        Assert.Equal(0d, projected.StandingWaterFraction);
+        Assert.Equal(1d, projected.VisibilityFraction);
+    }
 }
