@@ -127,7 +127,7 @@ Systems like finance, staff, development, and race simulation must interact stro
 
 ### Issue
 
-The live driver-model shell now includes real shared derived outputs, Tire Model V2 dry behavior, a real wet-weather modifier layer, deterministic mental runtime/transitions, deterministic racecraft event resolution, richer issue-management follow-through, and a deterministic upstream weekend-weather source. The main remaining incompleteness is no longer "placeholder mental/racecraft", but bounded lifecycle depth and the temporary internal source of local battle context.
+The live driver-model shell now includes real shared derived outputs, Tire Model V2 dry behavior, a real wet-weather modifier layer, cadence-aware mental commits, deterministic racecraft event resolution, richer issue-management follow-through, a runtime-owned session race-state continuity layer, and a deterministic upstream weekend-weather source. The main remaining incompleteness is no longer placeholder mental/racecraft or bridge-owned ad hoc battle synthesis, but broader session breadth and intentionally deferred persistence.
 
 ### Why this matters
 
@@ -135,21 +135,22 @@ The new contracts and ownership boundaries are now safe to build on, and the liv
 
 ### Main risk
 
-Future work could accidentally start treating the bridge-synthesized battle/traffic context as permanent upstream race-state ownership, or could tune around the first real mental/racecraft formulas before the later lifecycle/race-state passes exist.
+Future work could accidentally treat the runtime-only `Step8SessionRaceStateOwner` as if it were already a persisted long-term race-state system, or could start tuning aggressively around first-pass cadence/continuity formulas before broader session breadth exists.
 
 ### Current affected areas
 
 * `DriverSimulationPipeline`
 * deterministic mental/racecraft stage implementations and helper models under `Application/Game/RaceWeekend/DriverModel`
-* `RaceWeekendSimulationBridge`, which now synthesizes internal local battle/traffic context as a temporary racecraft source
+* `Step8SessionRaceStateOwner`, which now owns session-local confrontation continuity upstream of racecraft
+* `RaceWeekendSimulationBridge`, which now orchestrates around the owner but still retains some legacy synthetic helper code that should not regain authority
 * `DriverPerformanceProfileFactory`, which now only retains neutral weather as a defensive baseline rather than the production owner of weather truth
 * weekend weather resolver/projector wiring under `Application/Game/RaceWeekend/Weather`
-* current race-weekend bridge aggregation, which now depends on real dry/wet/setup/reliability/weather/mental/racecraft outputs while still keeping public result shapes unchanged
+* current race-weekend bridge aggregation, which now depends on real dry/wet/setup/reliability/weather/mental/racecraft outputs plus boundary commits while still keeping public result shapes unchanged
 
 ### Desired direction
 
-Keep replacing unfinished lifecycle depth incrementally behind the existing contracts.
-The next safe work is lap/session/weekend mental cadence and a richer upstream race-state feed that can replace the current synthetic local battle context without widening the public bridge family.
+Keep replacing unfinished breadth incrementally behind the existing contracts.
+The next safe work is broader setup/reliability and local competitive continuity depth on top of the new cadence and runtime owner, while keeping persistence deferred until the surrounding lifecycle really demands it.
 
 ### Main risk
 

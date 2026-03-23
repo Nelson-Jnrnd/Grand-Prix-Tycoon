@@ -99,6 +99,14 @@ public enum MentalTransitionTriggerType
     RelationshipInteraction
 }
 
+public enum MentalCadenceBoundary
+{
+    MinisectorSample,
+    LapBoundary,
+    SessionBoundary,
+    WeekendBoundary
+}
+
 public enum RelationshipTargetRole
 {
     RaceEngineer,
@@ -115,4 +123,3 @@ public enum TireCategory
     Intermediate,
     Wet
 }
-

@@ -32,7 +32,8 @@ public sealed record DriverMinisectorExecutionRequest(
     double MinisectorLengthMeters,
     double NominalDeltaTimeSeconds,
     DriverEventTriggerType RequestedTriggerType = DriverEventTriggerType.None,
-    RacecraftEventContext? EventContext = null);
+    RacecraftEventContext? EventContext = null,
+    MentalCadenceContext? MentalCadenceContext = null);
 
 public sealed record DriverBaselinePerformanceOutput(
     DriverDerivedOutputs FinalDerivedOutputs,
@@ -69,4 +70,9 @@ public sealed record DriverMinisectorExecutionResult(
     RacecraftEventResolutionOutput RacecraftResolutionOutput,
     DriverImmediateConsequenceOutput ImmediateConsequenceOutput,
     MentalStateTransitionOutput MentalStateTransitionOutput,
-    IReadOnlyList<DriverSimulationStageTraceEntry> ExecutionTrace);
+    IReadOnlyList<DriverSimulationStageTraceEntry> ExecutionTrace,
+    MentalCadenceContext? MentalCadenceContext = null,
+    LapMentalSummary? LapMentalSummary = null,
+    SessionMentalSummary? SessionMentalSummary = null,
+    WeekendMentalSummary? WeekendMentalSummary = null,
+    RacecraftContinuityContext? RacecraftContinuityContext = null);

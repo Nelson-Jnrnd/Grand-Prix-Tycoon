@@ -56,16 +56,22 @@ public sealed class RaceWeekendSimulationBridge : IRaceWeekendSimulationBridge
                 SessionType.Qualifying,
                 SessionDrivingMode.Qualifying,
                 "Qualifying"),
-            SessionType.Qualifying);
+            SessionType.Qualifying,
+            sessionSequence: 1);
         var raceAggregation = ExecuteDriverModel(
             context,
             ProjectEntrantForSession(
                 context,
-                entrant,
+                qualifyingAggregation.FinalEntrant,
                 SessionType.FeatureRace,
                 SessionDrivingMode.Race,
                 "Race"),
-            SessionType.FeatureRace);
+            SessionType.FeatureRace,
+            sessionSequence: 2);
+        var weekendCarryover = DriverMentalLifecycleCoordinator.CommitWeekendBoundary(
+            raceAggregation.FinalEntrant,
+            [qualifyingAggregation.SessionSummary, raceAggregation.SessionSummary]);
+        var finalEntrant = weekendCarryover.UpdatedEntrant;
 
         var qualifyingPerformance = BuildEffectivePerformance(context, qualifyingAggregation);
         var effectivePerformance = BuildEffectivePerformance(context, raceAggregation);
@@ -109,14 +115,14 @@ public sealed class RaceWeekendSimulationBridge : IRaceWeekendSimulationBridge
 
         var explanation = BuildExplanation(
             context,
-            raceAggregation.FinalEntrant,
+            finalEntrant,
             modifiers,
             trackTireStress,
             trackReliabilityStress);
 
         return new EntrantEventPerformanceProfile(
-            raceAggregation.FinalEntrant,
-            raceAggregation.FinalEntrant.CarSnapshot.Attributes,
+            finalEntrant,
+            finalEntrant.CarSnapshot.Attributes,
             effectivePerformance,
             modifiers,
             sessionPace,
@@ -154,59 +160,60 @@ public sealed class RaceWeekendSimulationBridge : IRaceWeekendSimulationBridge
     private DriverShellAggregation ExecuteDriverModel(
         RaceWeekendSimulationContext context,
         SimulationEntrant entrant,
-        SessionType sessionType)
+        SessionType sessionType,
+        int sessionSequence)
     {
         var currentEntrant = entrant;
         var results = new List<DriverMinisectorExecutionResult>();
         var sessionSeed = StableRandom.Seed(context.BaseSeed, sessionType);
-        var raceOrder = BuildSyntheticRaceOrder(context, sessionType);
+        var raceStateOwner = new Step8SessionRaceStateOwner(context, sessionType, entrant);
+        var lifecycleCoordinator = new DriverMentalLifecycleCoordinator(
+            entrant.DriverFoundation.ExternalContextRefs.SessionContext.SessionName,
+            entrant.DriverFoundation.ExternalContextRefs.SessionContext.DrivingMode,
+            sessionSequence);
 
         for (var index = 0; index < context.TrackProfile.Minisectors.Count; index++)
         {
             var minisector = context.TrackProfile.Minisectors[index];
-            var lapContext = new LapContext(
-                LapNumber: 1,
-                IsStartLap: sessionType == SessionType.FeatureRace && index == 0,
-                IsRestartLap: false,
-                FuelMassKg: sessionType == SessionType.FeatureRace ? 42d : 8d,
-                TrafficDensity: ResolveTrafficDensity(context, sessionType, currentEntrant, index));
-            var requestedTriggerType = ResolveRequestedTriggerType(
-                context,
-                currentEntrant,
-                sessionType,
-                minisector,
-                lapContext,
+            var stepContext = raceStateOwner.BuildStepContext(currentEntrant, minisector, index);
+            var isFinalMinisector = index == context.TrackProfile.Minisectors.Count - 1;
+            var cadenceContext = lifecycleCoordinator.BuildMinisectorCadenceContext(
+                stepContext.LapContext,
                 index,
-                raceOrder);
-            var eventContext = requestedTriggerType == DriverEventTriggerType.None
-                ? null
-                : BuildSyntheticRacecraftEventContext(
-                    context,
-                    currentEntrant,
-                    sessionType,
-                    minisector,
-                    lapContext,
-                    index,
-                    raceOrder,
-                    requestedTriggerType);
+                isFinalMinisector,
+                isSessionBoundary: isFinalMinisector);
             var request = new DriverMinisectorExecutionRequest(
                 currentEntrant,
                 context.SeriesProfile,
                 minisector,
-                lapContext,
+                stepContext.LapContext,
                 index,
                 sessionSeed,
                 Math.Max(50d, minisector.Weight * DriverSimulationPlaceholderDefaults.EstimatedLapLengthMeters),
                 Math.Max(1d, minisector.Weight * DriverSimulationPlaceholderDefaults.EstimatedLapTimeSeconds),
-                requestedTriggerType,
-                eventContext);
+                stepContext.RequestedTriggerType,
+                stepContext.EventContext,
+                cadenceContext);
 
-            var result = _driverSimulationPipeline.ExecuteMinisector(request);
+            var result = lifecycleCoordinator.CaptureMinisectorResult(
+                _driverSimulationPipeline.ExecuteMinisector(request));
             results.Add(result);
             currentEntrant = result.UpdatedEntrant;
+            raceStateOwner.ApplyResult(result);
         }
 
-        return new DriverShellAggregation(currentEntrant, results);
+        var lapCommit = lifecycleCoordinator.CommitLapBoundary(currentEntrant, lapNumber: 1);
+        currentEntrant = lapCommit.UpdatedEntrant;
+        results[^1] = results[^1] with { LapMentalSummary = lapCommit.LapSummary };
+
+        var sessionCommit = lifecycleCoordinator.CommitSessionBoundary(currentEntrant);
+        currentEntrant = sessionCommit.UpdatedEntrant;
+        results[^1] = results[^1] with { SessionMentalSummary = sessionCommit.SessionSummary };
+
+        return new DriverShellAggregation(
+            currentEntrant,
+            results,
+            sessionCommit.SessionSummary ?? lifecycleCoordinator.BuildSessionSummary());
     }
 
     private static MinisectorPerformanceProfile BuildEffectivePerformance(
@@ -748,7 +755,18 @@ public sealed class RaceWeekendSimulationBridge : IRaceWeekendSimulationBridge
             RaceOrderContext: raceOrderContext,
             LocalBattleContext: localBattleContext,
             ActorIssueManagementContext: actorIssueContext,
-            OpponentIssueManagementContext: opponentIssueContext);
+            OpponentIssueManagementContext: opponentIssueContext,
+            ContinuityContext: new RacecraftContinuityContext(
+                ContestedOrderPersists: sideBySide,
+                OngoingAttackWindow: triggerType is DriverEventTriggerType.OvertakeAttempt or DriverEventTriggerType.StartSequence or DriverEventTriggerType.RestartSequence,
+                OngoingDefenseWindow: triggerType == DriverEventTriggerType.DefenseResponse,
+                SideBySideCarryover: sideBySide,
+                BattleIntensityCarryover: overlap * 0.50d,
+                TrafficPressureCarryover: congestionSeverity * 0.60d,
+                IssueManagementPressureCarryover: actorIssueContext.IssueSeverity * 0.70d,
+                OpponentLockStrength: overlap * 0.45d,
+                ConsecutiveBattleSamples: sideBySide ? 2 : 0,
+                ConsecutiveTrafficSamples: congestionSeverity >= 0.28d ? 2 : 0));
     }
 
     private static CarIssueManagementContext BuildIssueManagementContext(DriverSimulationFoundation? foundation)
@@ -829,5 +847,6 @@ public sealed class RaceWeekendSimulationBridge : IRaceWeekendSimulationBridge
 
     private sealed record DriverShellAggregation(
         SimulationEntrant FinalEntrant,
-        IReadOnlyList<DriverMinisectorExecutionResult> Results);
+        IReadOnlyList<DriverMinisectorExecutionResult> Results,
+        SessionMentalSummary SessionSummary);
 }

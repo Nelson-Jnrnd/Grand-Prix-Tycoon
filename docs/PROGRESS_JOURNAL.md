@@ -64,6 +64,54 @@ Contributors do not need to follow this rigidly every time, but entries should r
 
 ---
 
+## Entry 050 - Step 8 driver-model batch 6 implemented: cadence-aware mental commits and upstream session race-state ownership
+
+**Area:** Race weekend simulation / driver model / session runtime ownership
+**Status:** Implemented
+
+### What changed
+
+The next Step 8 execution batch is now live on the existing single authoritative shell:
+
+* mental lifecycle depth is no longer mostly immediate local reaction:
+  * minisector processing still applies bounded acute local shocks immediately where appropriate
+  * `DriverMentalLifecycleCoordinator` now accumulates minisector-level mental evidence into lap summaries
+  * lap summaries now commit at lap boundary, session summaries now commit at session boundary, and weekend carryover now commits once after qualifying plus race
+  * confidence, pressure, recovery, form, morale, and limited relationship write-backs now respond differently at minisector, lap, session, and weekend cadence boundaries
+* Step 8 now has a stronger upstream runtime owner for local confrontation continuity:
+  * new `Step8SessionRaceStateOwner` owns projected nearby order, local opponent pairing, ongoing attack/defense carryover, traffic pressure carryover, and issue-management continuity across minisectors within the same session shell run
+  * `RacecraftContinuityContext` is now part of the internal racecraft context packet so owned continuity can flow into racecraft deterministically
+* `RaceWeekendSimulationBridge` is no longer the main ad hoc author of local battle state:
+  * the bridge now orchestrates the shell and session boundaries
+  * local confrontation context is requested from the session race-state owner instead of being invented inline each minisector
+  * qualifying-to-race carryover is now bounded session mental carryover rather than accidental weather-state leakage
+* the public Step 8 bridge/result family remains unchanged
+* deterministic coverage now proves:
+  * lap accumulation and lap commits
+  * session-summary mental effects
+  * weekend carryover preparation
+  * acute-shock vs slower-trend separation
+  * battle / traffic / issue continuity across minisectors
+  * race-state owner authority as the source for racecraft continuity
+
+### What remains / next step
+
+* persistence/save-schema support for driver dynamic state, relationship state, session race-state continuity, and weekend weather truth remains intentionally deferred
+* the session race-state owner is runtime-only and local to the current shell run; it is not yet a broader full-grid race-control system
+* broader relationship-management depth remains conservative
+* the next recommended batch is broader Step 8 session breadth on top of the new cadence and race-state ownership layer:
+  * deeper setup and reliability follow-through
+  * richer session-to-session competitive context where it materially improves management-facing realism
+  * persistence only when the surrounding lifecycle genuinely requires it
+
+### Notes / risks
+
+* this is still not a balancing pass
+* the canonical 12-stage minisector order, existing public bridge/result surfaces, weekend weather truth ownership, and single authoritative Step 8 path were preserved
+* no persisted `wetSkill`, `overtakeSkill`, `defenseSkill`, `trafficSkill`, or `startSkill` were introduced
+
+---
+
 ## Entry 049 - Step 8 driver-model batch 5 implemented: mental runtime, racecraft events, and richer issue follow-through
 
 **Area:** Race weekend simulation / driver model / bridge runtime

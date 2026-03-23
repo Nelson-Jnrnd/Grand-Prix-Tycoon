@@ -1,3 +1,4 @@
+using GrandPrixTycoon.Application.Game.RaceWeekend;
 using GrandPrixTycoon.Domain.Simulation.Drivers;
 
 namespace GrandPrixTycoon.Application.Game.RaceWeekend.DriverModel;
@@ -137,9 +138,18 @@ internal static class DriverSimulationDeterministicMentalModel
 
         var triggerType = ResolveTriggerType(input, wetWeatherBehaviorOutput, racecraftResolutionOutput);
         var competitivePressureContext = BuildCompetitivePressureContext(request, input, racecraftResolutionOutput);
+        var cadenceContext = request.MentalCadenceContext ?? new MentalCadenceContext(
+            MentalCadenceBoundary.MinisectorSample,
+            SessionSequence: 0,
+            LapNumber: request.LapContext.LapNumber,
+            MinisectorIndex: request.MinisectorIndex,
+            IsFinalMinisectorOfLap: false,
+            IsSessionBoundary: false,
+            IsWeekendBoundary: false);
 
         return new MentalStateTransitionInput(
             triggerType,
+            cadenceContext,
             input.ProfileTruth,
             input.DynamicState,
             input.FamiliarityState,
@@ -148,7 +158,38 @@ internal static class DriverSimulationDeterministicMentalModel
             wetWeatherBehaviorOutput.MentalHooks,
             racecraftResolutionOutput.MentalHooks,
             immediateConsequenceOutput.PerformanceSummary,
-            competitivePressureContext);
+            competitivePressureContext,
+            LapSummary: null,
+            SessionSummary: null,
+            WeekendSummary: null);
+    }
+
+    public static SimulationEntrant ApplyBoundaryCommit(
+        SimulationEntrant entrant,
+        MentalTransitionTriggerType triggerType,
+        MentalCadenceContext cadenceContext,
+        LapMentalSummary? lapSummary,
+        SessionMentalSummary? sessionSummary,
+        WeekendMentalSummary? weekendSummary)
+    {
+        ArgumentNullException.ThrowIfNull(entrant);
+
+        var transitionInput = BuildBoundaryTransitionInput(
+            entrant.DriverFoundation,
+            triggerType,
+            cadenceContext,
+            lapSummary,
+            sessionSummary,
+            weekendSummary);
+        var transitionOutput = ProcessTransition(transitionInput);
+        var updatedDriver = entrant.DriverFoundation.Driver with
+        {
+            DynamicState = transitionOutput.UpdatedDynamicState,
+            RelationshipState = transitionOutput.UpdatedRelationshipState
+        };
+
+        return entrant.WithDriverFoundation(
+            entrant.DriverFoundation.WithDriver(updatedDriver));
     }
 
     public static MentalStateTransitionOutput ProcessTransition(MentalStateTransitionInput input)
@@ -169,18 +210,26 @@ internal static class DriverSimulationDeterministicMentalModel
             AvailabilityState = UpdateAvailabilityState(input, updatedPressureState)
         };
         var updatedRelationshipState = UpdateRelationshipState(input, signalSet);
-        var runtimeInfluenceOutputs = BuildRuntimeInfluenceOutputsFromUpdatedState(input, updatedDynamicState, signalSet);
+        var runtimeInfluenceOutputs = BuildRuntimeInfluenceOutputsFromUpdatedState(input, updatedDynamicState, updatedRelationshipState, signalSet);
         var cooperationOutputs = BuildCooperationAndObedienceOutputs(
             input.ProfileTruth,
             updatedDynamicState,
             updatedRelationshipState);
+        var commitTrace = new MentalCommitTrace(
+            input.CadenceContext,
+            AppliedImmediateCommit: input.CadenceContext.Boundary == MentalCadenceBoundary.MinisectorSample,
+            AppliedBoundaryCommit: input.CadenceContext.Boundary != MentalCadenceBoundary.MinisectorSample,
+            input.LapSummary,
+            input.SessionSummary,
+            input.WeekendSummary);
 
         return new MentalStateTransitionOutput(
             updatedDynamicState,
             updatedRelationshipState,
             runtimeInfluenceOutputs,
             cooperationOutputs,
-            signalSet);
+            signalSet,
+            commitTrace);
     }
 
     private static MentalTransitionTriggerType ResolveTriggerType(
@@ -289,8 +338,7 @@ internal static class DriverSimulationDeterministicMentalModel
             (recovery * 0.16d) +
             (discipline * 0.12d) -
             (input.CompetitivePressureContext.IssueSeveritySignal * 0.08d));
-
-        return new MentalTransitionSignalSet(
+        var baseSignals = new MentalTransitionSignalSet(
             ConfidencePositiveSignal: confidencePositive,
             ConfidenceNegativeSignal: confidenceNegative,
             MoralePositiveSignal: moralePositive,
@@ -305,6 +353,36 @@ internal static class DriverSimulationDeterministicMentalModel
             CooperationSupportSignal: Clamp01(
                 (input.PerformanceSummary.AdaptationSuccessSignal * 0.08d) +
                 (input.PerformanceSummary.RhythmStabilitySignal * 0.08d)));
+
+        var aggregateInputs = ResolveAggregateInputs(input);
+        if (aggregateInputs is null)
+        {
+            return ScaleSignalsForCadence(baseSignals, input);
+        }
+
+        var divisor = Math.Max(1, aggregateInputs.MinisectorSamples);
+        var averagedSignals = AverageSignals(aggregateInputs.SignalTotals, divisor);
+        var averagedPerformance = AveragePerformance(aggregateInputs.PerformanceTotals, divisor);
+        var boundaryFactor = input.CadenceContext.Boundary switch
+        {
+            MentalCadenceBoundary.LapBoundary => 0.42d,
+            MentalCadenceBoundary.SessionBoundary => 0.68d,
+            MentalCadenceBoundary.WeekendBoundary => 0.56d,
+            _ => 0d
+        };
+
+        var combined = new MentalTransitionSignalSet(
+            ConfidencePositiveSignal: Clamp01(baseSignals.ConfidencePositiveSignal + (averagedSignals.ConfidencePositiveSignal * boundaryFactor) + (Math.Max(0d, aggregateInputs.RoutineTrendLoad) / divisor * 0.06d)),
+            ConfidenceNegativeSignal: Clamp01(baseSignals.ConfidenceNegativeSignal + (averagedSignals.ConfidenceNegativeSignal * boundaryFactor) + ((aggregateInputs.AcuteShockLoad / divisor) * 0.04d)),
+            MoralePositiveSignal: Clamp01(baseSignals.MoralePositiveSignal + (averagedSignals.MoralePositiveSignal * boundaryFactor) + (Math.Max(0d, averagedPerformance.ResultVsExpectationSignal) * 0.10d)),
+            MoraleNegativeSignal: Clamp01(baseSignals.MoraleNegativeSignal + (averagedSignals.MoraleNegativeSignal * boundaryFactor) + (Math.Max(0d, -averagedPerformance.ResultVsExpectationSignal) * 0.10d)),
+            PressureIncreaseSignal: Clamp01(baseSignals.PressureIncreaseSignal + (averagedSignals.PressureIncreaseSignal * boundaryFactor) + ((aggregateInputs.BattleSamples / (double)divisor) * 0.08d)),
+            PressureReliefSignal: Clamp01(baseSignals.PressureReliefSignal + (averagedSignals.PressureReliefSignal * boundaryFactor) + (averagedSignals.RecoveryOpportunitySignal * 0.08d)),
+            RecoveryOpportunitySignal: Clamp01(baseSignals.RecoveryOpportunitySignal + (averagedSignals.RecoveryOpportunitySignal * boundaryFactor) + (Math.Max(0d, aggregateInputs.RoutineTrendLoad) / divisor * 0.04d)),
+            CooperationStrainSignal: Clamp01(baseSignals.CooperationStrainSignal + (averagedSignals.CooperationStrainSignal * boundaryFactor) + ((aggregateInputs.IssueSamples / (double)divisor) * 0.05d)),
+            CooperationSupportSignal: Clamp01(baseSignals.CooperationSupportSignal + (averagedSignals.CooperationSupportSignal * boundaryFactor)));
+
+        return ScaleSignalsForCadence(combined, input);
     }
 
     private static PressureState UpdatePressureState(
@@ -314,18 +392,19 @@ internal static class DriverSimulationDeterministicMentalModel
         var currentLoad = NormalizeRating(input.DynamicState.PressureState.PressureLoad);
         var pressureTolerance = NormalizeRating(input.ProfileTruth.MentalDescriptors.PressureToleranceBaseline);
         var recovery = NormalizeRating(input.ProfileTruth.ExecutionDescriptors.RecoveryBaseline);
+        var cadenceFactor = ResolveCadenceFactor(input, immediateFactor: 0.40d, lapFactor: 0.85d, sessionFactor: 1.10d, weekendFactor: 0.92d);
         var netIncrease = (signalSet.PressureIncreaseSignal * (0.65d + ((1d - pressureTolerance) * 0.20d))) -
                           (signalSet.PressureReliefSignal * (0.50d + (recovery * 0.18d)));
-        var updatedLoad = Clamp01(currentLoad + (netIncrease * 0.24d));
+        var updatedLoad = Clamp01(currentLoad + (netIncrease * 0.24d * cadenceFactor));
         var updatedSpike = Clamp01(
             (input.DynamicState.PressureState.PressureSpike * 0.55d) +
-            (signalSet.PressureIncreaseSignal * 0.38d) -
-            (signalSet.PressureReliefSignal * 0.22d));
+            (signalSet.PressureIncreaseSignal * 0.38d * cadenceFactor) -
+            (signalSet.PressureReliefSignal * 0.22d * cadenceFactor));
         var updatedErrorBurden = Clamp01(
             (input.DynamicState.PressureState.RecentErrorBurden * 0.62d) +
-            (input.PerformanceSummary.ExecutionErrorLoad * 0.22d) +
-            (input.PerformanceSummary.MajorMistakeShockSignal * 0.24d) -
-            (signalSet.RecoveryOpportunitySignal * 0.10d));
+            (input.PerformanceSummary.ExecutionErrorLoad * 0.22d * cadenceFactor) +
+            (input.PerformanceSummary.MajorMistakeShockSignal * 0.24d * cadenceFactor) -
+            (signalSet.RecoveryOpportunitySignal * 0.10d * cadenceFactor));
 
         return new PressureState(
             PressureLoad: ScaleRating(updatedLoad),
@@ -350,17 +429,18 @@ internal static class DriverSimulationDeterministicMentalModel
         var rebuildBias = Clamp01(
             signalSet.ConfidencePositiveSignal * (0.58d + (recovery * 0.22d) + (adaptation * 0.12d)));
         var pressureOverflow = Math.Max(0d, NormalizeRating(updatedPressureState.PressureLoad) - 0.62d);
+        var cadenceFactor = ResolveCadenceFactor(input, immediateFactor: 0.38d, lapFactor: 0.78d, sessionFactor: 1.06d, weekendFactor: 0.90d);
         var updatedConfidence = Clamp01(
             currentConfidence -
-            (shockBias * 0.22d) -
-            (pressureOverflow * 0.08d) +
-            (rebuildBias * 0.14d) +
-            (signalSet.RecoveryOpportunitySignal * (0.06d + (recovery * 0.04d))));
+            (shockBias * 0.22d * cadenceFactor) -
+            (pressureOverflow * 0.08d * cadenceFactor) +
+            (rebuildBias * 0.14d * cadenceFactor) +
+            (signalSet.RecoveryOpportunitySignal * (0.06d + (recovery * 0.04d)) * cadenceFactor));
         var updatedShock = Clamp01(
             (input.DynamicState.ConfidenceState.RecentConfidenceShock * 0.58d) +
-            (input.PerformanceSummary.MajorMistakeShockSignal * 0.26d) +
-            (signalSet.ConfidenceNegativeSignal * 0.20d) -
-            (signalSet.RecoveryOpportunitySignal * 0.14d));
+            (input.PerformanceSummary.MajorMistakeShockSignal * 0.26d * cadenceFactor) +
+            (signalSet.ConfidenceNegativeSignal * 0.20d * cadenceFactor) -
+            (signalSet.RecoveryOpportunitySignal * 0.14d * cadenceFactor));
         var trend = Clamp(
             ((updatedConfidence - currentConfidence) * 35d) +
             ((signalSet.ConfidencePositiveSignal - signalSet.ConfidenceNegativeSignal) * 6d),
@@ -384,12 +464,13 @@ internal static class DriverSimulationDeterministicMentalModel
         MentalTransitionSignalSet signalSet)
     {
         var currentForm = NormalizeRating(input.DynamicState.FormState.FormLevel);
+        var cadenceFactor = ResolveCadenceFactor(input, immediateFactor: 0.10d, lapFactor: 0.85d, sessionFactor: 1.15d, weekendFactor: 0.65d);
         var rhythmBlend =
             (input.PerformanceSummary.RhythmStabilitySignal * 0.44d) +
             (input.PerformanceSummary.ExecutionCleanlinessSignal * 0.22d) +
             (signalSet.RecoveryOpportunitySignal * 0.18d) -
             (input.PerformanceSummary.ExecutionErrorLoad * 0.26d);
-        var updatedForm = Clamp01(currentForm + (rhythmBlend * 0.10d));
+        var updatedForm = Clamp01(currentForm + (rhythmBlend * 0.10d * cadenceFactor));
 
         return new FormState(
             FormLevel: ScaleRating(updatedForm),
@@ -401,10 +482,17 @@ internal static class DriverSimulationDeterministicMentalModel
         MentalTransitionSignalSet signalSet)
     {
         var currentMorale = NormalizeRating(input.DynamicState.MoraleState.MoraleLevel);
-        var cadenceAllowsVisibleMoraleMovement = input.TriggerType is MentalTransitionTriggerType.RacecraftEventOutcome or MentalTransitionTriggerType.ReliabilityIssueSample;
-        var moraleDelta = cadenceAllowsVisibleMoraleMovement
-            ? ((signalSet.MoralePositiveSignal - signalSet.MoraleNegativeSignal) * 0.05d)
-            : ((signalSet.MoralePositiveSignal - signalSet.MoraleNegativeSignal) * 0.02d);
+        var cadenceAllowsVisibleMoraleMovement =
+            input.CadenceContext.Boundary is MentalCadenceBoundary.SessionBoundary or MentalCadenceBoundary.WeekendBoundary ||
+            input.TriggerType is MentalTransitionTriggerType.RacecraftEventOutcome or MentalTransitionTriggerType.ReliabilityIssueSample;
+        var moraleFactor = input.CadenceContext.Boundary switch
+        {
+            MentalCadenceBoundary.SessionBoundary => 0.08d,
+            MentalCadenceBoundary.WeekendBoundary => 0.10d,
+            _ when cadenceAllowsVisibleMoraleMovement => 0.03d,
+            _ => 0.005d
+        };
+        var moraleDelta = (signalSet.MoralePositiveSignal - signalSet.MoraleNegativeSignal) * moraleFactor;
         var updatedMorale = Clamp01(currentMorale + moraleDelta);
 
         return new MoraleState(
@@ -426,13 +514,14 @@ internal static class DriverSimulationDeterministicMentalModel
         MentalStateTransitionInput input,
         PressureState updatedPressureState)
     {
+        var cadenceFactor = ResolveCadenceFactor(input, immediateFactor: 0.45d, lapFactor: 0.90d, sessionFactor: 1.05d, weekendFactor: 0.75d);
         return input.DynamicState.AvailabilityState with
         {
             StressAccumulation = Clamp(
                 input.DynamicState.AvailabilityState.StressAccumulation +
-                (updatedPressureState.PressureSpike * 1.1d) +
-                (input.PerformanceSummary.IssueManagementBurdenSignal * 1.8d) -
-                (input.PerformanceSummary.RhythmStabilitySignal * 0.6d),
+                (updatedPressureState.PressureSpike * 1.1d * cadenceFactor) +
+                (input.PerformanceSummary.IssueManagementBurdenSignal * 1.8d * cadenceFactor) -
+                (input.PerformanceSummary.RhythmStabilitySignal * 0.6d * cadenceFactor),
                 0d,
                 99d)
         };
@@ -447,6 +536,14 @@ internal static class DriverSimulationDeterministicMentalModel
             return input.RelationshipState;
         }
 
+        var relationshipFactor = input.CadenceContext.Boundary switch
+        {
+            MentalCadenceBoundary.SessionBoundary => 0.90d,
+            MentalCadenceBoundary.WeekendBoundary => 1.10d,
+            _ when input.TriggerType is MentalTransitionTriggerType.RacecraftEventOutcome or MentalTransitionTriggerType.ReliabilityIssueSample => 0.35d,
+            _ => 0.08d
+        };
+
         var updates = input.RelationshipState.Relationships.ToDictionary(
             pair => pair.Key,
             pair =>
@@ -456,8 +553,8 @@ internal static class DriverSimulationDeterministicMentalModel
                     return pair.Value;
                 }
 
-                var supportDelta = (signalSet.CooperationSupportSignal - signalSet.CooperationStrainSignal) * 1.8d;
-                var stabilityDelta = (signalSet.RecoveryOpportunitySignal - signalSet.ConfidenceNegativeSignal) * 1.2d;
+                var supportDelta = (signalSet.CooperationSupportSignal - signalSet.CooperationStrainSignal) * 1.8d * relationshipFactor;
+                var stabilityDelta = (signalSet.RecoveryOpportunitySignal - signalSet.ConfidenceNegativeSignal) * 1.2d * relationshipFactor;
                 return pair.Value with
                 {
                     Trust = Clamp(pair.Value.Trust + (supportDelta * 0.50d), 0d, 99d),
@@ -474,13 +571,14 @@ internal static class DriverSimulationDeterministicMentalModel
     private static MentalRuntimeInfluenceOutputs BuildRuntimeInfluenceOutputsFromUpdatedState(
         MentalStateTransitionInput input,
         DriverDynamicState updatedDynamicState,
+        DriverRelationshipState updatedRelationshipState,
         MentalTransitionSignalSet signalSet)
     {
         var updatedDerivationInput = new DriverDerivationInput(
             input.ProfileTruth,
             updatedDynamicState,
             input.FamiliarityState,
-            input.RelationshipState,
+            updatedRelationshipState,
             new VehiclePerformanceState(1d, 1d, 1d),
             DriverSimulationPlaceholderDefaults.BuildNeutralSetupBalanceState(),
             DriverSimulationPlaceholderDefaults.BuildNeutralTireState(),
@@ -498,6 +596,110 @@ internal static class DriverSimulationDeterministicMentalModel
             RiskCompressionFactor = Clamp(baseOutputs.RiskCompressionFactor - (signalSet.PressureIncreaseSignal * 0.03d), 0.75d, 1.05d)
         };
     }
+
+    private static MentalStateTransitionInput BuildBoundaryTransitionInput(
+        DriverSimulationFoundation foundation,
+        MentalTransitionTriggerType triggerType,
+        MentalCadenceContext cadenceContext,
+        LapMentalSummary? lapSummary,
+        SessionMentalSummary? sessionSummary,
+        WeekendMentalSummary? weekendSummary)
+    {
+        return new MentalStateTransitionInput(
+            triggerType,
+            cadenceContext,
+            foundation.Driver.ProfileTruth,
+            foundation.Driver.DynamicState,
+            foundation.Driver.FamiliarityState,
+            foundation.Driver.RelationshipState,
+            DriverSimulationPlaceholderDefaults.BuildNeutralDerivedOutputs(),
+            new WetMentalHooks(0d, 0d, 0d, 0d),
+            new RacecraftMentalHooks(0d, 0d, 0d, 0d, 0d, 0d, 0d),
+            DriverSimulationPlaceholderDefaults.BuildNeutralMentalPerformanceSummary(),
+            DriverSimulationPlaceholderDefaults.BuildNeutralCompetitivePressureContext(),
+            lapSummary,
+            sessionSummary,
+            weekendSummary);
+    }
+
+    private static MentalAggregateInputs? ResolveAggregateInputs(MentalStateTransitionInput input) =>
+        input.CadenceContext.Boundary switch
+        {
+            MentalCadenceBoundary.LapBoundary => input.LapSummary?.AggregateInputs,
+            MentalCadenceBoundary.SessionBoundary => input.SessionSummary?.AggregateInputs,
+            MentalCadenceBoundary.WeekendBoundary => input.WeekendSummary?.AggregateInputs,
+            _ => null
+        };
+
+    private static MentalTransitionSignalSet AverageSignals(MentalTransitionSignalSet signals, int divisor) =>
+        new(
+            signals.ConfidencePositiveSignal / divisor,
+            signals.ConfidenceNegativeSignal / divisor,
+            signals.MoralePositiveSignal / divisor,
+            signals.MoraleNegativeSignal / divisor,
+            signals.PressureIncreaseSignal / divisor,
+            signals.PressureReliefSignal / divisor,
+            signals.RecoveryOpportunitySignal / divisor,
+            signals.CooperationStrainSignal / divisor,
+            signals.CooperationSupportSignal / divisor);
+
+    private static MentalPerformanceSummary AveragePerformance(MentalPerformanceSummary performance, int divisor) =>
+        new(
+            performance.ExecutionCleanlinessSignal / divisor,
+            performance.ExecutionErrorLoad / divisor,
+            performance.MajorMistakeShockSignal / divisor,
+            performance.AdaptationSuccessSignal / divisor,
+            performance.RhythmStabilitySignal / divisor,
+            performance.ResultVsExpectationSignal / divisor,
+            performance.IssueManagementBurdenSignal / divisor);
+
+    private static MentalTransitionSignalSet ScaleSignalsForCadence(
+        MentalTransitionSignalSet signals,
+        MentalStateTransitionInput input)
+    {
+        if (input.CadenceContext.Boundary != MentalCadenceBoundary.MinisectorSample)
+        {
+            return signals;
+        }
+
+        var immediateFactor = input.TriggerType switch
+        {
+            MentalTransitionTriggerType.RacecraftEventOutcome => 0.90d,
+            MentalTransitionTriggerType.ReliabilityIssueSample => 0.82d,
+            MentalTransitionTriggerType.WetStressSample => 0.62d,
+            _ => 0.36d
+        };
+        return new MentalTransitionSignalSet(
+            ConfidencePositiveSignal: Clamp01(signals.ConfidencePositiveSignal * immediateFactor),
+            ConfidenceNegativeSignal: Clamp01(signals.ConfidenceNegativeSignal * immediateFactor),
+            MoralePositiveSignal: Clamp01(signals.MoralePositiveSignal * 0.20d),
+            MoraleNegativeSignal: Clamp01(signals.MoraleNegativeSignal * 0.20d),
+            PressureIncreaseSignal: Clamp01(signals.PressureIncreaseSignal * immediateFactor),
+            PressureReliefSignal: Clamp01(signals.PressureReliefSignal * immediateFactor),
+            RecoveryOpportunitySignal: Clamp01(signals.RecoveryOpportunitySignal * Math.Max(0.28d, immediateFactor)),
+            CooperationStrainSignal: Clamp01(signals.CooperationStrainSignal * 0.30d),
+            CooperationSupportSignal: Clamp01(signals.CooperationSupportSignal * 0.30d));
+    }
+
+    private static double ResolveCadenceFactor(
+        MentalStateTransitionInput input,
+        double immediateFactor,
+        double lapFactor,
+        double sessionFactor,
+        double weekendFactor) =>
+        input.CadenceContext.Boundary switch
+        {
+            MentalCadenceBoundary.LapBoundary => lapFactor,
+            MentalCadenceBoundary.SessionBoundary => sessionFactor,
+            MentalCadenceBoundary.WeekendBoundary => weekendFactor,
+            _ => input.TriggerType switch
+            {
+                MentalTransitionTriggerType.RacecraftEventOutcome => Math.Max(immediateFactor, 0.80d),
+                MentalTransitionTriggerType.ReliabilityIssueSample => Math.Max(immediateFactor, 0.72d),
+                MentalTransitionTriggerType.WetStressSample => Math.Max(immediateFactor, 0.52d),
+                _ => immediateFactor
+            }
+        };
 
     private static CooperationAndObedienceOutputs BuildCooperationAndObedienceOutputs(
         DriverProfileTruth profileTruth,

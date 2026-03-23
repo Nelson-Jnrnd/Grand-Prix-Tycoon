@@ -1019,20 +1019,23 @@ Current architecture update:
 * mental runtime influence is now real and deterministic:
   * runtime influence outputs are derived before wet/racecraft consumers read them
   * mental transitions now own bounded updates to confidence, pressure, recovery, form, and limited morale
+  * `DriverMentalLifecycleCoordinator` now accumulates minisector mental evidence into lap summaries and commits additional bounded mental truth at lap, session, and weekend boundaries without changing persistence ownership
   * relationship write-backs remain conservative and narrowly scoped rather than becoming a full new relationship-management subsystem
 * racecraft is no longer a dormant compatibility seam:
   * the live shell now resolves overtakes, defense, starts/restarts, traffic, and issue-management interventions through deterministic event-local outputs
-  * `RaceWeekendSimulationBridge` synthesizes temporary internal `RacecraftEventContext` packets from projected order, relative pace, traffic density, minisector phase, weather visibility, and issue state
-  * this synthetic battle context is runtime-only, non-persistent, and replaceable by a later upstream race-state owner
+  * `Step8SessionRaceStateOwner` now owns runtime-only projected local order, nearby pairing, ongoing battle continuity, traffic pressure continuity, and issue-management continuity across minisectors within a session shell run
+  * `RaceWeekendSimulationBridge` now orchestrates the shell around that owner instead of inventing full local battle state ad hoc inside the bridge loop
+  * `RacecraftContinuityContext` is now the internal continuity packet flowing from the owner into racecraft event resolution
 * immediate local consequences now adjust belief state and local execution/pace/mistake exposure on the same shell path before mental transition processing
 * the public bridge-facing contract remains unchanged even though the internal Step 8 shell is materially deeper
 
 Current limit:
 
 * shared derived outputs, the Tire Model V2 dry path, wet-weather behavior, mental runtime/transitions, racecraft event resolution, and issue-management follow-through are now real deterministic implementations on the live shell
-* broader relationship interaction handling, lap/session/weekend mental cadence depth, and richer upstream race-state ownership are still intentionally incomplete
+* lap/session/weekend mental cadence depth and a stronger upstream session race-state owner are now implemented on the live shell
+* broader relationship interaction handling and broader session/runtime breadth beyond the local owner remain intentionally incomplete
 * weekend weather truth is fixed per simulated session for the full session run; intra-session evolution, drying-line sophistication, and player-facing forecast/reporting are still deferred
-* driver-model truth/runtime state and weekend weather truth are not yet persisted outside the current race-weekend assembly path
+* driver-model truth/runtime state, session race-state continuity, and weekend weather truth are not yet persisted outside the current race-weekend assembly path
 
 ## Track Tool Update (2026-03-14)
 

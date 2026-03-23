@@ -40,17 +40,28 @@ internal static class DriverSimulationDeterministicRacecraftModel
             0d,
             1.3d);
         var battleContext = eventContext.LocalBattleContext;
+        var continuity = eventContext.ContinuityContext;
         var geometryOpen = battleContext.BrakingZoneOpportunity ||
                            battleContext.TractionZoneOpportunity ||
-                           battleContext.SideBySideState;
+                           battleContext.SideBySideState ||
+                           continuity.ContestedOrderPersists ||
+                           continuity.SideBySideCarryover;
         var battleIntensity = Math.Clamp(
             (battleContext.OverlapFraction * 0.28d) +
             (Math.Abs(battleContext.RelativePaceDelta) * 0.20d) +
             (battleContext.CongestionSeverity * 0.20d) +
             (battleContext.LineCommitmentPressure * 0.16d) +
-            (battleContext.DirtyAirSeverity * 0.16d),
+            (battleContext.DirtyAirSeverity * 0.16d) +
+            (continuity.BattleIntensityCarryover * 0.22d) +
+            (continuity.TrafficPressureCarryover * 0.10d),
             0d,
             1d);
+        currentWindowQuality = Math.Clamp(
+            currentWindowQuality +
+            (continuity.BattleIntensityCarryover * 0.12d) -
+            (continuity.IssueManagementPressureCarryover * 0.08d),
+            0d,
+            1.3d);
 
         var triggerType = request.RequestedTriggerType switch
         {
@@ -58,13 +69,13 @@ internal static class DriverSimulationDeterministicRacecraftModel
                 => DriverEventTriggerType.StartSequence,
             DriverEventTriggerType.RestartSequence when input.LapContext.IsRestartLap && geometryOpen && currentWindowQuality >= 0.32d
                 => DriverEventTriggerType.RestartSequence,
-            DriverEventTriggerType.OvertakeAttempt when geometryOpen && currentWindowQuality >= 0.34d &&
+            DriverEventTriggerType.OvertakeAttempt when geometryOpen && currentWindowQuality >= (continuity.OngoingAttackWindow ? 0.28d : 0.34d) &&
                                                       battleContext.RelativePaceDelta >= -0.03d &&
                                                       issueSeverity <= 0.86d
                 => DriverEventTriggerType.OvertakeAttempt,
-            DriverEventTriggerType.DefenseResponse when geometryOpen && battleIntensity >= 0.24d
+            DriverEventTriggerType.DefenseResponse when geometryOpen && battleIntensity >= (continuity.OngoingDefenseWindow ? 0.18d : 0.24d)
                 => DriverEventTriggerType.DefenseResponse,
-            DriverEventTriggerType.TrafficInteraction when battleContext.CongestionSeverity >= 0.22d && currentWindowQuality >= 0.26d
+            DriverEventTriggerType.TrafficInteraction when (battleContext.CongestionSeverity >= 0.22d || continuity.TrafficPressureCarryover >= 0.24d) && currentWindowQuality >= 0.26d
                 => DriverEventTriggerType.TrafficInteraction,
             DriverEventTriggerType.IssueManagement when issueSeverity >= 0.18d
                 => DriverEventTriggerType.IssueManagement,
@@ -116,6 +127,7 @@ internal static class DriverSimulationDeterministicRacecraftModel
         var issueSeverity = context.ActorIssueManagementContext.ActiveIssueManagement
             ? Math.Clamp(context.ActorIssueManagementContext.IssueSeverity, 0d, 1d)
             : 0d;
+        var continuity = context.ContinuityContext;
         var riskBudget = Math.Clamp(context.ActorIssueManagementContext.AllowedRiskBudgetFraction, 0d, 1d);
         var requiredConservatism = Math.Clamp(context.ActorIssueManagementContext.RequiredConservatismFraction, 0d, 1d);
         var battle = context.LocalBattleContext;
@@ -142,7 +154,8 @@ internal static class DriverSimulationDeterministicRacecraftModel
                 requiredConservatism,
                 mentalRuntimeInfluenceOutputs,
                 opponentResistance,
-                battle),
+                battle,
+                continuity),
             DriverEventTriggerType.DefenseResponse => ResolveDefense(
                 actorExecution,
                 actorPace,
@@ -152,7 +165,8 @@ internal static class DriverSimulationDeterministicRacecraftModel
                 wetPenalty,
                 issueSeverity,
                 mentalRuntimeInfluenceOutputs,
-                battle),
+                battle,
+                continuity),
             DriverEventTriggerType.StartSequence => ResolveStartOrRestart(
                 RacecraftEventType.StartLaunch,
                 launchQuality,
@@ -160,7 +174,8 @@ internal static class DriverSimulationDeterministicRacecraftModel
                 tireSupport,
                 wetWeatherBehaviorOutput.RacecraftContext.RestartInstabilityFactor - 1d,
                 battle,
-                mentalRuntimeInfluenceOutputs),
+                mentalRuntimeInfluenceOutputs,
+                continuity),
             DriverEventTriggerType.RestartSequence => ResolveStartOrRestart(
                 RacecraftEventType.RestartLaunch,
                 launchQuality,
@@ -168,7 +183,8 @@ internal static class DriverSimulationDeterministicRacecraftModel
                 tireSupport,
                 wetWeatherBehaviorOutput.RacecraftContext.RestartInstabilityFactor - 1d,
                 battle,
-                mentalRuntimeInfluenceOutputs),
+                mentalRuntimeInfluenceOutputs,
+                continuity),
             DriverEventTriggerType.IssueManagement => ResolveIssueManagement(
                 actorExecution,
                 issueManagementQuality,
@@ -178,7 +194,8 @@ internal static class DriverSimulationDeterministicRacecraftModel
                 requiredConservatism,
                 stabilityHeadroom,
                 mentalRuntimeInfluenceOutputs,
-                battle),
+                battle,
+                continuity),
             _ => ResolveTraffic(
                 actorExecution,
                 actorPace,
@@ -186,7 +203,8 @@ internal static class DriverSimulationDeterministicRacecraftModel
                 tireSupport,
                 wetPenalty,
                 issueSeverity,
-                battle)
+                battle,
+                continuity)
         };
     }
 
@@ -202,7 +220,8 @@ internal static class DriverSimulationDeterministicRacecraftModel
         double requiredConservatism,
         MentalRuntimeInfluenceOutputs mentalRuntimeInfluenceOutputs,
         double opponentResistance,
-        LocalBattleContext battle)
+        LocalBattleContext battle,
+        RacecraftContinuityContext continuity)
     {
         var commitment = Math.Clamp(
             (attackQuality * 0.28d) +
@@ -214,11 +233,14 @@ internal static class DriverSimulationDeterministicRacecraftModel
             (battle.OverlapFraction * 0.10d) +
             (Math.Clamp(battle.ApproachDeltaSpeedKph / 18d, 0d, 1d) * 0.08d) +
             (battle.SlipstreamAssistFactor * 0.06d) +
+            (continuity.BattleIntensityCarryover * 0.08d) +
+            (continuity.SideBySideCarryover ? 0.06d : 0d) +
             (mentalRuntimeInfluenceOutputs.RiskCompressionFactor * 0.10d) -
             (wetPenalty * 0.18d) -
             (battle.OffLineRequirementSeverity * 0.12d) -
             (battle.DirtyAirSeverity * 0.06d) -
             (issueSeverity * 0.16d) -
+            (continuity.IssueManagementPressureCarryover * 0.10d) -
             (requiredConservatism * 0.16d) +
             (riskBudget * 0.06d),
             0d,
@@ -337,7 +359,8 @@ internal static class DriverSimulationDeterministicRacecraftModel
         double wetPenalty,
         double issueSeverity,
         MentalRuntimeInfluenceOutputs mentalRuntimeInfluenceOutputs,
-        LocalBattleContext battle)
+        LocalBattleContext battle,
+        RacecraftContinuityContext continuity)
     {
         var holdQuality = Math.Clamp(
             (defenseQuality * 0.30d) +
@@ -346,9 +369,12 @@ internal static class DriverSimulationDeterministicRacecraftModel
             (stabilityHeadroom * 0.10d) +
             ((1d - battle.OffLineRequirementSeverity) * 0.10d) +
             ((1d - battle.DirtyAirSeverity) * 0.05d) +
+            (continuity.BattleIntensityCarryover * 0.08d) +
+            (continuity.SideBySideCarryover ? 0.06d : 0d) +
             (mentalRuntimeInfluenceOutputs.PressureExecutionModifier * 0.10d) -
             (wetPenalty * 0.14d) -
             (issueSeverity * 0.14d) -
+            (continuity.IssueManagementPressureCarryover * 0.08d) -
             (Math.Max(0d, battle.RelativePaceDelta) * 0.14d),
             0d,
             1.2d);
@@ -460,12 +486,14 @@ internal static class DriverSimulationDeterministicRacecraftModel
         double tireSupport,
         double restartInstabilityPenalty,
         LocalBattleContext battle,
-        MentalRuntimeInfluenceOutputs mentalRuntimeInfluenceOutputs)
+        MentalRuntimeInfluenceOutputs mentalRuntimeInfluenceOutputs,
+        RacecraftContinuityContext continuity)
     {
         var score = Math.Clamp(
             (launchQuality * 0.36d) +
             (actorExecution * 0.18d) +
             (tireSupport * 0.14d) +
+            (continuity.BattleIntensityCarryover * 0.08d) +
             (mentalRuntimeInfluenceOutputs.RiskCompressionFactor * 0.10d) -
             (battle.CongestionSeverity * 0.18d) -
             (restartInstabilityPenalty * 0.18d) -
@@ -565,13 +593,15 @@ internal static class DriverSimulationDeterministicRacecraftModel
         double tireSupport,
         double wetPenalty,
         double issueSeverity,
-        LocalBattleContext battle)
+        LocalBattleContext battle,
+        RacecraftContinuityContext continuity)
     {
         var score = Math.Clamp(
             (trafficQuality * 0.34d) +
             (actorExecution * 0.18d) +
             (actorPace * 0.12d) +
             (tireSupport * 0.10d) +
+            (continuity.TrafficPressureCarryover * 0.12d) +
             (battle.SlipstreamAssistFactor * 0.05d) -
             (battle.CongestionSeverity * 0.24d) -
             (battle.DirtyAirSeverity * 0.12d) -
@@ -674,13 +704,15 @@ internal static class DriverSimulationDeterministicRacecraftModel
         double requiredConservatism,
         double stabilityHeadroom,
         MentalRuntimeInfluenceOutputs mentalRuntimeInfluenceOutputs,
-        LocalBattleContext battle)
+        LocalBattleContext battle,
+        RacecraftContinuityContext continuity)
     {
         var adaptationScore = Math.Clamp(
             (issueManagementQuality * 0.30d) +
             (actorExecution * 0.14d) +
             (tireSupport * 0.10d) +
             (stabilityHeadroom * 0.12d) +
+            (continuity.IssueManagementPressureCarryover * 0.10d) +
             (requiredConservatism * 0.14d) +
             ((1d - battle.LineCommitmentPressure) * 0.08d) -
             (issueSeverity * 0.22d) -

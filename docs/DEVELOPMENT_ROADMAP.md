@@ -251,15 +251,17 @@ Current first-pass implementation:
 * series simulation profiles, track-demand profiles, and bounded external driver-context refs are in place
 * setup mismatch and reliability/issue context now propagate more meaningfully through the live runtime without widening the public bridge result family
 * weekend weather truth is now resolved once per weekend through a dedicated Step 8 weather resolver and projected session-locally into `WeatherTrackState` when qualifying and feature-race shell runs are assembled
-* issue-management follow-through is now part of the live shell rather than only a passive baseline penalty, and `RaceWeekendSimulationBridge` now synthesizes a temporary internal local battle/traffic context so event-driven racecraft can run on the same single Step 8 path
+* issue-management follow-through is now part of the live shell rather than only a passive baseline penalty
+* lap, session, and weekend mental commits are now richer through explicit runtime cadence summaries
+* `Step8SessionRaceStateOwner` now owns local battle/traffic/issue continuity upstream of racecraft so the bridge no longer has to be the main synthetic author of local confrontation context
 
 Remaining Step 8 depth:
 
 * broaden and improve the curated track-demand dataset
-* deepen lifecycle depth on top of the now-live mental/racecraft shell:
-  * broader lap/session/weekend mental commit cadence
-  * richer ongoing battle continuity
-  * replacement of the current synthetic local battle context with a stronger upstream race-state owner
+* deepen broader session/runtime breadth on top of the now-live cadence and race-state owner:
+  * richer setup and reliability follow-through
+  * broader local competitive continuity where it improves management-facing realism
+  * any later persistence only when the surrounding lifecycle requires it
 * extend the current fixed per-session weather model later with intra-session evolution only when the surrounding lifecycle justifies it
 * decide when and how driver-model truth/runtime state should persist across weekend/session boundaries
 * continue deepening setup/reliability and issue-management behavior on top of the established bridge contracts
@@ -492,7 +494,7 @@ The placeholder resolver is replaced by a more credible motorsport simulation sy
 
 ### Immediate priority
 
-* **Expand Step 8 lifecycle depth on the live shell**: shared driver-derived outputs, Tire Model V2 dry-path behavior, wet behavior, mental runtime/transitions, racecraft event resolution, and richer issue-management follow-through are now real deterministic runtime systems; the next immediate simulation pass is lap/session/weekend mental cadence plus stronger upstream race-state ownership on top of the same bridge/pipeline seam
+* **Broaden Step 8 depth on the live shell without reopening architecture**: shared driver-derived outputs, Tire Model V2 dry-path behavior, wet behavior, cadence-aware mental commits, racecraft event resolution, issue-management follow-through, and session race-state ownership are now real deterministic runtime systems; the next immediate simulation pass is broader setup/reliability and local competitive breadth on top of the same bridge/pipeline seam
 
 ### Secondary priority
 
@@ -556,7 +558,7 @@ The project roadmap is structured around progressive layers:
 
 The current long-term direction is to move from a functional season-management backbone toward a richer team-building and technical-performance simulation, while preserving modularity and avoiding premature overengineering.
 
-The current state: Milestone 1 (season backbone) and Milestone 2 (team management) are complete. Milestone 3 (technical identity) is implemented in first-pass playable form. Step 8 is now in progress with a live bridge/resolver foundation, runtime authored-layout loading, a real shared driver-derived output layer, a real Tire Model V2 dry path, a real wet modifier layer, real upstream weekend weather sourcing, and richer setup/reliability follow-through. The next immediate target is to deepen mental/racecraft and issue-management behavior without replacing the established Step 8 seam.
+The current state: Milestone 1 (season backbone) and Milestone 2 (team management) are complete. Milestone 3 (technical identity) is implemented in first-pass playable form. Step 8 is now in progress with a live bridge/resolver foundation, runtime authored-layout loading, a real shared driver-derived output layer, a real Tire Model V2 dry path, a real wet modifier layer, real upstream weekend weather sourcing, richer setup/reliability follow-through, cadence-aware mental commits, and a runtime-owned session race-state continuity layer. The next immediate target is to deepen broader Step 8 session breadth without replacing the established Step 8 seam or opening persistence prematurely.
 
 ## Step 8 Update (2026-03-23)
 

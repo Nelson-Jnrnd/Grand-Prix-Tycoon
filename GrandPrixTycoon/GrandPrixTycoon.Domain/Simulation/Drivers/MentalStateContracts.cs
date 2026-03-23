@@ -21,6 +21,15 @@ public sealed record CompetitivePressureContext(
     double IssueSeveritySignal,
     double TrafficCompressionSignal);
 
+public sealed record MentalCadenceContext(
+    MentalCadenceBoundary Boundary,
+    int SessionSequence,
+    int LapNumber,
+    int MinisectorIndex,
+    bool IsFinalMinisectorOfLap,
+    bool IsSessionBoundary,
+    bool IsWeekendBoundary);
+
 public sealed record MentalPerformanceSummary(
     double ExecutionCleanlinessSignal,
     double ExecutionErrorLoad,
@@ -41,8 +50,42 @@ public sealed record MentalTransitionSignalSet(
     double CooperationStrainSignal,
     double CooperationSupportSignal);
 
+public sealed record MentalAggregateInputs(
+    MentalTransitionSignalSet SignalTotals,
+    MentalPerformanceSummary PerformanceTotals,
+    double AcuteShockLoad,
+    double RoutineTrendLoad,
+    int MinisectorSamples,
+    int EventCount,
+    int BattleSamples,
+    int TrafficSamples,
+    int IssueSamples);
+
+public sealed record LapMentalSummary(
+    int LapNumber,
+    MentalAggregateInputs AggregateInputs);
+
+public sealed record SessionMentalSummary(
+    string SessionName,
+    SessionDrivingMode DrivingMode,
+    int LapCount,
+    MentalAggregateInputs AggregateInputs);
+
+public sealed record WeekendMentalSummary(
+    int SessionCount,
+    MentalAggregateInputs AggregateInputs);
+
+public sealed record MentalCommitTrace(
+    MentalCadenceContext CadenceContext,
+    bool AppliedImmediateCommit,
+    bool AppliedBoundaryCommit,
+    LapMentalSummary? LapSummary,
+    SessionMentalSummary? SessionSummary,
+    WeekendMentalSummary? WeekendSummary);
+
 public sealed record MentalStateTransitionInput(
     MentalTransitionTriggerType TriggerType,
+    MentalCadenceContext CadenceContext,
     DriverProfileTruth ProfileTruth,
     DriverDynamicState DynamicState,
     DriverFamiliarityState FamiliarityState,
@@ -51,11 +94,15 @@ public sealed record MentalStateTransitionInput(
     WetMentalHooks WetMentalHooks,
     RacecraftMentalHooks RacecraftMentalHooks,
     MentalPerformanceSummary PerformanceSummary,
-    CompetitivePressureContext CompetitivePressureContext);
+    CompetitivePressureContext CompetitivePressureContext,
+    LapMentalSummary? LapSummary,
+    SessionMentalSummary? SessionSummary,
+    WeekendMentalSummary? WeekendSummary);
 
 public sealed record MentalStateTransitionOutput(
     DriverDynamicState UpdatedDynamicState,
     DriverRelationshipState UpdatedRelationshipState,
     MentalRuntimeInfluenceOutputs RuntimeInfluenceOutputs,
     CooperationAndObedienceOutputs CooperationAndObedienceOutputs,
-    MentalTransitionSignalSet SignalSet);
+    MentalTransitionSignalSet SignalSet,
+    MentalCommitTrace CommitTrace);

@@ -38,6 +38,18 @@ public sealed record CarIssueManagementContext(
     double BrakingLimitationFraction,
     double StabilityPenaltyFraction);
 
+public sealed record RacecraftContinuityContext(
+    bool ContestedOrderPersists,
+    bool OngoingAttackWindow,
+    bool OngoingDefenseWindow,
+    bool SideBySideCarryover,
+    double BattleIntensityCarryover,
+    double TrafficPressureCarryover,
+    double IssueManagementPressureCarryover,
+    double OpponentLockStrength,
+    int ConsecutiveBattleSamples,
+    int ConsecutiveTrafficSamples);
+
 public sealed record RacecraftEventContext(
     RacecraftEventType EventType,
     RacecraftEventTriggerPoint TriggerPoint,
@@ -46,7 +58,8 @@ public sealed record RacecraftEventContext(
     RaceOrderContext RaceOrderContext,
     LocalBattleContext LocalBattleContext,
     CarIssueManagementContext ActorIssueManagementContext,
-    CarIssueManagementContext OpponentIssueManagementContext);
+    CarIssueManagementContext OpponentIssueManagementContext,
+    RacecraftContinuityContext ContinuityContext);
 
 public sealed record RacecraftTimingConsequences(
     double TimeDeltaSeconds,

@@ -121,6 +121,30 @@ public static class DriverSimulationPlaceholderDefaults
             PressureExecutionModifier: 1.0,
             RecoveryMomentumFactor: 1.0);
 
+    public static DriverDerivedOutputs BuildNeutralDerivedOutputs() =>
+        new(
+            new PhaseExecutionOutputs(55d, 55d, 55d, 55d),
+            new MistakeExposureOutputs(0.05d, 0.05d, 0.05d, 0.05d, 0.02d, 0.02d, 0.02d, 0.02d),
+            new TireInteractionOutputs(0.5d, 0.5d, 0.5d, 0.9d),
+            new BalanceInteractionOutputs(1d, 1d, 1d),
+            new RacecraftBaseOutputs(55d, 55d, 55d, 55d, 55d, 55d));
+
+    public static MentalPerformanceSummary BuildNeutralMentalPerformanceSummary() =>
+        new(0d, 0d, 0d, 0d, 0d, 0d, 0d);
+
+    public static CompetitivePressureContext BuildNeutralCompetitivePressureContext() =>
+        new(0d, 0d, 0d, 0d, 0d, 0d);
+
+    public static MentalCadenceContext BuildNeutralMentalCadenceContext() =>
+        new(
+            MentalCadenceBoundary.MinisectorSample,
+            SessionSequence: 0,
+            LapNumber: 1,
+            MinisectorIndex: 0,
+            IsFinalMinisectorOfLap: false,
+            IsSessionBoundary: false,
+            IsWeekendBoundary: false);
+
     public static RacecraftEventResolutionOutput BuildNoRacecraftResolution() =>
         new(
             RacecraftEventType.TrafficInteraction,
@@ -144,5 +168,12 @@ public static class DriverSimulationPlaceholderDefaults
             relationshipState,
             BuildNeutralMentalRuntimeInfluenceOutputs(),
             new CooperationAndObedienceOutputs(1.0, 1.0, 1.0),
-            new MentalTransitionSignalSet(0d, 0d, 0d, 0d, 0d, 0d, 0d, 0d, 0d));
+            new MentalTransitionSignalSet(0d, 0d, 0d, 0d, 0d, 0d, 0d, 0d, 0d),
+            new MentalCommitTrace(
+                BuildNeutralMentalCadenceContext(),
+                AppliedImmediateCommit: false,
+                AppliedBoundaryCommit: false,
+                LapSummary: null,
+                SessionSummary: null,
+                WeekendSummary: null));
 }

@@ -59,6 +59,14 @@ public sealed class DriverSimulationPipeline : IDriverSimulationPipeline
         ArgumentNullException.ThrowIfNull(request);
 
         var trace = new List<DriverSimulationStageTraceEntry>();
+        var cadenceContext = request.MentalCadenceContext ?? new MentalCadenceContext(
+            MentalCadenceBoundary.MinisectorSample,
+            SessionSequence: 0,
+            LapNumber: request.LapContext.LapNumber,
+            MinisectorIndex: request.MinisectorIndex,
+            IsFinalMinisectorOfLap: false,
+            IsSessionBoundary: false,
+            IsWeekendBoundary: false);
         AppendStage(trace, DriverSimulationPipelineStage.LoadLocalTruthContext);
 
         var derivationInput = BuildDerivationInput(request);
@@ -154,7 +162,12 @@ public sealed class DriverSimulationPipeline : IDriverSimulationPipeline
             RacecraftResolutionOutput: racecraftResolutionOutput,
             ImmediateConsequenceOutput: immediateConsequenceOutput,
             MentalStateTransitionOutput: mentalTransitionOutput,
-            ExecutionTrace: trace);
+            ExecutionTrace: trace,
+            MentalCadenceContext: cadenceContext,
+            LapMentalSummary: null,
+            SessionMentalSummary: null,
+            WeekendMentalSummary: null,
+            RacecraftContinuityContext: request.EventContext?.ContinuityContext);
     }
 
     private static DriverDerivationInput BuildDerivationInput(DriverMinisectorExecutionRequest request)

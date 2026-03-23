@@ -185,7 +185,8 @@ internal static class DriverSimulationTestData
         LapContext? lapContext = null,
         int minisectorIndex = 0,
         DriverEventTriggerType requestedTriggerType = DriverEventTriggerType.None,
-        RacecraftEventContext? eventContext = null) =>
+        RacecraftEventContext? eventContext = null,
+        MentalCadenceContext? mentalCadenceContext = null) =>
         new(
             entrant ?? CreateEntrant(),
             CreateSeriesProfile(),
@@ -196,7 +197,8 @@ internal static class DriverSimulationTestData
             MinisectorLengthMeters: 250d,
             NominalDeltaTimeSeconds: 4.5d,
             RequestedTriggerType: requestedTriggerType,
-            EventContext: eventContext);
+            EventContext: eventContext,
+            MentalCadenceContext: mentalCadenceContext);
 
     public static RaceWeekendSimulationContext CreateContext(params SimulationEntrant[] entrants) =>
         CreateContext(entrants, weekendWeatherTruth: null);
@@ -318,7 +320,18 @@ internal static class DriverSimulationTestData
                 RequiredConservatismFraction: Math.Clamp(opponentIssueSeverity * 0.58d, 0d, 1d),
                 PowerLimitationFraction: opponentIssueSeverity * 0.24d,
                 BrakingLimitationFraction: opponentIssueSeverity * 0.28d,
-                StabilityPenaltyFraction: opponentIssueSeverity * 0.22d));
+                StabilityPenaltyFraction: opponentIssueSeverity * 0.22d),
+            ContinuityContext: new RacecraftContinuityContext(
+                ContestedOrderPersists: sideBySide,
+                OngoingAttackWindow: triggerType is DriverEventTriggerType.OvertakeAttempt or DriverEventTriggerType.StartSequence or DriverEventTriggerType.RestartSequence,
+                OngoingDefenseWindow: triggerType == DriverEventTriggerType.DefenseResponse,
+                SideBySideCarryover: sideBySide,
+                BattleIntensityCarryover: overlapFraction * 0.5d,
+                TrafficPressureCarryover: congestionSeverity * 0.6d,
+                IssueManagementPressureCarryover: issueSeverity * 0.7d,
+                OpponentLockStrength: overlapFraction * 0.5d,
+                ConsecutiveBattleSamples: sideBySide ? 2 : 0,
+                ConsecutiveTrafficSamples: congestionSeverity >= 0.25d ? 2 : 0));
     }
 
     public static CarSnapshot CreateSnapshot(
