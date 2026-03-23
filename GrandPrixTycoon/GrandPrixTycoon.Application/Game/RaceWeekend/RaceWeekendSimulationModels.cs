@@ -1,3 +1,4 @@
+using GrandPrixTycoon.Application.Game.RaceWeekend.Weather;
 using GrandPrixTycoon.Domain.Management.Car;
 using GrandPrixTycoon.Domain.Simulation.Drivers;
 
@@ -76,7 +77,8 @@ public sealed record RaceWeekendSimulationContext(
     TrackDemandProfile TrackProfile,
     SeriesSimulationProfile SeriesProfile,
     IReadOnlyList<SimulationEntrant> Entrants,
-    int BaseSeed);
+    int BaseSeed,
+    WeekendWeatherTruth? WeekendWeatherTruth = null);
 
 public sealed record MinisectorPerformanceProfile(
     double EntryLow,

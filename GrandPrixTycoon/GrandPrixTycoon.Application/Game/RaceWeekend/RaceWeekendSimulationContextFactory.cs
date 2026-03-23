@@ -1,5 +1,6 @@
 using GrandPrixTycoon.Application.Game.Car;
 using GrandPrixTycoon.Application.Game.Rules;
+using GrandPrixTycoon.Application.Game.RaceWeekend.Weather;
 using GrandPrixTycoon.Domain.Management.Car;
 
 namespace GrandPrixTycoon.Application.Game.RaceWeekend;
@@ -11,19 +12,22 @@ public sealed class RaceWeekendSimulationContextFactory : IRaceWeekendSimulation
     private readonly IDriverPerformanceProfileFactory _driverProfiles;
     private readonly ISeriesSlugResolver _seriesSlugResolver;
     private readonly ISeriesSimulationProfileProvider _seriesProfiles;
+    private readonly IWeekendWeatherTruthResolver _weekendWeatherTruthResolver;
 
     public RaceWeekendSimulationContextFactory(
         ICarRepository carRepository,
         ITrackDemandProfileProvider trackProfiles,
         IDriverPerformanceProfileFactory driverProfiles,
         ISeriesSlugResolver seriesSlugResolver,
-        ISeriesSimulationProfileProvider seriesProfiles)
+        ISeriesSimulationProfileProvider seriesProfiles,
+        IWeekendWeatherTruthResolver weekendWeatherTruthResolver)
     {
         _carRepository = carRepository ?? throw new ArgumentNullException(nameof(carRepository));
         _trackProfiles = trackProfiles ?? throw new ArgumentNullException(nameof(trackProfiles));
         _driverProfiles = driverProfiles ?? throw new ArgumentNullException(nameof(driverProfiles));
         _seriesSlugResolver = seriesSlugResolver ?? throw new ArgumentNullException(nameof(seriesSlugResolver));
         _seriesProfiles = seriesProfiles ?? throw new ArgumentNullException(nameof(seriesProfiles));
+        _weekendWeatherTruthResolver = weekendWeatherTruthResolver ?? throw new ArgumentNullException(nameof(weekendWeatherTruthResolver));
     }
 
     public async Task<RaceWeekendSimulationContext> CreateAsync(
@@ -37,6 +41,7 @@ public sealed class RaceWeekendSimulationContextFactory : IRaceWeekendSimulation
             ?? "default";
         var seriesProfile = _seriesProfiles.GetProfile(seriesSlug);
         var trackProfile = _trackProfiles.GetProfile(weekend);
+        var weekendWeatherTruth = _weekendWeatherTruthResolver.Resolve(gameId, weekend, seriesSlug);
         var entrants = new List<SimulationEntrant>();
         var snapshotCache = new Dictionary<int, CarSnapshot>();
 
@@ -92,7 +97,8 @@ public sealed class RaceWeekendSimulationContextFactory : IRaceWeekendSimulation
             trackProfile,
             seriesProfile,
             entrants,
-            StableRandom.Seed(gameId, weekend.Round, weekend.RaceId, weekend.RaceName));
+            StableRandom.Seed(gameId, weekend.Round, weekend.RaceId, weekend.RaceName),
+            weekendWeatherTruth);
     }
 
     private static CarSnapshot BuildFallbackSnapshot(int teamId)

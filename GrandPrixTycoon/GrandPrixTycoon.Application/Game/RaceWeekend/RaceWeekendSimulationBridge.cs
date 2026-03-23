@@ -1,4 +1,6 @@
 using GrandPrixTycoon.Application.Game.RaceWeekend.DriverModel;
+using GrandPrixTycoon.Application.Game.RaceWeekend.Weather;
+using GrandPrixTycoon.Domain.ChampionshipRules;
 using GrandPrixTycoon.Domain.Management.Car;
 using GrandPrixTycoon.Domain.Simulation.Drivers;
 
@@ -7,15 +9,24 @@ namespace GrandPrixTycoon.Application.Game.RaceWeekend;
 public sealed class RaceWeekendSimulationBridge : IRaceWeekendSimulationBridge
 {
     private readonly IDriverSimulationPipeline _driverSimulationPipeline;
+    private readonly SessionWeatherTrackStateProjector _weatherTrackStateProjector;
 
     public RaceWeekendSimulationBridge()
-        : this(new DriverSimulationPipeline())
+        : this(new DriverSimulationPipeline(), new SessionWeatherTrackStateProjector())
     {
     }
 
     public RaceWeekendSimulationBridge(IDriverSimulationPipeline driverSimulationPipeline)
+        : this(driverSimulationPipeline, new SessionWeatherTrackStateProjector())
+    {
+    }
+
+    public RaceWeekendSimulationBridge(
+        IDriverSimulationPipeline driverSimulationPipeline,
+        SessionWeatherTrackStateProjector weatherTrackStateProjector)
     {
         _driverSimulationPipeline = driverSimulationPipeline ?? throw new ArgumentNullException(nameof(driverSimulationPipeline));
+        _weatherTrackStateProjector = weatherTrackStateProjector ?? throw new ArgumentNullException(nameof(weatherTrackStateProjector));
     }
 
     public SimulationBridgeResult Build(RaceWeekendSimulationContext context)
@@ -37,32 +48,40 @@ public sealed class RaceWeekendSimulationBridge : IRaceWeekendSimulationBridge
         RaceWeekendSimulationContext context,
         SimulationEntrant entrant)
     {
-        var shellAggregation = ExecuteDriverModel(context, entrant);
-        var effectivePerformance = new MinisectorPerformanceProfile(
-            EntryLow: BuildScore(context, shellAggregation, MinisectorPhase.Entry, MinisectorSpeedClass.Low),
-            EntryMedium: BuildScore(context, shellAggregation, MinisectorPhase.Entry, MinisectorSpeedClass.Medium),
-            EntryHigh: BuildScore(context, shellAggregation, MinisectorPhase.Entry, MinisectorSpeedClass.High),
-            ApexLow: BuildScore(context, shellAggregation, MinisectorPhase.Apex, MinisectorSpeedClass.Low),
-            ApexMedium: BuildScore(context, shellAggregation, MinisectorPhase.Apex, MinisectorSpeedClass.Medium),
-            ApexHigh: BuildScore(context, shellAggregation, MinisectorPhase.Apex, MinisectorSpeedClass.High),
-            ExitLow: BuildScore(context, shellAggregation, MinisectorPhase.Exit, MinisectorSpeedClass.Low),
-            ExitMedium: BuildScore(context, shellAggregation, MinisectorPhase.Exit, MinisectorSpeedClass.Medium),
-            ExitHigh: BuildScore(context, shellAggregation, MinisectorPhase.Exit, MinisectorSpeedClass.High),
-            StraightLow: BuildScore(context, shellAggregation, MinisectorPhase.Straight, MinisectorSpeedClass.Low),
-            StraightMedium: BuildScore(context, shellAggregation, MinisectorPhase.Straight, MinisectorSpeedClass.Medium),
-            StraightHigh: BuildScore(context, shellAggregation, MinisectorPhase.Straight, MinisectorSpeedClass.High));
+        var qualifyingAggregation = ExecuteDriverModel(
+            context,
+            ProjectEntrantForSession(
+                context,
+                entrant,
+                SessionType.Qualifying,
+                SessionDrivingMode.Qualifying,
+                "Qualifying"),
+            SessionType.Qualifying);
+        var raceAggregation = ExecuteDriverModel(
+            context,
+            ProjectEntrantForSession(
+                context,
+                entrant,
+                SessionType.FeatureRace,
+                SessionDrivingMode.Race,
+                "Race"),
+            SessionType.FeatureRace);
 
-        var setupExtraction = BuildSetupExtraction(context.SeriesProfile, shellAggregation);
-        var consistencyRetention = BuildConsistencyRetention(context.SeriesProfile, shellAggregation);
-        var racePaceRetention = BuildRacePaceRetention(context, shellAggregation);
-        var reliabilityBuffer = BuildReliabilityBuffer(context.SeriesProfile, shellAggregation);
+        var qualifyingPerformance = BuildEffectivePerformance(context, qualifyingAggregation);
+        var effectivePerformance = BuildEffectivePerformance(context, raceAggregation);
+
+        var qualifyingSetupExtraction = BuildSetupExtraction(context.SeriesProfile, qualifyingAggregation);
+        var setupExtraction = BuildSetupExtraction(context.SeriesProfile, raceAggregation);
+        var consistencyRetention = BuildConsistencyRetention(context.SeriesProfile, raceAggregation);
+        var racePaceRetention = BuildRacePaceRetention(context, raceAggregation);
+        var reliabilityBuffer = BuildReliabilityBuffer(context.SeriesProfile, raceAggregation);
         var trackTireStress = context.TrackProfile.Minisectors.Sum(x => x.Weight * x.TireStress);
         var trackReliabilityStress = context.TrackProfile.Minisectors.Sum(x => x.Weight * x.ReliabilityStress);
 
-        var baseDemandScore = context.TrackProfile.Minisectors.Sum(
-            minisector => effectivePerformance.Resolve(minisector.Phase, minisector.SpeedClass) * minisector.Weight);
+        var qualifyingDemandScore = BuildDemandScore(context, qualifyingPerformance);
+        var baseDemandScore = BuildDemandScore(context, effectivePerformance);
 
-        var qualifyingPace = baseDemandScore * setupExtraction;
+        var qualifyingPace = qualifyingDemandScore * qualifyingSetupExtraction;
         var racePace = baseDemandScore * setupExtraction * consistencyRetention * racePaceRetention;
 
         var deratingExposure = Math.Clamp(
@@ -90,26 +109,56 @@ public sealed class RaceWeekendSimulationBridge : IRaceWeekendSimulationBridge
 
         var explanation = BuildExplanation(
             context,
-            shellAggregation.FinalEntrant,
+            raceAggregation.FinalEntrant,
             modifiers,
             trackTireStress,
             trackReliabilityStress);
 
         return new EntrantEventPerformanceProfile(
-            shellAggregation.FinalEntrant,
-            shellAggregation.FinalEntrant.CarSnapshot.Attributes,
+            raceAggregation.FinalEntrant,
+            raceAggregation.FinalEntrant.CarSnapshot.Attributes,
             effectivePerformance,
             modifiers,
             sessionPace,
             explanation);
     }
 
+    private SimulationEntrant ProjectEntrantForSession(
+        RaceWeekendSimulationContext context,
+        SimulationEntrant entrant,
+        SessionType sessionType,
+        SessionDrivingMode drivingMode,
+        string sessionName)
+    {
+        var existingRefs = entrant.DriverFoundation.ExternalContextRefs;
+        var projectedWeatherTrackState = _weatherTrackStateProjector.Project(
+            existingRefs.WeatherTrackState,
+            context.WeekendWeatherTruth,
+            sessionType);
+
+        return entrant.WithDriverFoundation(
+            entrant.DriverFoundation with
+            {
+                ExternalContextRefs = existingRefs with
+                {
+                    WeatherTrackState = projectedWeatherTrackState,
+                    SessionContext = existingRefs.SessionContext with
+                    {
+                        DrivingMode = drivingMode,
+                        SessionName = sessionName
+                    }
+                }
+            });
+    }
+
     private DriverShellAggregation ExecuteDriverModel(
         RaceWeekendSimulationContext context,
-        SimulationEntrant entrant)
+        SimulationEntrant entrant,
+        SessionType sessionType)
     {
         var currentEntrant = entrant;
         var results = new List<DriverMinisectorExecutionResult>();
+        var sessionSeed = StableRandom.Seed(context.BaseSeed, sessionType);
 
         for (var index = 0; index < context.TrackProfile.Minisectors.Count; index++)
         {
@@ -120,7 +169,7 @@ public sealed class RaceWeekendSimulationBridge : IRaceWeekendSimulationBridge
                 minisector,
                 new LapContext(1, FuelMassKg: 0d, TrafficDensity: 0d),
                 index,
-                context.BaseSeed,
+                sessionSeed,
                 Math.Max(50d, minisector.Weight * DriverSimulationPlaceholderDefaults.EstimatedLapLengthMeters),
                 Math.Max(1d, minisector.Weight * DriverSimulationPlaceholderDefaults.EstimatedLapTimeSeconds));
 
@@ -131,6 +180,29 @@ public sealed class RaceWeekendSimulationBridge : IRaceWeekendSimulationBridge
 
         return new DriverShellAggregation(currentEntrant, results);
     }
+
+    private static MinisectorPerformanceProfile BuildEffectivePerformance(
+        RaceWeekendSimulationContext context,
+        DriverShellAggregation shellAggregation) =>
+        new(
+            EntryLow: BuildScore(context, shellAggregation, MinisectorPhase.Entry, MinisectorSpeedClass.Low),
+            EntryMedium: BuildScore(context, shellAggregation, MinisectorPhase.Entry, MinisectorSpeedClass.Medium),
+            EntryHigh: BuildScore(context, shellAggregation, MinisectorPhase.Entry, MinisectorSpeedClass.High),
+            ApexLow: BuildScore(context, shellAggregation, MinisectorPhase.Apex, MinisectorSpeedClass.Low),
+            ApexMedium: BuildScore(context, shellAggregation, MinisectorPhase.Apex, MinisectorSpeedClass.Medium),
+            ApexHigh: BuildScore(context, shellAggregation, MinisectorPhase.Apex, MinisectorSpeedClass.High),
+            ExitLow: BuildScore(context, shellAggregation, MinisectorPhase.Exit, MinisectorSpeedClass.Low),
+            ExitMedium: BuildScore(context, shellAggregation, MinisectorPhase.Exit, MinisectorSpeedClass.Medium),
+            ExitHigh: BuildScore(context, shellAggregation, MinisectorPhase.Exit, MinisectorSpeedClass.High),
+            StraightLow: BuildScore(context, shellAggregation, MinisectorPhase.Straight, MinisectorSpeedClass.Low),
+            StraightMedium: BuildScore(context, shellAggregation, MinisectorPhase.Straight, MinisectorSpeedClass.Medium),
+            StraightHigh: BuildScore(context, shellAggregation, MinisectorPhase.Straight, MinisectorSpeedClass.High));
+
+    private static double BuildDemandScore(
+        RaceWeekendSimulationContext context,
+        MinisectorPerformanceProfile effectivePerformance) =>
+        context.TrackProfile.Minisectors.Sum(
+            minisector => effectivePerformance.Resolve(minisector.Phase, minisector.SpeedClass) * minisector.Weight);
 
     private static double BuildScore(
         RaceWeekendSimulationContext context,

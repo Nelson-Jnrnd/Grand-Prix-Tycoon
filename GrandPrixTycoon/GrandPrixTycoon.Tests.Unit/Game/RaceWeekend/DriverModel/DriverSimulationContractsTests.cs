@@ -1,5 +1,7 @@
 using GrandPrixTycoon.Application.Game.RaceWeekend;
 using GrandPrixTycoon.Application.Game.RaceWeekend.DriverModel;
+using GrandPrixTycoon.Application.Game.RaceWeekend.Weather;
+using GrandPrixTycoon.Domain.ChampionshipRules;
 using GrandPrixTycoon.Domain.Management.Car;
 using GrandPrixTycoon.Domain.Racing;
 using GrandPrixTycoon.Domain.Simulation.Drivers;
@@ -56,6 +58,32 @@ public sealed class DriverSimulationContractsTests
         Assert.DoesNotContain(truthPropertyNames, name => name.Contains("Defense", StringComparison.OrdinalIgnoreCase));
         Assert.DoesNotContain(truthPropertyNames, name => name.Contains("Traffic", StringComparison.OrdinalIgnoreCase));
         Assert.DoesNotContain(truthPropertyNames, name => name.Contains("Start", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public void DriverTruthContracts_DoNotStoreWeekendWeatherTruthContainers()
+    {
+        var truthPropertyNames =
+            typeof(DriverModelRoot).GetProperties().Select(x => x.Name)
+            .Concat(typeof(DriverProfileTruth).GetProperties().Select(x => x.Name))
+            .Concat(typeof(DriverDynamicState).GetProperties().Select(x => x.Name))
+            .Concat(typeof(DriverFamiliarityState).GetProperties().Select(x => x.Name))
+            .Concat(typeof(DriverRelationshipState).GetProperties().Select(x => x.Name))
+            .ToList();
+
+        Assert.DoesNotContain(truthPropertyNames, name => name.Contains(nameof(WeekendWeatherTruth), StringComparison.Ordinal));
+        Assert.DoesNotContain(truthPropertyNames, name => name.Contains(nameof(SessionWeatherTruth), StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void PublicBridgeContracts_RemainStable()
+    {
+        Assert.Equal(
+            ["SeriesSlug", "SeriesProfile", "TrackProfile", "Entrants"],
+            typeof(SimulationBridgeResult).GetProperties().Select(x => x.Name).ToArray());
+        Assert.Equal(
+            ["Entrant", "BaseCarAttributes", "EffectivePerformance", "Modifiers", "SessionPace", "Explanation"],
+            typeof(EntrantEventPerformanceProfile).GetProperties().Select(x => x.Name).ToArray());
     }
 }
 
@@ -164,7 +192,12 @@ internal static class DriverSimulationTestData
             MinisectorLengthMeters: 250d,
             NominalDeltaTimeSeconds: 4.5d);
 
-    public static RaceWeekendSimulationContext CreateContext(params SimulationEntrant[] entrants)
+    public static RaceWeekendSimulationContext CreateContext(params SimulationEntrant[] entrants) =>
+        CreateContext(entrants, weekendWeatherTruth: null);
+
+    public static RaceWeekendSimulationContext CreateContext(
+        SimulationEntrant[]? entrants,
+        WeekendWeatherTruth? weekendWeatherTruth)
     {
         var weekend = CreateWeekend();
 
@@ -174,8 +207,9 @@ internal static class DriverSimulationTestData
             "f1",
             CreateTrackProfile(),
             CreateSeriesProfile(),
-            entrants,
-            BaseSeed: 12345);
+            entrants ?? [],
+            BaseSeed: 12345,
+            weekendWeatherTruth);
     }
 
     public static TrackDemandProfile CreateTrackProfile() =>

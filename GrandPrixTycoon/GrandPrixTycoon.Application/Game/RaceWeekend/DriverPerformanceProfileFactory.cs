@@ -105,6 +105,7 @@ public sealed class DriverPerformanceProfileFactory : IDriverPerformanceProfileF
                 TireCompoundDefinition: compound,
                 VehiclePerformanceState: reliabilitySeed,
                 SetupBalanceState: setupSeed,
+                // Authoritative session weather is projected later from weekend truth during shell assembly.
                 WeatherTrackState: DriverSimulationPlaceholderDefaults.BuildNeutralWeatherTrackState(),
                 SessionContext: DriverSimulationPlaceholderDefaults.BuildNeutralSessionContext(
                     $"{seriesSlug} Weekend",

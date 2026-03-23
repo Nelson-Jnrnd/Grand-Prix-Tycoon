@@ -8,6 +8,7 @@ using GrandPrixTycoon.Application.Game;
 using GrandPrixTycoon.Application.Game.Finance;
 using GrandPrixTycoon.Application.Game.RaceWeekend;
 using GrandPrixTycoon.Application.Game.RaceWeekend.DriverModel;
+using GrandPrixTycoon.Application.Game.RaceWeekend.Weather;
 using GrandPrixTycoon.Application.Game.Rules;
 using GrandPrixTycoon.Application.Game.Contracts;
 using GrandPrixTycoon.Application.Game.Inbox;
@@ -241,6 +242,8 @@ namespace GrandPrixTycoon.App
             builder.Services.AddSingleton<ISeriesSimulationProfileValidator, SeriesSimulationProfileValidator>();
             builder.Services.AddSingleton<ISeriesSimulationProfileProvider, SeriesSimulationProfileProvider>();
             builder.Services.AddSingleton<IDriverPerformanceProfileFactory, DriverPerformanceProfileFactory>();
+            builder.Services.AddSingleton<SessionWeatherTrackStateProjector>();
+            builder.Services.AddSingleton<IWeekendWeatherTruthResolver, DeterministicWeekendWeatherTruthResolver>();
             builder.Services.AddSingleton<ISharedDriverDerivationStage, PlaceholderSharedDriverDerivationStage>();
             builder.Services.AddSingleton<IMentalRuntimeInfluenceStage, PlaceholderMentalRuntimeInfluenceStage>();
             builder.Services.AddSingleton<IWetWeatherResolutionStage, DeterministicWetWeatherResolutionStage>();
@@ -264,7 +267,9 @@ namespace GrandPrixTycoon.App
                 sp.GetRequiredService<IMentalTransitionStage>()));
             builder.Services.AddSingleton<IRaceWeekendSimulationContextFactory, RaceWeekendSimulationContextFactory>();
             builder.Services.AddSingleton<IRaceWeekendSimulationBridge>(sp =>
-                new RaceWeekendSimulationBridge(sp.GetRequiredService<IDriverSimulationPipeline>()));
+                new RaceWeekendSimulationBridge(
+                    sp.GetRequiredService<IDriverSimulationPipeline>(),
+                    sp.GetRequiredService<SessionWeatherTrackStateProjector>()));
             builder.Services.AddSingleton<IRaceWeekendResolver, AdvancedRaceWeekendResolver>();
             builder.Services.AddSingleton<IRaceWeekendCompletionRepository>(sp =>
                 new SqliteRaceWeekendCompletionRepository(sp.GetRequiredService<SqliteGameStateDatabase>()));

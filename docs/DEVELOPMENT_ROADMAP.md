@@ -250,12 +250,13 @@ Current first-pass implementation:
 * a 12-stage minisector `DriverSimulationPipeline` is now wired into the live bridge with real shared derived outputs, real Tire Model V2 dry behavior, a real deterministic wet modifier layer, and placeholder-compatible mental/racecraft stages
 * series simulation profiles, track-demand profiles, and bounded external driver-context refs are in place
 * setup mismatch and reliability/issue context now propagate more meaningfully through the live runtime without widening the public bridge result family
+* weekend weather truth is now resolved once per weekend through a dedicated Step 8 weather resolver and projected session-locally into `WeatherTrackState` when qualifying and feature-race shell runs are assembled
 
 Remaining Step 8 depth:
 
 * broaden and improve the curated track-demand dataset
 * deepen the remaining placeholder-compatible driver-model layers: racecraft and mental behavior
-* add upstream weekend-weather sourcing so the live wet layer is exercised by the main factory path instead of only by supplied runtime context
+* extend the current fixed per-session weather model later with intra-session evolution only when the surrounding lifecycle justifies it
 * decide when and how driver-model truth/runtime state should persist across weekend/session boundaries
 * continue deepening setup/reliability and issue-management behavior on top of the established bridge contracts
 
@@ -487,7 +488,7 @@ The placeholder resolver is replaced by a more credible motorsport simulation sy
 
 ### Immediate priority
 
-* **Expand Step 8 behavior depth on the live shell**: shared driver-derived outputs and Tire Model V2 dry-path behavior are now real deterministic runtime systems; the next immediate simulation pass is remaining wet, racecraft, mental, setup, and reliability depth on top of the same bridge/pipeline seam
+* **Expand Step 8 behavior depth on the live shell**: shared driver-derived outputs, Tire Model V2 dry-path behavior, wet behavior, and upstream weekend weather sourcing are now real deterministic runtime systems; the next immediate simulation pass is remaining mental, racecraft, and issue-management depth on top of the same bridge/pipeline seam
 
 ### Secondary priority
 
@@ -551,7 +552,7 @@ The project roadmap is structured around progressive layers:
 
 The current long-term direction is to move from a functional season-management backbone toward a richer team-building and technical-performance simulation, while preserving modularity and avoiding premature overengineering.
 
-The current state: Milestone 1 (season backbone) and Milestone 2 (team management) are complete. Milestone 3 (technical identity) is implemented in first-pass playable form. Step 8 is now in progress with a live bridge/resolver foundation, runtime authored-layout loading, a real shared driver-derived output layer, a real Tire Model V2 dry path, a real wet modifier layer, and richer setup/reliability follow-through. The next immediate target is to deepen mental/racecraft behavior and live weather sourcing without replacing the established Step 8 seam.
+The current state: Milestone 1 (season backbone) and Milestone 2 (team management) are complete. Milestone 3 (technical identity) is implemented in first-pass playable form. Step 8 is now in progress with a live bridge/resolver foundation, runtime authored-layout loading, a real shared driver-derived output layer, a real Tire Model V2 dry path, a real wet modifier layer, real upstream weekend weather sourcing, and richer setup/reliability follow-through. The next immediate target is to deepen mental/racecraft and issue-management behavior without replacing the established Step 8 seam.
 
 ## Step 8 Update (2026-03-23)
 
@@ -559,8 +560,9 @@ Roadmap status correction after the latest driver-model batch:
 
 * the live Step 8 shell no longer has a placeholder wet stage; wet behavior is now a real deterministic modifier layer on the existing pipeline
 * setup mismatch and reliability/issue context are no longer mostly flat in the live runtime path; the factory now seeds richer runtime refs and the shell follows them through into local execution, tire demand, and bridge-visible modifiers
+* upstream weekend weather sourcing is now live through the main weekend/session context path; the wet layer no longer depends on manually supplied runtime weather to activate in production
 * mental and racecraft remain the main placeholder-compatible stages
-* the next Step 8 priority is no longer "add wet/setup/reliability at all", but "add upstream weather sourcing plus deeper mental/racecraft and issue-management behavior on the same seam"
+* the next Step 8 priority is no longer "add wet/setup/reliability/weather sourcing at all", but "deepen mental/racecraft and issue-management behavior on the same seam"
 ## Layer 2 Note (2026-03-12)
 
 Step 2 should no longer be read as permanently complete just because standings exist.

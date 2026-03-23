@@ -64,6 +64,42 @@ Contributors do not need to follow this rigidly every time, but entries should r
 
 ---
 
+## Entry 048 - Step 8 driver-model batch 4 implemented: upstream weekend weather truth
+
+**Area:** Race weekend simulation / driver model / weekend context assembly
+**Status:** Implemented
+
+### What changed
+
+The Step 8 runtime now has one deterministic upstream owner for weekend/session weather truth:
+
+* `WeekendWeatherTruth` and `SessionWeatherTruth` now live in the Step 8 application layer under `Application/Game/RaceWeekend/Weather/`
+* `IWeekendWeatherTruthResolver` is now resolved once during `RaceWeekendSimulationContextFactory.CreateAsync`, producing hidden per-session weather truth for the currently simulated Step 8 sessions
+* `RaceWeekendSimulationContext` now carries optional hidden `WeekendWeatherTruth`; driver truth containers were not widened and do not own weather truth
+* `SessionWeatherTrackStateProjector` now maps one `SessionWeatherTruth` onto the existing baseline `WeatherTrackState` when a specific session shell run is assembled
+* `RaceWeekendSimulationBridge` now runs the existing single driver-model shell separately for qualifying and feature race, projecting session-local weather and session driving mode onto a fresh entrant clone for each run
+* the shared bridge-facing result family remains unchanged:
+  * qualifying pace now comes from the qualifying shell run
+  * race pace plus shared authoritative performance/modifier outputs remain feature-race-authoritative
+* the existing wet modifier layer is now activatable through the real weekend/session assembly path instead of only by manually supplied non-neutral weather test inputs
+* deterministic coverage now protects resolver determinism, per-session variation, runtime projection, wet activation through the unchanged shell, architectural separation from driver truth, contract stability, and controlled dry-neutral fallback
+
+### What remains / next step
+
+* intra-session weather evolution remains deferred
+* player-facing forecast/reporting remains deferred
+* persistence/save-schema support for weekend weather truth remains deferred
+* mental and racecraft still remain the main placeholder-compatible Step 8 behavior layers
+* the next recommended batch is deeper mental/racecraft and issue-management follow-through on the same Step 8 seam, now that live weather sourcing exists
+
+### Notes / risks
+
+* this is still an ownership/integration pass, not a weather gameplay redesign
+* only the currently simulated Step 8 session types (`Qualifying`, `FeatureRace`) receive resolved hidden truth in this MVP
+* `DriverPerformanceProfileFactory` still seeds neutral baseline weather as a defensive fallback, but it is no longer the production owner of wet-activation truth
+
+---
+
 ## Entry 047 - Step 8 driver-model batch 3 implemented: wet layer + richer setup/reliability follow-through
 
 **Area:** Race weekend simulation / driver model / bridge runtime

@@ -884,9 +884,9 @@ The project is a 5-layer Clean Architecture (.NET MAUI + Blazor WebView) with:
 
 **Fully implemented systems:** historical data, encyclopedia browsing, save/team selection, dashboard, calendar progression, championship state, rules engine, finance, staff management, car/development management UI and backend, contracts, negotiations, inbox.
 
-**Placeholder / in progress:** some dashboard stub values, placeholder-compatible mental/racecraft layers inside the live Step 8 simulation path, no upstream weekend-weather source for the live shell yet, and broader track-demand dataset coverage.
+**Placeholder / in progress:** some dashboard stub values, placeholder-compatible mental/racecraft layers inside the live Step 8 simulation path, and broader track-demand dataset coverage.
 
-**Immediate next target:** deepen the remaining Step 8 mental/racecraft follow-through and weather sourcing on top of the live shared-derived-output, wet-context, setup, reliability, and dry-tire shell.
+**Immediate next target:** deepen the remaining Step 8 mental/racecraft and issue-management follow-through on top of the live shared-derived-output, weather-context, setup, reliability, and dry-tire shell.
 
 ## Step 7C Update (2026-03-12)
 
@@ -996,7 +996,7 @@ Current architecture update:
 Current limit:
 
 * the live bridge still uses curated built-in track profiles as authored-layout fallback
-* wet behavior is now real in the shell, but the live factory still seeds dry-neutral weather because no upstream weekend-weather source is wired yet
+* wet behavior is now real in the shell, and weekend weather truth is now resolved upstream once per weekend; intra-session weather evolution and forecast/player-facing weather are still deferred
 * mental and racecraft stages remain placeholder-compatible; future driver/setup/tire/weather systems should keep plugging into the established hook contracts rather than replacing the bridge contract
 
 ## Driver Model Foundation Update (2026-03-23)
@@ -1013,13 +1013,15 @@ Current architecture update:
 * track-layout runtime/tool code now references the domain minisector enums directly, so authored layout JSON and the Step 8 shell share one enum source
 * shared derived outputs and Tire Model V2 dry behavior are now real deterministic stages, and the wet-weather stage is also now a real deterministic modifier layer on the same single runtime path
 * setup and reliability runtime refs are now seeded non-neutrally in `DriverPerformanceProfileFactory` from live car/track/series context rather than entering the shell as mostly flat defaults
+* `RaceWeekendSimulationContextFactory` now resolves one hidden `WeekendWeatherTruth` per weekend through `IWeekendWeatherTruthResolver`, and stores it on the Step 8 application-layer weekend context rather than in driver truth containers
+* `RaceWeekendSimulationBridge` now projects `SessionWeatherTruth` onto session-local `WeatherTrackState` just before running the shell for `Qualifying` and `FeatureRace`, so `WeatherTrackState` is now a runtime projection, not the upstream owner of weather truth
 * tire input assembly and baseline local pace resolution now propagate wet/setup/reliability context through the live runtime without widening the bridge-facing result family
 
 Current limit:
 
-* shared derived outputs, the Tire Model V2 dry path, and the wet-weather modifier layer are now real deterministic implementations, but mental and racecraft stages are still placeholder-compatible implementations that preserve packet shape and ownership without claiming tuned gameplay behavior
-* the live factory still seeds neutral weather until an upstream weekend-weather source is introduced, so wet behavior is active only when non-neutral `WeatherTrackState` is supplied to the shell
-* driver-model truth/runtime state is not yet persisted outside the current race-weekend assembly path
+* shared derived outputs, the Tire Model V2 dry path, the wet-weather modifier layer, and weekend weather sourcing are now real deterministic implementations, but mental and racecraft stages are still placeholder-compatible implementations that preserve packet shape and ownership without claiming tuned gameplay behavior
+* weekend weather truth is fixed per simulated session for the full session run; intra-session evolution, drying-line sophistication, and player-facing forecast/reporting are still deferred
+* driver-model truth/runtime state and weekend weather truth are not yet persisted outside the current race-weekend assembly path
 
 ## Track Tool Update (2026-03-14)
 
