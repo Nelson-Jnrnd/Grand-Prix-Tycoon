@@ -10,6 +10,8 @@ using GrandPrixTycoon.Domain.ChampionshipRules;
 using GrandPrixTycoon.Domain.Management.Car;
 using GrandPrixTycoon.Domain.RaceWeekend;
 using GrandPrixTycoon.Domain.Simulation.Drivers;
+using GrandPrixTycoon.Infrastructure.Drivers;
+using GrandPrixTycoon.Tests.Support;
 
 namespace GrandPrixTycoon.Tests.Integration.RaceWeekend;
 
@@ -59,12 +61,10 @@ public sealed class DriverWeekendObservabilityIntegrationTests
         var bridge = new RaceWeekendSimulationBridge(new DriverSimulationPipeline());
         var resolver = new AdvancedRaceWeekendResolver(bridge, store);
         var observabilityService = new DriverWeekendObservabilityService(store);
-        var inbox = new FakeInboxService();
         var gameId = Guid.Parse("22222222-2222-2222-2222-222222222222");
-        var insightService = new DriverInsightService(
-            new DriverInsightRuntimeStore(),
-            new FakeGameSessionService(gameId, teamId: 12),
-            inbox);
+        using var fixture = new TestGameStateDatabase();
+        var repository = new SqliteDriverStep8StateRepository(fixture.Database);
+        var firstInbox = new FakeInboxService();
         var entrants = new[]
         {
             CreateEntrant(driverPageId: 44, driverName: "Player One", teamId: 12, teamName: "Test Team"),
@@ -88,13 +88,30 @@ public sealed class DriverWeekendObservabilityIntegrationTests
             context.Weekend.TrackId,
             observerOrganizationId: 12);
 
-        var publishedDebrief = await insightService.PublishWeekendInsightsAsync(gameId, 12, debrief);
-        var teamInsights = await insightService.GetTeamInsightsAsync(gameId);
+        var firstService = new DriverInsightService(
+            new DriverInsightRuntimeStore(),
+            new FakeGameSessionService(gameId, teamId: 12),
+            firstInbox,
+            repository);
+        var publishedDebrief = await firstService.PublishWeekendInsightsAsync(gameId, 12, debrief);
+
+        var secondInbox = new FakeInboxService();
+        var reloadedService = new DriverInsightService(
+            new DriverInsightRuntimeStore(),
+            new FakeGameSessionService(gameId, teamId: 12),
+            secondInbox,
+            repository);
+        var reloadedDebrief = await reloadedService.PublishWeekendInsightsAsync(gameId, 12, debrief);
+        var teamInsights = await reloadedService.GetTeamInsightsAsync(gameId);
 
         Assert.NotNull(publishedDebrief);
+        Assert.NotNull(reloadedDebrief);
         Assert.Equal(2, teamInsights.Drivers.Count);
-        Assert.NotEmpty(inbox.Items);
+        Assert.NotEmpty(firstInbox.Items);
+        Assert.Empty(secondInbox.Items);
         Assert.All(teamInsights.Drivers, driver => Assert.False(string.IsNullOrWhiteSpace(driver.LatestHeadline)));
+        Assert.All(reloadedDebrief!.Drivers.Where(driver => driver.TeamId == 12), driver =>
+            Assert.All(driver.ObservabilityState.ReportState.LatestInsights, insight => Assert.False(insight.IsNew)));
         Assert.Equal(["Entrants", "SeriesProfile", "SeriesSlug", "TrackProfile"], typeof(SimulationBridgeResult).GetProperties().Select(property => property.Name).OrderBy(name => name).ToArray());
     }
 

@@ -9,15 +9,18 @@ public sealed class DriverInsightService : IDriverInsightService
     private readonly DriverInsightRuntimeStore _runtimeStore;
     private readonly IGameSessionService _sessionService;
     private readonly IInboxService _inboxService;
+    private readonly IDriverStep8StateRepository _stateRepository;
 
     public DriverInsightService(
         DriverInsightRuntimeStore runtimeStore,
         IGameSessionService sessionService,
-        IInboxService inboxService)
+        IInboxService inboxService,
+        IDriverStep8StateRepository stateRepository)
     {
         _runtimeStore = runtimeStore ?? throw new ArgumentNullException(nameof(runtimeStore));
         _sessionService = sessionService ?? throw new ArgumentNullException(nameof(sessionService));
         _inboxService = inboxService ?? throw new ArgumentNullException(nameof(inboxService));
+        _stateRepository = stateRepository ?? throw new ArgumentNullException(nameof(stateRepository));
     }
 
     public async Task<WeekendDriverDebrief?> PublishWeekendInsightsAsync(
@@ -55,7 +58,8 @@ public sealed class DriverInsightService : IDriverInsightService
         var session = await _sessionService.GetByIdAsync(gameId, ct).ConfigureAwait(false)
             ?? throw new InvalidOperationException($"Game session {gameId} not found.");
 
-        var drivers = _runtimeStore.GetByTeam(gameId, session.TeamId)
+        var persistedEntries = await LoadPersistedEntriesAsync(gameId, session.TeamId, session.TeamName, ct).ConfigureAwait(false);
+        var drivers = (persistedEntries.Count > 0 ? persistedEntries : _runtimeStore.GetByTeam(gameId, session.TeamId))
             .Select(MapToVm)
             .ToList();
 
@@ -69,13 +73,13 @@ public sealed class DriverInsightService : IDriverInsightService
         int round,
         CancellationToken ct)
     {
-        var previousEntry = TryGetPreviousEntry(gameId, entry.DriverPageId);
-        var existingRecords = previousEntry?.ObservabilityState.ReportState.DeliveryRecords.ToList() ?? [];
+        var previousState = await LoadPreviousStateAsync(gameId, teamId, entry.DriverPageId, ct).ConfigureAwait(false);
+        var existingRecords = previousState?.DeliveryRecords.ToList() ?? [];
 
         var latestInsights = entry.ObservabilityState.ReportState.LatestInsights
             .Select(summary =>
             {
-                var isNew = !HasDelivered(previousEntry, DriverReportDeliverySurface.TeamOverview, summary);
+                var isNew = !HasDelivered(previousState, DriverReportDeliverySurface.TeamOverview, summary);
                 return summary with { IsNew = isNew };
             })
             .OrderByDescending(summary => summary.Priority)
@@ -87,16 +91,16 @@ public sealed class DriverInsightService : IDriverInsightService
             DriverReportDeliverySurface.WeekendDebrief,
             latestInsights,
             round,
-            previousEntry);
+            previousState);
         AddSurfaceRecords(
             existingRecords,
             DriverReportDeliverySurface.TeamOverview,
             latestInsights,
             round,
-            previousEntry);
+            previousState);
 
         var inboxItems = latestInsights
-            .Where(summary => summary.IsNew && !HasDelivered(previousEntry, DriverReportDeliverySurface.Inbox, summary))
+            .Where(summary => summary.IsNew && !HasDelivered(previousState, DriverReportDeliverySurface.Inbox, summary))
             .OrderByDescending(summary => summary.Priority)
             .Take(2)
             .ToList();
@@ -118,9 +122,14 @@ public sealed class DriverInsightService : IDriverInsightService
             DriverReportDeliverySurface.Inbox,
             inboxItems,
             round,
-            previousEntry);
+            previousState);
 
-        var reportState = entry.ObservabilityState.ReportState with
+        var normalizedState = entry.ObservabilityState with
+        {
+            DriverPageId = entry.DriverPageId,
+            ObserverOrganizationId = teamId
+        };
+        var reportState = normalizedState.ReportState with
         {
             DeliveryRecords = existingRecords
                 .OrderByDescending(record => record.DeliveredAtUtc)
@@ -131,37 +140,95 @@ public sealed class DriverInsightService : IDriverInsightService
 
         var updatedEntry = entry with
         {
-            ObservabilityState = entry.ObservabilityState with
+            ObservabilityState = normalizedState with
             {
                 ReportState = reportState
             }
         };
 
+        if (updatedEntry.DriverPageId.HasValue)
+        {
+            await _stateRepository.UpsertObservabilityStateAsync(
+                gameId,
+                new PersistedDriverObservabilitySnapshot(
+                    teamId,
+                    updatedEntry.DriverPageId.Value,
+                    updatedEntry.DriverName,
+                    updatedEntry.ObservabilityState,
+                    DriverStep8PersistenceSchemaVersions.ObservabilityState,
+                    DateTimeOffset.UtcNow),
+                ct).ConfigureAwait(false);
+        }
+
         _runtimeStore.Upsert(gameId, updatedEntry);
         return updatedEntry;
     }
 
-    private WeekendDriverDebriefEntry? TryGetPreviousEntry(Guid gameId, long? driverPageId)
+    private async Task<IReadOnlyList<WeekendDriverDebriefEntry>> LoadPersistedEntriesAsync(
+        Guid gameId,
+        int teamId,
+        string teamName,
+        CancellationToken ct)
+    {
+        var persisted = await _stateRepository
+            .GetObservabilityStatesAsync(gameId, teamId, ct)
+            .ConfigureAwait(false);
+
+        if (persisted.Count == 0)
+        {
+            return [];
+        }
+
+        var entries = persisted
+            .Select(snapshot => new WeekendDriverDebriefEntry(
+                snapshot.DriverPageId,
+                snapshot.DriverName,
+                teamId,
+                teamName,
+                snapshot.ObservabilityState,
+                Reports: []))
+            .OrderByDescending(entry => entry.ObservabilityState.ReportState.LatestInsights.Any(insight => insight.IsNew))
+            .ThenByDescending(entry => entry.ObservabilityState.BeliefState.OverallKnowledgeRating)
+            .ThenBy(entry => entry.DriverName, StringComparer.Ordinal)
+            .ToList();
+
+        foreach (var entry in entries)
+        {
+            _runtimeStore.Upsert(gameId, entry);
+        }
+
+        return entries;
+    }
+
+    private async Task<DriverReportingState?> LoadPreviousStateAsync(
+        Guid gameId,
+        int teamId,
+        long? driverPageId,
+        CancellationToken ct)
     {
         if (!driverPageId.HasValue)
         {
             return null;
         }
 
-        return _runtimeStore.TryGet(gameId, driverPageId.Value, out var entry) ? entry : null;
+        var persisted = await _stateRepository
+            .GetObservabilityStateAsync(gameId, teamId, driverPageId.Value, ct)
+            .ConfigureAwait(false);
+
+        return persisted?.ObservabilityState.ReportState;
     }
 
     private static bool HasDelivered(
-        WeekendDriverDebriefEntry? previousEntry,
+        DriverReportingState? previousState,
         DriverReportDeliverySurface surface,
         DriverLatestInsightSummary summary)
     {
-        if (previousEntry is null)
+        if (previousState is null)
         {
             return false;
         }
 
-        return previousEntry.ObservabilityState.ReportState.DeliveryRecords.Any(record =>
+        return previousState.DeliveryRecords.Any(record =>
             record.Surface == surface &&
             record.ReportType == summary.ReportType &&
             string.Equals(record.ContentHash, summary.ContentHash, StringComparison.Ordinal));
@@ -172,7 +239,7 @@ public sealed class DriverInsightService : IDriverInsightService
         DriverReportDeliverySurface surface,
         IEnumerable<DriverLatestInsightSummary> summaries,
         int round,
-        WeekendDriverDebriefEntry? previousEntry)
+        DriverReportingState? previousState)
     {
         var deliveredAtUtc = DateTimeOffset.UtcNow;
         foreach (var summary in summaries)
@@ -192,7 +259,7 @@ public sealed class DriverInsightService : IDriverInsightService
                 round,
                 summary.Priority,
                 deliveredAtUtc,
-                WasNew: !HasDelivered(previousEntry, surface, summary)));
+                WasNew: !HasDelivered(previousState, surface, summary)));
         }
     }
 

@@ -1314,3 +1314,43 @@ At the same time, pure image extraction is not reliable enough to replace review
 * the layout tool should grow import capabilities without changing the authored layout source-of-truth contract
 * raster/image import should help the author get to a clean centerline faster, not automate minisector meaning
 * source acquisition and import format are now explicitly part of the Step 8 authoring workflow, not informal ad hoc work
+
+## 9.18 Bounded Step 8 persistence boundary
+
+**Status:** Locked
+
+**Decision**
+Step 8 persistence remains explicitly bounded. The approved durable state is:
+
+* player-team `DriverObservabilityState`, including evidence ledger, belief state, reporting state, delivery bookkeeping, and latest-insight summaries
+* all-entrant `DriverDynamicState`
+
+The following remain intentionally non-durable for now:
+
+* `DriverRelationshipState`
+* `DriverFamiliarityState`
+* `WeekendWeatherTruth`
+* `Step8SessionCarryoverSummary`
+* `Step8SessionRaceStateOwner` windows and other session race-state helpers
+* minisector/lap/session runtime packets
+* `Step8BridgeBuildArtifact` diagnostics
+* compatibility `DriverBeliefState`
+
+**Locked direction**
+
+* save/load restores player-facing knowledge only from persisted observability state, never by rereading hidden truth directly
+* save/load restores bounded hidden continuity only by overlaying persisted `DriverDynamicState` onto the normal seeded driver foundation
+* public `SimulationBridgeResult` and `EntrantEventPerformanceProfile` stay unchanged
+* the same single authoritative Step 8 runtime path remains in place; no persistence-specific simulation path is added
+* broader event resume, replay, and relationship/familiarity durability remain deferred until a concrete lifecycle requires them
+
+**Why**
+
+The save/load lifecycle now genuinely needs durable observability/report delivery state and bounded post-weekend dynamic continuity, but it still does not justify persisting every runtime helper packet or collapsing hidden truth, observability, and public bridge surfaces together.
+
+**Implications**
+
+* `DriverInsightService` is allowed to own durable observability delivery continuity for the player team
+* `RaceWeekendService` may persist finalized dynamic state for entrants after weekend completion
+* `Step8BridgeArtifactStore` remains same-run only
+* future persistence expansion must justify each additional state family explicitly rather than treating the current boundary as permission to persist everything

@@ -16,11 +16,13 @@ public sealed class DriverInsightServiceTests
         var inbox = new FakeInboxService();
         var sessionService = new FakeGameSessionService(gameId, teamId: 12);
         var runtimeStore = new DriverInsightRuntimeStore();
-        var service = new DriverInsightService(runtimeStore, sessionService, inbox);
+        var repository = new InMemoryDriverStep8StateRepository();
+        var service = new DriverInsightService(runtimeStore, sessionService, inbox, repository);
         var debrief = CreateDebrief();
 
         var firstPublish = await service.PublishWeekendInsightsAsync(gameId, 12, debrief);
-        var secondPublish = await service.PublishWeekendInsightsAsync(gameId, 12, debrief);
+        var reloadedService = new DriverInsightService(new DriverInsightRuntimeStore(), sessionService, inbox, repository);
+        var secondPublish = await reloadedService.PublishWeekendInsightsAsync(gameId, 12, debrief);
 
         Assert.NotNull(firstPublish);
         Assert.NotNull(secondPublish);
@@ -40,10 +42,12 @@ public sealed class DriverInsightServiceTests
         var inbox = new FakeInboxService();
         var sessionService = new FakeGameSessionService(gameId, teamId: 12);
         var runtimeStore = new DriverInsightRuntimeStore();
-        var service = new DriverInsightService(runtimeStore, sessionService, inbox);
+        var repository = new InMemoryDriverStep8StateRepository();
+        var service = new DriverInsightService(runtimeStore, sessionService, inbox, repository);
 
         await service.PublishWeekendInsightsAsync(gameId, 12, CreateDebrief());
-        var teamInsights = await service.GetTeamInsightsAsync(gameId);
+        var reloadedService = new DriverInsightService(new DriverInsightRuntimeStore(), sessionService, inbox, repository);
+        var teamInsights = await reloadedService.GetTeamInsightsAsync(gameId);
         var driver = Assert.Single(teamInsights.Drivers);
 
         Assert.Equal("Test Driver", driver.DriverName);
@@ -210,5 +214,66 @@ public sealed class DriverInsightServiceTests
 
         public Task<IReadOnlyList<TeamSelectionItem>> GetTeamsForSeriesAsync(int seriesId, CancellationToken ct = default) =>
             throw new NotSupportedException();
+    }
+
+    private sealed class InMemoryDriverStep8StateRepository : IDriverStep8StateRepository
+    {
+        private readonly Dictionary<(Guid GameId, int ObserverOrganizationId, long DriverPageId), PersistedDriverObservabilitySnapshot> _observability = [];
+        private readonly Dictionary<(Guid GameId, long DriverPageId), PersistedDriverDynamicStateSnapshot> _dynamicStates = [];
+
+        public Task<PersistedDriverObservabilitySnapshot?> GetObservabilityStateAsync(
+            Guid gameId,
+            int observerOrganizationId,
+            long driverPageId,
+            CancellationToken ct = default)
+        {
+            _observability.TryGetValue((gameId, observerOrganizationId, driverPageId), out var snapshot);
+            return Task.FromResult(snapshot);
+        }
+
+        public Task<IReadOnlyList<PersistedDriverObservabilitySnapshot>> GetObservabilityStatesAsync(
+            Guid gameId,
+            int observerOrganizationId,
+            CancellationToken ct = default)
+        {
+            IReadOnlyList<PersistedDriverObservabilitySnapshot> snapshots = _observability
+                .Where(pair => pair.Key.GameId == gameId && pair.Key.ObserverOrganizationId == observerOrganizationId)
+                .Select(pair => pair.Value)
+                .ToList();
+            return Task.FromResult(snapshots);
+        }
+
+        public Task UpsertObservabilityStateAsync(
+            Guid gameId,
+            PersistedDriverObservabilitySnapshot snapshot,
+            CancellationToken ct = default)
+        {
+            _observability[(gameId, snapshot.ObserverOrganizationId, snapshot.DriverPageId)] = snapshot;
+            return Task.CompletedTask;
+        }
+
+        public Task<IReadOnlyDictionary<long, PersistedDriverDynamicStateSnapshot>> GetDynamicStatesAsync(
+            Guid gameId,
+            IReadOnlyCollection<long> driverPageIds,
+            CancellationToken ct = default)
+        {
+            IReadOnlyDictionary<long, PersistedDriverDynamicStateSnapshot> snapshots = _dynamicStates
+                .Where(pair => pair.Key.GameId == gameId && driverPageIds.Contains(pair.Key.DriverPageId))
+                .ToDictionary(pair => pair.Key.DriverPageId, pair => pair.Value);
+            return Task.FromResult(snapshots);
+        }
+
+        public Task UpsertDynamicStatesAsync(
+            Guid gameId,
+            IReadOnlyCollection<PersistedDriverDynamicStateSnapshot> snapshots,
+            CancellationToken ct = default)
+        {
+            foreach (var snapshot in snapshots)
+            {
+                _dynamicStates[(gameId, snapshot.DriverPageId)] = snapshot;
+            }
+
+            return Task.CompletedTask;
+        }
     }
 }

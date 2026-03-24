@@ -268,16 +268,20 @@ Current first-pass implementation:
   * `RaceWeekendPage.razor` now renders the first live management-facing driver debrief for the player team
 * broader delivery/productization is now live on top of that same observability layer:
   * persisted inbox messages can now surface top-priority new driver insights without widening public Step 8 result DTOs
-  * `GameTeamOverview.razor` now exposes a runtime-local `Driver Insights` management card for the player team
-  * delivery deduplication now uses observability-owned reporting state plus a bounded runtime store rather than hidden truth or public bridge DTO changes
+  * `GameTeamOverview.razor` now exposes a `Driver Insights` management card for the player team
+  * player-team observability state now persists through save/load, including evidence, belief, reporting state, delivery bookkeeping, and latest-insight summaries
+  * all-entrant `DriverDynamicState` now persists through save/load and is rehydrated into the next seeded Step 8 foundation
+  * delivery deduplication now uses persisted observability-owned reporting state plus a bounded runtime cache rather than hidden truth or public bridge DTO changes
   * public Step 8 bridge/result DTOs remain unchanged
 
 Remaining Step 8 depth:
 
 * broaden and improve the curated track-demand dataset
-* decide when the new observability layer should gain persistence/save-resume support beyond the current inbox + runtime team-management delivery
+* keep the persistence boundary bounded until a concrete lifecycle requires more:
+  * `DriverRelationshipState`, `DriverFamiliarityState`, `WeekendWeatherTruth`, `Step8SessionCarryoverSummary`, and `Step8SessionRaceStateOwner` continuity still remain transient
+  * mid-weekend/minisector resume is still deferred
 * extend the current fixed per-session weather model later with intra-session evolution only when the surrounding lifecycle justifies it
-* decide when and how driver-model truth/runtime state should persist across weekend/session boundaries
+* decide later whether broader relationship/familiarity continuity now has a real management-loop need
 
 Why it comes later:
 A strong simulation depends on the existence of rules, teams, finances, staff, and car development foundations.

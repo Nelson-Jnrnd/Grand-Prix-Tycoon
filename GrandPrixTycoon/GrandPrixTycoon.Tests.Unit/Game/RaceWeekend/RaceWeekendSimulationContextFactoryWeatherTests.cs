@@ -1,4 +1,5 @@
 using GrandPrixTycoon.Application.Game.Car;
+using GrandPrixTycoon.Application.Game.Drivers;
 using GrandPrixTycoon.Application.Game.RaceWeekend;
 using GrandPrixTycoon.Application.Game.RaceWeekend.Weather;
 using GrandPrixTycoon.Application.Game.Rules;
@@ -24,6 +25,7 @@ public sealed class RaceWeekendSimulationContextFactoryWeatherTests
         var weatherResolver = new CountingWeekendWeatherTruthResolver(weekendTruth);
         var factory = new RaceWeekendSimulationContextFactory(
             new NoOpCarRepository(),
+            new NoOpDriverStep8StateRepository(),
             new FixedTrackDemandProfileProvider(),
             new NeverUsedDriverPerformanceProfileFactory(),
             new FixedSeriesSlugResolver(),
@@ -125,5 +127,23 @@ public sealed class RaceWeekendSimulationContextFactoryWeatherTests
 
         public Task UpdateProjectAsync(Guid gameId, DevelopmentProject project, CancellationToken ct = default) =>
             throw new InvalidOperationException();
+    }
+
+    private sealed class NoOpDriverStep8StateRepository : IDriverStep8StateRepository
+    {
+        public Task<PersistedDriverObservabilitySnapshot?> GetObservabilityStateAsync(Guid gameId, int observerOrganizationId, long driverPageId, CancellationToken ct = default) =>
+            Task.FromResult<PersistedDriverObservabilitySnapshot?>(null);
+
+        public Task<IReadOnlyList<PersistedDriverObservabilitySnapshot>> GetObservabilityStatesAsync(Guid gameId, int observerOrganizationId, CancellationToken ct = default) =>
+            Task.FromResult<IReadOnlyList<PersistedDriverObservabilitySnapshot>>([]);
+
+        public Task UpsertObservabilityStateAsync(Guid gameId, PersistedDriverObservabilitySnapshot snapshot, CancellationToken ct = default) =>
+            Task.CompletedTask;
+
+        public Task<IReadOnlyDictionary<long, PersistedDriverDynamicStateSnapshot>> GetDynamicStatesAsync(Guid gameId, IReadOnlyCollection<long> driverPageIds, CancellationToken ct = default) =>
+            Task.FromResult<IReadOnlyDictionary<long, PersistedDriverDynamicStateSnapshot>>(new Dictionary<long, PersistedDriverDynamicStateSnapshot>());
+
+        public Task UpsertDynamicStatesAsync(Guid gameId, IReadOnlyCollection<PersistedDriverDynamicStateSnapshot> snapshots, CancellationToken ct = default) =>
+            Task.CompletedTask;
     }
 }

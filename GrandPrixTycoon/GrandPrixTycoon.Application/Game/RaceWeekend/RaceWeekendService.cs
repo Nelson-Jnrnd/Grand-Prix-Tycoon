@@ -17,6 +17,7 @@ namespace GrandPrixTycoon.Application.Game.RaceWeekend;
 /// </summary>
 public sealed class RaceWeekendService : IRaceWeekendService
 {
+    private readonly IDriverStep8StateRepository _driverStep8StateRepository;
     private readonly IGameSessionService _sessionService;
     private readonly ISeasonCalendarProvider _calendarProvider;
     private readonly ISeasonDetailsService _seasonDetailsService;
@@ -36,6 +37,7 @@ public sealed class RaceWeekendService : IRaceWeekendService
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
     public RaceWeekendService(
+        IDriverStep8StateRepository driverStep8StateRepository,
         IGameSessionService sessionService,
         ISeasonCalendarProvider calendarProvider,
         ISeasonDetailsService seasonDetailsService,
@@ -52,6 +54,7 @@ public sealed class RaceWeekendService : IRaceWeekendService
         IDriverInsightService driverInsightService,
         Step8BridgeArtifactStore bridgeArtifactStore)
     {
+        _driverStep8StateRepository = driverStep8StateRepository ?? throw new ArgumentNullException(nameof(driverStep8StateRepository));
         _sessionService = sessionService ?? throw new ArgumentNullException(nameof(sessionService));
         _calendarProvider = calendarProvider ?? throw new ArgumentNullException(nameof(calendarProvider));
         _seasonDetailsService = seasonDetailsService ?? throw new ArgumentNullException(nameof(seasonDetailsService));
@@ -301,6 +304,7 @@ public sealed class RaceWeekendService : IRaceWeekendService
         driverDebrief = await _driverInsightService
             .PublishWeekendInsightsAsync(gameId, session.TeamId, driverDebrief, ct)
             .ConfigureAwait(false);
+        await PersistDriverDynamicStateAsync(gameId, result.Round, ct).ConfigureAwait(false);
         _bridgeArtifactStore.Clear(gameId, result.Round);
 
         return new WeekendCompletionResult(
@@ -320,6 +324,27 @@ public sealed class RaceWeekendService : IRaceWeekendService
 
         return JsonSerializer.Deserialize<T>(json, JsonOptions)
             ?? throw new InvalidOperationException(errorMessage);
+    }
+
+    private async Task PersistDriverDynamicStateAsync(Guid gameId, int round, CancellationToken ct)
+    {
+        if (!_bridgeArtifactStore.TryGet(gameId, round, out var artifact) || artifact is null)
+        {
+            return;
+        }
+
+        var snapshots = artifact.PublicResult.Entrants
+            .Where(profile => profile.Entrant.DriverPageId.HasValue)
+            .Select(profile => new PersistedDriverDynamicStateSnapshot(
+                profile.Entrant.DriverPageId!.Value,
+                profile.Entrant.DriverFoundation.Driver.DynamicState,
+                DriverStep8PersistenceSchemaVersions.DynamicState,
+                DateTimeOffset.UtcNow))
+            .ToList();
+
+        await _driverStep8StateRepository
+            .UpsertDynamicStatesAsync(gameId, snapshots, ct)
+            .ConfigureAwait(false);
     }
 
     private async Task<CalendarItem> FindCalendarItemAsync(int seasonId, int round, CancellationToken ct)

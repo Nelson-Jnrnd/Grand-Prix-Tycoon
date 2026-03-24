@@ -309,6 +309,27 @@ CREATE TABLE IF NOT EXISTS time_progression_workflows (
     processed_checkpoint_count INTEGER NOT NULL,
     completed_result_json TEXT,
     updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS driver_dynamic_state (
+    driver_page_id INTEGER PRIMARY KEY,
+    schema_version INTEGER NOT NULL,
+    state_json TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS driver_observability_state (
+    observer_organization_id INTEGER NOT NULL,
+    driver_page_id INTEGER NOT NULL,
+    driver_name TEXT NOT NULL,
+    schema_version INTEGER NOT NULL,
+    state_json TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    PRIMARY KEY (observer_organization_id, driver_page_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_driver_observability_state_observer
+    ON driver_observability_state(observer_organization_id, updated_at DESC
 );";
 
             await using var cmd = new SqliteCommand(ddl, connection);

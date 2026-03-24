@@ -153,32 +153,32 @@ Future work could accidentally treat the runtime-only `Step8SessionRaceStateOwne
 Keep replacing unfinished breadth incrementally behind the existing contracts.
 The next safe work is a player-facing observability/reporting layer that consumes the new internal diagnostics without leaking hidden truth, or a persistence/lifecycle pass once the surrounding weekend/save flow genuinely requires long-lived continuity.
 
-## 1.3A Step 8 observability is now live, but persistence and broader delivery surfaces remain deferred
+## 1.3A Step 8 bounded persistence is now live, but broader continuity and resume depth remain deferred
 
 **Status:** Confirmed
 **Severity:** Medium
 
 ### Issue
 
-The Step 8 observability/evidence/belief/reporting layer is now implemented and wired into the weekend debrief, persisted inbox delivery, and a runtime-local team-management insight card. The bridge-to-debrief handoff still depends on `Step8BridgeArtifactStore`, while rich insight storage depends on the runtime-only `DriverInsightRuntimeStore`.
+The Step 8 observability/evidence/belief/reporting layer now persists for player-team drivers, and weekend-end `DriverDynamicState` now persists for all entrants. The remaining debt is the intentionally deferred lifecycle outside that narrow boundary: event-local race-state windows, session carryover summaries, relationship/familiarity continuity, weather truth, and true mid-weekend resume are still not durable.
 
 ### Why this matters
 
-The architecture is now safer because player-facing reporting no longer has to read hidden truth directly, and broader delivery no longer needs a second reporting path. The remaining limit is that the richer team-management insight state is still not durable across app restarts, save/load, or later historical-review/scouting workflows.
+The architecture is safer because player-facing reporting now restores from persisted observability state instead of hidden truth shortcuts, and the next weekend can restore bounded hidden continuity from persisted dynamic state. The remaining limit is that broader campaign memory and active-event resume still do not exist, and future work could still over-persist transient Step 8 helpers by convenience.
 
 ### Main risk
 
 Future work could assume that:
 
-* observability state already persists across weekends
-* the internal bridge artifact store or runtime `DriverInsightRuntimeStore` are long-lived lifecycle contracts
+* all Step 8 runtime continuity now persists just because observability and dynamic state do
+* the internal bridge artifact store, `Step8SessionRaceStateOwner`, or `Step8SessionCarryoverSummary` are now long-lived lifecycle contracts
 * persisted inbox messages are equivalent to persisted observability state
 * the older compatibility `DriverBeliefState` is still the right source for future player-facing knowledge
 
 ### Desired direction
 
 Keep the new observability aggregate as the only authoritative player-knowledge source.
-Add persistence only when the save/weekend lifecycle truly requires it, keep that persistence separate from hidden driver truth and public Step 8 result DTOs, and do not let inbox persistence become a shortcut replacement for real observability-state persistence.
+Keep persistence bounded to the explicit approved owners, keep that persistence separate from hidden driver truth and public Step 8 result DTOs, and do not let inbox persistence or bridge artifacts become shortcut replacements for the persisted observability boundary.
 
 ### Main risk
 

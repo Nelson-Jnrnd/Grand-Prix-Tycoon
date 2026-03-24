@@ -64,6 +64,53 @@ Contributors do not need to follow this rigidly every time, but entries should r
 
 ---
 
+## Entry 055 - Step 8 driver-model batch 11 implemented: bounded persistence and restore
+
+**Area:** Race weekend simulation / driver observability / save-load lifecycle
+**Status:** Implemented
+
+### What changed
+
+The Step 8 lifecycle boundary now persists only the state that has a real save/load need, while keeping the rest of the runtime transient:
+
+* `SqliteGameStateDatabase` now creates bounded Step 8 persistence tables:
+  * `driver_observability_state`
+  * `driver_dynamic_state`
+* a new `IDriverStep8StateRepository` / `SqliteDriverStep8StateRepository` now owns versioned SQLite persistence for:
+  * player-team `DriverObservabilityState`
+  * all-entrant `DriverDynamicState`
+* `DriverInsightService` is no longer runtime-cache-only for team insights:
+  * it now loads prior persisted observability state before computing `IsNew` flags and inbox dedupe
+  * it now persists updated observability belief/evidence/reporting/delivery state after publishing player-team debrief output
+  * `GetTeamInsightsAsync(...)` now restores the team-management surface from persisted observability rows rather than from hidden truth or same-run bridge artifacts
+* `RaceWeekendService.FinalizeAsync(...)` now snapshots weekend-end `DriverDynamicState` for every simulated entrant before clearing the same-run Step 8 artifact
+* `RaceWeekendSimulationContextFactory.CreateAsync(...)` now rehydrates persisted dynamic state onto newly seeded `DriverSimulationFoundation` instances for the next weekend/session flow
+* deterministic coverage now proves:
+  * observability state round-trips through SQLite with evidence, belief, reporting, and delivery bookkeeping intact
+  * reload-safe inbox dedupe still works through persisted delivery records
+  * the player-team insights surface survives a fresh service instance
+  * persisted dynamic state is reapplied while familiarity/relationship state still reseeds
+  * forbidden transient packets and forbidden headline skill fields are still not persisted
+
+### What remains / next step
+
+* `DriverRelationshipState`, `DriverFamiliarityState`, `WeekendWeatherTruth`, `Step8SessionCarryoverSummary`, and `Step8SessionRaceStateOwner` windows remain intentionally transient
+* `Step8BridgeArtifactStore` remains same-run only; it is not a save payload or replay system
+* there is still no mid-weekend/minisector resume path; save/load now restores bounded continuity for completed lifecycle owners, not an event replay stream
+* the compatibility `DriverBeliefState` packet still exists but remains non-authoritative and non-persisted
+* the next recommended batch is either:
+  * relationship/familiarity persistence only if a concrete management flow now depends on it, or
+  * broader consumption of the persisted observability layer on additional management surfaces without widening Step 8 race-result DTOs
+
+### Notes / risks
+
+* this remains a bounded persistence pass, not a persistence-everything rewrite
+* hidden truth, belief state, report delivery state, and public Step 8 result DTOs remain separate
+* public `SimulationBridgeResult` / `EntrantEventPerformanceProfile` surfaces remain unchanged
+* no persisted `wetSkill`, `overtakeSkill`, `defenseSkill`, `trafficSkill`, or `startSkill` were introduced
+
+---
+
 ## Entry 054 - Step 8 driver-model batch 10 implemented: broader report delivery surfaces and bounded orchestration
 
 **Area:** Race weekend simulation / driver observability / management-facing delivery

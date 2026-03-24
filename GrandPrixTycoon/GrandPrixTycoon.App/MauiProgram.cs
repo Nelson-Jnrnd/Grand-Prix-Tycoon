@@ -243,6 +243,8 @@ namespace GrandPrixTycoon.App
             builder.Services.AddSingleton<ISeriesSimulationProfileValidator, SeriesSimulationProfileValidator>();
             builder.Services.AddSingleton<ISeriesSimulationProfileProvider, SeriesSimulationProfileProvider>();
             builder.Services.AddSingleton<IDriverPerformanceProfileFactory, DriverPerformanceProfileFactory>();
+            builder.Services.AddSingleton<IDriverStep8StateRepository>(sp =>
+                new SqliteDriverStep8StateRepository(sp.GetRequiredService<SqliteGameStateDatabase>()));
             builder.Services.AddSingleton<SessionWeatherTrackStateProjector>();
             builder.Services.AddSingleton<IWeekendWeatherTruthResolver, DeterministicWeekendWeatherTruthResolver>();
             builder.Services.AddSingleton<ISharedDriverDerivationStage, PlaceholderSharedDriverDerivationStage>();
@@ -278,13 +280,15 @@ namespace GrandPrixTycoon.App
             builder.Services.AddSingleton<IDriverInsightService>(sp => new DriverInsightService(
                 sp.GetRequiredService<DriverInsightRuntimeStore>(),
                 sp.GetRequiredService<IGameSessionService>(),
-                sp.GetRequiredService<IInboxService>()));
+                sp.GetRequiredService<IInboxService>(),
+                sp.GetRequiredService<IDriverStep8StateRepository>()));
             builder.Services.AddSingleton<IRaceWeekendResolver>(sp => new AdvancedRaceWeekendResolver(
                 sp.GetRequiredService<RaceWeekendSimulationBridge>(),
                 sp.GetRequiredService<Step8BridgeArtifactStore>()));
             builder.Services.AddSingleton<IRaceWeekendCompletionRepository>(sp =>
                 new SqliteRaceWeekendCompletionRepository(sp.GetRequiredService<SqliteGameStateDatabase>()));
             builder.Services.AddSingleton<IRaceWeekendService>(sp => new RaceWeekendService(
+                sp.GetRequiredService<IDriverStep8StateRepository>(),
                 sp.GetRequiredService<IGameSessionService>(),
                 sp.GetRequiredService<ISeasonCalendarProvider>(),
                 sp.GetRequiredService<ISeasonDetailsService>(),
