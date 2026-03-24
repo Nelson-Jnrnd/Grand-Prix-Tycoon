@@ -173,12 +173,37 @@ Future work could assume that:
 * all Step 8 runtime continuity now persists just because observability and dynamic state do
 * the internal bridge artifact store, `Step8SessionRaceStateOwner`, or `Step8SessionCarryoverSummary` are now long-lived lifecycle contracts
 * persisted inbox messages are equivalent to persisted observability state
-* the older compatibility `DriverBeliefState` is still the right source for future player-facing knowledge
+* the retained internal `DriverBeliefEstimateState` compatibility/helper packet could still be misused as if it were the future player-facing knowledge source
 
 ### Desired direction
 
 Keep the new observability aggregate as the only authoritative player-knowledge source.
 Keep persistence bounded to the explicit approved owners, keep that persistence separate from hidden driver truth and public Step 8 result DTOs, and do not let inbox persistence or bridge artifacts become shortcut replacements for the persisted observability boundary.
+
+## 1.3B Step 8 structural hardening is in place, but the last bounded compatibility helper still exists
+
+**Status:** Confirmed
+**Severity:** Low
+
+### Issue
+
+The major Step 8 structural hardening pass is now implemented: bounded tuning is externalized, misleading live placeholder names are gone, and regression coverage is materially stronger. The remaining transitional element is the internal `DriverBeliefEstimateState` / `BeliefEstimateState` helper packet, which the live shell still mutates for bounded belief-only behavior.
+
+### Why this matters
+
+This is no longer architectural authority, but it is still present inside the live path. Future work could accidentally treat it as durable truth, as the player-facing knowledge source, or as permission to widen persistence around it.
+
+### Main risk
+
+* helper belief packets could be mistaken for authoritative observability state
+* future work could try to persist or expose that packet directly for convenience
+* later calibration work could start tuning around the helper packet rather than around the real observability aggregate
+
+### Desired direction
+
+Keep `DriverBeliefEstimateState` explicitly internal, non-persisted, and non-public.
+Use `DriverObservabilityState` as the only player-knowledge authority.
+Only retire the helper packet when the remaining live shell dependencies can be removed without reopening the current Step 8 architecture.
 
 ### Main risk
 

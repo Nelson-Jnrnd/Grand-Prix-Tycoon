@@ -4,17 +4,43 @@ namespace GrandPrixTycoon.Application.Game.RaceWeekend.DriverModel;
 
 public sealed class DeterministicMentalRuntimeInfluenceStage : IMentalRuntimeInfluenceStage
 {
+    private readonly MentalModelTuning _tuning;
+
+    public DeterministicMentalRuntimeInfluenceStage()
+        : this(Step8DriverModelTuningDefaults.Current)
+    {
+    }
+
+    internal DeterministicMentalRuntimeInfluenceStage(Step8DriverModelTuning tuning)
+    {
+        ArgumentNullException.ThrowIfNull(tuning);
+        _tuning = tuning.MentalModel;
+    }
+
     public MentalRuntimeInfluenceOutputs Resolve(DriverDerivationInput input, DriverDerivedOutputs sharedDerivedOutputs)
     {
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(sharedDerivedOutputs);
 
-        return DriverSimulationDeterministicMentalModel.BuildRuntimeInfluenceOutputs(input, sharedDerivedOutputs);
+        return DriverSimulationDeterministicMentalModel.BuildRuntimeInfluenceOutputs(input, sharedDerivedOutputs, _tuning);
     }
 }
 
 public sealed class DeterministicRacecraftTriggerStage : IRacecraftTriggerStage
 {
+    private readonly RacecraftTuning _tuning;
+
+    public DeterministicRacecraftTriggerStage()
+        : this(Step8DriverModelTuningDefaults.Current)
+    {
+    }
+
+    internal DeterministicRacecraftTriggerStage(Step8DriverModelTuning tuning)
+    {
+        ArgumentNullException.ThrowIfNull(tuning);
+        _tuning = tuning.Racecraft;
+    }
+
     public DriverRacecraftEvaluation Evaluate(
         DriverMinisectorExecutionRequest request,
         DriverDerivationInput input,
@@ -29,12 +55,26 @@ public sealed class DeterministicRacecraftTriggerStage : IRacecraftTriggerStage
             baselinePerformanceOutput,
             mentalRuntimeInfluenceOutputs,
             wetWeatherBehaviorOutput,
-            tireModelOutput);
+            tireModelOutput,
+            _tuning);
     }
 }
 
 public sealed class DeterministicRacecraftResolutionStage : IRacecraftResolutionStage
 {
+    private readonly RacecraftTuning _tuning;
+
+    public DeterministicRacecraftResolutionStage()
+        : this(Step8DriverModelTuningDefaults.Current)
+    {
+    }
+
+    internal DeterministicRacecraftResolutionStage(Step8DriverModelTuning tuning)
+    {
+        ArgumentNullException.ThrowIfNull(tuning);
+        _tuning = tuning.Racecraft;
+    }
+
     public RacecraftEventResolutionOutput Resolve(
         DriverMinisectorExecutionRequest request,
         DriverDerivationInput input,
@@ -51,12 +91,26 @@ public sealed class DeterministicRacecraftResolutionStage : IRacecraftResolution
             mentalRuntimeInfluenceOutputs,
             wetWeatherBehaviorOutput,
             tireModelOutput,
-            racecraftEvaluation);
+            racecraftEvaluation,
+            _tuning);
     }
 }
 
 public sealed class DeterministicImmediateDriverConsequenceStage : IImmediateDriverConsequenceStage
 {
+    private readonly DryModelTuning _tuning;
+
+    public DeterministicImmediateDriverConsequenceStage()
+        : this(Step8DriverModelTuningDefaults.Current)
+    {
+    }
+
+    internal DeterministicImmediateDriverConsequenceStage(Step8DriverModelTuning tuning)
+    {
+        ArgumentNullException.ThrowIfNull(tuning);
+        _tuning = tuning.DryModel;
+    }
+
     public DriverImmediateConsequenceOutput Apply(
         DriverMinisectorExecutionRequest request,
         DriverDerivationInput input,
@@ -105,11 +159,12 @@ public sealed class DeterministicImmediateDriverConsequenceStage : IImmediateDri
             1d);
 
         var activePhase = request.Minisector.Phase;
-        var currentBelief = request.Entrant.DriverFoundation.PlayerBeliefState;
+        var currentBelief = request.Entrant.DriverFoundation.BeliefEstimateState;
         var blendedEstimate = BlendActivePhaseEstimate(
             currentBelief,
             activePhase,
-            adjustedActivePhaseExecutionQuality);
+            adjustedActivePhaseExecutionQuality,
+            _tuning);
         var updatedBeliefState = blendedEstimate with
         {
             EstimatedConfidenceRead = Math.Clamp(
@@ -182,12 +237,13 @@ public sealed class DeterministicImmediateDriverConsequenceStage : IImmediateDri
             PerformanceSummary: performanceSummary);
     }
 
-    private static DriverBeliefState BlendActivePhaseEstimate(
-        DriverBeliefState currentBelief,
+    private static DriverBeliefEstimateState BlendActivePhaseEstimate(
+        DriverBeliefEstimateState currentBelief,
         MinisectorPhase phase,
-        double observedExecution)
+        double observedExecution,
+        DryModelTuning tuning)
     {
-        var blend = 0.20d;
+        var blend = tuning.ActiveBeliefBlend;
         return phase switch
         {
             MinisectorPhase.Entry => currentBelief with
@@ -224,6 +280,19 @@ public sealed class DeterministicImmediateDriverConsequenceStage : IImmediateDri
 
 public sealed class DeterministicMentalTransitionStage : IMentalTransitionStage
 {
+    private readonly MentalModelTuning _tuning;
+
+    public DeterministicMentalTransitionStage()
+        : this(Step8DriverModelTuningDefaults.Current)
+    {
+    }
+
+    internal DeterministicMentalTransitionStage(Step8DriverModelTuning tuning)
+    {
+        ArgumentNullException.ThrowIfNull(tuning);
+        _tuning = tuning.MentalModel;
+    }
+
     public MentalStateTransitionOutput Process(
         DriverMinisectorExecutionRequest request,
         DriverDerivationInput input,
@@ -250,8 +319,9 @@ public sealed class DeterministicMentalTransitionStage : IMentalTransitionStage
             wetWeatherBehaviorOutput,
             baselinePerformanceOutput,
             immediateConsequenceOutput,
-            racecraftResolutionOutput);
+            racecraftResolutionOutput,
+            _tuning);
 
-        return DriverSimulationDeterministicMentalModel.ProcessTransition(transitionInput);
+        return DriverSimulationDeterministicMentalModel.ProcessTransition(transitionInput, _tuning);
     }
 }

@@ -238,15 +238,15 @@ public sealed class DriverWeekendObservabilityIntegrationTests
                     [new RelationshipTargetKey($"{teamId}:engineer", RelationshipTargetRole.RaceEngineer, "integration")] =
                         new(55d, 55d, 55d, 55d, 0d, 55d, 55d)
                 })),
-            DriverSimulationPlaceholderDefaults.BuildBeliefStateFromTruth(profileTruth),
-            DriverSimulationPlaceholderDefaults.BuildNeutralTireState("test-compound"),
+            DriverSimulationNeutralDefaults.BuildBeliefEstimateStateFromTruth(profileTruth),
+            DriverSimulationNeutralDefaults.BuildNeutralTireState("test-compound"),
             new DriverExternalContextRefs(
-                DriverSimulationPlaceholderDefaults.BuildNeutralTireCompound("test-compound"),
-                DriverSimulationPlaceholderDefaults.BuildNeutralVehiclePerformanceState(),
-                DriverSimulationPlaceholderDefaults.BuildNeutralSetupBalanceState(),
-                DriverSimulationPlaceholderDefaults.BuildNeutralWeatherTrackState(),
-                DriverSimulationPlaceholderDefaults.BuildNeutralSessionContext("Integration", 14, "Silverstone"),
-                DriverSimulationPlaceholderDefaults.BuildNeutralDrivingIntent()));
+                DriverSimulationNeutralDefaults.BuildNeutralTireCompound("test-compound"),
+                DriverSimulationNeutralDefaults.BuildNeutralVehiclePerformanceState(),
+                DriverSimulationNeutralDefaults.BuildNeutralSetupBalanceState(),
+                DriverSimulationNeutralDefaults.BuildNeutralWeatherTrackState(),
+                DriverSimulationNeutralDefaults.BuildNeutralSessionContext("Integration", 14, "Silverstone"),
+                DriverSimulationNeutralDefaults.BuildNeutralDrivingIntent()));
 
         return new SimulationEntrant(
             driverPageId,

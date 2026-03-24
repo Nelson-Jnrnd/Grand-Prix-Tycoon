@@ -10,8 +10,10 @@ internal static class DriverSimulationDeterministicRacecraftModel
         DriverBaselinePerformanceOutput baselinePerformanceOutput,
         MentalRuntimeInfluenceOutputs mentalRuntimeInfluenceOutputs,
         WetWeatherBehaviorOutput wetWeatherBehaviorOutput,
-        TireModelOutput tireModelOutput)
+        TireModelOutput tireModelOutput,
+        RacecraftTuning? tuning = null)
     {
+        tuning ??= Step8DriverModelTuningDefaults.Current.Racecraft;
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(baselinePerformanceOutput);
@@ -75,20 +77,20 @@ internal static class DriverSimulationDeterministicRacecraftModel
 
         var triggerType = request.RequestedTriggerType switch
         {
-            DriverEventTriggerType.StartSequence when input.LapContext.IsStartLap && geometryOpen && currentWindowQuality >= 0.32d
+            DriverEventTriggerType.StartSequence when input.LapContext.IsStartLap && geometryOpen && currentWindowQuality >= tuning.TriggerStartWindowThreshold
                 => DriverEventTriggerType.StartSequence,
-            DriverEventTriggerType.RestartSequence when input.LapContext.IsRestartLap && geometryOpen && currentWindowQuality >= 0.32d
+            DriverEventTriggerType.RestartSequence when input.LapContext.IsRestartLap && geometryOpen && currentWindowQuality >= tuning.TriggerRestartWindowThreshold
                 => DriverEventTriggerType.RestartSequence,
-            DriverEventTriggerType.OvertakeAttempt when geometryOpen && currentWindowQuality >= (continuity.OngoingAttackWindow ? 0.28d : 0.34d) &&
+            DriverEventTriggerType.OvertakeAttempt when geometryOpen && currentWindowQuality >= (continuity.OngoingAttackWindow ? tuning.TriggerOvertakeContinuationThreshold : tuning.TriggerOvertakeWindowThreshold) &&
                                                       battleContext.RelativePaceDelta >= -0.03d &&
                                                       issueSeverity <= 0.86d &&
                                                       setupBurden <= 0.90d
                 => DriverEventTriggerType.OvertakeAttempt,
-            DriverEventTriggerType.DefenseResponse when geometryOpen && battleIntensity >= (continuity.OngoingDefenseWindow ? 0.18d : 0.24d)
+            DriverEventTriggerType.DefenseResponse when geometryOpen && battleIntensity >= (continuity.OngoingDefenseWindow ? tuning.TriggerDefenseContinuationThreshold : tuning.TriggerDefenseThreshold)
                 => DriverEventTriggerType.DefenseResponse,
-            DriverEventTriggerType.TrafficInteraction when (battleContext.CongestionSeverity >= 0.22d || continuity.TrafficPressureCarryover >= 0.24d) && currentWindowQuality >= 0.26d
+            DriverEventTriggerType.TrafficInteraction when (battleContext.CongestionSeverity >= tuning.TriggerTrafficCongestionThreshold || continuity.TrafficPressureCarryover >= tuning.TriggerTrafficCarryoverThreshold) && currentWindowQuality >= tuning.TriggerTrafficWindowThreshold
                 => DriverEventTriggerType.TrafficInteraction,
-            DriverEventTriggerType.IssueManagement when issueSeverity >= 0.18d || issueBurden >= 0.26d
+            DriverEventTriggerType.IssueManagement when issueSeverity >= tuning.TriggerIssueSeverityThreshold || issueBurden >= tuning.TriggerIssueBurdenThreshold
                 => DriverEventTriggerType.IssueManagement,
             _ => DriverEventTriggerType.None
         };
@@ -105,8 +107,10 @@ internal static class DriverSimulationDeterministicRacecraftModel
         MentalRuntimeInfluenceOutputs mentalRuntimeInfluenceOutputs,
         WetWeatherBehaviorOutput wetWeatherBehaviorOutput,
         TireModelOutput tireModelOutput,
-        DriverRacecraftEvaluation racecraftEvaluation)
+        DriverRacecraftEvaluation racecraftEvaluation,
+        RacecraftTuning? tuning = null)
     {
+        tuning ??= Step8DriverModelTuningDefaults.Current.Racecraft;
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(baselinePerformanceOutput);
@@ -117,7 +121,7 @@ internal static class DriverSimulationDeterministicRacecraftModel
 
         if (racecraftEvaluation.TriggerType == DriverEventTriggerType.None || racecraftEvaluation.EventContext is null)
         {
-            return DriverSimulationPlaceholderDefaults.BuildNoRacecraftResolution();
+            return DriverSimulationNeutralDefaults.BuildNoRacecraftResolution();
         }
 
         var context = racecraftEvaluation.EventContext;
@@ -176,7 +180,8 @@ internal static class DriverSimulationDeterministicRacecraftModel
                 mentalRuntimeInfluenceOutputs,
                 opponentResistance,
                 battle,
-                continuity),
+                continuity,
+                tuning),
             DriverEventTriggerType.DefenseResponse => ResolveDefense(
                 actorExecution,
                 actorPace,
@@ -190,7 +195,8 @@ internal static class DriverSimulationDeterministicRacecraftModel
                 issueBurden,
                 mentalRuntimeInfluenceOutputs,
                 battle,
-                continuity),
+                continuity,
+                tuning),
             DriverEventTriggerType.StartSequence => ResolveStartOrRestart(
                 RacecraftEventType.StartLaunch,
                 launchQuality,
@@ -201,7 +207,8 @@ internal static class DriverSimulationDeterministicRacecraftModel
                 setupBurden,
                 battle,
                 mentalRuntimeInfluenceOutputs,
-                continuity),
+                continuity,
+                tuning),
             DriverEventTriggerType.RestartSequence => ResolveStartOrRestart(
                 RacecraftEventType.RestartLaunch,
                 launchQuality,
@@ -212,7 +219,8 @@ internal static class DriverSimulationDeterministicRacecraftModel
                 setupBurden,
                 battle,
                 mentalRuntimeInfluenceOutputs,
-                continuity),
+                continuity,
+                tuning),
             DriverEventTriggerType.IssueManagement => ResolveIssueManagement(
                 actorExecution,
                 issueManagementQuality,
@@ -226,7 +234,8 @@ internal static class DriverSimulationDeterministicRacecraftModel
                 stabilityHeadroom,
                 mentalRuntimeInfluenceOutputs,
                 battle,
-                continuity),
+                continuity,
+                tuning),
             _ => ResolveTraffic(
                 actorExecution,
                 actorPace,
@@ -235,7 +244,8 @@ internal static class DriverSimulationDeterministicRacecraftModel
                 wetPenalty,
                 issueSeverity,
                 battle,
-                continuity)
+                continuity,
+                tuning)
         };
     }
 
@@ -255,7 +265,8 @@ internal static class DriverSimulationDeterministicRacecraftModel
         MentalRuntimeInfluenceOutputs mentalRuntimeInfluenceOutputs,
         double opponentResistance,
         LocalBattleContext battle,
-        RacecraftContinuityContext continuity)
+        RacecraftContinuityContext continuity,
+        RacecraftTuning tuning)
     {
         var commitment = Math.Clamp(
             (attackQuality * 0.28d) +
@@ -301,7 +312,7 @@ internal static class DriverSimulationDeterministicRacecraftModel
             0d,
             1d);
 
-        if (score >= 0.12d)
+        if (score >= tuning.OvertakeAdvantageThreshold)
         {
             return BuildOutput(
                 RacecraftEventType.OvertakeAttempt,
@@ -330,7 +341,7 @@ internal static class DriverSimulationDeterministicRacecraftModel
                 true);
         }
 
-        if (score >= -0.05d)
+        if (score >= tuning.OvertakeContinuationThreshold)
         {
             return BuildOutput(
                 RacecraftEventType.OvertakeAttempt,
@@ -400,7 +411,8 @@ internal static class DriverSimulationDeterministicRacecraftModel
         double issueBurden,
         MentalRuntimeInfluenceOutputs mentalRuntimeInfluenceOutputs,
         LocalBattleContext battle,
-        RacecraftContinuityContext continuity)
+        RacecraftContinuityContext continuity,
+        RacecraftTuning tuning)
     {
         var holdQuality = Math.Clamp(
             (defenseQuality * 0.30d) +
@@ -437,7 +449,7 @@ internal static class DriverSimulationDeterministicRacecraftModel
             0d,
             1d);
 
-        if (score >= 0.08d)
+        if (score >= tuning.DefenseAdvantageThreshold)
         {
             return BuildOutput(
                 RacecraftEventType.DefensiveResponse,
@@ -466,7 +478,7 @@ internal static class DriverSimulationDeterministicRacecraftModel
                 true);
         }
 
-        if (score >= -0.08d)
+        if (score >= tuning.DefenseContinuationThreshold)
         {
             return BuildOutput(
                 RacecraftEventType.DefensiveResponse,
@@ -532,7 +544,8 @@ internal static class DriverSimulationDeterministicRacecraftModel
         double setupBurden,
         LocalBattleContext battle,
         MentalRuntimeInfluenceOutputs mentalRuntimeInfluenceOutputs,
-        RacecraftContinuityContext continuity)
+        RacecraftContinuityContext continuity,
+        RacecraftTuning tuning)
     {
         var score = Math.Clamp(
             (launchQuality * 0.36d) +
@@ -548,7 +561,7 @@ internal static class DriverSimulationDeterministicRacecraftModel
             0d,
             1.1d);
 
-        if (score >= 0.62d)
+        if (score >= tuning.StartAdvantageThreshold)
         {
             return BuildOutput(
                 eventType,
@@ -577,7 +590,7 @@ internal static class DriverSimulationDeterministicRacecraftModel
                 true);
         }
 
-        if (score >= 0.42d)
+        if (score >= tuning.StartContinuationThreshold)
         {
             return BuildOutput(
                 eventType,
@@ -641,7 +654,8 @@ internal static class DriverSimulationDeterministicRacecraftModel
         double wetPenalty,
         double issueSeverity,
         LocalBattleContext battle,
-        RacecraftContinuityContext continuity)
+        RacecraftContinuityContext continuity,
+        RacecraftTuning tuning)
     {
         var score = Math.Clamp(
             (trafficQuality * 0.34d) +
@@ -657,7 +671,7 @@ internal static class DriverSimulationDeterministicRacecraftModel
             0d,
             1.1d);
 
-        if (score >= 0.58d)
+        if (score >= tuning.TrafficAdvantageThreshold)
         {
             return BuildOutput(
                 RacecraftEventType.TrafficInteraction,
@@ -686,7 +700,7 @@ internal static class DriverSimulationDeterministicRacecraftModel
                 true);
         }
 
-        if (score >= 0.34d)
+        if (score >= tuning.TrafficAbortThreshold)
         {
             return BuildOutput(
                 RacecraftEventType.TrafficInteraction,
@@ -755,7 +769,8 @@ internal static class DriverSimulationDeterministicRacecraftModel
         double stabilityHeadroom,
         MentalRuntimeInfluenceOutputs mentalRuntimeInfluenceOutputs,
         LocalBattleContext battle,
-        RacecraftContinuityContext continuity)
+        RacecraftContinuityContext continuity,
+        RacecraftTuning tuning)
     {
         var adaptationScore = Math.Clamp(
             (issueManagementQuality * 0.30d) +
@@ -774,7 +789,7 @@ internal static class DriverSimulationDeterministicRacecraftModel
             0d,
             1.1d);
 
-        if (adaptationScore >= 0.54d)
+        if (adaptationScore >= tuning.IssueManagedThreshold)
         {
             return BuildOutput(
                 RacecraftEventType.IssueManagementIntervention,
@@ -803,7 +818,7 @@ internal static class DriverSimulationDeterministicRacecraftModel
                 true);
         }
 
-        if (adaptationScore >= 0.34d)
+        if (adaptationScore >= tuning.IssueNeutralThreshold)
         {
             return BuildOutput(
                 RacecraftEventType.IssueManagementIntervention,

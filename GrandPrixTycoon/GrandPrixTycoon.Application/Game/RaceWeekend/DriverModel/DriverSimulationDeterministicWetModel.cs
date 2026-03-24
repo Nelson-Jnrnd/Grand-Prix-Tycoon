@@ -9,9 +9,11 @@ internal static class DriverSimulationDeterministicWetModel
 
     public static WetWeatherBehaviorOutput Resolve(
         DriverDerivationInput input,
-        DriverDerivedOutputs runtimeAdjustedOutputs)
+        DriverDerivedOutputs runtimeAdjustedOutputs,
+        WetModelTuning? tuning = null)
     {
-        var weatherGripContext = BuildWeatherGripContext(input);
+        tuning ??= Step8DriverModelTuningDefaults.Current.WetModel;
+        var weatherGripContext = BuildWeatherGripContext(input, tuning);
         if (weatherGripContext.WetApplicabilityFactor <= 0.0001d)
         {
             return new WetWeatherBehaviorOutput(
@@ -27,13 +29,14 @@ internal static class DriverSimulationDeterministicWetModel
                 new WetRacecraftContext(1.0, 1.0, 1.0, 1.0, 1.0));
         }
 
-        var wetAdaptationQuality = ResolveWetAdaptationQuality(input);
+        var wetAdaptationQuality = ResolveWetAdaptationQuality(input, tuning);
         var adjustedDriverOutputs = BuildAdjustedOutputs(
             input,
             runtimeAdjustedOutputs,
             weatherGripContext,
-            wetAdaptationQuality);
-        var tireInterface = BuildTireInterface(input, weatherGripContext, wetAdaptationQuality);
+            wetAdaptationQuality,
+            tuning);
+        var tireInterface = BuildTireInterface(input, weatherGripContext, wetAdaptationQuality, tuning);
         var mentalHooks = BuildMentalHooks(input, weatherGripContext, wetAdaptationQuality);
         var racecraftContext = BuildRacecraftContext(weatherGripContext);
 
@@ -45,27 +48,27 @@ internal static class DriverSimulationDeterministicWetModel
             racecraftContext);
     }
 
-    private static WeatherGripContext BuildWeatherGripContext(DriverDerivationInput input)
+    private static WeatherGripContext BuildWeatherGripContext(DriverDerivationInput input, WetModelTuning tuning)
     {
         var wetness = Clamp01(input.WeatherTrackState.SurfaceWetnessFraction);
         var standingWater = Clamp01(input.WeatherTrackState.StandingWaterFraction);
         var visibilityDeficit = Clamp01(1d - input.WeatherTrackState.VisibilityFraction);
-        var speedSeverity = ResolveSpeedSeverity(input.MinisectorContext.SpeedClass);
+        var speedSeverity = ResolveSpeedSeverity(input.MinisectorContext.SpeedClass, tuning);
         var stateFloor = input.WeatherTrackState.SurfaceStateClass switch
         {
-            SurfaceStateClass.Damp => 0.18d,
-            SurfaceStateClass.Wet => 0.42d,
-            SurfaceStateClass.StandingWater => 0.72d,
+            SurfaceStateClass.Damp => tuning.DampStateFloor,
+            SurfaceStateClass.Wet => tuning.WetStateFloor,
+            SurfaceStateClass.StandingWater => tuning.StandingWaterStateFloor,
             _ => 0d
         };
 
         var wetApplicability = Clamp01(Math.Max(
             stateFloor,
-            (wetness * 0.72d) + (standingWater * 0.95d) + (visibilityDeficit * 0.30d)));
+            (wetness * tuning.WetApplicabilityWetnessWeight) + (standingWater * tuning.WetApplicabilityStandingWaterWeight) + (visibilityDeficit * tuning.WetApplicabilityVisibilityWeight)));
 
-        var entryGripLoss = Clamp01((wetApplicability * (0.28d + (speedSeverity * 0.12d))) + (standingWater * 0.26d));
-        var apexGripLoss = Clamp01((wetApplicability * (0.23d + (speedSeverity * 0.08d))) + (standingWater * 0.22d));
-        var exitGripLoss = Clamp01((wetApplicability * (0.27d + ((1d - speedSeverity) * 0.08d))) + (standingWater * 0.20d));
+        var entryGripLoss = Clamp01((wetApplicability * (tuning.GripLossEntryBase + (speedSeverity * tuning.GripLossEntrySpeedWeight))) + (standingWater * tuning.GripLossEntryStandingWaterWeight));
+        var apexGripLoss = Clamp01((wetApplicability * (tuning.GripLossApexBase + (speedSeverity * tuning.GripLossApexSpeedWeight))) + (standingWater * tuning.GripLossApexStandingWaterWeight));
+        var exitGripLoss = Clamp01((wetApplicability * (tuning.GripLossExitBase + ((1d - speedSeverity) * tuning.GripLossExitSpeedWeight))) + (standingWater * tuning.GripLossExitStandingWaterWeight));
 
         var entryStandingWater = Clamp01((standingWater * 0.85d) + (speedSeverity * wetApplicability * 0.16d));
         var apexStandingWater = Clamp01((standingWater * 0.70d) + (wetApplicability * 0.12d));
@@ -99,7 +102,8 @@ internal static class DriverSimulationDeterministicWetModel
         DriverDerivationInput input,
         DriverDerivedOutputs runtimeAdjustedOutputs,
         WeatherGripContext weatherGripContext,
-        double wetAdaptationQuality)
+        double wetAdaptationQuality,
+        WetModelTuning tuning)
     {
         var composure = NormalizeRating(input.ProfileTruth.MentalDescriptors.ComposureBaseline);
         var pressureTolerance = NormalizeRating(input.ProfileTruth.MentalDescriptors.PressureToleranceBaseline);
@@ -118,28 +122,32 @@ internal static class DriverSimulationDeterministicWetModel
             weatherGripContext.StandingWaterExposureEntry,
             visibilityPenalty,
             trustPenalty,
-            adaptationProtection);
+            adaptationProtection,
+            tuning);
         var apexExecution = ScaleWetExecution(
             runtimeAdjustedOutputs.PhaseExecution.ApexExecutionQuality,
             weatherGripContext.GripLossApex,
             weatherGripContext.StandingWaterExposureApex,
             visibilityPenalty * 0.60d,
             trustPenalty,
-            adaptationProtection);
+            adaptationProtection,
+            tuning);
         var exitExecution = ScaleWetExecution(
             runtimeAdjustedOutputs.PhaseExecution.ExitExecutionQuality,
             weatherGripContext.GripLossExit,
             weatherGripContext.StandingWaterExposureExit,
             visibilityPenalty * 0.55d,
             trustPenalty,
-            adaptationProtection);
+            adaptationProtection,
+            tuning);
         var straightExecution = ScaleWetExecution(
             runtimeAdjustedOutputs.PhaseExecution.StraightExecutionQuality,
             weatherGripContext.WetApplicabilityFactor * 0.14d,
             weatherGripContext.VisibilityConstraintFactor < 0.98d ? visibilityPenalty * 0.55d : 0d,
             visibilityPenalty,
             trustPenalty * 0.55d,
-            Clamp(adaptationProtection + (pressureTolerance * 0.03d), 0.84d, 1.06d));
+            Clamp(adaptationProtection + (pressureTolerance * 0.03d), 0.84d, 1.06d),
+            tuning);
 
         var entryMismatchPenalty = (weatherGripContext.GripLossEntry * 0.12d) + (trustPenalty * 0.10d);
         var apexMismatchPenalty = (weatherGripContext.GripLossApex * 0.10d) + (trustPenalty * 0.08d);
@@ -152,29 +160,37 @@ internal static class DriverSimulationDeterministicWetModel
         var volatilitySpike = ((weatherGripContext.GripVolatilityFactor - 1d) * 0.65d) + (visibilityPenalty * 0.30d);
         var entryMistake = ScaleMistakeExposure(
             runtimeAdjustedOutputs.MistakeExposure.SmallMistakeTendencyEntry,
-            volatilitySpike + weatherGripContext.GripLossEntry + (weatherGripContext.StandingWaterExposureEntry * 0.55d));
+            volatilitySpike + weatherGripContext.GripLossEntry + (weatherGripContext.StandingWaterExposureEntry * 0.55d),
+            tuning);
         var apexMistake = ScaleMistakeExposure(
             runtimeAdjustedOutputs.MistakeExposure.SmallMistakeTendencyApex,
-            volatilitySpike + weatherGripContext.GripLossApex + (weatherGripContext.StandingWaterExposureApex * 0.45d));
+            volatilitySpike + weatherGripContext.GripLossApex + (weatherGripContext.StandingWaterExposureApex * 0.45d),
+            tuning);
         var exitMistake = ScaleMistakeExposure(
             runtimeAdjustedOutputs.MistakeExposure.SmallMistakeTendencyExit,
-            volatilitySpike + weatherGripContext.GripLossExit + (weatherGripContext.StandingWaterExposureExit * 0.52d));
+            volatilitySpike + weatherGripContext.GripLossExit + (weatherGripContext.StandingWaterExposureExit * 0.52d),
+            tuning);
         var straightMistake = ScaleMistakeExposure(
             runtimeAdjustedOutputs.MistakeExposure.SmallMistakeTendencyStraight,
-            (volatilitySpike * 0.70d) + (visibilityPenalty * 0.45d));
+            (volatilitySpike * 0.70d) + (visibilityPenalty * 0.45d),
+            tuning);
 
         var entryEscalation = ScaleMistakeExposure(
             runtimeAdjustedOutputs.MistakeExposure.LargeMistakeEscalationEntry,
-            (volatilitySpike * 0.55d) + weatherGripContext.StandingWaterExposureEntry + (weatherGripContext.GripLossEntry * 0.30d));
+            (volatilitySpike * 0.55d) + weatherGripContext.StandingWaterExposureEntry + (weatherGripContext.GripLossEntry * 0.30d),
+            tuning);
         var apexEscalation = ScaleMistakeExposure(
             runtimeAdjustedOutputs.MistakeExposure.LargeMistakeEscalationApex,
-            (volatilitySpike * 0.45d) + weatherGripContext.StandingWaterExposureApex + (weatherGripContext.GripLossApex * 0.28d));
+            (volatilitySpike * 0.45d) + weatherGripContext.StandingWaterExposureApex + (weatherGripContext.GripLossApex * 0.28d),
+            tuning);
         var exitEscalation = ScaleMistakeExposure(
             runtimeAdjustedOutputs.MistakeExposure.LargeMistakeEscalationExit,
-            (volatilitySpike * 0.50d) + weatherGripContext.StandingWaterExposureExit + (weatherGripContext.GripLossExit * 0.32d));
+            (volatilitySpike * 0.50d) + weatherGripContext.StandingWaterExposureExit + (weatherGripContext.GripLossExit * 0.32d),
+            tuning);
         var straightEscalation = ScaleMistakeExposure(
             runtimeAdjustedOutputs.MistakeExposure.LargeMistakeEscalationStraight,
-            (volatilitySpike * 0.40d) + (visibilityPenalty * 0.35d));
+            (volatilitySpike * 0.40d) + (visibilityPenalty * 0.35d),
+            tuning);
 
         var wetDemandBias = Clamp01(
             weatherGripContext.WetApplicabilityFactor +
@@ -223,7 +239,8 @@ internal static class DriverSimulationDeterministicWetModel
     private static WetTireInterfaceOutputs BuildTireInterface(
         DriverDerivationInput input,
         WeatherGripContext weatherGripContext,
-        double wetAdaptationQuality)
+        double wetAdaptationQuality,
+        WetModelTuning tuning)
     {
         var visibilityPenalty = 1d - weatherGripContext.VisibilityConstraintFactor;
         var entrySlip = Clamp(
@@ -303,7 +320,7 @@ internal static class DriverSimulationDeterministicWetModel
             RestartInstabilityFactor: Clamp(1d + (weatherGripContext.GripLossEntry * 0.20d) + (visibilityPenalty * 0.28d), 1d, 1.38d));
     }
 
-    private static double ResolveWetAdaptationQuality(DriverDerivationInput input)
+    private static double ResolveWetAdaptationQuality(DriverDerivationInput input, WetModelTuning tuning)
     {
         var adaptation = NormalizeRating(input.ProfileTruth.ExecutionDescriptors.AdaptationBaseline);
         var composure = NormalizeRating(input.ProfileTruth.MentalDescriptors.ComposureBaseline);
@@ -315,15 +332,15 @@ internal static class DriverSimulationDeterministicWetModel
         var tireConditionStrain = ResolveTireConditionStrain(input.TireSetState);
 
         return Clamp01(
-            0.24d +
-            (adaptation * 0.26d) +
-            (composure * 0.18d) +
-            (confidence * 0.10d) +
-            (pressureTolerance * 0.10d) +
-            (trackFamiliarity * 0.08d) -
-            (pressure * 0.10d) -
-            (wetDiscomfort * 0.18d) -
-            (tireConditionStrain * 0.12d));
+            tuning.WetAdaptationBase +
+            (adaptation * tuning.WetAdaptationAdaptationWeight) +
+            (composure * tuning.WetAdaptationComposureWeight) +
+            (confidence * tuning.WetAdaptationConfidenceWeight) +
+            (pressureTolerance * tuning.WetAdaptationPressureToleranceWeight) +
+            (trackFamiliarity * tuning.WetAdaptationTrackFamiliarityWeight) -
+            (pressure * tuning.WetAdaptationPressureWeight) -
+            (wetDiscomfort * tuning.WetAdaptationDiscomfortWeight) -
+            (tireConditionStrain * tuning.WetAdaptationTireStrainWeight));
     }
 
     private static double ResolveTireConditionStrain(TireSetState tireSetState)
@@ -345,29 +362,30 @@ internal static class DriverSimulationDeterministicWetModel
         double standingWater,
         double visibilityPenalty,
         double trustPenalty,
-        double adaptationProtection)
+        double adaptationProtection,
+        WetModelTuning tuning)
     {
         var multiplier = Clamp(
             1d -
-            (gripLoss * 0.22d) -
-            (standingWater * 0.12d) -
-            (visibilityPenalty * 0.10d) -
-            (trustPenalty * 0.12d),
-            0.72d,
+            (gripLoss * tuning.ExecutionGripLossWeight) -
+            (standingWater * tuning.ExecutionStandingWaterWeight) -
+            (visibilityPenalty * tuning.ExecutionVisibilityWeight) -
+            (trustPenalty * tuning.ExecutionTrustWeight),
+            tuning.ExecutionMin,
             1d);
 
         return ClampRating(currentRating * multiplier * adaptationProtection);
     }
 
-    private static double ScaleMistakeExposure(double current, double additiveSeverity) =>
-        Clamp(current * (1d + (additiveSeverity * 0.28d)) + (additiveSeverity * 0.08d), 0.01d, 0.99d);
+    private static double ScaleMistakeExposure(double current, double additiveSeverity, WetModelTuning tuning) =>
+        Clamp(current * (1d + (additiveSeverity * tuning.WetMistakeScaleWeight)) + (additiveSeverity * tuning.WetMistakeAdditiveWeight), 0.01d, 0.99d);
 
-    private static double ResolveSpeedSeverity(MinisectorSpeedClass speedClass) =>
+    private static double ResolveSpeedSeverity(MinisectorSpeedClass speedClass, WetModelTuning tuning) =>
         speedClass switch
         {
-            MinisectorSpeedClass.Low => 0.34d,
-            MinisectorSpeedClass.Medium => 0.58d,
-            _ => 0.84d
+            MinisectorSpeedClass.Low => tuning.LowSpeedSeverity,
+            MinisectorSpeedClass.Medium => tuning.MediumSpeedSeverity,
+            _ => tuning.HighSpeedSeverity
         };
 
     private static double NormalizeRating(double value) =>

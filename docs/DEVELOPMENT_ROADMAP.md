@@ -273,15 +273,26 @@ Current first-pass implementation:
   * all-entrant `DriverDynamicState` now persists through save/load and is rehydrated into the next seeded Step 8 foundation
   * delivery deduplication now uses persisted observability-owned reporting state plus a bounded runtime cache rather than hidden truth or public bridge DTO changes
   * public Step 8 bridge/result DTOs remain unchanged
+* Step 8 structural hardening is now implemented on the same live path:
+  * a single validated `Step8DriverModelTuning` root now externalizes bounded tuning surfaces into app-shipped JSON without making structure or stage order configurable
+  * misleading live placeholder names have been retired from the authoritative stages/default builders
+  * the remaining thin internal belief compatibility packet has been renamed to `DriverBeliefEstimateState` / `BeliefEstimateState` and kept explicitly non-persisted
+  * deterministic regression protection now includes shipped-config equivalence, production-stage wiring checks, stage-order protection under custom tuning, and a stable `Step8BridgeBuildArtifact` snapshot fixture
 
 Remaining Step 8 depth:
 
 * broaden and improve the curated track-demand dataset
+* calibration/balancing is still a later pass now that the structural hardening layer is in place
 * keep the persistence boundary bounded until a concrete lifecycle requires more:
   * `DriverRelationshipState`, `DriverFamiliarityState`, `WeekendWeatherTruth`, `Step8SessionCarryoverSummary`, and `Step8SessionRaceStateOwner` continuity still remain transient
   * mid-weekend/minisector resume is still deferred
 * extend the current fixed per-session weather model later with intra-session evolution only when the surrounding lifecycle justifies it
 * decide later whether broader relationship/familiarity continuity now has a real management-loop need
+
+Current Step 8 phase read:
+
+* the major structural implementation phase for the current Step 8 driver-model architecture is effectively complete
+* remaining work is mostly tuning, data breadth, and explicitly justified lifecycle expansion rather than another architectural pass
 
 Why it comes later:
 A strong simulation depends on the existence of rules, teams, finances, staff, and car development foundations.

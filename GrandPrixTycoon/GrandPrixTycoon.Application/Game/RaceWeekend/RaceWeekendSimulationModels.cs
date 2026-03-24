@@ -43,7 +43,7 @@ public sealed record DriverExternalContextRefs(
 
 public sealed record DriverSimulationFoundation(
     DriverModelRoot Driver,
-    DriverBeliefState PlayerBeliefState,
+    DriverBeliefEstimateState BeliefEstimateState,
     TireSetState TireState,
     DriverExternalContextRefs ExternalContextRefs)
 {
@@ -53,8 +53,8 @@ public sealed record DriverSimulationFoundation(
     public DriverSimulationFoundation WithDriver(DriverModelRoot driver) =>
         this with { Driver = driver };
 
-    public DriverSimulationFoundation WithBeliefState(DriverBeliefState beliefState) =>
-        this with { PlayerBeliefState = beliefState };
+    public DriverSimulationFoundation WithBeliefState(DriverBeliefEstimateState beliefState) =>
+        this with { BeliefEstimateState = beliefState };
 }
 
 public sealed record SimulationEntrant(

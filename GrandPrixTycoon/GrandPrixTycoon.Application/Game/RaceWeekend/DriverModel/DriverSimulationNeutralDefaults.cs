@@ -2,7 +2,7 @@ using GrandPrixTycoon.Domain.Simulation.Drivers;
 
 namespace GrandPrixTycoon.Application.Game.RaceWeekend.DriverModel;
 
-public static class DriverSimulationPlaceholderDefaults
+public static class DriverSimulationNeutralDefaults
 {
     public const double EstimatedLapLengthMeters = 5000d;
     public const double EstimatedLapTimeSeconds = 90d;
@@ -98,7 +98,7 @@ public static class DriverSimulationPlaceholderDefaults
             RiskLevel: 0.5,
             IssueManagementConservatism: 0.5);
 
-    public static DriverBeliefState BuildBeliefStateFromTruth(DriverProfileTruth profileTruth) =>
+    public static DriverBeliefEstimateState BuildBeliefEstimateStateFromTruth(DriverProfileTruth profileTruth) =>
         new(
             EstimatedEntryExecution: profileTruth.PaceProfile.EntryExecutionBaseline,
             EstimatedApexExecution: profileTruth.PaceProfile.ApexExecutionBaseline,

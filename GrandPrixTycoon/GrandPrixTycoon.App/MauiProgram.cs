@@ -242,21 +242,24 @@ namespace GrandPrixTycoon.App
                     sp.GetRequiredService<TrackDemandProfileProvider>()));
             builder.Services.AddSingleton<ISeriesSimulationProfileValidator, SeriesSimulationProfileValidator>();
             builder.Services.AddSingleton<ISeriesSimulationProfileProvider, SeriesSimulationProfileProvider>();
-            builder.Services.AddSingleton<IDriverPerformanceProfileFactory, DriverPerformanceProfileFactory>();
+            builder.Services.AddSingleton(_ =>
+                MauiStep8DriverModelTuningLoader.Load("data/simulation/step8-driver-model-tuning.json"));
+            builder.Services.AddSingleton<IDriverPerformanceProfileFactory>(sp =>
+                new DriverPerformanceProfileFactory(sp.GetRequiredService<Step8DriverModelTuning>()));
             builder.Services.AddSingleton<IDriverStep8StateRepository>(sp =>
                 new SqliteDriverStep8StateRepository(sp.GetRequiredService<SqliteGameStateDatabase>()));
             builder.Services.AddSingleton<SessionWeatherTrackStateProjector>();
             builder.Services.AddSingleton<IWeekendWeatherTruthResolver, DeterministicWeekendWeatherTruthResolver>();
-            builder.Services.AddSingleton<ISharedDriverDerivationStage, PlaceholderSharedDriverDerivationStage>();
-            builder.Services.AddSingleton<IMentalRuntimeInfluenceStage, DeterministicMentalRuntimeInfluenceStage>();
-            builder.Services.AddSingleton<IWetWeatherResolutionStage, DeterministicWetWeatherResolutionStage>();
-            builder.Services.AddSingleton<ITireInputAssemblyStage, PlaceholderTireInputAssemblyStage>();
-            builder.Services.AddSingleton<ITireModelStage, PlaceholderTireModelStage>();
-            builder.Services.AddSingleton<IBaselineDriverPerformanceStage, PlaceholderBaselineDriverPerformanceStage>();
-            builder.Services.AddSingleton<IRacecraftTriggerStage, DeterministicRacecraftTriggerStage>();
-            builder.Services.AddSingleton<IRacecraftResolutionStage, DeterministicRacecraftResolutionStage>();
-            builder.Services.AddSingleton<IImmediateDriverConsequenceStage, DeterministicImmediateDriverConsequenceStage>();
-            builder.Services.AddSingleton<IMentalTransitionStage, DeterministicMentalTransitionStage>();
+            builder.Services.AddSingleton<ISharedDriverDerivationStage>(sp => new DeterministicSharedDriverDerivationStage(sp.GetRequiredService<Step8DriverModelTuning>()));
+            builder.Services.AddSingleton<IMentalRuntimeInfluenceStage>(sp => new DeterministicMentalRuntimeInfluenceStage(sp.GetRequiredService<Step8DriverModelTuning>()));
+            builder.Services.AddSingleton<IWetWeatherResolutionStage>(sp => new DeterministicWetWeatherResolutionStage(sp.GetRequiredService<Step8DriverModelTuning>()));
+            builder.Services.AddSingleton<ITireInputAssemblyStage>(sp => new DeterministicTireInputAssemblyStage(sp.GetRequiredService<Step8DriverModelTuning>()));
+            builder.Services.AddSingleton<ITireModelStage, DeterministicTireModelStage>();
+            builder.Services.AddSingleton<IBaselineDriverPerformanceStage>(sp => new DeterministicBaselineDriverPerformanceStage(sp.GetRequiredService<Step8DriverModelTuning>()));
+            builder.Services.AddSingleton<IRacecraftTriggerStage>(sp => new DeterministicRacecraftTriggerStage(sp.GetRequiredService<Step8DriverModelTuning>()));
+            builder.Services.AddSingleton<IRacecraftResolutionStage>(sp => new DeterministicRacecraftResolutionStage(sp.GetRequiredService<Step8DriverModelTuning>()));
+            builder.Services.AddSingleton<IImmediateDriverConsequenceStage>(sp => new DeterministicImmediateDriverConsequenceStage(sp.GetRequiredService<Step8DriverModelTuning>()));
+            builder.Services.AddSingleton<IMentalTransitionStage>(sp => new DeterministicMentalTransitionStage(sp.GetRequiredService<Step8DriverModelTuning>()));
             builder.Services.AddSingleton<IDriverSimulationPipeline>(sp => new DriverSimulationPipeline(
                 sp.GetRequiredService<ISharedDriverDerivationStage>(),
                 sp.GetRequiredService<IMentalRuntimeInfluenceStage>(),
@@ -273,9 +276,13 @@ namespace GrandPrixTycoon.App
             builder.Services.AddSingleton<RaceWeekendSimulationBridge>(sp =>
                 new RaceWeekendSimulationBridge(
                     sp.GetRequiredService<IDriverSimulationPipeline>(),
-                    sp.GetRequiredService<SessionWeatherTrackStateProjector>()));
+                    sp.GetRequiredService<SessionWeatherTrackStateProjector>(),
+                    sp.GetRequiredService<Step8DriverModelTuning>()));
             builder.Services.AddSingleton<IRaceWeekendSimulationBridge>(sp => sp.GetRequiredService<RaceWeekendSimulationBridge>());
-            builder.Services.AddSingleton<DriverWeekendObservabilityService>();
+            builder.Services.AddSingleton<DriverWeekendObservabilityService>(sp =>
+                new DriverWeekendObservabilityService(
+                    sp.GetRequiredService<Step8BridgeArtifactStore>(),
+                    sp.GetRequiredService<Step8DriverModelTuning>()));
             builder.Services.AddSingleton<DriverInsightRuntimeStore>();
             builder.Services.AddSingleton<IDriverInsightService>(sp => new DriverInsightService(
                 sp.GetRequiredService<DriverInsightRuntimeStore>(),

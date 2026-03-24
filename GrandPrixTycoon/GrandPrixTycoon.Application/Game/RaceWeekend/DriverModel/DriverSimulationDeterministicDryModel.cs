@@ -12,8 +12,10 @@ internal static class DriverSimulationDeterministicDryModel
     public static PhaseExecutionOutputs BuildPhaseExecutionOutputs(
         DriverDerivationInput input,
         BalanceInteractionOutputs balanceInteraction,
-        TireInteractionOutputs tireInteraction)
+        TireInteractionOutputs tireInteraction,
+        DryModelTuning? tuning = null)
     {
+        _ = tuning;
         var confidence = NormalizeRating(input.DynamicState.ConfidenceState.ConfidenceLevel);
         var form = NormalizeRating(input.DynamicState.FormState.FormLevel);
         var pressure = NormalizeRating(input.DynamicState.PressureState.PressureLoad);
@@ -133,8 +135,10 @@ internal static class DriverSimulationDeterministicDryModel
 
     public static TireInteractionOutputs BuildTireInteractionOutputs(
         DriverDerivationInput input,
-        BalanceInteractionOutputs balanceInteraction)
+        BalanceInteractionOutputs balanceInteraction,
+        DryModelTuning? tuning = null)
     {
+        tuning ??= Step8DriverModelTuningDefaults.Current.DryModel;
         var preservationTendency = Clamp01(input.ProfileTruth.Sensitivities.TirePreservationTendency);
         var confidence = NormalizeRating(input.DynamicState.ConfidenceState.ConfidenceLevel);
         var adaptation = NormalizeRating(input.ProfileTruth.ExecutionDescriptors.AdaptationBaseline);
@@ -156,8 +160,8 @@ internal static class DriverSimulationDeterministicDryModel
             (trackFamiliarity * 0.10d) +
             (carFamiliarity * 0.08d) +
             (activeAbility * 0.08d) -
-            (phaseSetupBurden * 0.10d) +
-            (setupConfidence * 0.06d) -
+            (phaseSetupBurden * tuning.ConditionAdaptationIssuePenaltyWeight) +
+            (setupConfidence * tuning.ConditionAdaptationSetupReliefWeight) -
             (tireConditionStrain * 0.18d),
             0.18d,
             0.96d);
@@ -169,7 +173,7 @@ internal static class DriverSimulationDeterministicDryModel
            ((attackBias - 0.5d) * 0.12d) -
            ((preservationIntentBias - 0.5d) * 0.16d) +
            ((1d - activeAbility) * 0.08d) +
-           (phaseSetupBurden * 0.10d) -
+           (phaseSetupBurden * tuning.ConditionAdaptationIssuePenaltyWeight) -
            (setupConfidence * 0.04d) +
            ((1d - adaptationQuality) * 0.08d) +
            (speedSeverity * 0.06d);
@@ -208,8 +212,10 @@ internal static class DriverSimulationDeterministicDryModel
         DriverDerivationInput input,
         PhaseExecutionOutputs phaseExecution,
         BalanceInteractionOutputs balanceInteraction,
-        TireInteractionOutputs tireInteraction)
+        TireInteractionOutputs tireInteraction,
+        DryModelTuning? tuning = null)
     {
+        _ = tuning;
         var consistency = NormalizeRating(input.ProfileTruth.ExecutionDescriptors.ConsistencyBaseline);
         var composure = NormalizeRating(input.ProfileTruth.MentalDescriptors.ComposureBaseline);
         var discipline = NormalizeRating(input.ProfileTruth.MentalDescriptors.DisciplineBaseline);
@@ -311,8 +317,10 @@ internal static class DriverSimulationDeterministicDryModel
         DriverDerivationInput input,
         PhaseExecutionOutputs phaseExecution,
         BalanceInteractionOutputs balanceInteraction,
-        TireInteractionOutputs tireInteraction)
+        TireInteractionOutputs tireInteraction,
+        DryModelTuning? tuning = null)
     {
+        _ = tuning;
         var recovery = NormalizeRating(input.ProfileTruth.ExecutionDescriptors.RecoveryBaseline);
         var adaptation = NormalizeRating(input.ProfileTruth.ExecutionDescriptors.AdaptationBaseline);
         var consistency = NormalizeRating(input.ProfileTruth.ExecutionDescriptors.ConsistencyBaseline);

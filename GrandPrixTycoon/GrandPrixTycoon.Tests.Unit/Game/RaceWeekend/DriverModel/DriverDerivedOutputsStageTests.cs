@@ -6,7 +6,7 @@ namespace GrandPrixTycoon.Tests.Unit.Game.RaceWeekend.DriverModel;
 
 public sealed class DriverDerivedOutputsStageTests
 {
-    private readonly PlaceholderSharedDriverDerivationStage _stage = new();
+    private readonly DeterministicSharedDriverDerivationStage _stage = new();
 
     [Fact]
     public void Derive_RespondsToPhaseAndSpeedClassContext()
@@ -63,11 +63,11 @@ public sealed class DriverDerivedOutputsStageTests
     [Fact]
     public void Derive_MismatchChangesToleranceDemandAndExposureInTheActivePhase()
     {
-        var lowMismatchSetup = DriverSimulationPlaceholderDefaults.BuildNeutralSetupBalanceState() with
+        var lowMismatchSetup = DriverSimulationNeutralDefaults.BuildNeutralSetupBalanceState() with
         {
             ExitBalanceMismatch = 0.08d
         };
-        var highMismatchSetup = DriverSimulationPlaceholderDefaults.BuildNeutralSetupBalanceState() with
+        var highMismatchSetup = DriverSimulationNeutralDefaults.BuildNeutralSetupBalanceState() with
         {
             ExitBalanceMismatch = 0.78d
         };

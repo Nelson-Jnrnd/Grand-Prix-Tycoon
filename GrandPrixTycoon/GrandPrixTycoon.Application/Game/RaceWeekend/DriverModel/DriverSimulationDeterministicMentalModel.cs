@@ -10,8 +10,10 @@ internal static class DriverSimulationDeterministicMentalModel
 
     public static MentalRuntimeInfluenceOutputs BuildRuntimeInfluenceOutputs(
         DriverDerivationInput input,
-        DriverDerivedOutputs sharedDerivedOutputs)
+        DriverDerivedOutputs sharedDerivedOutputs,
+        MentalModelTuning? tuning = null)
     {
+        tuning ??= Step8DriverModelTuningDefaults.Current.MentalModel;
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(sharedDerivedOutputs);
 
@@ -148,8 +150,10 @@ internal static class DriverSimulationDeterministicMentalModel
         WetWeatherBehaviorOutput wetWeatherBehaviorOutput,
         DriverBaselinePerformanceOutput baselinePerformanceOutput,
         DriverImmediateConsequenceOutput immediateConsequenceOutput,
-        RacecraftEventResolutionOutput racecraftResolutionOutput)
+        RacecraftEventResolutionOutput racecraftResolutionOutput,
+        MentalModelTuning? tuning = null)
     {
+        tuning ??= Step8DriverModelTuningDefaults.Current.MentalModel;
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(input);
         ArgumentNullException.ThrowIfNull(finalDerivedOutputs);
@@ -158,7 +162,7 @@ internal static class DriverSimulationDeterministicMentalModel
         ArgumentNullException.ThrowIfNull(immediateConsequenceOutput);
         ArgumentNullException.ThrowIfNull(racecraftResolutionOutput);
 
-        var triggerType = ResolveTriggerType(input, wetWeatherBehaviorOutput, racecraftResolutionOutput);
+        var triggerType = ResolveTriggerType(input, wetWeatherBehaviorOutput, racecraftResolutionOutput, tuning);
         var competitivePressureContext = BuildCompetitivePressureContext(request, input, racecraftResolutionOutput);
         var cadenceContext = request.MentalCadenceContext ?? new MentalCadenceContext(
             MentalCadenceBoundary.MinisectorSample,
@@ -214,14 +218,15 @@ internal static class DriverSimulationDeterministicMentalModel
             entrant.DriverFoundation.WithDriver(updatedDriver));
     }
 
-    public static MentalStateTransitionOutput ProcessTransition(MentalStateTransitionInput input)
+    public static MentalStateTransitionOutput ProcessTransition(MentalStateTransitionInput input, MentalModelTuning? tuning = null)
     {
+        tuning ??= Step8DriverModelTuningDefaults.Current.MentalModel;
         ArgumentNullException.ThrowIfNull(input);
 
         var signalSet = BuildSignalSet(input);
-        var updatedPressureState = UpdatePressureState(input, signalSet);
-        var updatedConfidenceState = UpdateConfidenceState(input, signalSet, updatedPressureState);
-        var updatedFormState = UpdateFormState(input, signalSet);
+        var updatedPressureState = UpdatePressureState(input, signalSet, tuning);
+        var updatedConfidenceState = UpdateConfidenceState(input, signalSet, updatedPressureState, tuning);
+        var updatedFormState = UpdateFormState(input, signalSet, tuning);
         var updatedMoraleState = UpdateMoraleState(input, signalSet);
         var updatedDynamicState = input.DynamicState with
         {
@@ -257,7 +262,8 @@ internal static class DriverSimulationDeterministicMentalModel
     private static MentalTransitionTriggerType ResolveTriggerType(
         DriverDerivationInput input,
         WetWeatherBehaviorOutput wetWeatherBehaviorOutput,
-        RacecraftEventResolutionOutput racecraftResolutionOutput)
+        RacecraftEventResolutionOutput racecraftResolutionOutput,
+        MentalModelTuning tuning)
     {
         if (racecraftResolutionOutput.EventType != RacecraftEventType.TrafficInteraction ||
             racecraftResolutionOutput.OutcomeState != RacecraftOutcomeState.NoResolution)
@@ -265,13 +271,13 @@ internal static class DriverSimulationDeterministicMentalModel
             return MentalTransitionTriggerType.RacecraftEventOutcome;
         }
 
-        if (input.VehiclePerformanceState.HasActiveIssue && input.VehiclePerformanceState.IssueSeverity >= 0.28d)
+        if (input.VehiclePerformanceState.HasActiveIssue && input.VehiclePerformanceState.IssueSeverity >= tuning.TriggerReliabilityIssueThreshold)
         {
             return MentalTransitionTriggerType.ReliabilityIssueSample;
         }
 
-        if (wetWeatherBehaviorOutput.WeatherGripContext.WetApplicabilityFactor >= 0.10d ||
-            wetWeatherBehaviorOutput.MentalHooks.PressureIncreaseSignal >= 0.08d)
+        if (wetWeatherBehaviorOutput.WeatherGripContext.WetApplicabilityFactor >= tuning.TriggerWetApplicabilityThreshold ||
+            wetWeatherBehaviorOutput.MentalHooks.PressureIncreaseSignal >= tuning.TriggerWetPressureThreshold)
         {
             return MentalTransitionTriggerType.WetStressSample;
         }
@@ -429,12 +435,13 @@ internal static class DriverSimulationDeterministicMentalModel
 
     private static PressureState UpdatePressureState(
         MentalStateTransitionInput input,
-        MentalTransitionSignalSet signalSet)
+        MentalTransitionSignalSet signalSet,
+        MentalModelTuning tuning)
     {
         var currentLoad = NormalizeRating(input.DynamicState.PressureState.PressureLoad);
         var pressureTolerance = NormalizeRating(input.ProfileTruth.MentalDescriptors.PressureToleranceBaseline);
         var recovery = NormalizeRating(input.ProfileTruth.ExecutionDescriptors.RecoveryBaseline);
-        var cadenceFactor = ResolveCadenceFactor(input, immediateFactor: 0.40d, lapFactor: 0.85d, sessionFactor: 1.10d, weekendFactor: 0.92d);
+        var cadenceFactor = ResolveCadenceFactor(input, immediateFactor: tuning.ImmediatePressureCadence, lapFactor: tuning.LapPressureCadence, sessionFactor: tuning.SessionPressureCadence, weekendFactor: tuning.WeekendPressureCadence);
         var netIncrease = (signalSet.PressureIncreaseSignal * (0.65d + ((1d - pressureTolerance) * 0.20d))) -
                           (signalSet.PressureReliefSignal * (0.50d + (recovery * 0.18d)));
         var updatedLoad = Clamp01(currentLoad + (netIncrease * 0.24d * cadenceFactor));
@@ -457,7 +464,8 @@ internal static class DriverSimulationDeterministicMentalModel
     private static ConfidenceState UpdateConfidenceState(
         MentalStateTransitionInput input,
         MentalTransitionSignalSet signalSet,
-        PressureState updatedPressureState)
+        PressureState updatedPressureState,
+        MentalModelTuning tuning)
     {
         var currentConfidence = NormalizeRating(input.DynamicState.ConfidenceState.ConfidenceLevel);
         var recovery = NormalizeRating(input.ProfileTruth.ExecutionDescriptors.RecoveryBaseline);
@@ -471,7 +479,7 @@ internal static class DriverSimulationDeterministicMentalModel
         var rebuildBias = Clamp01(
             signalSet.ConfidencePositiveSignal * (0.58d + (recovery * 0.22d) + (adaptation * 0.12d)));
         var pressureOverflow = Math.Max(0d, NormalizeRating(updatedPressureState.PressureLoad) - 0.62d);
-        var cadenceFactor = ResolveCadenceFactor(input, immediateFactor: 0.38d, lapFactor: 0.78d, sessionFactor: 1.06d, weekendFactor: 0.90d);
+        var cadenceFactor = ResolveCadenceFactor(input, immediateFactor: tuning.ImmediateConfidenceCadence, lapFactor: tuning.LapConfidenceCadence, sessionFactor: tuning.SessionConfidenceCadence, weekendFactor: tuning.WeekendConfidenceCadence);
         var updatedConfidence = Clamp01(
             currentConfidence -
             (shockBias * 0.22d * cadenceFactor) -
@@ -503,10 +511,11 @@ internal static class DriverSimulationDeterministicMentalModel
 
     private static FormState UpdateFormState(
         MentalStateTransitionInput input,
-        MentalTransitionSignalSet signalSet)
+        MentalTransitionSignalSet signalSet,
+        MentalModelTuning tuning)
     {
         var currentForm = NormalizeRating(input.DynamicState.FormState.FormLevel);
-        var cadenceFactor = ResolveCadenceFactor(input, immediateFactor: 0.10d, lapFactor: 0.85d, sessionFactor: 1.15d, weekendFactor: 0.65d);
+        var cadenceFactor = ResolveCadenceFactor(input, immediateFactor: tuning.ImmediateFormCadence, lapFactor: tuning.LapFormCadence, sessionFactor: tuning.SessionFormCadence, weekendFactor: tuning.WeekendFormCadence);
         var rhythmBlend =
             (input.PerformanceSummary.RhythmStabilitySignal * 0.44d) +
             (input.PerformanceSummary.ExecutionCleanlinessSignal * 0.22d) +
@@ -622,16 +631,16 @@ internal static class DriverSimulationDeterministicMentalModel
             input.FamiliarityState,
             updatedRelationshipState,
             new VehiclePerformanceState(1d, 1d, 1d),
-            DriverSimulationPlaceholderDefaults.BuildNeutralSetupBalanceState(),
-            DriverSimulationPlaceholderDefaults.BuildNeutralTireState(),
-            DriverSimulationPlaceholderDefaults.BuildNeutralTireCompound(),
-            DriverSimulationPlaceholderDefaults.BuildNeutralWeatherTrackState(),
-            DriverSimulationPlaceholderDefaults.BuildNeutralSessionContext("Mental Runtime", null, null),
+            DriverSimulationNeutralDefaults.BuildNeutralSetupBalanceState(),
+            DriverSimulationNeutralDefaults.BuildNeutralTireState(),
+            DriverSimulationNeutralDefaults.BuildNeutralTireCompound(),
+            DriverSimulationNeutralDefaults.BuildNeutralWeatherTrackState(),
+            DriverSimulationNeutralDefaults.BuildNeutralSessionContext("Mental Runtime", null, null),
             new LapContext(1),
             new MinisectorContext(MinisectorPhase.Entry, MinisectorSpeedClass.Medium, 0d, 0d, 0),
-            DriverSimulationPlaceholderDefaults.BuildNeutralDrivingIntent());
+            DriverSimulationNeutralDefaults.BuildNeutralDrivingIntent());
 
-        var baseOutputs = BuildRuntimeInfluenceOutputs(updatedDerivationInput, input.BaseDriverOutputs);
+        var baseOutputs = BuildRuntimeInfluenceOutputs(updatedDerivationInput, input.BaseDriverOutputs, Step8DriverModelTuningDefaults.Current.MentalModel);
         return baseOutputs with
         {
             RecoveryMomentumFactor = Clamp(baseOutputs.RecoveryMomentumFactor + (signalSet.RecoveryOpportunitySignal * 0.04d), 0.78d, 1.10d),
@@ -654,11 +663,11 @@ internal static class DriverSimulationDeterministicMentalModel
             foundation.Driver.DynamicState,
             foundation.Driver.FamiliarityState,
             foundation.Driver.RelationshipState,
-            DriverSimulationPlaceholderDefaults.BuildNeutralDerivedOutputs(),
+            DriverSimulationNeutralDefaults.BuildNeutralDerivedOutputs(),
             new WetMentalHooks(0d, 0d, 0d, 0d),
             new RacecraftMentalHooks(0d, 0d, 0d, 0d, 0d, 0d, 0d),
-            DriverSimulationPlaceholderDefaults.BuildNeutralMentalPerformanceSummary(),
-            DriverSimulationPlaceholderDefaults.BuildNeutralCompetitivePressureContext(),
+            DriverSimulationNeutralDefaults.BuildNeutralMentalPerformanceSummary(),
+            DriverSimulationNeutralDefaults.BuildNeutralCompetitivePressureContext(),
             lapSummary,
             sessionSummary,
             weekendSummary);

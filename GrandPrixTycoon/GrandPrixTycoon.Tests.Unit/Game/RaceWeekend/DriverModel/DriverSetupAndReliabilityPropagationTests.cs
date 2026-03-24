@@ -52,7 +52,7 @@ public sealed class DriverSetupAndReliabilityPropagationTests
             {
                 ExternalContextRefs = neutralEntrant.DriverFoundation.ExternalContextRefs with
                 {
-                    SetupBalanceState = DriverSimulationPlaceholderDefaults.BuildNeutralSetupBalanceState(
+                    SetupBalanceState = DriverSimulationNeutralDefaults.BuildNeutralSetupBalanceState(
                         new Dictionary<MinisectorKey, double>
                         {
                             [new(MinisectorPhase.Exit, MinisectorSpeedClass.Medium)] = -2.8d

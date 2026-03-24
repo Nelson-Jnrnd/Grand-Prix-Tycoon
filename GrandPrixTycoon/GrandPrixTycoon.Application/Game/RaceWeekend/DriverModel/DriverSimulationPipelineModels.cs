@@ -50,7 +50,7 @@ public sealed record DriverRacecraftEvaluation(
     RacecraftEventContext? EventContext);
 
 public sealed record DriverImmediateConsequenceOutput(
-    DriverBeliefState UpdatedBeliefState,
+    DriverBeliefEstimateState UpdatedBeliefState,
     double AdjustedActivePhaseExecutionQuality,
     double AdjustedLocalPaceScore,
     double AdjustedMistakeExposureFactor,

@@ -81,7 +81,7 @@ public sealed class DriverSimulationPipelineIntegrationTests
                         VisibilityFraction = 0.72d,
                         SurfaceStateClass = SurfaceStateClass.Wet
                     },
-                    SetupBalanceState = DriverSimulationPlaceholderDefaults.BuildNeutralSetupBalanceState(
+                    SetupBalanceState = DriverSimulationNeutralDefaults.BuildNeutralSetupBalanceState(
                         new Dictionary<MinisectorKey, double>
                         {
                             [new(MinisectorPhase.Entry, MinisectorSpeedClass.Medium)] = -2.4d,

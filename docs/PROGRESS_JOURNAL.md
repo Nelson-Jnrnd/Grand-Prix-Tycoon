@@ -2132,3 +2132,60 @@ without changing the canonical contracts, the 12-stage update order, or the exis
 
 * this is still a first real behavior pass, not a balancing pass
 * the live formulas are intentionally isolated as deterministic first-pass code so later tuning/config work can replace coefficients without reopening architecture
+
+---
+
+## Entry 047 - Step 8 driver-model structural hardening implemented
+
+**Area:** Race weekend simulation / driver model / architecture hardening
+**Status:** Implemented
+
+### What changed
+
+The major structural hardening pass for the live Step 8 driver-model stack is now implemented without changing the public race-result surfaces:
+
+* Step 8 now has a bounded validated tuning root in code: `Step8DriverModelTuning`
+* the app now ships `Resources/Raw/data/simulation/step8-driver-model-tuning.json`, loaded once at startup and normalized through the same validator used by tests
+* the first-pass externalized tuning surfaces now include:
+  * driver-profile seeding ranges and default state seeds
+  * setup mismatch and reliability seeding coefficients
+  * bridge carryover/projection/modifier weights and thresholds
+  * deterministic dry, wet, mental, lifecycle, racecraft, and observability coefficients / thresholds
+* authoritative live stages were renamed to match their actual responsibility:
+  * `DeterministicSharedDriverDerivationStage`
+  * `DeterministicTireInputAssemblyStage`
+  * `DeterministicTireModelStage`
+  * `DeterministicBaselineDriverPerformanceStage`
+* the old neutral defaults helper is now named `DriverSimulationNeutralDefaults`
+* the old thin internal belief compatibility packet was retained for one more cycle but renamed to `DriverBeliefEstimateState` / `BeliefEstimateState` so it no longer looks like a player-facing source of truth
+* public `SimulationBridgeResult` and `EntrantEventPerformanceProfile` remained unchanged
+
+### Regression / hardening coverage added
+
+The Step 8 test surface is now stronger against future drift:
+
+* default/missing/invalid tuning config fallback coverage
+* normalization/clamping coverage for bounded tuning values
+* shipped JSON resource equivalence coverage against code defaults
+* canonical 12-stage order protection even under custom tuning
+* renamed production-stage wiring coverage on the default pipeline
+* deterministic default-tuning vs explicit-config bridge equivalence coverage
+* deterministic `Step8BridgeBuildArtifact` snapshot fixture coverage
+* stricter observability gating coverage under custom thresholds without hidden-truth leakage
+* persistence regression coverage updated for the renamed belief-estimate boundary and forbidden stat persistence checks
+
+### What this delivers
+
+Step 8 is now materially safer to maintain and calibrate:
+
+* structure and ownership still live in code
+* strengths, thresholds, and weights can now be tuned without reopening the architecture
+* misleading placeholder naming on live behavior is gone
+* the single authoritative runtime path remains intact
+* bounded persistence and hidden-truth / belief separation remain intact
+
+### What remains / next step
+
+* the internal `DriverBeliefEstimateState` packet still exists as a bounded compatibility layer for the live shell, but it remains non-persisted and non-authoritative next to the observability aggregate
+* broader Step 8 persistence, relationship/familiarity durability, weather-truth durability, and mid-weekend resume remain intentionally deferred
+* future Step 8 work is now primarily calibration/balancing, data breadth, and later lifecycle-driven expansion rather than major structural rewiring

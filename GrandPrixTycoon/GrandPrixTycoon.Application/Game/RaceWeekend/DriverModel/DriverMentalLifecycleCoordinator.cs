@@ -4,6 +4,7 @@ namespace GrandPrixTycoon.Application.Game.RaceWeekend.DriverModel;
 
 internal sealed class DriverMentalLifecycleCoordinator
 {
+    private readonly MentalLifecycleTuning _tuning = Step8DriverModelTuningDefaults.Current.MentalLifecycle;
     private readonly string _sessionName;
     private readonly SessionDrivingMode _drivingMode;
     private readonly int _sessionSequence;
@@ -37,7 +38,7 @@ internal sealed class DriverMentalLifecycleCoordinator
 
     public DriverMinisectorExecutionResult CaptureMinisectorResult(DriverMinisectorExecutionResult result)
     {
-        _lapAccumulator = _lapAccumulator.Accumulate(result);
+        _lapAccumulator = _lapAccumulator.Accumulate(result, _tuning);
         return result with
         {
             LapMentalSummary = _lapAccumulator.ToLapSummary(result.MentalCadenceContext?.LapNumber ?? 1),
@@ -165,7 +166,7 @@ internal sealed class DriverMentalLifecycleCoordinator
                 0,
                 0);
 
-        public MentalAggregateAccumulator Accumulate(DriverMinisectorExecutionResult result)
+        public MentalAggregateAccumulator Accumulate(DriverMinisectorExecutionResult result, MentalLifecycleTuning tuning)
         {
             var triggerType = result.RacecraftEvaluation.TriggerType;
             var isBattle = triggerType is DriverEventTriggerType.OvertakeAttempt or DriverEventTriggerType.DefenseResponse or DriverEventTriggerType.StartSequence or DriverEventTriggerType.RestartSequence;
@@ -180,12 +181,12 @@ internal sealed class DriverMentalLifecycleCoordinator
                 AcuteShockLoad = AcuteShockLoad +
                                  result.ImmediateConsequenceOutput.PerformanceSummary.MajorMistakeShockSignal +
                                  result.RacecraftResolutionOutput.MentalHooks.ConfidenceNegativeSignal +
-                                 (result.RacecraftResolutionOutput.EventIntensity * 0.25d),
+                                 (result.RacecraftResolutionOutput.EventIntensity * tuning.AcuteShockEventIntensityWeight),
                 RoutineTrendLoad = RoutineTrendLoad +
                                    result.ImmediateConsequenceOutput.PerformanceSummary.ExecutionCleanlinessSignal +
                                    result.ImmediateConsequenceOutput.PerformanceSummary.AdaptationSuccessSignal +
                                    result.ImmediateConsequenceOutput.PerformanceSummary.RhythmStabilitySignal -
-                                   (result.ImmediateConsequenceOutput.PerformanceSummary.ExecutionErrorLoad * 0.50d),
+                                   (result.ImmediateConsequenceOutput.PerformanceSummary.ExecutionErrorLoad * tuning.RoutineTrendErrorWeight),
                 MinisectorSamples = MinisectorSamples + 1,
                 EventCount = EventCount + (triggerType == DriverEventTriggerType.None ? 0 : 1),
                 BattleSamples = BattleSamples + (isBattle ? 1 : 0),

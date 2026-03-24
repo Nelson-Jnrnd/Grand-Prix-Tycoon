@@ -20,10 +20,17 @@ public sealed class DriverWeekendObservabilityService
     ];
 
     private readonly Step8BridgeArtifactStore _artifactStore;
+    private readonly ObservabilityTuning _tuning;
 
     public DriverWeekendObservabilityService(Step8BridgeArtifactStore artifactStore)
+        : this(artifactStore, Step8DriverModelTuningDefaults.Current)
+    {
+    }
+
+    internal DriverWeekendObservabilityService(Step8BridgeArtifactStore artifactStore, Step8DriverModelTuning tuning)
     {
         _artifactStore = artifactStore ?? throw new ArgumentNullException(nameof(artifactStore));
+        _tuning = (tuning ?? throw new ArgumentNullException(nameof(tuning))).Observability;
     }
 
     public WeekendDriverDebrief? BuildWeekendDebrief(
@@ -205,27 +212,27 @@ public sealed class DriverWeekendObservabilityService
         ArgumentNullException.ThrowIfNull(ledger);
 
         return new DriverVisibilityFlags(
-            CanShowSetupSection: IsVisible(beliefState.BehaviorBeliefs.SetupAdaptation, 0.28d, 0.15d),
-            CanShowTireSection: IsVisible(beliefState.BehaviorBeliefs.TireManagement, 0.28d, 0.15d),
+            CanShowSetupSection: IsVisible(beliefState.BehaviorBeliefs.SetupAdaptation, _tuning.SetupVisibilityConfidenceThreshold, _tuning.SetupVisibilityBreadthThreshold),
+            CanShowTireSection: IsVisible(beliefState.BehaviorBeliefs.TireManagement, _tuning.SetupVisibilityConfidenceThreshold, _tuning.SetupVisibilityBreadthThreshold),
             CanShowWetSection:
                 ledger.AggregateCounters.WetItems > 0 &&
-                IsVisible(beliefState.ContextBeliefs.WetConfidence, 0.24d, 0.10d),
-            CanShowPressureSection: IsVisible(beliefState.MentalBeliefs.PressureHandling, 0.30d, 0.14d) ||
-                                    IsVisible(beliefState.MentalBeliefs.RecoveryTrend, 0.30d, 0.14d),
+                IsVisible(beliefState.ContextBeliefs.WetConfidence, _tuning.WetVisibilityConfidenceThreshold, _tuning.WetVisibilityBreadthThreshold),
+            CanShowPressureSection: IsVisible(beliefState.MentalBeliefs.PressureHandling, _tuning.PressureVisibilityConfidenceThreshold, _tuning.PressureVisibilityBreadthThreshold) ||
+                                    IsVisible(beliefState.MentalBeliefs.RecoveryTrend, _tuning.PressureVisibilityConfidenceThreshold, _tuning.PressureVisibilityBreadthThreshold),
             CanShowRacecraftSection:
                 ledger.AggregateCounters.RacecraftItems > 0 &&
-                IsVisible(beliefState.BehaviorBeliefs.RacecraftBehavior, 0.28d, 0.14d),
-            CanShowEngineerFitSection: IsVisible(beliefState.RelationshipBeliefs.EngineerFit, 0.24d, 0.10d),
+                IsVisible(beliefState.BehaviorBeliefs.RacecraftBehavior, _tuning.RacecraftVisibilityConfidenceThreshold, _tuning.RacecraftVisibilityBreadthThreshold),
+            CanShowEngineerFitSection: IsVisible(beliefState.RelationshipBeliefs.EngineerFit, _tuning.EngineerFitVisibilityConfidenceThreshold, _tuning.EngineerFitVisibilityBreadthThreshold),
             CanShowCarryoverSection:
                 ledger.AggregateCounters.CarryoverItems > 0 &&
-                (IsVisible(beliefState.ContextBeliefs.SessionForm, 0.26d, 0.12d) ||
-                 IsVisible(beliefState.BehaviorBeliefs.SetupAdaptation, 0.26d, 0.12d)),
+                (IsVisible(beliefState.ContextBeliefs.SessionForm, _tuning.CarryoverVisibilityConfidenceThreshold, _tuning.CarryoverVisibilityBreadthThreshold) ||
+                 IsVisible(beliefState.BehaviorBeliefs.SetupAdaptation, _tuning.CarryoverVisibilityConfidenceThreshold, _tuning.CarryoverVisibilityBreadthThreshold)),
             CanShowLongitudinalSection:
                 ledger.AggregateCounters.DistinctSessions >= 2 &&
-                beliefState.OverallKnowledgeRating >= 0.36d,
+                beliefState.OverallKnowledgeRating >= _tuning.LongitudinalKnowledgeThreshold,
             CanShowNumericEstimateWidgets:
-                beliefState.OverallKnowledgeRating >= 0.58d &&
-                ledger.AggregateCounters.TotalItems >= 8);
+                beliefState.OverallKnowledgeRating >= _tuning.NumericWidgetsKnowledgeThreshold &&
+                ledger.AggregateCounters.TotalItems >= _tuning.NumericWidgetsMinimumItems);
     }
 
     internal DriverReportingState BuildReportingState(
@@ -241,7 +248,7 @@ public sealed class DriverWeekendObservabilityService
         ArgumentNullException.ThrowIfNull(visibilityFlags);
 
         var warnings = new List<DriverReportWarningFlag>();
-        if (beliefState.OverallKnowledgeRating < 0.32d)
+        if (beliefState.OverallKnowledgeRating < _tuning.ReportingLowEvidenceThreshold)
         {
             warnings.Add(DriverReportWarningFlag.LowEvidence);
         }
@@ -263,7 +270,7 @@ public sealed class DriverWeekendObservabilityService
             beliefState.BehaviorBeliefs.RacecraftBehavior.Freshness
         }.Average();
 
-        if (meanFreshness < 0.45d && ledger.AggregateCounters.TotalItems > 0)
+        if (meanFreshness < _tuning.ReportingMeanFreshnessThreshold && ledger.AggregateCounters.TotalItems > 0)
         {
             warnings.Add(DriverReportWarningFlag.StaleEvidence);
         }
@@ -274,12 +281,12 @@ public sealed class DriverWeekendObservabilityService
         }
 
         if (ledger.AggregateCounters.SetupItems > 0 &&
-            beliefState.BehaviorBeliefs.SetupAdaptation.Confidence < 0.30d)
+            beliefState.BehaviorBeliefs.SetupAdaptation.Confidence < _tuning.ReportingConfoundedSetupThreshold)
         {
             warnings.Add(DriverReportWarningFlag.ConfoundedSetup);
         }
 
-        if (ledger.AggregateCounters.RacecraftItems < 2)
+        if (ledger.AggregateCounters.RacecraftItems < _tuning.ReportingSparseRacecraftThreshold)
         {
             warnings.Add(DriverReportWarningFlag.SparseRacecraftSample);
         }
@@ -1220,24 +1227,24 @@ public sealed class DriverWeekendObservabilityService
     private static bool IsVisible(BeliefEstimate estimate, double minConfidence, double minBreadth) =>
         estimate.Confidence >= minConfidence && estimate.Breadth >= minBreadth;
 
-    private static bool IsLockedForDisplay(double confidence, double breadth, DriverObservableDomain domain)
+    private bool IsLockedForDisplay(double confidence, double breadth, DriverObservableDomain domain)
     {
-        var confidenceGate = domain == DriverObservableDomain.WetConfidence ? 0.52d : 0.46d;
-        var breadthGate = domain == DriverObservableDomain.WetConfidence ? 0.22d : 0.18d;
+        var confidenceGate = domain == DriverObservableDomain.WetConfidence ? _tuning.WetDisplayConfidenceThreshold : _tuning.DefaultDisplayConfidenceThreshold;
+        var breadthGate = domain == DriverObservableDomain.WetConfidence ? _tuning.WetDisplayBreadthThreshold : _tuning.DefaultDisplayBreadthThreshold;
         return confidence >= confidenceGate && breadth >= breadthGate;
     }
 
-    private static double ResolveFreshness(DateTimeOffset timestampUtc, DateTimeOffset asOfUtc, DriverObservableDomain domain)
+    private double ResolveFreshness(DateTimeOffset timestampUtc, DateTimeOffset asOfUtc, DriverObservableDomain domain)
     {
         var ageDays = Math.Max(0d, (asOfUtc - timestampUtc).TotalDays);
         var decayDays = domain switch
         {
-            DriverObservableDomain.PressureHandling => 14d,
-            DriverObservableDomain.RecoveryTrend => 14d,
-            DriverObservableDomain.ConfidenceTrend => 10d,
-            DriverObservableDomain.WetConfidence => 26d,
-            DriverObservableDomain.RacecraftBehavior => 24d,
-            _ => 35d
+            DriverObservableDomain.PressureHandling => _tuning.PressureDecayDays,
+            DriverObservableDomain.RecoveryTrend => _tuning.RecoveryDecayDays,
+            DriverObservableDomain.ConfidenceTrend => _tuning.ConfidenceDecayDays,
+            DriverObservableDomain.WetConfidence => _tuning.WetDecayDays,
+            DriverObservableDomain.RacecraftBehavior => _tuning.RacecraftDecayDays,
+            _ => _tuning.DefaultDecayDays
         };
 
         return Math.Exp(-ageDays / decayDays);

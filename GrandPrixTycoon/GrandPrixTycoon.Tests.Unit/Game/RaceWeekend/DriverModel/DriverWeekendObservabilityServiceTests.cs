@@ -124,6 +124,38 @@ public sealed class DriverWeekendObservabilityServiceTests
     }
 
     [Fact]
+    public void BuildVisibilityFlags_CustomThresholdsCanTightenGatingWithoutChangingBeliefSource()
+    {
+        var store = new Step8BridgeArtifactStore();
+        var defaultService = new DriverWeekendObservabilityService(store);
+        var strictService = new DriverWeekendObservabilityService(
+            store,
+            Step8DriverModelTuningDefaults.Current with
+            {
+                Observability = Step8DriverModelTuningDefaults.Current.Observability with
+                {
+                    WetVisibilityConfidenceThreshold = 0.95d,
+                    WetVisibilityBreadthThreshold = 0.95d
+                }
+            });
+        var now = new DateTimeOffset(2026, 3, 24, 12, 0, 0, TimeSpan.Zero);
+        var wetLedger = BuildLedger([
+            CreateEvidence(DriverObservableDomain.WetConfidence, 0.76d, now.AddDays(-1), DriverObservationSourceType.WetSession, wetnessBand: 0.72d),
+            CreateEvidence(DriverObservableDomain.WetConfidence, 0.74d, now.AddHours(-12), DriverObservationSourceType.RaceSession, wetnessBand: 0.68d),
+            CreateEvidence(DriverObservableDomain.SetupAdaptation, 0.66d, now.AddHours(-10), DriverObservationSourceType.EngineerFeedback, wetnessBand: 0.32d)
+        ]);
+        var belief = defaultService.RecomputeBeliefs(wetLedger, now);
+
+        var defaultVisibility = defaultService.BuildVisibilityFlags(belief, wetLedger);
+        var strictVisibility = strictService.BuildVisibilityFlags(belief, wetLedger);
+
+        Assert.True(defaultVisibility.CanShowWetSection);
+        Assert.False(strictVisibility.CanShowWetSection);
+        Assert.True(belief.ContextBeliefs.WetConfidence.Confidence > 0d);
+        Assert.DoesNotContain(nameof(DriverProfileTruth), strictVisibility.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void BuildReports_UsesBeliefStateOnly_AndAvoidsInternalPacketNames()
     {
         var service = new DriverWeekendObservabilityService(new Step8BridgeArtifactStore());

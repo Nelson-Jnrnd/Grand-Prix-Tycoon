@@ -6,7 +6,7 @@ namespace GrandPrixTycoon.Tests.Unit.Game.RaceWeekend.DriverModel;
 
 public sealed class DriverWetWeatherResolutionStageTests
 {
-    private readonly PlaceholderSharedDriverDerivationStage _sharedStage = new();
+    private readonly DeterministicSharedDriverDerivationStage _sharedStage = new();
     private readonly DeterministicWetWeatherResolutionStage _wetStage = new();
 
     [Fact]
@@ -15,7 +15,7 @@ public sealed class DriverWetWeatherResolutionStageTests
         var input = CreateInput(
             MinisectorPhase.Entry,
             MinisectorSpeedClass.Medium,
-            DriverSimulationPlaceholderDefaults.BuildNeutralWeatherTrackState());
+            DriverSimulationNeutralDefaults.BuildNeutralWeatherTrackState());
         var shared = _sharedStage.Derive(input);
 
         var result = _wetStage.Resolve(input, shared);
@@ -32,7 +32,7 @@ public sealed class DriverWetWeatherResolutionStageTests
     [Fact]
     public void Resolve_WetContextChangesExecutionMistakeAndTireOutputs()
     {
-        var weather = DriverSimulationPlaceholderDefaults.BuildNeutralWeatherTrackState() with
+        var weather = DriverSimulationNeutralDefaults.BuildNeutralWeatherTrackState() with
         {
             SurfaceWetnessFraction = 0.72d,
             StandingWaterFraction = 0.24d,
@@ -73,7 +73,7 @@ public sealed class DriverWetWeatherResolutionStageTests
             {
                 ExternalContextRefs = dryEntrant.DriverFoundation.ExternalContextRefs with
                 {
-                    WeatherTrackState = DriverSimulationPlaceholderDefaults.BuildNeutralWeatherTrackState() with
+                    WeatherTrackState = DriverSimulationNeutralDefaults.BuildNeutralWeatherTrackState() with
                     {
                         SurfaceWetnessFraction = 0.78d,
                         StandingWaterFraction = 0.30d,

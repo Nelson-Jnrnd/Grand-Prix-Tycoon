@@ -10,23 +10,33 @@ public sealed class RaceWeekendSimulationBridge : IRaceWeekendSimulationBridge
 {
     private readonly IDriverSimulationPipeline _driverSimulationPipeline;
     private readonly SessionWeatherTrackStateProjector _weatherTrackStateProjector;
+    private readonly BridgeProjectionTuning _tuning;
 
     public RaceWeekendSimulationBridge()
-        : this(new DriverSimulationPipeline(), new SessionWeatherTrackStateProjector())
+        : this(new DriverSimulationPipeline(), new SessionWeatherTrackStateProjector(), Step8DriverModelTuningDefaults.Current)
     {
     }
 
     public RaceWeekendSimulationBridge(IDriverSimulationPipeline driverSimulationPipeline)
-        : this(driverSimulationPipeline, new SessionWeatherTrackStateProjector())
+        : this(driverSimulationPipeline, new SessionWeatherTrackStateProjector(), Step8DriverModelTuningDefaults.Current)
     {
     }
 
     public RaceWeekendSimulationBridge(
         IDriverSimulationPipeline driverSimulationPipeline,
         SessionWeatherTrackStateProjector weatherTrackStateProjector)
+        : this(driverSimulationPipeline, weatherTrackStateProjector, Step8DriverModelTuningDefaults.Current)
+    {
+    }
+
+    internal RaceWeekendSimulationBridge(
+        IDriverSimulationPipeline driverSimulationPipeline,
+        SessionWeatherTrackStateProjector weatherTrackStateProjector,
+        Step8DriverModelTuning tuning)
     {
         _driverSimulationPipeline = driverSimulationPipeline ?? throw new ArgumentNullException(nameof(driverSimulationPipeline));
         _weatherTrackStateProjector = weatherTrackStateProjector ?? throw new ArgumentNullException(nameof(weatherTrackStateProjector));
+        _tuning = (tuning ?? throw new ArgumentNullException(nameof(tuning))).BridgeProjection;
     }
 
     public SimulationBridgeResult Build(RaceWeekendSimulationContext context) =>
@@ -239,7 +249,7 @@ public sealed class RaceWeekendSimulationBridge : IRaceWeekendSimulationBridge
                 DynamicState = carryoverDriver.DynamicState,
                 RelationshipState = carryoverDriver.RelationshipState
             },
-            baselineFoundation.PlayerBeliefState,
+            baselineFoundation.BeliefEstimateState,
             baselineFoundation.TireState,
             baselineRefs with
             {
@@ -290,8 +300,8 @@ public sealed class RaceWeekendSimulationBridge : IRaceWeekendSimulationBridge
                 stepContext.LapContext,
                 index,
                 sessionSeed,
-                Math.Max(50d, minisector.Weight * DriverSimulationPlaceholderDefaults.EstimatedLapLengthMeters),
-                Math.Max(1d, minisector.Weight * DriverSimulationPlaceholderDefaults.EstimatedLapTimeSeconds),
+                Math.Max(50d, minisector.Weight * _tuning.EstimatedLapLengthMeters),
+                Math.Max(1d, minisector.Weight * _tuning.EstimatedLapTimeSeconds),
                 stepContext.RequestedTriggerType,
                 stepContext.EventContext,
                 cadenceContext);
@@ -318,7 +328,7 @@ public sealed class RaceWeekendSimulationBridge : IRaceWeekendSimulationBridge
             raceStateOwner.BuildDiagnostics());
     }
 
-    private static MinisectorPerformanceProfile BuildEffectivePerformance(
+    private MinisectorPerformanceProfile BuildEffectivePerformance(
         RaceWeekendSimulationContext context,
         DriverShellAggregation shellAggregation) =>
         new(
@@ -341,7 +351,7 @@ public sealed class RaceWeekendSimulationBridge : IRaceWeekendSimulationBridge
         context.TrackProfile.Minisectors.Sum(
             minisector => effectivePerformance.Resolve(minisector.Phase, minisector.SpeedClass) * minisector.Weight);
 
-    private static double BuildScore(
+    private double BuildScore(
         RaceWeekendSimulationContext context,
         DriverShellAggregation shellAggregation,
         MinisectorPhase phase,
@@ -362,52 +372,52 @@ public sealed class RaceWeekendSimulationBridge : IRaceWeekendSimulationBridge
         return Math.Clamp((compressedScore + setupOffset) * driverModifier, 1d, 99d);
     }
 
-    private static double BuildSetupExtraction(
+    private double BuildSetupExtraction(
         SeriesSimulationProfile seriesProfile,
         DriverShellAggregation shellAggregation)
     {
-        var setupWindow = Scale(shellAggregation.FinalEntrant.CarSnapshot, CarAttribute.SetupWindow, 0.92, 1.08);
+        var setupWindow = Scale(shellAggregation.FinalEntrant.CarSnapshot, CarAttribute.SetupWindow, _tuning.SetupExtractionWindowMin, _tuning.SetupExtractionWindowMax);
         var shellSetupExtraction = WeightedAverage(shellAggregation.Results, x => x.BaselinePerformanceOutput.SetupExtraction, 1.0);
         var blended = 1.0 + ((setupWindow * shellSetupExtraction) - 1.0) * seriesProfile.SetupInfluence;
-        return Math.Clamp(blended, 0.88, 1.12);
+        return Math.Clamp(blended, _tuning.SetupExtractionMin, _tuning.SetupExtractionMax);
     }
 
-    private static double BuildConsistencyRetention(
+    private double BuildConsistencyRetention(
         SeriesSimulationProfile seriesProfile,
         DriverShellAggregation shellAggregation)
     {
         var shellConsistency = WeightedAverage(shellAggregation.Results, x => x.BaselinePerformanceOutput.ConsistencyRetention, 1.0);
-        var setupWindow = Scale(shellAggregation.FinalEntrant.CarSnapshot, CarAttribute.SetupWindow, 0.98, 1.03);
+        var setupWindow = Scale(shellAggregation.FinalEntrant.CarSnapshot, CarAttribute.SetupWindow, _tuning.ConsistencyWindowMin, _tuning.ConsistencyWindowMax);
         var blended = 1.0 + (((shellConsistency * setupWindow) - 1.0) * seriesProfile.SetupInfluence);
-        return Math.Clamp(blended, 0.92, 1.08);
+        return Math.Clamp(blended, _tuning.ConsistencyMin, _tuning.ConsistencyMax);
     }
 
-    private static double BuildRacePaceRetention(
+    private double BuildRacePaceRetention(
         RaceWeekendSimulationContext context,
         DriverShellAggregation shellAggregation)
     {
-        var carRetention = Scale(shellAggregation.FinalEntrant.CarSnapshot, CarAttribute.TireManagement, 0.95, 1.06);
+        var carRetention = Scale(shellAggregation.FinalEntrant.CarSnapshot, CarAttribute.TireManagement, _tuning.RacePaceRetentionCarMin, _tuning.RacePaceRetentionCarMax);
         var driverRetention = WeightedAverage(shellAggregation.Results, x => x.BaselinePerformanceOutput.TireRetentionFactor, 1.0);
         var trackTireStress = context.TrackProfile.Minisectors.Sum(x => x.Weight * x.TireStress);
-        var stressPenalty = 1.0 - (trackTireStress * 0.08 * context.SeriesProfile.TireInfluence);
+        var stressPenalty = 1.0 - (trackTireStress * _tuning.RacePaceStressPenaltyWeight * context.SeriesProfile.TireInfluence);
         var blended = 1.0 + (((carRetention * driverRetention * stressPenalty) - 1.0)
             * context.SeriesProfile.TireInfluence);
-        return Math.Clamp(blended, 0.90, 1.10);
+        return Math.Clamp(blended, _tuning.RacePaceRetentionMin, _tuning.RacePaceRetentionMax);
     }
 
-    private static double BuildReliabilityBuffer(
+    private double BuildReliabilityBuffer(
         SeriesSimulationProfile seriesProfile,
         DriverShellAggregation shellAggregation)
     {
         var carReliability = Scale(
             (shellAggregation.FinalEntrant.CarSnapshot.ReliabilityRating +
              GetCar(shellAggregation.FinalEntrant.CarSnapshot, CarAttribute.Reliability)) / 2.0,
-            0.78,
-            1.08);
+            _tuning.ReliabilityCarMin,
+            _tuning.ReliabilityCarMax);
 
         var shellReliability = WeightedAverage(shellAggregation.Results, x => x.BaselinePerformanceOutput.ReliabilityBuffer, 1.0);
         var blended = 1.0 + (((carReliability * shellReliability) - 1.0) * seriesProfile.ReliabilityInfluence);
-        return Math.Clamp(blended, 0.75, 1.10);
+        return Math.Clamp(blended, _tuning.ReliabilityMin, _tuning.ReliabilityMax);
     }
 
     private static double ResolvePhaseExecutionQuality(
@@ -455,7 +465,7 @@ public sealed class RaceWeekendSimulationBridge : IRaceWeekendSimulationBridge
         return results.Sum(x => selector(x) * x.Minisector.Weight) / totalWeight;
     }
 
-    private static EntrantPerformanceExplanation BuildExplanation(
+    private EntrantPerformanceExplanation BuildExplanation(
         RaceWeekendSimulationContext context,
         SimulationEntrant entrant,
         EntrantModifierProfile modifiers,
@@ -502,10 +512,10 @@ public sealed class RaceWeekendSimulationBridge : IRaceWeekendSimulationBridge
             modifiers.SetupExtraction >= 1.01
                 ? "Setup window should let the team access a strong share of the car's pace."
                 : "Narrow setup extraction reduces how much of the raw package can be used cleanly.",
-            trackTireStress >= 0.09
+            trackTireStress >= _tuning.ExplanationHighStressThreshold
                 ? "This event puts visible stress on tire retention."
                 : "Tire stress is moderate enough that raw pace matters more than retention.",
-            trackReliabilityStress >= 0.09
+            trackReliabilityStress >= _tuning.ExplanationHighStressThreshold
                 ? "Reliability stress is meaningful on this layout."
                 : "Reliability pressure is present but not the main differentiator."
         };
@@ -516,13 +526,13 @@ public sealed class RaceWeekendSimulationBridge : IRaceWeekendSimulationBridge
         return new EntrantPerformanceExplanation(strengths, weaknesses, modifierNotes);
     }
 
-    private static double ResolveDriverModifier(double phaseExecutionQuality, MinisectorPhase phase) =>
+    private double ResolveDriverModifier(double phaseExecutionQuality, MinisectorPhase phase) =>
         phase switch
         {
-            MinisectorPhase.Entry => Scale(phaseExecutionQuality, 0.96, 1.05),
-            MinisectorPhase.Apex => Scale(phaseExecutionQuality, 0.96, 1.05),
-            MinisectorPhase.Exit => Scale(phaseExecutionQuality, 0.96, 1.05),
-            _ => Scale(phaseExecutionQuality, 0.97, 1.04)
+            MinisectorPhase.Entry => Scale(phaseExecutionQuality, _tuning.EntryDriverModifierMin, _tuning.EntryDriverModifierMax),
+            MinisectorPhase.Apex => Scale(phaseExecutionQuality, _tuning.ApexDriverModifierMin, _tuning.ApexDriverModifierMax),
+            MinisectorPhase.Exit => Scale(phaseExecutionQuality, _tuning.ExitDriverModifierMin, _tuning.ExitDriverModifierMax),
+            _ => Scale(phaseExecutionQuality, _tuning.StraightDriverModifierMin, _tuning.StraightDriverModifierMax)
         };
 
     private static IReadOnlyList<(CarAttribute Attribute, double Weight)> GetWeights(
@@ -665,7 +675,7 @@ public sealed class RaceWeekendSimulationBridge : IRaceWeekendSimulationBridge
         _ => attr.ToString()
     };
 
-    private static SetupBalanceState ProjectSetupBalanceState(
+    private SetupBalanceState ProjectSetupBalanceState(
         SetupBalanceState baselineState,
         Step8SessionCarryoverSummary? carryoverSummary,
         SessionType sessionType)
@@ -678,18 +688,18 @@ public sealed class RaceWeekendSimulationBridge : IRaceWeekendSimulationBridge
         var confidenceShift = carryoverSummary.SetupConfidence - 0.5d;
         var mismatchAmplifier = Math.Clamp(
             1d -
-            (confidenceShift * (sessionType == SessionType.Qualifying ? 0.14d : 0.18d)) +
-            (carryoverSummary.SetupBurden * 0.18d) +
+            (confidenceShift * (sessionType == SessionType.Qualifying ? _tuning.SetupCarryoverQualifyingConfidenceWeight : _tuning.SetupCarryoverRaceConfidenceWeight)) +
+            (carryoverSummary.SetupBurden * _tuning.SetupCarryoverIssueWeight) +
             (carryoverSummary.IssueBurden * 0.10d),
-            0.82d,
-            1.20d);
+            _tuning.SetupCarryoverMismatchMin,
+            _tuning.SetupCarryoverMismatchMax);
         var offsetScale = Math.Clamp(
             1d +
-            (confidenceShift * 0.14d) +
-            (carryoverSummary.CompetitiveForm - 0.5d) * 0.06d -
-            (carryoverSummary.SetupBurden * 0.10d),
-            0.84d,
-            1.18d);
+            (confidenceShift * _tuning.SetupCarryoverOffsetConfidenceWeight) +
+            (carryoverSummary.CompetitiveForm - 0.5d) * _tuning.SetupCarryoverOffsetCompetitiveFormWeight -
+            (carryoverSummary.SetupBurden * _tuning.SetupCarryoverOffsetBurdenWeight),
+            _tuning.SetupCarryoverOffsetMin,
+            _tuning.SetupCarryoverOffsetMax);
         var projectedOffsets = baselineState.MinisectorOffsets?.ToDictionary(
             pair => pair.Key,
             pair => Math.Clamp(pair.Value * offsetScale, -3.5d, 3.5d));
@@ -698,36 +708,36 @@ public sealed class RaceWeekendSimulationBridge : IRaceWeekendSimulationBridge
         {
             GlobalExtraction = Math.Clamp(
                 baselineState.GlobalExtraction +
-                (confidenceShift * 0.08d) +
-                ((carryoverSummary.CompetitiveForm - 0.5d) * 0.05d) -
-                (carryoverSummary.IssueBurden * 0.03d),
-                0.84d,
-                1.12d),
+                (confidenceShift * _tuning.SetupCarryoverGlobalConfidenceWeight) +
+                ((carryoverSummary.CompetitiveForm - 0.5d) * _tuning.SetupCarryoverGlobalCompetitiveFormWeight) -
+                (carryoverSummary.IssueBurden * _tuning.SetupCarryoverGlobalIssueWeight),
+                _tuning.SetupCarryoverGlobalMin,
+                _tuning.SetupCarryoverGlobalMax),
             Consistency = Math.Clamp(
                 baselineState.Consistency +
-                (confidenceShift * 0.06d) +
-                ((carryoverSummary.RecoveryReadiness - 0.5d) * 0.04d) -
-                (carryoverSummary.BattleIntensity * 0.04d) -
-                (carryoverSummary.IssueBurden * 0.05d),
-                0.84d,
-                1.10d),
+                (confidenceShift * _tuning.SetupCarryoverConsistencyConfidenceWeight) +
+                ((carryoverSummary.RecoveryReadiness - 0.5d) * _tuning.SetupCarryoverConsistencyRecoveryWeight) -
+                (carryoverSummary.BattleIntensity * _tuning.SetupCarryoverConsistencyBattleWeight) -
+                (carryoverSummary.IssueBurden * _tuning.SetupCarryoverConsistencyIssueWeight),
+                _tuning.SetupCarryoverConsistencyMin,
+                _tuning.SetupCarryoverConsistencyMax),
             EntryBalanceMismatch = Math.Clamp(
-                (baselineState.EntryBalanceMismatch * mismatchAmplifier) - (confidenceShift * 0.08d),
+                (baselineState.EntryBalanceMismatch * mismatchAmplifier) - (confidenceShift * _tuning.SetupCarryoverEntryConfidenceWeight),
                 -0.90d,
                 0.90d),
             ApexBalanceMismatch = Math.Clamp(
-                (baselineState.ApexBalanceMismatch * mismatchAmplifier) - (confidenceShift * 0.07d),
+                (baselineState.ApexBalanceMismatch * mismatchAmplifier) - (confidenceShift * _tuning.SetupCarryoverApexConfidenceWeight),
                 -0.90d,
                 0.90d),
             ExitBalanceMismatch = Math.Clamp(
-                (baselineState.ExitBalanceMismatch * mismatchAmplifier) - (confidenceShift * 0.09d),
+                (baselineState.ExitBalanceMismatch * mismatchAmplifier) - (confidenceShift * _tuning.SetupCarryoverExitConfidenceWeight),
                 -0.90d,
                 0.90d),
             MinisectorOffsets = projectedOffsets
         };
     }
 
-    private static VehiclePerformanceState ProjectVehiclePerformanceState(
+    private VehiclePerformanceState ProjectVehiclePerformanceState(
         VehiclePerformanceState baselineState,
         Step8SessionCarryoverSummary? carryoverSummary)
     {
@@ -736,14 +746,14 @@ public sealed class RaceWeekendSimulationBridge : IRaceWeekendSimulationBridge
             return baselineState;
         }
 
-        var reliabilityDrag = (carryoverSummary.IssueBurden * 0.08d) + (carryoverSummary.BattleIntensity * 0.03d);
-        var recoveryBonus = carryoverSummary.RecoveryReadiness * 0.03d;
+        var reliabilityDrag = (carryoverSummary.IssueBurden * _tuning.VehicleCarryoverIssueWeight) + (carryoverSummary.BattleIntensity * _tuning.VehicleCarryoverBattleWeight);
+        var recoveryBonus = carryoverSummary.RecoveryReadiness * _tuning.VehicleCarryoverRecoveryWeight;
         var lingeringIssueSeverity = Math.Max(
             baselineState.HasActiveIssue ? baselineState.IssueSeverity : 0d,
             Math.Clamp(
-                (carryoverSummary.LingeringIssueSeverity * 0.75d) +
-                (carryoverSummary.IssueBurden * 0.30d) -
-                (carryoverSummary.RecoveryReadiness * 0.12d),
+                (carryoverSummary.LingeringIssueSeverity * _tuning.VehicleCarryoverLingeringIssueWeight) +
+                (carryoverSummary.IssueBurden * _tuning.VehicleCarryoverIssueBurdenSeverityWeight) -
+                (carryoverSummary.RecoveryReadiness * _tuning.VehicleCarryoverRecoverySeverityWeight),
                 0d,
                 0.92d));
 
@@ -761,12 +771,12 @@ public sealed class RaceWeekendSimulationBridge : IRaceWeekendSimulationBridge
                 baselineState.FailureResistance - (reliabilityDrag * 0.72d) + (recoveryBonus * 0.34d),
                 0.64d,
                 1.04d),
-            HasActiveIssue = baselineState.HasActiveIssue || lingeringIssueSeverity >= 0.18d,
+            HasActiveIssue = baselineState.HasActiveIssue || lingeringIssueSeverity >= _tuning.VehicleCarryoverActiveIssueThreshold,
             IssueSeverity = lingeringIssueSeverity >= 0.10d ? lingeringIssueSeverity : 0d
         };
     }
 
-    private static DriverDrivingIntentContext ProjectDrivingIntentContext(
+    private DriverDrivingIntentContext ProjectDrivingIntentContext(
         DriverDrivingIntentContext baselineIntent,
         DriverDynamicState dynamicState,
         Step8SessionCarryoverSummary? carryoverSummary,
@@ -782,39 +792,39 @@ public sealed class RaceWeekendSimulationBridge : IRaceWeekendSimulationBridge
         var form = NormalizeDriverState(dynamicState.FormState.FormLevel);
         var attackIntent = Math.Clamp(
             baselineIntent.AttackIntent +
-            ((carryoverSummary.CompetitiveForm - 0.5d) * 0.18d) +
-            ((carryoverSummary.SetupConfidence - 0.5d) * 0.16d) +
-            ((confidence - 0.5d) * 0.10d) +
-            ((form - 0.5d) * 0.08d) -
-            (carryoverSummary.IssueBurden * 0.22d) -
-            (pressure * 0.08d) +
+            ((carryoverSummary.CompetitiveForm - 0.5d) * _tuning.IntentAttackCompetitiveFormWeight) +
+            ((carryoverSummary.SetupConfidence - 0.5d) * _tuning.IntentAttackSetupConfidenceWeight) +
+            ((confidence - 0.5d) * _tuning.IntentAttackConfidenceWeight) +
+            ((form - 0.5d) * _tuning.IntentAttackFormWeight) -
+            (carryoverSummary.IssueBurden * _tuning.IntentAttackIssueWeight) -
+            (pressure * _tuning.IntentAttackPressureWeight) +
             (sessionType == SessionType.Qualifying ? 0.03d : 0d),
-            0.14d,
-            0.90d);
+            _tuning.IntentAttackMin,
+            _tuning.IntentAttackMax);
         var preservationIntent = Math.Clamp(
             baselineIntent.PreservationIntent +
-            (carryoverSummary.IssueBurden * 0.28d) +
-            (carryoverSummary.BattleIntensity * 0.10d) +
-            (pressure * 0.08d) -
-            ((carryoverSummary.CompetitiveForm - 0.5d) * 0.10d),
-            0.14d,
-            0.92d);
+            (carryoverSummary.IssueBurden * _tuning.IntentPreservationIssueWeight) +
+            (carryoverSummary.BattleIntensity * _tuning.IntentPreservationBattleWeight) +
+            (pressure * _tuning.IntentPreservationPressureWeight) -
+            ((carryoverSummary.CompetitiveForm - 0.5d) * _tuning.IntentPreservationCompetitiveFormWeight),
+            _tuning.IntentPreservationMin,
+            _tuning.IntentPreservationMax);
         var riskLevel = Math.Clamp(
             baselineIntent.RiskLevel +
-            ((carryoverSummary.CompetitiveForm - 0.5d) * 0.16d) +
-            ((carryoverSummary.SetupConfidence - 0.5d) * 0.10d) +
-            ((carryoverSummary.WetAdaptationSuccess - 0.5d) * 0.06d) -
-            (carryoverSummary.IssueBurden * 0.24d) -
-            (pressure * 0.12d),
-            0.10d,
-            0.88d);
+            ((carryoverSummary.CompetitiveForm - 0.5d) * _tuning.IntentRiskCompetitiveFormWeight) +
+            ((carryoverSummary.SetupConfidence - 0.5d) * _tuning.IntentRiskSetupConfidenceWeight) +
+            ((carryoverSummary.WetAdaptationSuccess - 0.5d) * _tuning.IntentRiskWetAdaptationWeight) -
+            (carryoverSummary.IssueBurden * _tuning.IntentRiskIssueWeight) -
+            (pressure * _tuning.IntentRiskPressureWeight),
+            _tuning.IntentRiskMin,
+            _tuning.IntentRiskMax);
         var conservatism = Math.Clamp(
             baselineIntent.IssueManagementConservatism +
-            (carryoverSummary.IssueBurden * 0.30d) +
-            (pressure * 0.08d) -
-            ((carryoverSummary.RecoveryReadiness - 0.5d) * 0.08d),
-            0.12d,
-            0.96d);
+            (carryoverSummary.IssueBurden * _tuning.IntentConservatismIssueWeight) +
+            (pressure * _tuning.IntentConservatismPressureWeight) -
+            ((carryoverSummary.RecoveryReadiness - 0.5d) * _tuning.IntentConservatismRecoveryWeight),
+            _tuning.IntentConservatismMin,
+            _tuning.IntentConservatismMax);
 
         return baselineIntent with
         {

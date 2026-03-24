@@ -1,0 +1,233 @@
+{
+  "subjectKey": "44",
+  "publicEntrants": [
+    {
+      "DriverPageId": 44,
+      "DriverName": "Subject",
+      "qualifyingPace": 68.339,
+      "racePace": 65.1831,
+      "deratingExposure": 0.01,
+      "failureExposure": 0.01,
+      "entry": 62.9103,
+      "apex": 63.5153,
+      "exit": 64.962,
+      "setupExtraction": 1.0419,
+      "racePaceRetention": 0.9701,
+      "reliabilityBuffer": 0.9526,
+      "explanation": {
+        "Strengths": [
+          "Medium-Speed Cornering supports this track.",
+          "Entry Stability supports this track.",
+          "Power Output supports this track."
+        ],
+        "Weaknesses": [
+          "Turn-In Response is a limiting factor here.",
+          "High-Speed Stability is a limiting factor here.",
+          "Energy Deployment is a limiting factor here."
+        ],
+        "ModifierNotes": [
+          "Setup window should let the team access a strong share of the car\u0027s pace.",
+          "Tire stress is moderate enough that raw pace matters more than retention.",
+          "Reliability pressure is present but not the main differentiator."
+        ]
+      }
+    },
+    {
+      "DriverPageId": 45,
+      "DriverName": "Front Rival",
+      "qualifyingPace": 68.3383,
+      "racePace": 65.0706,
+      "deratingExposure": 0.01,
+      "failureExposure": 0.01,
+      "entry": 62.9007,
+      "apex": 63.5051,
+      "exit": 64.962,
+      "setupExtraction": 1.0414,
+      "racePaceRetention": 0.9699,
+      "reliabilityBuffer": 0.9521,
+      "explanation": {
+        "Strengths": [
+          "Medium-Speed Cornering supports this track.",
+          "Entry Stability supports this track.",
+          "Power Output supports this track."
+        ],
+        "Weaknesses": [
+          "Turn-In Response is a limiting factor here.",
+          "High-Speed Stability is a limiting factor here.",
+          "Energy Deployment is a limiting factor here."
+        ],
+        "ModifierNotes": [
+          "Setup window should let the team access a strong share of the car\u0027s pace.",
+          "Tire stress is moderate enough that raw pace matters more than retention.",
+          "Reliability pressure is present but not the main differentiator."
+        ]
+      }
+    },
+    {
+      "DriverPageId": 46,
+      "DriverName": "Rear Rival",
+      "qualifyingPace": 68.3383,
+      "racePace": 65.0731,
+      "deratingExposure": 0.01,
+      "failureExposure": 0.01,
+      "entry": 62.901,
+      "apex": 63.5035,
+      "exit": 64.962,
+      "setupExtraction": 1.0414,
+      "racePaceRetention": 0.9699,
+      "reliabilityBuffer": 0.9521,
+      "explanation": {
+        "Strengths": [
+          "Medium-Speed Cornering supports this track.",
+          "Entry Stability supports this track.",
+          "Power Output supports this track."
+        ],
+        "Weaknesses": [
+          "Turn-In Response is a limiting factor here.",
+          "High-Speed Stability is a limiting factor here.",
+          "Energy Deployment is a limiting factor here."
+        ],
+        "ModifierNotes": [
+          "Setup window should let the team access a strong share of the car\u0027s pace.",
+          "Tire stress is moderate enough that raw pace matters more than retention.",
+          "Reliability pressure is present but not the main differentiator."
+        ]
+      }
+    },
+    {
+      "DriverPageId": 47,
+      "DriverName": "Pack Rival",
+      "qualifyingPace": 68.3383,
+      "racePace": 65.0733,
+      "deratingExposure": 0.01,
+      "failureExposure": 0.01,
+      "entry": 62.9005,
+      "apex": 63.5069,
+      "exit": 64.962,
+      "setupExtraction": 1.0414,
+      "racePaceRetention": 0.9699,
+      "reliabilityBuffer": 0.9521,
+      "explanation": {
+        "Strengths": [
+          "Medium-Speed Cornering supports this track.",
+          "Entry Stability supports this track.",
+          "Power Output supports this track."
+        ],
+        "Weaknesses": [
+          "Turn-In Response is a limiting factor here.",
+          "High-Speed Stability is a limiting factor here.",
+          "Energy Deployment is a limiting factor here."
+        ],
+        "ModifierNotes": [
+          "Setup window should let the team access a strong share of the car\u0027s pace.",
+          "Tire stress is moderate enough that raw pace matters more than retention.",
+          "Reliability pressure is present but not the main differentiator."
+        ]
+      }
+    }
+  ],
+  "qualifyingOrder": [
+    {
+      "DriverName": "Front Rival",
+      "ProjectedPosition": 1,
+      "score": 67.257
+    },
+    {
+      "DriverName": "Pack Rival",
+      "ProjectedPosition": 2,
+      "score": 67.257
+    },
+    {
+      "DriverName": "Rear Rival",
+      "ProjectedPosition": 3,
+      "score": 67.257
+    },
+    {
+      "DriverName": "Subject",
+      "ProjectedPosition": 4,
+      "score": 67.257
+    }
+  ],
+  "raceOrder": [
+    {
+      "DriverName": "Subject",
+      "ProjectedPosition": 1,
+      "score": 66.4825
+    },
+    {
+      "DriverName": "Rear Rival",
+      "ProjectedPosition": 2,
+      "score": 66.2244
+    },
+    {
+      "DriverName": "Front Rival",
+      "ProjectedPosition": 3,
+      "score": 66.2162
+    },
+    {
+      "DriverName": "Pack Rival",
+      "ProjectedPosition": 4,
+      "score": 66.211
+    }
+  ],
+  "ownerStartup": {
+    "ProjectedPosition": 1,
+    "PrimaryAttackTargetKey": null,
+    "PrimaryDefenseTargetKey": "46",
+    "nearbyEntrantKeys": [
+      "46",
+      "45"
+    ],
+    "gapToAttackWindowSeconds": 2.4,
+    "gapToDefenseWindowSeconds": 0.233,
+    "startupBattleSeed": 0.7042,
+    "startupTrafficSeed": 0.3654,
+    "startupIssueSeed": 0.0502,
+    "opportunityPressure": 0,
+    "threatPressure": 0.9551
+  },
+  "raceWindows": [
+    {
+      "MinisectorIndex": 0,
+      "phase": "Entry",
+      "speed": "Medium",
+      "requestedTriggerType": "StartSequence",
+      "nearbyEntrantKeys": [
+        "46",
+        "45"
+      ],
+      "trafficDensity": 0.8477,
+      "issuePressure": 0.0502,
+      "opportunityPressure": 0,
+      "threatPressure": 0.9551
+    },
+    {
+      "MinisectorIndex": 1,
+      "phase": "Apex",
+      "speed": "Medium",
+      "requestedTriggerType": "OvertakeAttempt",
+      "nearbyEntrantKeys": [
+        "46",
+        "45"
+      ],
+      "trafficDensity": 0.95,
+      "issuePressure": 0.0361,
+      "opportunityPressure": 0.0488,
+      "threatPressure": 0.8415
+    },
+    {
+      "MinisectorIndex": 2,
+      "phase": "Straight",
+      "speed": "High",
+      "requestedTriggerType": "OvertakeAttempt",
+      "nearbyEntrantKeys": [
+        "46",
+        "45"
+      ],
+      "trafficDensity": 0.948,
+      "issuePressure": 0.026,
+      "opportunityPressure": 0.0371,
+      "threatPressure": 0.777
+    }
+  ]
+}

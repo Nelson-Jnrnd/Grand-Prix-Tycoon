@@ -1006,7 +1006,7 @@ Step 8 now has a real driver-model foundation layer rather than only scalar brid
 Current architecture update:
 
 * `GrandPrixTycoon.Domain/Simulation/Drivers` is now the shared source of truth for `MinisectorPhase`, `MinisectorSpeedClass`, update-boundary enums, and the first canonical driver-model contract families
-* the root ownership split is explicit in code: `DriverProfileTruth`, `DriverDynamicState`, `DriverFamiliarityState`, `DriverRelationshipState`, `DriverBeliefState`, and non-persistent `DriverDerivedOutputs` are separate types
+* the root ownership split is explicit in code: `DriverProfileTruth`, `DriverDynamicState`, `DriverFamiliarityState`, `DriverRelationshipState`, `DriverBeliefEstimateState`, and non-persistent `DriverDerivedOutputs` are separate types
 * `SimulationEntrant` now carries `DriverSimulationFoundation`, which groups driver-owned state with external refs (`SetupBalanceState`, `VehiclePerformanceState`, `WeatherTrackState`, `TireSetState`, `TireCompoundDefinition`, `SessionContext`, `DriverDrivingIntentContext`) without merging those ownership domains
 * `RaceWeekendSimulationBridge` now runs a dedicated `IDriverSimulationPipeline` across each minisector before aggregating back into the unchanged `SimulationBridgeResult` / `EntrantEventPerformanceProfile` surface consumed by `AdvancedRaceWeekendResolver`
 * the pipeline order is explicit and traceable: load local truth/context, derive shared outputs, fold mental runtime influence, resolve wet layer, assemble tire input, update tire truth, resolve baseline pace/mistake exposure, evaluate racecraft triggers, resolve racecraft, apply immediate consequences, process mental triggers, finalize minisector
@@ -1082,9 +1082,40 @@ Current limit:
 
 * only player-team `DriverObservabilityState` and all-entrant `DriverDynamicState` now persist; broader Step 8 runtime continuity is still intentionally bounded
 * live consumers are now the race-weekend debrief, persisted inbox messages, and `GameTeamOverview.razor`; broader dashboard/scouting/history flows are still deferred
-* `DriverSimulationFoundation.PlayerBeliefState` remains as a compatibility packet, but the new observability aggregate is now the authoritative source for evidence, belief, gating, and report generation
+* `DriverSimulationFoundation.BeliefEstimateState` remains as a bounded internal compatibility packet, but the observability aggregate is now the authoritative source for evidence, belief, gating, and report generation
 * the internal bridge artifact store is intentionally in-memory and event-local for now; save/load restores observability from persisted observability rows and restores hidden runtime continuity only from persisted dynamic state, not from bridge replay
 * `DriverRelationshipState`, `DriverFamiliarityState`, `WeekendWeatherTruth`, `Step8SessionCarryoverSummary`, and `Step8SessionRaceStateOwner` continuity still remain transient and are reconstructed or discarded on load rather than persisted as truth
+
+## Driver Model Structural Hardening Update (2026-03-24)
+
+Step 8 driver-model architecture is now through its major structural hardening pass without changing the public race-result family.
+
+Current architecture update:
+
+* the live Step 8 stack now reads bounded strength/threshold surfaces from a single validated tuning root: `Step8DriverModelTuning`
+* the app ships `Resources/Raw/data/simulation/step8-driver-model-tuning.json`, and MAUI startup loads and normalizes it once before wiring the live runtime services
+* the tuning boundary is explicit in implementation:
+  * structure, ownership, update order, and public DTO shape remain code-owned
+  * tuning now covers coefficients, clamps, thresholds, and weights for profile seeding, bridge projection, dry/wet runtime, mental runtime/lifecycle, racecraft, and observability
+* authoritative live stage names now reflect their real behavior instead of migration-era placeholder naming:
+  * `DeterministicSharedDriverDerivationStage`
+  * `DeterministicTireInputAssemblyStage`
+  * `DeterministicTireModelStage`
+  * `DeterministicBaselineDriverPerformanceStage`
+* `DriverSimulationNeutralDefaults` now owns neutral builder helpers; live behavior is no longer described as placeholder scaffolding where it is already authoritative
+* the internal belief compatibility packet was renamed to `DriverBeliefEstimateState` / `BeliefEstimateState` to make its bounded role explicit and to avoid implying that it is the player-facing knowledge authority
+* deterministic regression hardening now includes:
+  * shipped-config equivalence checks against code defaults
+  * stage-order protection under custom tuning
+  * renamed production-stage wiring checks
+  * a serialized `Step8BridgeBuildArtifact` snapshot fixture for a stable scenario
+  * observability threshold hardening and persistence non-leakage checks
+
+Current limit:
+
+* `DriverBeliefEstimateState` still exists as an internal compatibility/helper packet for the live shell, but it remains non-persisted and non-authoritative next to observability state
+* broader Step 8 persistence remains intentionally bounded to persisted `DriverObservabilityState` for the player team and persisted `DriverDynamicState` for entrants
+* Step 8 structural work is now largely complete; the remaining deeper work is calibration, data breadth, and later lifecycle-driven durability only when concrete gameplay flows require it
 
 ## Track Tool Update (2026-03-14)
 

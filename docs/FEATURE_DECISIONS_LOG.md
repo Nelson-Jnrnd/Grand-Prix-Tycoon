@@ -1334,7 +1334,7 @@ The following remain intentionally non-durable for now:
 * `Step8SessionRaceStateOwner` windows and other session race-state helpers
 * minisector/lap/session runtime packets
 * `Step8BridgeBuildArtifact` diagnostics
-* compatibility `DriverBeliefState`
+* compatibility `DriverBeliefEstimateState`
 
 **Locked direction**
 
@@ -1354,3 +1354,37 @@ The save/load lifecycle now genuinely needs durable observability/report deliver
 * `RaceWeekendService` may persist finalized dynamic state for entrants after weekend completion
 * `Step8BridgeArtifactStore` remains same-run only
 * future persistence expansion must justify each additional state family explicitly rather than treating the current boundary as permission to persist everything
+
+## 9.19 Step 8 tuning boundary implementation
+
+**Status:** Locked
+
+**Decision**
+The Step 8 driver-model tuning boundary is now implemented through a single validated tuning root, `Step8DriverModelTuning`, loaded from app-shipped JSON and normalized before the live runtime is wired.
+
+**Locked direction**
+
+* Step 8 structure stays in code:
+  * ownership boundaries
+  * the canonical 12-stage update order
+  * the single authoritative runtime path
+  * public `SimulationBridgeResult` / `EntrantEventPerformanceProfile` seams
+* tuning config is allowed to own bounded strengths only:
+  * coefficients
+  * weights
+  * thresholds
+  * clamps
+  * bounded curve-surrogate values
+* live deterministic stages must use accurate names instead of lingering placeholder names once they carry real behavior
+* the retained internal `DriverBeliefEstimateState` helper remains non-public and non-persisted; it is not permission to reopen truth/observability ownership
+
+**Why**
+
+Step 8 is now deep enough that hardcoded live coefficients had become maintainability and calibration debt, but the architecture is also mature enough that config must not be allowed to redefine ownership or execution order.
+
+**Implications**
+
+* shipped default tuning must reproduce current behavior as closely as possible
+* missing or invalid tuning config must safely fall back to validated defaults
+* regression coverage must protect default-config equivalence, stage-order invariance, and no-leakage boundaries
+* future balancing work should tune through the bounded root rather than scattering new literals back through structural code

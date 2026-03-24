@@ -16,9 +16,9 @@ public sealed class DriverSimulationContractsTests
         var foundation = DriverSimulationTestData.CreateFoundation();
         var updatedBelief = foundation with
         {
-            PlayerBeliefState = foundation.PlayerBeliefState with
+            BeliefEstimateState = foundation.BeliefEstimateState with
             {
-                EstimatedEntryExecution = foundation.PlayerBeliefState.EstimatedEntryExecution - 7d
+                EstimatedEntryExecution = foundation.BeliefEstimateState.EstimatedEntryExecution - 7d
             }
         };
 
@@ -30,12 +30,12 @@ public sealed class DriverSimulationContractsTests
             new RacecraftBaseOutputs(55d, 55d, 55d, 55d, 55d, 55d));
 
         Assert.NotNull(foundation.Driver);
-        Assert.NotNull(foundation.PlayerBeliefState);
+        Assert.NotNull(foundation.BeliefEstimateState);
         Assert.NotNull(foundation.TireState);
         Assert.NotNull(foundation.ExternalContextRefs);
         Assert.Equal(foundation.Driver.ProfileTruth, updatedBelief.Driver.ProfileTruth);
         Assert.NotEqual(
-            updatedBelief.PlayerBeliefState.EstimatedEntryExecution,
+            updatedBelief.BeliefEstimateState.EstimatedEntryExecution,
             updatedBelief.Driver.ProfileTruth.PaceProfile.EntryExecutionBaseline);
         Assert.Equal(60d, neutralDerivedOutputs.PhaseExecution.EntryExecutionQuality);
         Assert.Equal(68d, foundation.Driver.ProfileTruth.PaceProfile.EntryExecutionBaseline);
@@ -120,18 +120,18 @@ internal static class DriverSimulationTestData
                     [new RelationshipTargetKey($"{teamId}:engineer", RelationshipTargetRole.RaceEngineer, "test")] =
                         new(55d, 55d, 55d, 55d, 0d, 55d, 55d)
                 })),
-            DriverSimulationPlaceholderDefaults.BuildBeliefStateFromTruth(profileTruth) with
+            DriverSimulationNeutralDefaults.BuildBeliefEstimateStateFromTruth(profileTruth) with
             {
                 EstimatedEntryExecution = 63d
             },
-            DriverSimulationPlaceholderDefaults.BuildNeutralTireState(compoundId: "test-compound"),
+            DriverSimulationNeutralDefaults.BuildNeutralTireState(compoundId: "test-compound"),
             new DriverExternalContextRefs(
-                DriverSimulationPlaceholderDefaults.BuildNeutralTireCompound("test-compound"),
-                DriverSimulationPlaceholderDefaults.BuildNeutralVehiclePerformanceState(),
-                DriverSimulationPlaceholderDefaults.BuildNeutralSetupBalanceState(),
-                DriverSimulationPlaceholderDefaults.BuildNeutralWeatherTrackState(),
-                DriverSimulationPlaceholderDefaults.BuildNeutralSessionContext("Unit Test", 14, "Silverstone"),
-                DriverSimulationPlaceholderDefaults.BuildNeutralDrivingIntent()));
+                DriverSimulationNeutralDefaults.BuildNeutralTireCompound("test-compound"),
+                DriverSimulationNeutralDefaults.BuildNeutralVehiclePerformanceState(),
+                DriverSimulationNeutralDefaults.BuildNeutralSetupBalanceState(),
+                DriverSimulationNeutralDefaults.BuildNeutralWeatherTrackState(),
+                DriverSimulationNeutralDefaults.BuildNeutralSessionContext("Unit Test", 14, "Silverstone"),
+                DriverSimulationNeutralDefaults.BuildNeutralDrivingIntent()));
     }
 
     public static SimulationEntrant CreateEntrant(

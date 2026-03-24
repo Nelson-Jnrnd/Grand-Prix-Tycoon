@@ -107,7 +107,7 @@ public sealed record DirectionalRelationshipRecord(
 public sealed record DriverRelationshipState(
     IReadOnlyDictionary<RelationshipTargetKey, DirectionalRelationshipRecord> Relationships);
 
-public sealed record DriverBeliefState(
+public sealed record DriverBeliefEstimateState(
     double EstimatedEntryExecution,
     double EstimatedApexExecution,
     double EstimatedExitExecution,

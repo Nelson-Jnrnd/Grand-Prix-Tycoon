@@ -17,12 +17,12 @@ public sealed class DriverSimulationPipeline : IDriverSimulationPipeline
 
     public DriverSimulationPipeline()
         : this(
-            new PlaceholderSharedDriverDerivationStage(),
+            new DeterministicSharedDriverDerivationStage(),
             new DeterministicMentalRuntimeInfluenceStage(),
             new DeterministicWetWeatherResolutionStage(),
-            new PlaceholderTireInputAssemblyStage(),
-            new PlaceholderTireModelStage(),
-            new PlaceholderBaselineDriverPerformanceStage(),
+            new DeterministicTireInputAssemblyStage(),
+            new DeterministicTireModelStage(),
+            new DeterministicBaselineDriverPerformanceStage(),
             new DeterministicRacecraftTriggerStage(),
             new DeterministicRacecraftResolutionStage(),
             new DeterministicImmediateDriverConsequenceStage(),
@@ -284,7 +284,7 @@ public sealed class DriverSimulationPipeline : IDriverSimulationPipeline
     private static SimulationEntrant FinalizeEntrantState(
         SimulationEntrant entrant,
         TireSetState updatedTireState,
-        DriverBeliefState updatedBeliefState,
+        DriverBeliefEstimateState updatedBeliefState,
         MentalStateTransitionOutput mentalStateTransitionOutput)
     {
         var currentDriver = entrant.DriverFoundation.Driver;

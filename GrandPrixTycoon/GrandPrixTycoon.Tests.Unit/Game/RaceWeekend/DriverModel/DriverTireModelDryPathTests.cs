@@ -5,7 +5,7 @@ namespace GrandPrixTycoon.Tests.Unit.Game.RaceWeekend.DriverModel;
 
 public sealed class DriverTireModelDryPathTests
 {
-    private readonly PlaceholderTireModelStage _stage = new();
+    private readonly DeterministicTireModelStage _stage = new();
 
     [Fact]
     public void Update_EntryStressBiasesTheFrontAxleMoreThanTheRear()
@@ -58,7 +58,7 @@ public sealed class DriverTireModelDryPathTests
     [Fact]
     public void Update_DegradedStartingStateReducesSupportAndRemainsDeterministic()
     {
-        var degradedState = DriverSimulationPlaceholderDefaults.BuildNeutralTireState() with
+        var degradedState = DriverSimulationNeutralDefaults.BuildNeutralTireState() with
         {
             FrontAxle = new AxleTireState(0.46d, 124d, 106d, 0.14d, 0.12d, 0.02d, 0.04d, 0.34d),
             RearAxle = new AxleTireState(0.41d, 121d, 103d, 0.10d, 0.11d, 0.02d, 0.01d, 0.30d)
@@ -88,14 +88,14 @@ public sealed class DriverTireModelDryPathTests
         DriverTireInteractionInput driverInteractionInput,
         TireSetState? tireSetState = null)
     {
-        var currentState = tireSetState ?? DriverSimulationPlaceholderDefaults.BuildNeutralTireState();
+        var currentState = tireSetState ?? DriverSimulationNeutralDefaults.BuildNeutralTireState();
         var effectiveMass = 798d + 38d;
         var totalLoad = effectiveMass * 9.81d;
         var frontShare = phase == MinisectorPhase.Entry ? 0.56d : phase == MinisectorPhase.Exit ? 0.45d : 0.50d;
 
         return new TireModelInput(
             CurrentState: currentState,
-            Compound: DriverSimulationPlaceholderDefaults.BuildNeutralTireCompound(),
+            Compound: DriverSimulationNeutralDefaults.BuildNeutralTireCompound(),
             Phase: phase,
             SpeedClass: speedClass,
             MinisectorLengthMeters: phase == MinisectorPhase.Straight ? 260d : 180d,

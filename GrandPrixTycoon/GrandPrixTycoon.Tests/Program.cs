@@ -3,6 +3,7 @@ using GrandPrixTycoon.Application.Contracts;
 using GrandPrixTycoon.Application.Finance;
 using GrandPrixTycoon.Application.Game;
 using GrandPrixTycoon.Application.Game.Car;
+using GrandPrixTycoon.Application.Game.Drivers;
 using GrandPrixTycoon.Application.Game.Finance;
 using GrandPrixTycoon.Application.Game.Inbox;
 using GrandPrixTycoon.Application.Game.RaceWeekend;
@@ -235,7 +236,7 @@ internal static class TestRunner
                 10,
                 "Team A",
                 BalancedSnapshot(10),
-                setupBalanceState: DriverSimulationPlaceholderDefaults.BuildNeutralSetupBalanceState() with
+                setupBalanceState: DriverSimulationNeutralDefaults.BuildNeutralSetupBalanceState() with
                 {
                     GlobalExtraction = 0.94,
                     Consistency = 0.97
@@ -311,6 +312,7 @@ internal static class TestRunner
 
         var artifactStore = new Step8BridgeArtifactStore();
         var service = new RaceWeekendService(
+            new InMemoryDriverStep8StateRepository(),
             new StubGameSessionService(session),
             new StubSeasonCalendarProvider([
                 new CalendarItem(101, 1, "British Grand Prix", null, "Silverstone", "United Kingdom", "Silverstone", new DateOnly(2026, 5, 10))
@@ -334,6 +336,7 @@ internal static class TestRunner
             new StubTimeProgressionService(),
             new InMemoryCompletionRepository(),
             new DriverWeekendObservabilityService(artifactStore),
+            new StubDriverInsightService(),
             artifactStore);
 
         var result = await service.SimulateAsync(gameId, 1).ConfigureAwait(false);
@@ -530,6 +533,7 @@ internal static class TestRunner
         var progression = new StubTimeProgressionService();
         var artifactStore = new Step8BridgeArtifactStore();
         var service = new RaceWeekendService(
+            new InMemoryDriverStep8StateRepository(),
             new StubGameSessionService(session),
             new StubSeasonCalendarProvider([
                 new CalendarItem(101, 1, "British Grand Prix", null, "Silverstone", "United Kingdom", "Silverstone", new DateOnly(2026, 5, 10))
@@ -555,6 +559,7 @@ internal static class TestRunner
             progression,
             new InMemoryCompletionRepository(),
             new DriverWeekendObservabilityService(artifactStore),
+            new StubDriverInsightService(),
             artifactStore);
 
         var simulated = await service.SimulateAsync(gameId, 1).ConfigureAwait(false);
@@ -1048,18 +1053,18 @@ internal static class TestRunner
                 new TrackFamiliarityState(null, 55d, 55d)),
             new DriverRelationshipState(new Dictionary<RelationshipTargetKey, DirectionalRelationshipRecord>()));
 
-        var compound = DriverSimulationPlaceholderDefaults.BuildNeutralTireCompound();
+        var compound = DriverSimulationNeutralDefaults.BuildNeutralTireCompound();
         return new DriverSimulationFoundation(
             driverModel,
-            DriverSimulationPlaceholderDefaults.BuildBeliefStateFromTruth(profileTruth),
-            tireState ?? DriverSimulationPlaceholderDefaults.BuildNeutralTireState(compoundId: compound.CompoundId),
+            DriverSimulationNeutralDefaults.BuildBeliefEstimateStateFromTruth(profileTruth),
+            tireState ?? DriverSimulationNeutralDefaults.BuildNeutralTireState(compoundId: compound.CompoundId),
             new DriverExternalContextRefs(
                 compound,
-                vehiclePerformanceState ?? DriverSimulationPlaceholderDefaults.BuildNeutralVehiclePerformanceState(),
-                setupBalanceState ?? DriverSimulationPlaceholderDefaults.BuildNeutralSetupBalanceState(),
-                DriverSimulationPlaceholderDefaults.BuildNeutralWeatherTrackState(),
-                DriverSimulationPlaceholderDefaults.BuildNeutralSessionContext("Program Test", null, null),
-                DriverSimulationPlaceholderDefaults.BuildNeutralDrivingIntent()));
+                vehiclePerformanceState ?? DriverSimulationNeutralDefaults.BuildNeutralVehiclePerformanceState(),
+                setupBalanceState ?? DriverSimulationNeutralDefaults.BuildNeutralSetupBalanceState(),
+                DriverSimulationNeutralDefaults.BuildNeutralWeatherTrackState(),
+                DriverSimulationNeutralDefaults.BuildNeutralSessionContext("Program Test", null, null),
+                DriverSimulationNeutralDefaults.BuildNeutralDrivingIntent()));
     }
 
     private static CarDevelopmentHarness BuildCarDevelopmentHarness(
@@ -2025,6 +2030,53 @@ internal static class TestRunner
 
         public Task AddItemAsync(Guid gameId, int teamId, string title, string body, string severity, string? deepLinkSegment = null, CancellationToken ct = default) =>
             Task.CompletedTask;
+    }
+
+    private sealed class StubDriverInsightService : IDriverInsightService
+    {
+        public Task<WeekendDriverDebrief?> PublishWeekendInsightsAsync(Guid gameId, int teamId, WeekendDriverDebrief? debrief, CancellationToken ct = default) =>
+            Task.FromResult(debrief);
+
+        public Task<TeamDriverInsightsVm> GetTeamInsightsAsync(Guid gameId, CancellationToken ct = default) =>
+            Task.FromResult(new TeamDriverInsightsVm([]));
+    }
+
+    private sealed class InMemoryDriverStep8StateRepository : IDriverStep8StateRepository
+    {
+        private readonly Dictionary<(Guid GameId, int ObserverOrganizationId, long DriverPageId), PersistedDriverObservabilitySnapshot> _observability = [];
+        private readonly Dictionary<(Guid GameId, long DriverPageId), PersistedDriverDynamicStateSnapshot> _dynamic = [];
+
+        public Task<PersistedDriverObservabilitySnapshot?> GetObservabilityStateAsync(Guid gameId, int observerOrganizationId, long driverPageId, CancellationToken ct = default) =>
+            Task.FromResult(_observability.TryGetValue((gameId, observerOrganizationId, driverPageId), out var snapshot) ? snapshot : null);
+
+        public Task<IReadOnlyList<PersistedDriverObservabilitySnapshot>> GetObservabilityStatesAsync(Guid gameId, int observerOrganizationId, CancellationToken ct = default) =>
+            Task.FromResult<IReadOnlyList<PersistedDriverObservabilitySnapshot>>(
+                _observability
+                    .Where(pair => pair.Key.GameId == gameId && pair.Key.ObserverOrganizationId == observerOrganizationId)
+                    .Select(pair => pair.Value)
+                    .ToList());
+
+        public Task UpsertObservabilityStateAsync(Guid gameId, PersistedDriverObservabilitySnapshot snapshot, CancellationToken ct = default)
+        {
+            _observability[(gameId, snapshot.ObserverOrganizationId, snapshot.DriverPageId)] = snapshot;
+            return Task.CompletedTask;
+        }
+
+        public Task<IReadOnlyDictionary<long, PersistedDriverDynamicStateSnapshot>> GetDynamicStatesAsync(Guid gameId, IReadOnlyCollection<long> driverPageIds, CancellationToken ct = default) =>
+            Task.FromResult<IReadOnlyDictionary<long, PersistedDriverDynamicStateSnapshot>>(
+                _dynamic
+                    .Where(pair => pair.Key.GameId == gameId && driverPageIds.Contains(pair.Key.DriverPageId))
+                    .ToDictionary(pair => pair.Key.DriverPageId, pair => pair.Value));
+
+        public Task UpsertDynamicStatesAsync(Guid gameId, IReadOnlyCollection<PersistedDriverDynamicStateSnapshot> snapshots, CancellationToken ct = default)
+        {
+            foreach (var snapshot in snapshots)
+            {
+                _dynamic[(gameId, snapshot.DriverPageId)] = snapshot;
+            }
+
+            return Task.CompletedTask;
+        }
     }
 
     private sealed class StubTimeProgressionService : ITimeProgressionService

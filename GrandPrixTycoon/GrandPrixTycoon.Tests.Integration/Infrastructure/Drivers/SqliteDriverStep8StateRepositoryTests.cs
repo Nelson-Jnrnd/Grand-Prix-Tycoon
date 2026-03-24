@@ -91,7 +91,7 @@ public sealed class SqliteDriverStep8StateRepositoryTests
         Assert.NotNull(dynamicJson);
         Assert.DoesNotContain("profileTruth", observabilityJson!, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("dynamicState", observabilityJson!, StringComparison.OrdinalIgnoreCase);
-        Assert.DoesNotContain("playerBeliefState", observabilityJson!, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("beliefEstimateState", observabilityJson!, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("relationshipState", dynamicJson!, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("familiarityState", dynamicJson!, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("weekendWeatherTruth", dynamicJson!, StringComparison.OrdinalIgnoreCase);

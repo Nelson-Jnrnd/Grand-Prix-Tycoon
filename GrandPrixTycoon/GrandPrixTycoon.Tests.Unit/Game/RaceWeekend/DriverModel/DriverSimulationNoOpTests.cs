@@ -21,8 +21,8 @@ public sealed class DriverSimulationNoOpTests
         Assert.Equal(first.ImmediateConsequenceOutput, second.ImmediateConsequenceOutput);
         Assert.Equal(originalTruth, first.UpdatedEntrant.DriverFoundation.Driver.ProfileTruth);
         Assert.NotEqual(
-            first.UpdatedEntrant.DriverFoundation.PlayerBeliefState.EstimatedEntryExecution,
-            request.Entrant.DriverFoundation.PlayerBeliefState.EstimatedEntryExecution);
+            first.UpdatedEntrant.DriverFoundation.BeliefEstimateState.EstimatedEntryExecution,
+            request.Entrant.DriverFoundation.BeliefEstimateState.EstimatedEntryExecution);
         Assert.True(first.UpdatedEntrant.DriverFoundation.TireState.DistanceKmOnSet > originalDistance);
     }
 
