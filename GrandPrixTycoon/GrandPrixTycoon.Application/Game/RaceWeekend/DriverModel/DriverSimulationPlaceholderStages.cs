@@ -80,11 +80,24 @@ public sealed class PlaceholderTireInputAssemblyStage : ITireInputAssemblyStage
         var balanceTolerance = DriverSimulationDeterministicDryModel.ResolveBalanceTolerance(
             finalDerivedOutputs,
             input.MinisectorContext.Phase);
-        var setupStress = Math.Clamp(activeSetupMismatch * (1d - balanceTolerance), 0d, 0.95d);
+        var sessionSetupBurden = DriverSimulationDeterministicDryModel.ResolveSetupSessionBurden(
+            input.SetupBalanceState,
+            input.MinisectorContext.Phase);
+        var setupConfidence = DriverSimulationDeterministicDryModel.ResolveSetupConfidence(input.SetupBalanceState);
+        var setupStress = Math.Clamp(
+            (activeSetupMismatch * (1d - balanceTolerance)) +
+            (sessionSetupBurden * 0.24d) +
+            ((1d - setupConfidence) * 0.08d),
+            0d,
+            0.98d);
         var issuePressure = DriverSimulationDeterministicDryModel.ResolveVehicleIssuePressure(
             input.VehiclePerformanceState,
             request.Minisector.ReliabilityStress,
             DriverSimulationDeterministicDryModel.NormalizeDriverRating(finalDerivedOutputs.RacecraftBase.IssueManagementQuality));
+        var issueBurden = DriverSimulationDeterministicDryModel.ResolveIssueContextBurden(
+            input.VehiclePerformanceState,
+            input.DrivingIntentContext);
+        issuePressure = Math.Clamp(issuePressure + (issueBurden * 0.10d), 0d, 1d);
         var issueConservatism = Math.Clamp(input.DrivingIntentContext.IssueManagementConservatism, 0d, 1d);
         var wetAmplification = DriverSimulationDeterministicDryModel.ResolveWetPhaseAmplification(
             wetWeatherBehaviorOutput,
@@ -131,29 +144,32 @@ public sealed class PlaceholderTireInputAssemblyStage : ITireInputAssemblyStage
         var entrySlipDemand = Math.Clamp(
             finalDerivedOutputs.TireInteraction.EntrySlipDemand *
             wetWeatherBehaviorOutput.TireInterface.EntrySlipModifier *
-            (1d + (setupStress * 0.18d) + (issuePressure * 0.10d) + (wetAmplification * 0.06d)),
+            (1d + (setupStress * 0.20d) + (sessionSetupBurden * 0.08d) + (issuePressure * 0.12d) + (wetAmplification * 0.06d)),
             0.04d,
             1.20d);
         var apexScrubDemand = Math.Clamp(
             finalDerivedOutputs.TireInteraction.ApexScrubDemand *
             wetWeatherBehaviorOutput.TireInterface.ApexScrubModifier *
-            (1d + (setupStress * 0.16d) + (issuePressure * 0.08d) + (wetAmplification * 0.05d)),
+            (1d + (setupStress * 0.18d) + (sessionSetupBurden * 0.08d) + (issuePressure * 0.10d) + (wetAmplification * 0.05d)),
             0.04d,
             1.18d);
         var exitTractionSlipDemand = Math.Clamp(
             finalDerivedOutputs.TireInteraction.ExitTractionSlipDemand *
             wetWeatherBehaviorOutput.TireInterface.ExitTractionSlipModifier *
-            (1d + (setupStress * 0.20d) + (issuePressure * 0.12d) + (wetAmplification * 0.08d)),
+            (1d + (setupStress * 0.22d) + (sessionSetupBurden * 0.10d) + (issuePressure * 0.14d) + (wetAmplification * 0.08d)),
             0.04d,
             1.22d);
         var conditionAdaptationQuality = Math.Clamp(
             finalDerivedOutputs.TireInteraction.ConditionAdaptationQuality -
             (setupStress * 0.08d) -
-            (issuePressure * 0.10d),
+            (issuePressure * 0.10d) +
+            (sessionSetupBurden * 0.06d),
             0.10d,
             0.98d);
         var preservationIntent = Math.Clamp(
-            input.DrivingIntentContext.PreservationIntent + (issuePressure * issueConservatism * 0.18d),
+            input.DrivingIntentContext.PreservationIntent +
+            (issuePressure * issueConservatism * 0.18d) +
+            (sessionSetupBurden * 0.08d),
             0d,
             1d);
 
@@ -322,6 +338,10 @@ public sealed class PlaceholderBaselineDriverPerformanceStage : IBaselineDriverP
         var balanceTolerance = DriverSimulationDeterministicDryModel.ResolveBalanceTolerance(
             finalDerivedOutputs,
             request.Minisector.Phase);
+        var sessionSetupBurden = DriverSimulationDeterministicDryModel.ResolveSetupSessionBurden(
+            input.SetupBalanceState,
+            request.Minisector.Phase);
+        var setupConfidence = DriverSimulationDeterministicDryModel.ResolveSetupConfidence(input.SetupBalanceState);
         var wetAmplification = DriverSimulationDeterministicDryModel.ResolveWetPhaseAmplification(
             wetWeatherBehaviorOutput,
             request.Minisector.Phase);
@@ -331,18 +351,31 @@ public sealed class PlaceholderBaselineDriverPerformanceStage : IBaselineDriverP
             input.VehiclePerformanceState,
             request.Minisector.ReliabilityStress,
             issueManagementQuality);
-        var setupExtraction = Math.Clamp(input.SetupBalanceState.GlobalExtraction + setupOffset, 0.88, 1.12);
+        var issueBurden = DriverSimulationDeterministicDryModel.ResolveIssueContextBurden(
+            input.VehiclePerformanceState,
+            input.DrivingIntentContext);
+        issuePressure = Math.Clamp(issuePressure + (issueBurden * 0.10d), 0d, 1d);
+        var setupExtraction = Math.Clamp(
+            input.SetupBalanceState.GlobalExtraction +
+            setupOffset +
+            ((setupConfidence - 0.5d) * 0.05d) -
+            (sessionSetupBurden * 0.06d),
+            0.86,
+            1.12);
         var consistencyRetention = Math.Clamp(
             input.SetupBalanceState.Consistency *
-            ScaleFactor(input.ProfileTruth.ExecutionDescriptors.ConsistencyBaseline, 0.96, 1.04),
-            0.92,
+            ScaleFactor(input.ProfileTruth.ExecutionDescriptors.ConsistencyBaseline, 0.96, 1.04) *
+            (1d - (sessionSetupBurden * 0.05d)) *
+            (1d - (issueBurden * 0.04d)),
+            0.88,
             1.08);
 
         var tireRetentionFactor = Math.Clamp(
             DriverSimulationDeterministicDryModel.ResolveSupportFactor(request.Minisector.Phase, tireModelOutput) *
             wetWeatherBehaviorOutput.TireInterface.SupportLossFactor *
-            (1d - (issuePressure * 0.05d)),
-            0.78,
+            (1d - (issuePressure * 0.06d)) *
+            (1d - (sessionSetupBurden * 0.05d)),
+            0.74,
             1.08);
 
         var baseReliabilityBuffer = (
@@ -350,19 +383,26 @@ public sealed class PlaceholderBaselineDriverPerformanceStage : IBaselineDriverP
             input.VehiclePerformanceState.DeratingResistance +
             input.VehiclePerformanceState.FailureResistance) / 3d;
         var reliabilityBuffer = Math.Clamp(
-            baseReliabilityBuffer - (issuePressure * (0.08d + (request.Minisector.ReliabilityStress * 0.10d))),
-            0.70d,
+            baseReliabilityBuffer -
+            (issuePressure * (0.08d + (request.Minisector.ReliabilityStress * 0.10d))) -
+            (issueBurden * 0.04d),
+            0.66d,
             1.08d);
 
         var effectiveSetupFactor = Math.Clamp(
             setupExtraction -
             (setupMismatch * (1d - balanceTolerance) * (0.10d + (wetAmplification * 0.06d))) -
-            (issuePressure * 0.04d),
-            0.78d,
+            (sessionSetupBurden * 0.08d) +
+            ((setupConfidence - 0.5d) * 0.04d) -
+            (issuePressure * 0.06d),
+            0.72d,
             1.08d);
         var issueExecutionPenalty = Math.Clamp(
-            1d - (issuePressure * 0.12d) - ((1d - issueManagementQuality) * issuePressure * 0.05d),
-            0.78d,
+            1d -
+            (issuePressure * 0.16d) -
+            (issueBurden * 0.08d) -
+            ((1d - issueManagementQuality) * issuePressure * 0.07d),
+            0.70d,
             1.0d);
         var wetTrustFactor = Math.Clamp(
             wetWeatherBehaviorOutput.WeatherGripContext.SurfaceTrustPenaltyFactor *
@@ -382,7 +422,8 @@ public sealed class PlaceholderBaselineDriverPerformanceStage : IBaselineDriverP
             consistencyRetention *
             mentalRuntimeInfluenceOutputs.DeliveryRealizationFactor *
             mentalRuntimeInfluenceOutputs.PressureExecutionModifier *
-            issueExecutionPenalty;
+            issueExecutionPenalty *
+            (1d - (sessionSetupBurden * 0.04d));
 
         var mistakeExposureFactor = Math.Clamp(
             (finalDerivedOutputs.ActivePhaseSmallMistakeTendency(request.Minisector.Phase) *
@@ -390,7 +431,9 @@ public sealed class PlaceholderBaselineDriverPerformanceStage : IBaselineDriverP
             finalDerivedOutputs.ActivePhaseLargeMistakeEscalation(request.Minisector.Phase) +
             ((tireModelOutput.StabilityExposureFactor - 1d) * 0.45d) +
             (setupMismatch * (1d - balanceTolerance) * (0.35d + (wetAmplification * 0.18d))) +
+            (sessionSetupBurden * 0.18d) +
             (issuePressure * 0.26d) +
+            (issueBurden * 0.14d) +
             ((1d - wetTrustFactor) * 0.18d),
             0d,
             1d);

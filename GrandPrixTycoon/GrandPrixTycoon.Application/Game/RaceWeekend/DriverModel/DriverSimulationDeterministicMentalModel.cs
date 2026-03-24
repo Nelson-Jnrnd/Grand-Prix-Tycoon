@@ -28,11 +28,19 @@ internal static class DriverSimulationDeterministicMentalModel
             NormalizeRating(input.FamiliarityState.TrackFamiliarityState.TrackFamiliarity),
             NormalizeRating(input.FamiliarityState.CarFamiliarityState.CarFamiliarity),
             NormalizeRating(input.FamiliarityState.TeamFamiliarityState.TeamFamiliarity));
+        var setupConfidence = DriverSimulationDeterministicDryModel.ResolveSetupConfidence(input.SetupBalanceState);
+        var sessionSetupBurden = DriverSimulationDeterministicDryModel.ResolveSetupSessionBurden(
+            input.SetupBalanceState,
+            input.MinisectorContext.Phase);
         var issuePressure = DriverSimulationDeterministicDryModel.ResolveVehicleIssuePressure(
             input.VehiclePerformanceState,
             minisectorReliabilityStress: 0.06d,
             issueManagementQuality: DriverSimulationDeterministicDryModel.NormalizeDriverRating(
                 sharedDerivedOutputs.RacecraftBase.IssueManagementQuality));
+        var issueBurden = DriverSimulationDeterministicDryModel.ResolveIssueContextBurden(
+            input.VehiclePerformanceState,
+            input.DrivingIntentContext);
+        issuePressure = Clamp01(issuePressure + (issueBurden * 0.08d) + (sessionSetupBurden * 0.04d));
         var activeTriggerStress = input.MinisectorContext.EventTriggerType switch
         {
             DriverEventTriggerType.StartSequence => 0.12d,
@@ -44,14 +52,20 @@ internal static class DriverSimulationDeterministicMentalModel
             _ => 0d
         };
         var trafficStress = Clamp01(input.LapContext.TrafficDensity * 0.65d);
-        var focusPressure = Clamp01((pressure * 0.60d) + (pressureSpike * 0.25d) + activeTriggerStress);
+        var focusPressure = Clamp01(
+            (pressure * 0.60d) +
+            (pressureSpike * 0.25d) +
+            activeTriggerStress +
+            (sessionSetupBurden * 0.06d));
         var stableRecovery = Clamp01(
             (recovery * 0.34d) +
             (adaptation * 0.18d) +
             (form * 0.14d) +
             (familiarity * 0.14d) +
             ((1d - pressure) * 0.12d) +
-            ((1d - confidenceShock) * 0.08d));
+            ((1d - confidenceShock) * 0.08d) +
+            (setupConfidence * 0.04d) -
+            (issueBurden * 0.05d));
 
         var deliveryRealization = Clamp(
             0.92d +
@@ -59,7 +73,8 @@ internal static class DriverSimulationDeterministicMentalModel
             (form * 0.03d) +
             (stableRecovery * 0.04d) -
             (focusPressure * 0.05d) -
-            (issuePressure * 0.03d),
+            (issuePressure * 0.03d) -
+            (sessionSetupBurden * 0.03d),
             0.82d,
             1.05d);
         var adaptationTrust = Clamp(
@@ -69,7 +84,9 @@ internal static class DriverSimulationDeterministicMentalModel
             (stableRecovery * 0.04d) -
             (confidenceShock * 0.06d) -
             (focusPressure * 0.04d) -
-            (trafficStress * 0.02d),
+            (trafficStress * 0.02d) +
+            (setupConfidence * 0.05d) -
+            (sessionSetupBurden * 0.06d),
             0.78d,
             1.06d);
         var mistakeEscalation = Clamp(
@@ -78,7 +95,8 @@ internal static class DriverSimulationDeterministicMentalModel
             (confidenceShock * 0.10d) +
             (issuePressure * 0.06d) -
             (composure * 0.08d) -
-            (stableRecovery * 0.05d),
+            (stableRecovery * 0.05d) +
+            (sessionSetupBurden * 0.08d),
             0.84d,
             1.24d);
         var riskCompression = Clamp(
@@ -87,7 +105,9 @@ internal static class DriverSimulationDeterministicMentalModel
             (focusPressure * 0.10d) -
             (issuePressure * 0.10d) -
             (trafficStress * 0.04d) +
-            (pressureTolerance * 0.04d),
+            (pressureTolerance * 0.04d) +
+            (setupConfidence * 0.03d) -
+            (sessionSetupBurden * 0.03d),
             0.78d,
             1.05d);
         var optimalPressureBias = Clamp01(
@@ -106,7 +126,9 @@ internal static class DriverSimulationDeterministicMentalModel
             (stableRecovery * 0.12d) +
             (recovery * 0.05d) -
             (focusPressure * 0.06d) -
-            (issuePressure * 0.04d),
+            (issuePressure * 0.04d) +
+            (setupConfidence * 0.03d) -
+            (issueBurden * 0.03d),
             0.78d,
             1.08d);
 
@@ -265,21 +287,41 @@ internal static class DriverSimulationDeterministicMentalModel
         var eventContext = request.EventContext;
         var raceOrderContext = eventContext?.RaceOrderContext;
         var battleContext = eventContext?.LocalBattleContext;
+        var continuity = eventContext?.ContinuityContext;
+        var setupConfidence = DriverSimulationDeterministicDryModel.ResolveSetupConfidence(input.SetupBalanceState);
+        var issueBurden = DriverSimulationDeterministicDryModel.ResolveIssueContextBurden(
+            input.VehiclePerformanceState,
+            input.DrivingIntentContext);
+        var confidence = NormalizeRating(input.DynamicState.ConfidenceState.ConfidenceLevel);
+        var form = NormalizeRating(input.DynamicState.FormState.FormLevel);
 
         return new CompetitivePressureContext(
-            ChampionshipStakesSignal: input.SessionContext.DrivingMode == SessionDrivingMode.Race ? 0.28d : 0.12d,
-            PositionThreatSignal: Clamp01((raceOrderContext is null ? 0d : (1.2d - raceOrderContext.GapBackSeconds) / 1.2d) +
-                                          (racecraftResolutionOutput.OpponentAdvantageSignal * 0.35d)),
+            ChampionshipStakesSignal: Clamp01(
+                (input.SessionContext.DrivingMode == SessionDrivingMode.Race ? 0.28d : 0.12d) +
+                (Math.Max(0d, 0.55d - setupConfidence) * 0.12d) +
+                (Math.Max(0d, issueBurden - 0.28d) * 0.10d) +
+                (Math.Max(0d, 0.48d - form) * 0.08d)),
+            PositionThreatSignal: Clamp01(
+                (raceOrderContext is null ? 0d : (1.2d - raceOrderContext.GapBackSeconds) / 1.2d) +
+                (racecraftResolutionOutput.OpponentAdvantageSignal * 0.35d) +
+                (Math.Max(0d, 0.55d - setupConfidence) * 0.10d) +
+                (issueBurden * 0.12d)),
             StartOrRestartIntensitySignal: input.MinisectorContext.EventTriggerType is DriverEventTriggerType.StartSequence or DriverEventTriggerType.RestartSequence
-                ? 0.72d
-                : 0d,
-            WetUncertaintyCarrySignal: Clamp01(input.WeatherTrackState.SurfaceWetnessFraction + ((1d - input.WeatherTrackState.VisibilityFraction) * 0.60d)),
+                ? Clamp01(0.72d + ((continuity?.BattleIntensityCarryover ?? 0d) * 0.10d))
+                : Clamp01((continuity?.BattleIntensityCarryover ?? 0d) * 0.08d),
+            WetUncertaintyCarrySignal: Clamp01(
+                input.WeatherTrackState.SurfaceWetnessFraction +
+                ((1d - input.WeatherTrackState.VisibilityFraction) * 0.60d) +
+                (Math.Max(0d, 0.55d - setupConfidence) * input.WeatherTrackState.SurfaceWetnessFraction * 0.18d) +
+                (Math.Max(0d, 0.5d - confidence) * 0.08d)),
             IssueSeveritySignal: input.VehiclePerformanceState.HasActiveIssue
-                ? Clamp01(input.VehiclePerformanceState.IssueSeverity)
-                : 0d,
+                ? Clamp01(input.VehiclePerformanceState.IssueSeverity + (issueBurden * 0.20d))
+                : Clamp01(issueBurden * 0.30d),
             TrafficCompressionSignal: Clamp01(
                 (input.LapContext.TrafficDensity * 0.65d) +
-                ((battleContext?.CongestionSeverity ?? 0d) * 0.35d)));
+                ((battleContext?.CongestionSeverity ?? 0d) * 0.35d) +
+                ((continuity?.BattleIntensityCarryover ?? 0d) * 0.12d) +
+                (input.DrivingIntentContext.PreservationIntent * 0.06d)));
     }
 
     private static MentalTransitionSignalSet BuildSignalSet(MentalStateTransitionInput input)

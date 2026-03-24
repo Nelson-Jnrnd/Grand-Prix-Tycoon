@@ -96,6 +96,7 @@ internal static class DriverSimulationDeterministicDryModel
         var composure = NormalizeRating(input.ProfileTruth.MentalDescriptors.ComposureBaseline);
         var confidence = NormalizeRating(input.DynamicState.ConfidenceState.ConfidenceLevel);
         var trackFamiliarity = NormalizeRating(input.FamiliarityState.TrackFamiliarityState.TrackFamiliarity);
+        var setupConfidence = ResolveSetupConfidence(input.SetupBalanceState);
 
         return new BalanceInteractionOutputs(
             EntryBalanceMismatchTolerance: ResolveBalanceTolerance(
@@ -105,7 +106,9 @@ internal static class DriverSimulationDeterministicDryModel
                 adaptation,
                 composure,
                 confidence,
-                trackFamiliarity),
+                trackFamiliarity,
+                setupConfidence,
+                ResolveSetupSessionBurden(input.SetupBalanceState, MinisectorPhase.Entry)),
             ApexBalanceMismatchTolerance: ResolveBalanceTolerance(
                 input.ProfileTruth.Sensitivities.ApexBalanceSensitivity,
                 input.SetupBalanceState.ApexBalanceMismatch,
@@ -113,7 +116,9 @@ internal static class DriverSimulationDeterministicDryModel
                 adaptation,
                 composure,
                 confidence,
-                trackFamiliarity),
+                trackFamiliarity,
+                setupConfidence,
+                ResolveSetupSessionBurden(input.SetupBalanceState, MinisectorPhase.Apex)),
             ExitBalanceMismatchTolerance: ResolveBalanceTolerance(
                 input.ProfileTruth.Sensitivities.ExitBalanceSensitivity,
                 input.SetupBalanceState.ExitBalanceMismatch,
@@ -121,7 +126,9 @@ internal static class DriverSimulationDeterministicDryModel
                 adaptation,
                 composure,
                 confidence,
-                trackFamiliarity));
+                trackFamiliarity,
+                setupConfidence,
+                ResolveSetupSessionBurden(input.SetupBalanceState, MinisectorPhase.Exit)));
     }
 
     public static TireInteractionOutputs BuildTireInteractionOutputs(
@@ -139,6 +146,8 @@ internal static class DriverSimulationDeterministicDryModel
         var attackBias = Clamp01(0.5d + ((input.DrivingIntentContext.AttackIntent - 0.5d) * 0.7d));
         var preservationIntentBias = Clamp01(0.5d + ((input.DrivingIntentContext.PreservationIntent - 0.5d) * 0.7d));
         var speedSeverity = ResolveSpeedSeverity(input.MinisectorContext.SpeedClass);
+        var phaseSetupBurden = ResolveSetupSessionBurden(input.SetupBalanceState, input.MinisectorContext.Phase);
+        var setupConfidence = ResolveSetupConfidence(input.SetupBalanceState);
 
         var adaptationQuality = Math.Clamp(
             0.34d +
@@ -147,6 +156,8 @@ internal static class DriverSimulationDeterministicDryModel
             (trackFamiliarity * 0.10d) +
             (carFamiliarity * 0.08d) +
             (activeAbility * 0.08d) -
+            (phaseSetupBurden * 0.10d) +
+            (setupConfidence * 0.06d) -
             (tireConditionStrain * 0.18d),
             0.18d,
             0.96d);
@@ -154,12 +165,14 @@ internal static class DriverSimulationDeterministicDryModel
         var sharedDemandBias =
             0.27d +
             ((1d - preservationTendency) * 0.18d) +
-            ((riskBias - 0.5d) * 0.18d) +
-            ((attackBias - 0.5d) * 0.12d) -
-            ((preservationIntentBias - 0.5d) * 0.16d) +
-            ((1d - activeAbility) * 0.08d) +
-            ((1d - adaptationQuality) * 0.08d) +
-            (speedSeverity * 0.06d);
+           ((riskBias - 0.5d) * 0.18d) +
+           ((attackBias - 0.5d) * 0.12d) -
+           ((preservationIntentBias - 0.5d) * 0.16d) +
+           ((1d - activeAbility) * 0.08d) +
+           (phaseSetupBurden * 0.10d) -
+           (setupConfidence * 0.04d) +
+           ((1d - adaptationQuality) * 0.08d) +
+           (speedSeverity * 0.06d);
 
         var entryDemand = Math.Clamp(
             sharedDemandBias +
@@ -208,53 +221,54 @@ internal static class DriverSimulationDeterministicDryModel
         return new MistakeExposureOutputs(
             SmallMistakeTendencyEntry: ResolveSmallMistakeTendency(
                 phaseExecution.EntryExecutionQuality,
-                ResolveMismatchSeverity(input.SetupBalanceState.EntryBalanceMismatch),
-                balanceInteraction.EntryBalanceMismatchTolerance,
-                tireInteraction.EntrySlipDemand,
-                tireConditionStrain,
-                pressure,
+                Clamp01(ResolveMismatchSeverity(input.SetupBalanceState.EntryBalanceMismatch) + (ResolveSetupSessionBurden(input.SetupBalanceState, MinisectorPhase.Entry) * 0.24d)),
+                Math.Clamp(balanceInteraction.EntryBalanceMismatchTolerance - (ResolveSetupSessionBurden(input.SetupBalanceState, MinisectorPhase.Entry) * 0.08d), 0.05d, 0.95d),
+                tireInteraction.EntrySlipDemand + (ResolveIssueContextBurden(input.VehiclePerformanceState, input.DrivingIntentContext) * 0.06d),
+                tireConditionStrain + (ResolveSetupSessionBurden(input.SetupBalanceState, MinisectorPhase.Entry) * 0.08d),
+                Math.Clamp(pressure + (ResolveIssueContextBurden(input.VehiclePerformanceState, input.DrivingIntentContext) * 0.08d), 0d, 1d),
                 confidence,
                 consistency,
                 speedSeverity,
                 ResolvePhaseFocus(input.MinisectorContext.Phase, MinisectorPhase.Entry)),
             SmallMistakeTendencyApex: ResolveSmallMistakeTendency(
                 phaseExecution.ApexExecutionQuality,
-                ResolveMismatchSeverity(input.SetupBalanceState.ApexBalanceMismatch),
-                balanceInteraction.ApexBalanceMismatchTolerance,
-                tireInteraction.ApexScrubDemand,
-                tireConditionStrain,
-                pressure,
+                Clamp01(ResolveMismatchSeverity(input.SetupBalanceState.ApexBalanceMismatch) + (ResolveSetupSessionBurden(input.SetupBalanceState, MinisectorPhase.Apex) * 0.24d)),
+                Math.Clamp(balanceInteraction.ApexBalanceMismatchTolerance - (ResolveSetupSessionBurden(input.SetupBalanceState, MinisectorPhase.Apex) * 0.08d), 0.05d, 0.95d),
+                tireInteraction.ApexScrubDemand + (ResolveIssueContextBurden(input.VehiclePerformanceState, input.DrivingIntentContext) * 0.05d),
+                tireConditionStrain + (ResolveSetupSessionBurden(input.SetupBalanceState, MinisectorPhase.Apex) * 0.08d),
+                Math.Clamp(pressure + (ResolveIssueContextBurden(input.VehiclePerformanceState, input.DrivingIntentContext) * 0.08d), 0d, 1d),
                 confidence,
                 consistency,
                 speedSeverity,
                 ResolvePhaseFocus(input.MinisectorContext.Phase, MinisectorPhase.Apex)),
             SmallMistakeTendencyExit: ResolveSmallMistakeTendency(
                 phaseExecution.ExitExecutionQuality,
-                ResolveMismatchSeverity(input.SetupBalanceState.ExitBalanceMismatch),
-                balanceInteraction.ExitBalanceMismatchTolerance,
-                tireInteraction.ExitTractionSlipDemand,
-                tireConditionStrain,
-                pressure,
+                Clamp01(ResolveMismatchSeverity(input.SetupBalanceState.ExitBalanceMismatch) + (ResolveSetupSessionBurden(input.SetupBalanceState, MinisectorPhase.Exit) * 0.24d)),
+                Math.Clamp(balanceInteraction.ExitBalanceMismatchTolerance - (ResolveSetupSessionBurden(input.SetupBalanceState, MinisectorPhase.Exit) * 0.08d), 0.05d, 0.95d),
+                tireInteraction.ExitTractionSlipDemand + (ResolveIssueContextBurden(input.VehiclePerformanceState, input.DrivingIntentContext) * 0.08d),
+                tireConditionStrain + (ResolveSetupSessionBurden(input.SetupBalanceState, MinisectorPhase.Exit) * 0.08d),
+                Math.Clamp(pressure + (ResolveIssueContextBurden(input.VehiclePerformanceState, input.DrivingIntentContext) * 0.08d), 0d, 1d),
                 confidence,
                 consistency,
                 speedSeverity,
                 ResolvePhaseFocus(input.MinisectorContext.Phase, MinisectorPhase.Exit)),
             SmallMistakeTendencyStraight: ResolveSmallMistakeTendency(
                 phaseExecution.StraightExecutionQuality,
-                ResolveMismatchSeverity(Average(
+                Clamp01(ResolveMismatchSeverity(Average(
                     input.SetupBalanceState.EntryBalanceMismatch,
                     input.SetupBalanceState.ApexBalanceMismatch,
-                    input.SetupBalanceState.ExitBalanceMismatch) * 0.35d),
-                Average(
+                    input.SetupBalanceState.ExitBalanceMismatch) * 0.35d) +
+                    (ResolveSetupSessionBurden(input.SetupBalanceState, MinisectorPhase.Straight) * 0.18d)),
+                Math.Clamp(Average(
                     balanceInteraction.EntryBalanceMismatchTolerance,
                     balanceInteraction.ApexBalanceMismatchTolerance,
-                    balanceInteraction.ExitBalanceMismatchTolerance),
+                    balanceInteraction.ExitBalanceMismatchTolerance) - (ResolveSetupSessionBurden(input.SetupBalanceState, MinisectorPhase.Straight) * 0.06d), 0.05d, 0.95d),
                 Average(
                     tireInteraction.EntrySlipDemand,
                     tireInteraction.ApexScrubDemand,
-                    tireInteraction.ExitTractionSlipDemand) * 0.45d,
-                tireConditionStrain * 0.75d,
-                pressure,
+                    tireInteraction.ExitTractionSlipDemand) * 0.45d + (ResolveIssueContextBurden(input.VehiclePerformanceState, input.DrivingIntentContext) * 0.05d),
+                (tireConditionStrain * 0.75d) + (ResolveSetupSessionBurden(input.SetupBalanceState, MinisectorPhase.Straight) * 0.05d),
+                Math.Clamp(pressure + (ResolveIssueContextBurden(input.VehiclePerformanceState, input.DrivingIntentContext) * 0.06d), 0d, 1d),
                 confidence,
                 consistency,
                 speedSeverity * 0.85d,
@@ -263,32 +277,32 @@ internal static class DriverSimulationDeterministicDryModel
                 phaseExecution.EntryExecutionQuality,
                 composure,
                 discipline,
-                pressure,
-                tireConditionStrain,
+                Math.Clamp(pressure + (ResolveSetupSessionBurden(input.SetupBalanceState, MinisectorPhase.Entry) * 0.08d) + (ResolveIssueContextBurden(input.VehiclePerformanceState, input.DrivingIntentContext) * 0.10d), 0d, 1d),
+                tireConditionStrain + (ResolveSetupSessionBurden(input.SetupBalanceState, MinisectorPhase.Entry) * 0.06d),
                 speedSeverity,
                 ResolvePhaseFocus(input.MinisectorContext.Phase, MinisectorPhase.Entry)),
             LargeMistakeEscalationApex: ResolveLargeMistakeEscalation(
                 phaseExecution.ApexExecutionQuality,
                 composure,
                 discipline,
-                pressure,
-                tireConditionStrain,
+                Math.Clamp(pressure + (ResolveSetupSessionBurden(input.SetupBalanceState, MinisectorPhase.Apex) * 0.08d) + (ResolveIssueContextBurden(input.VehiclePerformanceState, input.DrivingIntentContext) * 0.10d), 0d, 1d),
+                tireConditionStrain + (ResolveSetupSessionBurden(input.SetupBalanceState, MinisectorPhase.Apex) * 0.06d),
                 speedSeverity,
                 ResolvePhaseFocus(input.MinisectorContext.Phase, MinisectorPhase.Apex)),
             LargeMistakeEscalationExit: ResolveLargeMistakeEscalation(
                 phaseExecution.ExitExecutionQuality,
                 composure,
                 discipline,
-                pressure,
-                tireConditionStrain,
+                Math.Clamp(pressure + (ResolveSetupSessionBurden(input.SetupBalanceState, MinisectorPhase.Exit) * 0.08d) + (ResolveIssueContextBurden(input.VehiclePerformanceState, input.DrivingIntentContext) * 0.10d), 0d, 1d),
+                tireConditionStrain + (ResolveSetupSessionBurden(input.SetupBalanceState, MinisectorPhase.Exit) * 0.06d),
                 speedSeverity,
                 ResolvePhaseFocus(input.MinisectorContext.Phase, MinisectorPhase.Exit)),
             LargeMistakeEscalationStraight: ResolveLargeMistakeEscalation(
                 phaseExecution.StraightExecutionQuality,
                 composure,
                 discipline,
-                pressure,
-                tireConditionStrain * 0.7d,
+                Math.Clamp(pressure + (ResolveSetupSessionBurden(input.SetupBalanceState, MinisectorPhase.Straight) * 0.06d) + (ResolveIssueContextBurden(input.VehiclePerformanceState, input.DrivingIntentContext) * 0.08d), 0d, 1d),
+                (tireConditionStrain * 0.7d) + (ResolveSetupSessionBurden(input.SetupBalanceState, MinisectorPhase.Straight) * 0.05d),
                 speedSeverity * 0.85d,
                 ResolvePhaseFocus(input.MinisectorContext.Phase, MinisectorPhase.Straight)));
     }
@@ -312,6 +326,12 @@ internal static class DriverSimulationDeterministicDryModel
         var communicationRhythm = NormalizeRating(input.FamiliarityState.TeamFamiliarityState.EngineerCommunicationRhythm);
         var supportFeeling = ResolveSupportFeeling(input.RelationshipState);
         var speedSeverity = ResolveSpeedSeverity(input.MinisectorContext.SpeedClass);
+        var setupConfidence = ResolveSetupConfidence(input.SetupBalanceState);
+        var setupBurden = Average(
+            ResolveSetupSessionBurden(input.SetupBalanceState, MinisectorPhase.Entry),
+            ResolveSetupSessionBurden(input.SetupBalanceState, MinisectorPhase.Apex),
+            ResolveSetupSessionBurden(input.SetupBalanceState, MinisectorPhase.Exit));
+        var issueBurden = ResolveIssueContextBurden(input.VehiclePerformanceState, input.DrivingIntentContext);
 
         return new RacecraftBaseOutputs(
             StartReactionQuality: ClampRating(
@@ -331,7 +351,10 @@ internal static class DriverSimulationDeterministicDryModel
                 (adaptation * 15d) +
                 (cooperation * 10d) +
                 (trackFamiliarity * 8d) +
-                (tireInteraction.ConditionAdaptationQuality * 10d)),
+                (tireInteraction.ConditionAdaptationQuality * 10d) +
+                (setupConfidence * 4d) -
+                (setupBurden * 6d) -
+                (issueBurden * 4d)),
             AttackDecisionQuality: ClampRating(
                 41d +
                 (NormalizeRating(phaseExecution.ExitExecutionQuality) * 14d) +
@@ -339,7 +362,10 @@ internal static class DriverSimulationDeterministicDryModel
                 (pressureTolerance * 8d) +
                 ((1d - pressure) * 4d) +
                 ((input.DrivingIntentContext.AttackIntent - 0.5d) * 8d) -
-                (speedSeverity * 3d)),
+                (speedSeverity * 3d) +
+                (setupConfidence * 5d) -
+                (ResolveSetupSessionBurden(input.SetupBalanceState, MinisectorPhase.Exit) * 8d) -
+                (issueBurden * 8d)),
             DefenseStabilityQuality: ClampRating(
                 43d +
                 (consistency * 10d) +
@@ -348,14 +374,21 @@ internal static class DriverSimulationDeterministicDryModel
                 (Average(
                     balanceInteraction.EntryBalanceMismatchTolerance,
                     balanceInteraction.ApexBalanceMismatchTolerance,
-                    balanceInteraction.ExitBalanceMismatchTolerance) * 8d)),
+                    balanceInteraction.ExitBalanceMismatchTolerance) * 8d) +
+                (setupConfidence * 3d) -
+                (setupBurden * 6d) -
+                (issueBurden * 5d)),
             IssueManagementQuality: ClampRating(
                 42d +
                 (adaptation * 12d) +
                 (discipline * 8d) +
                 (communicationRhythm * 6d) +
                 (supportFeeling * 6d) +
-                ((1d - pressure) * 4d)));
+                ((1d - pressure) * 4d) +
+                (setupConfidence * 3d) -
+                (setupBurden * 3d) -
+                (issueBurden * 4d) +
+                (input.DrivingIntentContext.IssueManagementConservatism * 4d)));
     }
 
     public static double ResolveSupportFactor(MinisectorPhase phase, TireModelOutput tireModelOutput) =>
@@ -417,6 +450,7 @@ internal static class DriverSimulationDeterministicDryModel
         double issueManagementQuality)
     {
         var baseReliabilityExposure = Clamp01(1d - vehiclePerformanceState.ReliabilityBuffer);
+        var deratingExposure = Clamp01(1d - vehiclePerformanceState.DeratingResistance);
         var activeIssueSeverity = vehiclePerformanceState.HasActiveIssue
             ? Math.Clamp(vehiclePerformanceState.IssueSeverity, 0d, 1d)
             : 0d;
@@ -424,10 +458,12 @@ internal static class DriverSimulationDeterministicDryModel
 
         return Math.Clamp(
             (baseReliabilityExposure * (0.30d + (minisectorReliabilityStress * 0.60d))) +
-            (activeIssueSeverity * (0.35d + (minisectorReliabilityStress * 0.75d))) -
-            (issueManagement * 0.18d),
+            (deratingExposure * 0.12d) +
+            (activeIssueSeverity * (0.42d + (minisectorReliabilityStress * 0.82d))) +
+            (Math.Max(0d, activeIssueSeverity - baseReliabilityExposure) * 0.10d) -
+            (issueManagement * 0.16d),
             0d,
-            0.95d);
+            0.98d);
     }
 
     public static AxleStressProfile BuildAxleStressProfile(TireModelInput input)
@@ -611,6 +647,8 @@ internal static class DriverSimulationDeterministicDryModel
     {
         var activePhaseFocus = ResolvePhaseFocus(input.MinisectorContext.Phase, outputPhase);
         var phaseMismatch = ResolveSetupMismatch(input.SetupBalanceState, outputPhase);
+        var sessionSetupBurden = ResolveSetupSessionBurden(input.SetupBalanceState, outputPhase);
+        var setupConfidence = ResolveSetupConfidence(input.SetupBalanceState);
         var speedSeverity = ResolveSpeedSeverity(input.MinisectorContext.SpeedClass);
         var speedPressure = ResolveSpeedExecutionPenalty(outputPhase, input.MinisectorContext.SpeedClass);
         var familiarityBlend = outputPhase switch
@@ -628,6 +666,8 @@ internal static class DriverSimulationDeterministicDryModel
             ScaleFromNormalized(pressureTolerance, 0.98d, 1.02d) *
             (1.02d - (pressure * (0.03d + speedPressure))) *
             (1.0d - (phaseMismatch * (1d - balanceTolerance) * (0.10d + (activePhaseFocus * 0.08d)))) *
+            (1.0d - (sessionSetupBurden * (0.04d + (activePhaseFocus * 0.04d)))) *
+            (0.96d + (setupConfidence * 0.06d)) *
             (1.0d - (tireConditionStrain * (1d - conditionAdaptationQuality) * 0.05d)) *
             (1.0d - (speedSeverity * (1d - adaptation) * 0.025d));
 
@@ -641,7 +681,9 @@ internal static class DriverSimulationDeterministicDryModel
         double adaptation,
         double composure,
         double confidence,
-        double trackFamiliarity)
+        double trackFamiliarity,
+        double setupConfidence,
+        double sessionSetupBurden)
     {
         var normalizedSensitivity = Clamp01((sensitivity - 0.15d) / 0.75d);
         var mismatchSeverity = ResolveMismatchSeverity(mismatch);
@@ -652,10 +694,69 @@ internal static class DriverSimulationDeterministicDryModel
             (composure * 0.10d) +
             (confidence * 0.08d) +
             (trackFamiliarity * 0.08d) -
-            (mismatchSeverity * 0.14d) -
-            (speedSeverity * 0.07d),
+            (sessionSetupBurden * 0.10d) -
+            (mismatchSeverity * 0.16d) -
+            (speedSeverity * 0.07d) +
+            (setupConfidence * 0.06d),
             0.14d,
             0.94d);
+    }
+
+    public static double ResolveSetupConfidence(SetupBalanceState setupBalanceState)
+    {
+        var mismatchLoad = Average(
+            ResolveMismatchSeverity(setupBalanceState.EntryBalanceMismatch),
+            ResolveMismatchSeverity(setupBalanceState.ApexBalanceMismatch),
+            ResolveMismatchSeverity(setupBalanceState.ExitBalanceMismatch));
+        var extractionPenalty = Math.Max(0d, 1d - Math.Clamp(setupBalanceState.GlobalExtraction, 0.75d, 1.15d)) / 0.25d;
+        var consistencyPenalty = Math.Max(0d, 1d - Math.Clamp(setupBalanceState.Consistency, 0.75d, 1.15d)) / 0.25d;
+
+        return Math.Clamp(
+            1d -
+            ((mismatchLoad * 0.58d) + (extractionPenalty * 0.24d) + (consistencyPenalty * 0.18d)),
+            0d,
+            1d);
+    }
+
+    public static double ResolveSetupSessionBurden(
+        SetupBalanceState setupBalanceState,
+        MinisectorPhase phase)
+    {
+        var mismatchSeverity = phase switch
+        {
+            MinisectorPhase.Entry => ResolveMismatchSeverity(setupBalanceState.EntryBalanceMismatch),
+            MinisectorPhase.Apex => ResolveMismatchSeverity(setupBalanceState.ApexBalanceMismatch),
+            MinisectorPhase.Exit => ResolveMismatchSeverity(setupBalanceState.ExitBalanceMismatch),
+            _ => Average(
+                ResolveMismatchSeverity(setupBalanceState.EntryBalanceMismatch),
+                ResolveMismatchSeverity(setupBalanceState.ApexBalanceMismatch),
+                ResolveMismatchSeverity(setupBalanceState.ExitBalanceMismatch))
+        };
+
+        return Math.Clamp(
+            (mismatchSeverity * 0.68d) +
+            ((1d - Math.Clamp(setupBalanceState.GlobalExtraction, 0d, 1.20d)) * 0.18d) +
+            ((1d - Math.Clamp(setupBalanceState.Consistency, 0d, 1.20d)) * 0.14d),
+            0d,
+            1d);
+    }
+
+    public static double ResolveIssueContextBurden(
+        VehiclePerformanceState vehiclePerformanceState,
+        DriverDrivingIntentContext drivingIntentContext)
+    {
+        var severity = vehiclePerformanceState.HasActiveIssue
+            ? Math.Clamp(vehiclePerformanceState.IssueSeverity, 0d, 1d)
+            : 0d;
+
+        return Math.Clamp(
+            (severity * 0.55d) +
+            ((1d - vehiclePerformanceState.ReliabilityBuffer) * 0.20d) +
+            ((1d - vehiclePerformanceState.DeratingResistance) * 0.10d) +
+            (drivingIntentContext.IssueManagementConservatism * 0.10d) +
+            (drivingIntentContext.PreservationIntent * 0.05d),
+            0d,
+            1d);
     }
 
     private static double ResolveSmallMistakeTendency(

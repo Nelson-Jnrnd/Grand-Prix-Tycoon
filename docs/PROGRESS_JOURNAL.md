@@ -64,6 +64,50 @@ Contributors do not need to follow this rigidly every time, but entries should r
 
 ---
 
+## Entry 051 - Step 8 driver-model batch 7 implemented: deeper setup/reliability breadth and bounded session carryover
+
+**Area:** Race weekend simulation / driver model / session continuity
+**Status:** Implemented
+
+### What changed
+
+The next Step 8 execution batch is now live on the same single authoritative minisector shell:
+
+* setup follow-through is materially deeper without becoming permanent driver truth:
+  * `DriverPerformanceProfileFactory` now seeds setup mismatch from a richer combination of car characteristics, track demand, driver execution style, and current session context
+  * setup mismatch and setup confidence now influence local extraction, phase execution, balance tolerance, tire stress generation, mistake exposure, and racecraft-base decision quality more coherently across the shell
+  * setup quality is now interpreted at session level through runtime-only carryover rather than stopping at isolated local penalties
+* reliability and issue-management breadth is now more session-shaped:
+  * active issue severity now more strongly affects preservation behavior, pace realization, mistake exposure, battle willingness, defense stability, and attack commitment
+  * repeated issue burden now feeds existing mental/cadence hooks more coherently instead of acting only as isolated local penalties
+  * issue context now changes comparative session projection and race-state startup behavior inside the same Step 8 event
+* Step 8 now has richer bounded session-to-session competitive context inside one event:
+  * new internal `Step8SessionProjectionModel` logic builds deterministic projected-order scoring and a bounded `Step8SessionCarryoverSummary`
+  * qualifying now feeds forward setup confidence, issue burden, battle intensity, wet adaptation read, and comparative form into the next session's starting runtime context
+  * `RaceWeekendSimulationBridge` now resets session-external runtime state per session while carrying dynamic mental/relationship state plus the bounded carryover summary
+  * `Step8SessionRaceStateOwner` now consumes the same projection/carryover logic when seeding opening local order, threat, and confrontation continuity
+* public Step 8 bridge/result surfaces remain unchanged
+* deterministic coverage now proves:
+  * stronger setup propagation through shared outputs, tire demand, local baseline resolution, and racecraft-relevant behavior
+  * broader issue-burden follow-through through local behavior, mental hooks, and session projection
+  * bounded qualifying-to-race carryover through runtime-owned containers only
+  * unchanged public result shapes, canonical order preservation, and forbidden-stat guardrails
+
+### What remains / next step
+
+* persistence/save-schema support for driver dynamic state, relationship state, session race-state continuity, session carryover summaries, and weekend weather truth remains intentionally deferred
+* Step 8 still does not expose richer internal continuity or burden diagnostics on the public bridge/result family
+* the runtime-owned carryover summary is event-scoped only; it is not a campaign-memory system
+* the next recommended batch is broader full-grid competitive continuity and management-facing validation/traceability on top of the existing shell, while keeping persistence and public-surface expansion deferred unless the surrounding lifecycle genuinely requires them
+
+### Notes / risks
+
+* this is still not a balancing pass
+* the canonical 12-stage minisector order, single authoritative runtime path, upstream weather truth architecture, and current ownership boundaries were preserved
+* no persisted `wetSkill`, `overtakeSkill`, `defenseSkill`, `trafficSkill`, or `startSkill` were introduced
+
+---
+
 ## Entry 050 - Step 8 driver-model batch 6 implemented: cadence-aware mental commits and upstream session race-state ownership
 
 **Area:** Race weekend simulation / driver model / session runtime ownership

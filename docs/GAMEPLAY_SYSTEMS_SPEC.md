@@ -941,18 +941,25 @@ This is a major future pillar but has not yet been fully locked in this document
 
 ## 6.4 Tire / Setup / Reliability Interaction
 
-**Status:** Deferred design work
+**Status:** Implemented first pass / In Progress
 
 ### Purpose
 
-This system will later add richer race behavior on top of the car and driver foundation.
+This system adds richer race behavior on top of the car and driver foundation through the live Step 8 shell.
 
-### Intended later concerns
+### Current implemented behavior
 
-* setup influence on extracted pace
+* setup mismatch now affects extracted pace, phase execution, balance tolerance, tire stress generation, mistake exposure, and racecraft-relevant local behavior
+* setup mismatch is runtime/session context only; it does not mutate permanent driver truth
+* reliability and active issue severity now affect preservation behavior, pace realization, battle willingness, defensive stability, attack commitment, and mental/cadence pressure hooks
+* qualifying can now feed bounded setup/reliability/form/battle context into the next Step 8 session through internal event-scope carryover
+
+### Still deferred
+
 * tire management over stints
-* reliability risk and derating/failure behavior
-* maybe weather interaction later
+* broader full-grid race-control continuity
+* public diagnostics/reporting for internal Step 8 burden/carryover state
+* persistence of setup/reliability/session-breadth runtime state across saves or longer-term campaign boundaries
 
 ### Notes
 
@@ -1182,13 +1189,13 @@ This should deepen through the existing Step 8 bridge/resolver contracts rather 
 * Finance: fully implemented
 * Staff: fully implemented
 * Car/R&D: fully implemented in first-pass playable form, including the live UI
-* Race Weekend Resolver: live runtime path is `AdvancedRaceWeekendResolver`; placeholder/generated driver and hook inputs remain in the Step 8 bridge layer
+* Race Weekend Resolver: live runtime path is `AdvancedRaceWeekendResolver`; Step 8 now runs through a real driver-model shell with shared derived outputs, wet/setup/reliability/mental/racecraft behavior, and bounded in-event session carryover on unchanged public results
 
 ### Still placeholder / deferred
 
 * broader track/minisector dataset coverage
-* real driver-performance inputs
-* deeper setup/tire/reliability simulation behavior
+* broader full-grid continuity and race-control depth
+* public Step 8 diagnostics/reporting
 * season transition / multi-season carryover depth
 
 ---
@@ -1252,7 +1259,8 @@ Current agreed near-term split:
 
 * 8A: broaden the track/minisector dataset
 * 8B: replace placeholder/generated driver inputs with a real driver model
-* 8C: deepen setup, tire, and reliability systems on top of the existing bridge hooks
+* 8C: deepen setup, tire, reliability, and bounded in-event session continuity on top of the existing bridge hooks
+* 8D: broaden full-grid continuity and validation/traceability without redesigning public Step 8 surfaces
 
 ---
 
@@ -1366,11 +1374,12 @@ Status correction after code verification:
 
 Current implemented behavior:
 
-* the bridge now consumes explicit series simulation profiles and bounded driver/setup/tire/reliability hook inputs
+* the bridge now consumes explicit series simulation profiles and real driver-model runtime packets rather than only scalar bridge hooks
 * track demand profiles now include minisector tire stress, reliability stress, energy relevance, and aggregate summaries
 * bridge output is now richer than a thin pace number: it includes per-minisector effective performance, separated modifier channels, separated session-pace outputs, and explanation/debug payloads
 * energy deployment is now conditionally active through series simulation profiles instead of always behaving as if it belongs everywhere
+* the live Step 8 shell now includes real shared derived outputs, dry tire behavior, wet-weather behavior, setup/reliability follow-through, mental cadence effects, racecraft event resolution, session race-state continuity, and bounded qualifying-to-race carryover
 
 Current limit:
 
-* driver inputs are still placeholder-generated, and setup/tire/reliability hooks still use neutral first-pass defaults until those downstream systems deepen
+* broader full-grid continuity, public diagnostics/reporting, and persistence of runtime/weekend continuity remain intentionally deferred

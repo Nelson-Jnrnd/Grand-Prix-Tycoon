@@ -33,8 +33,61 @@ public sealed class RaceWeekendSimulationBridge : IRaceWeekendSimulationBridge
     {
         ArgumentNullException.ThrowIfNull(context);
 
+        var qualifyingProjectedField = context.Entrants
+            .Select(entrant => ProjectEntrantForSession(
+                context,
+                baselineEntrant: entrant,
+                carryoverEntrant: entrant,
+                carryoverSummary: null,
+                SessionType.Qualifying,
+                SessionDrivingMode.Qualifying,
+                "Qualifying"))
+            .ToList();
+        var qualifyingContext = context with { Entrants = qualifyingProjectedField };
+        var qualifyingAggregations = qualifyingProjectedField.ToDictionary(
+            Step8SessionProjectionModel.BuildEntrantKey,
+            entrant => ExecuteDriverModel(
+                qualifyingContext,
+                entrant,
+                SessionType.Qualifying,
+                sessionSequence: 1),
+            StringComparer.Ordinal);
+        var qualifyingCarryover = qualifyingAggregations.ToDictionary(
+            pair => pair.Key,
+            pair => Step8SessionProjectionModel.BuildCarryoverSummary(pair.Value.FinalEntrant, pair.Value.SessionSummary),
+            StringComparer.Ordinal);
+        var raceProjectedField = context.Entrants
+            .Select(entrant =>
+            {
+                var entrantKey = Step8SessionProjectionModel.BuildEntrantKey(entrant);
+                return ProjectEntrantForSession(
+                    context,
+                    baselineEntrant: entrant,
+                    carryoverEntrant: qualifyingAggregations[entrantKey].FinalEntrant,
+                    carryoverSummary: qualifyingCarryover[entrantKey],
+                    SessionType.FeatureRace,
+                    SessionDrivingMode.Race,
+                    "Race");
+            })
+            .ToList();
+        var raceContext = context with { Entrants = raceProjectedField };
+        var raceAggregations = raceProjectedField.ToDictionary(
+            Step8SessionProjectionModel.BuildEntrantKey,
+            entrant => ExecuteDriverModel(
+                raceContext,
+                entrant,
+                SessionType.FeatureRace,
+                sessionSequence: 2),
+            StringComparer.Ordinal);
         var entrants = context.Entrants
-            .Select(entrant => BuildEntrantProfile(context, entrant))
+            .Select(entrant =>
+            {
+                var entrantKey = Step8SessionProjectionModel.BuildEntrantKey(entrant);
+                return BuildEntrantProfile(
+                    context,
+                    qualifyingAggregations[entrantKey],
+                    raceAggregations[entrantKey]);
+            })
             .ToList();
 
         return new SimulationBridgeResult(
@@ -46,28 +99,9 @@ public sealed class RaceWeekendSimulationBridge : IRaceWeekendSimulationBridge
 
     private EntrantEventPerformanceProfile BuildEntrantProfile(
         RaceWeekendSimulationContext context,
-        SimulationEntrant entrant)
+        DriverShellAggregation qualifyingAggregation,
+        DriverShellAggregation raceAggregation)
     {
-        var qualifyingAggregation = ExecuteDriverModel(
-            context,
-            ProjectEntrantForSession(
-                context,
-                entrant,
-                SessionType.Qualifying,
-                SessionDrivingMode.Qualifying,
-                "Qualifying"),
-            SessionType.Qualifying,
-            sessionSequence: 1);
-        var raceAggregation = ExecuteDriverModel(
-            context,
-            ProjectEntrantForSession(
-                context,
-                qualifyingAggregation.FinalEntrant,
-                SessionType.FeatureRace,
-                SessionDrivingMode.Race,
-                "Race"),
-            SessionType.FeatureRace,
-            sessionSequence: 2);
         var weekendCarryover = DriverMentalLifecycleCoordinator.CommitWeekendBoundary(
             raceAggregation.FinalEntrant,
             [qualifyingAggregation.SessionSummary, raceAggregation.SessionSummary]);
@@ -131,30 +165,54 @@ public sealed class RaceWeekendSimulationBridge : IRaceWeekendSimulationBridge
 
     private SimulationEntrant ProjectEntrantForSession(
         RaceWeekendSimulationContext context,
-        SimulationEntrant entrant,
+        SimulationEntrant baselineEntrant,
+        SimulationEntrant carryoverEntrant,
+        Step8SessionCarryoverSummary? carryoverSummary,
         SessionType sessionType,
         SessionDrivingMode drivingMode,
         string sessionName)
     {
-        var existingRefs = entrant.DriverFoundation.ExternalContextRefs;
+        var baselineFoundation = baselineEntrant.DriverFoundation;
+        var baselineRefs = baselineFoundation.ExternalContextRefs;
+        var carryoverDriver = carryoverEntrant.DriverFoundation.Driver;
         var projectedWeatherTrackState = _weatherTrackStateProjector.Project(
-            existingRefs.WeatherTrackState,
+            baselineRefs.WeatherTrackState,
             context.WeekendWeatherTruth,
             sessionType);
-
-        return entrant.WithDriverFoundation(
-            entrant.DriverFoundation with
+        var projectedSetupState = ProjectSetupBalanceState(
+            baselineRefs.SetupBalanceState,
+            carryoverSummary,
+            sessionType);
+        var projectedVehicleState = ProjectVehiclePerformanceState(
+            baselineRefs.VehiclePerformanceState,
+            carryoverSummary);
+        var projectedDrivingIntent = ProjectDrivingIntentContext(
+            baselineRefs.DrivingIntentContext,
+            carryoverDriver.DynamicState,
+            carryoverSummary,
+            sessionType);
+        var projectedFoundation = new DriverSimulationFoundation(
+            baselineFoundation.Driver with
             {
-                ExternalContextRefs = existingRefs with
+                DynamicState = carryoverDriver.DynamicState,
+                RelationshipState = carryoverDriver.RelationshipState
+            },
+            baselineFoundation.PlayerBeliefState,
+            baselineFoundation.TireState,
+            baselineRefs with
+            {
+                VehiclePerformanceState = projectedVehicleState,
+                SetupBalanceState = projectedSetupState,
+                WeatherTrackState = projectedWeatherTrackState,
+                SessionContext = baselineRefs.SessionContext with
                 {
-                    WeatherTrackState = projectedWeatherTrackState,
-                    SessionContext = existingRefs.SessionContext with
-                    {
-                        DrivingMode = drivingMode,
-                        SessionName = sessionName
-                    }
-                }
+                    DrivingMode = drivingMode,
+                    SessionName = sessionName
+                },
+                DrivingIntentContext = projectedDrivingIntent
             });
+
+        return baselineEntrant.WithDriverFoundation(projectedFoundation);
     }
 
     private DriverShellAggregation ExecuteDriverModel(
@@ -814,36 +872,177 @@ public sealed class RaceWeekendSimulationBridge : IRaceWeekendSimulationBridge
             _ => RacecraftEventTriggerPoint.PreMinisector
         };
 
-    private static double BuildSessionProjectionScore(SimulationEntrant entrant, SessionType sessionType)
-    {
-        var driver = entrant.DriverFoundation.Driver;
-        var pace = (
-            driver.ProfileTruth.PaceProfile.EntryExecutionBaseline +
-            driver.ProfileTruth.PaceProfile.ApexExecutionBaseline +
-            driver.ProfileTruth.PaceProfile.ExitExecutionBaseline +
-            driver.ProfileTruth.PaceProfile.StraightExecutionBaseline) / 4d;
-        var carPace = (
-            GetCar(entrant.CarSnapshot, CarAttribute.PowerOutput) +
-            GetCar(entrant.CarSnapshot, CarAttribute.DragEfficiency) +
-            GetCar(entrant.CarSnapshot, CarAttribute.EntryStability) +
-            GetCar(entrant.CarSnapshot, CarAttribute.MediumSpeedCornering) +
-            GetCar(entrant.CarSnapshot, CarAttribute.HighSpeedCornering)) / 5d;
-        var consistency = driver.ProfileTruth.ExecutionDescriptors.ConsistencyBaseline;
-        var issuePenalty = entrant.DriverFoundation.ExternalContextRefs.VehiclePerformanceState.HasActiveIssue
-            ? entrant.DriverFoundation.ExternalContextRefs.VehiclePerformanceState.IssueSeverity * 8d
-            : 0d;
-        var sessionBias = sessionType == SessionType.Qualifying
-            ? (GetCar(entrant.CarSnapshot, CarAttribute.SetupWindow) * 0.04d)
-            : (GetCar(entrant.CarSnapshot, CarAttribute.TireManagement) * 0.05d);
-
-        return (pace * 0.52d) + (carPace * 0.38d) + (consistency * 0.10d) + sessionBias - issuePenalty;
-    }
+    private static double BuildSessionProjectionScore(SimulationEntrant entrant, SessionType sessionType) =>
+        Step8SessionProjectionModel.BuildSessionProjectionScore(entrant, sessionType);
 
     private static string BuildEntrantKey(SimulationEntrant entrant) =>
-        entrant.DriverPageId?.ToString() ?? $"{entrant.TeamId}:{entrant.DriverName}";
+        Step8SessionProjectionModel.BuildEntrantKey(entrant);
 
     private static double NormalizeProjectionScore(double score) =>
-        Math.Clamp((score - 35d) / 45d, 0d, 1d);
+        Step8SessionProjectionModel.NormalizeProjectionScore(score);
+
+    private static SetupBalanceState ProjectSetupBalanceState(
+        SetupBalanceState baselineState,
+        Step8SessionCarryoverSummary? carryoverSummary,
+        SessionType sessionType)
+    {
+        if (carryoverSummary is null)
+        {
+            return baselineState;
+        }
+
+        var confidenceShift = carryoverSummary.SetupConfidence - 0.5d;
+        var mismatchAmplifier = Math.Clamp(
+            1d -
+            (confidenceShift * (sessionType == SessionType.Qualifying ? 0.14d : 0.18d)) +
+            (carryoverSummary.SetupBurden * 0.18d) +
+            (carryoverSummary.IssueBurden * 0.10d),
+            0.82d,
+            1.20d);
+        var offsetScale = Math.Clamp(
+            1d +
+            (confidenceShift * 0.14d) +
+            (carryoverSummary.CompetitiveForm - 0.5d) * 0.06d -
+            (carryoverSummary.SetupBurden * 0.10d),
+            0.84d,
+            1.18d);
+        var projectedOffsets = baselineState.MinisectorOffsets?.ToDictionary(
+            pair => pair.Key,
+            pair => Math.Clamp(pair.Value * offsetScale, -3.5d, 3.5d));
+
+        return baselineState with
+        {
+            GlobalExtraction = Math.Clamp(
+                baselineState.GlobalExtraction +
+                (confidenceShift * 0.08d) +
+                ((carryoverSummary.CompetitiveForm - 0.5d) * 0.05d) -
+                (carryoverSummary.IssueBurden * 0.03d),
+                0.84d,
+                1.12d),
+            Consistency = Math.Clamp(
+                baselineState.Consistency +
+                (confidenceShift * 0.06d) +
+                ((carryoverSummary.RecoveryReadiness - 0.5d) * 0.04d) -
+                (carryoverSummary.BattleIntensity * 0.04d) -
+                (carryoverSummary.IssueBurden * 0.05d),
+                0.84d,
+                1.10d),
+            EntryBalanceMismatch = Math.Clamp(
+                (baselineState.EntryBalanceMismatch * mismatchAmplifier) - (confidenceShift * 0.08d),
+                -0.90d,
+                0.90d),
+            ApexBalanceMismatch = Math.Clamp(
+                (baselineState.ApexBalanceMismatch * mismatchAmplifier) - (confidenceShift * 0.07d),
+                -0.90d,
+                0.90d),
+            ExitBalanceMismatch = Math.Clamp(
+                (baselineState.ExitBalanceMismatch * mismatchAmplifier) - (confidenceShift * 0.09d),
+                -0.90d,
+                0.90d),
+            MinisectorOffsets = projectedOffsets
+        };
+    }
+
+    private static VehiclePerformanceState ProjectVehiclePerformanceState(
+        VehiclePerformanceState baselineState,
+        Step8SessionCarryoverSummary? carryoverSummary)
+    {
+        if (carryoverSummary is null)
+        {
+            return baselineState;
+        }
+
+        var reliabilityDrag = (carryoverSummary.IssueBurden * 0.08d) + (carryoverSummary.BattleIntensity * 0.03d);
+        var recoveryBonus = carryoverSummary.RecoveryReadiness * 0.03d;
+        var lingeringIssueSeverity = Math.Max(
+            baselineState.HasActiveIssue ? baselineState.IssueSeverity : 0d,
+            Math.Clamp(
+                (carryoverSummary.LingeringIssueSeverity * 0.75d) +
+                (carryoverSummary.IssueBurden * 0.30d) -
+                (carryoverSummary.RecoveryReadiness * 0.12d),
+                0d,
+                0.92d));
+
+        return baselineState with
+        {
+            ReliabilityBuffer = Math.Clamp(
+                baselineState.ReliabilityBuffer - reliabilityDrag + (recoveryBonus * 0.45d),
+                0.68d,
+                1.08d),
+            DeratingResistance = Math.Clamp(
+                baselineState.DeratingResistance - (reliabilityDrag * 0.90d) + (recoveryBonus * 0.40d),
+                0.66d,
+                1.05d),
+            FailureResistance = Math.Clamp(
+                baselineState.FailureResistance - (reliabilityDrag * 0.72d) + (recoveryBonus * 0.34d),
+                0.64d,
+                1.04d),
+            HasActiveIssue = baselineState.HasActiveIssue || lingeringIssueSeverity >= 0.18d,
+            IssueSeverity = lingeringIssueSeverity >= 0.10d ? lingeringIssueSeverity : 0d
+        };
+    }
+
+    private static DriverDrivingIntentContext ProjectDrivingIntentContext(
+        DriverDrivingIntentContext baselineIntent,
+        DriverDynamicState dynamicState,
+        Step8SessionCarryoverSummary? carryoverSummary,
+        SessionType sessionType)
+    {
+        if (carryoverSummary is null)
+        {
+            return baselineIntent;
+        }
+
+        var confidence = NormalizeDriverState(dynamicState.ConfidenceState.ConfidenceLevel);
+        var pressure = NormalizeDriverState(dynamicState.PressureState.PressureLoad);
+        var form = NormalizeDriverState(dynamicState.FormState.FormLevel);
+        var attackIntent = Math.Clamp(
+            baselineIntent.AttackIntent +
+            ((carryoverSummary.CompetitiveForm - 0.5d) * 0.18d) +
+            ((carryoverSummary.SetupConfidence - 0.5d) * 0.16d) +
+            ((confidence - 0.5d) * 0.10d) +
+            ((form - 0.5d) * 0.08d) -
+            (carryoverSummary.IssueBurden * 0.22d) -
+            (pressure * 0.08d) +
+            (sessionType == SessionType.Qualifying ? 0.03d : 0d),
+            0.14d,
+            0.90d);
+        var preservationIntent = Math.Clamp(
+            baselineIntent.PreservationIntent +
+            (carryoverSummary.IssueBurden * 0.28d) +
+            (carryoverSummary.BattleIntensity * 0.10d) +
+            (pressure * 0.08d) -
+            ((carryoverSummary.CompetitiveForm - 0.5d) * 0.10d),
+            0.14d,
+            0.92d);
+        var riskLevel = Math.Clamp(
+            baselineIntent.RiskLevel +
+            ((carryoverSummary.CompetitiveForm - 0.5d) * 0.16d) +
+            ((carryoverSummary.SetupConfidence - 0.5d) * 0.10d) +
+            ((carryoverSummary.WetAdaptationSuccess - 0.5d) * 0.06d) -
+            (carryoverSummary.IssueBurden * 0.24d) -
+            (pressure * 0.12d),
+            0.10d,
+            0.88d);
+        var conservatism = Math.Clamp(
+            baselineIntent.IssueManagementConservatism +
+            (carryoverSummary.IssueBurden * 0.30d) +
+            (pressure * 0.08d) -
+            ((carryoverSummary.RecoveryReadiness - 0.5d) * 0.08d),
+            0.12d,
+            0.96d);
+
+        return baselineIntent with
+        {
+            AttackIntent = attackIntent,
+            PreservationIntent = preservationIntent,
+            RiskLevel = riskLevel,
+            IssueManagementConservatism = conservatism
+        };
+    }
+
+    private static double NormalizeDriverState(double value) =>
+        Math.Clamp((Math.Clamp(value, 1d, 99d) - 1d) / 98d, 0d, 1d);
 
     private sealed record DriverShellAggregation(
         SimulationEntrant FinalEntrant,

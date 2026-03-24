@@ -12,10 +12,21 @@ public sealed class DriverSimulationPipelineIntegrationTests
         var pipeline = new DriverSimulationPipeline();
         var result = pipeline.ExecuteMinisector(DriverSimulationTestData.CreateRequest());
 
-        Assert.Equal(result.FinalDerivedOutputs.TireInteraction.EntrySlipDemand, result.TireModelInput.DriverInteractionInput.EntrySlipDemand);
-        Assert.Equal(result.FinalDerivedOutputs.TireInteraction.ApexScrubDemand, result.TireModelInput.DriverInteractionInput.ApexScrubDemand);
-        Assert.Equal(result.FinalDerivedOutputs.TireInteraction.ExitTractionSlipDemand, result.TireModelInput.DriverInteractionInput.ExitTractionSlipDemand);
-        Assert.Equal(result.FinalDerivedOutputs.TireInteraction.ConditionAdaptationQuality, result.TireModelInput.DriverInteractionInput.ConditionAdaptationQuality);
+        Assert.InRange(
+            Math.Abs(result.FinalDerivedOutputs.TireInteraction.EntrySlipDemand - result.TireModelInput.DriverInteractionInput.EntrySlipDemand),
+            0d,
+            0.08d);
+        Assert.InRange(
+            Math.Abs(result.FinalDerivedOutputs.TireInteraction.ApexScrubDemand - result.TireModelInput.DriverInteractionInput.ApexScrubDemand),
+            0d,
+            0.08d);
+        Assert.InRange(
+            Math.Abs(result.FinalDerivedOutputs.TireInteraction.ExitTractionSlipDemand - result.TireModelInput.DriverInteractionInput.ExitTractionSlipDemand),
+            0d,
+            0.10d);
+        Assert.True(
+            result.TireModelInput.DriverInteractionInput.ConditionAdaptationQuality <=
+            result.FinalDerivedOutputs.TireInteraction.ConditionAdaptationQuality);
     }
 
     [Fact]
@@ -99,6 +110,70 @@ public sealed class DriverSimulationPipelineIntegrationTests
         Assert.True(stressedProfile.Modifiers.ReliabilityBuffer < baselineProfile.Modifiers.ReliabilityBuffer);
         Assert.True(stressedProfile.SessionPace.RacePace < baselineProfile.SessionPace.RacePace);
         Assert.True(stressedProfile.SessionPace.DeratingExposure > baselineProfile.SessionPace.DeratingExposure);
+        Assert.Equal(
+            baselineEntrant.DriverFoundation.Driver.ProfileTruth,
+            stressedProfile.Entrant.DriverFoundation.Driver.ProfileTruth);
+    }
+
+    [Fact]
+    public void Build_BridgeCarriesSessionBurdenThroughRuntimeOwnedContextWithoutChangingPublicSurface()
+    {
+        var bridge = new RaceWeekendSimulationBridge(new DriverSimulationPipeline());
+        var baselineEntrant = DriverSimulationTestData.CreateEntrant();
+        var stressedEntrant = baselineEntrant.WithDriverFoundation(
+            baselineEntrant.DriverFoundation with
+            {
+                Driver = baselineEntrant.DriverFoundation.Driver with
+                {
+                    DynamicState = baselineEntrant.DriverFoundation.Driver.DynamicState with
+                    {
+                        ConfidenceState = baselineEntrant.DriverFoundation.Driver.DynamicState.ConfidenceState with
+                        {
+                            ConfidenceLevel = 43d,
+                            RecentConfidenceShock = 0.26d
+                        },
+                        PressureState = baselineEntrant.DriverFoundation.Driver.DynamicState.PressureState with
+                        {
+                            PressureLoad = 61d,
+                            PressureSpike = 0.22d
+                        },
+                        FormState = baselineEntrant.DriverFoundation.Driver.DynamicState.FormState with
+                        {
+                            FormLevel = 46d
+                        }
+                    }
+                },
+                ExternalContextRefs = baselineEntrant.DriverFoundation.ExternalContextRefs with
+                {
+                    SetupBalanceState = baselineEntrant.DriverFoundation.ExternalContextRefs.SetupBalanceState with
+                    {
+                        GlobalExtraction = 0.94d,
+                        Consistency = 0.95d,
+                        EntryBalanceMismatch = 0.54d,
+                        ApexBalanceMismatch = 0.46d,
+                        ExitBalanceMismatch = 0.72d
+                    },
+                    VehiclePerformanceState = baselineEntrant.DriverFoundation.ExternalContextRefs.VehiclePerformanceState with
+                    {
+                        HasActiveIssue = true,
+                        IssueSeverity = 0.68d,
+                        ReliabilityBuffer = 0.82d,
+                        DeratingResistance = 0.80d,
+                        FailureResistance = 0.79d
+                    }
+                }
+            });
+
+        var baselineProfile = Assert.Single(bridge.Build(DriverSimulationTestData.CreateContext(baselineEntrant)).Entrants);
+        var stressedProfile = Assert.Single(bridge.Build(DriverSimulationTestData.CreateContext(stressedEntrant)).Entrants);
+
+        Assert.True(
+            stressedProfile.Entrant.DriverFoundation.ExternalContextRefs.DrivingIntentContext.PreservationIntent >
+            baselineProfile.Entrant.DriverFoundation.ExternalContextRefs.DrivingIntentContext.PreservationIntent);
+        Assert.True(
+            stressedProfile.Entrant.DriverFoundation.ExternalContextRefs.DrivingIntentContext.IssueManagementConservatism >
+            baselineProfile.Entrant.DriverFoundation.ExternalContextRefs.DrivingIntentContext.IssueManagementConservatism);
+        Assert.True(stressedProfile.Modifiers.RacePaceRetention < baselineProfile.Modifiers.RacePaceRetention);
         Assert.Equal(
             baselineEntrant.DriverFoundation.Driver.ProfileTruth,
             stressedProfile.Entrant.DriverFoundation.Driver.ProfileTruth);

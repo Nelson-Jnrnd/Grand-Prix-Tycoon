@@ -83,7 +83,13 @@ public sealed class DriverSetupAndReliabilityPropagationTests
             mismatch.FinalDerivedOutputs.BalanceInteraction.ExitBalanceMismatchTolerance <
             neutral.FinalDerivedOutputs.BalanceInteraction.ExitBalanceMismatchTolerance);
         Assert.True(mismatch.BaselinePerformanceOutput.SetupExtraction < neutral.BaselinePerformanceOutput.SetupExtraction);
+        Assert.True(
+            mismatch.TireModelInput.DriverInteractionInput.ExitTractionSlipDemand >
+            neutral.TireModelInput.DriverInteractionInput.ExitTractionSlipDemand);
         Assert.True(mismatch.BaselinePerformanceOutput.MistakeExposureFactor > neutral.BaselinePerformanceOutput.MistakeExposureFactor);
+        Assert.True(
+            mismatch.FinalDerivedOutputs.RacecraftBase.AttackDecisionQuality <
+            neutral.FinalDerivedOutputs.RacecraftBase.AttackDecisionQuality);
         Assert.Equal(truthBefore, mismatch.UpdatedEntrant.DriverFoundation.Driver.ProfileTruth);
     }
 
@@ -123,6 +129,9 @@ public sealed class DriverSetupAndReliabilityPropagationTests
         Assert.True(issue.BaselinePerformanceOutput.MistakeExposureFactor > neutral.BaselinePerformanceOutput.MistakeExposureFactor);
         Assert.True(issue.BaselinePerformanceOutput.ReliabilityBuffer < neutral.BaselinePerformanceOutput.ReliabilityBuffer);
         Assert.True(issue.TireModelInput.DriverInteractionInput.PreservationIntent > neutral.TireModelInput.DriverInteractionInput.PreservationIntent);
+        Assert.True(
+            issue.FinalDerivedOutputs.RacecraftBase.DefenseStabilityQuality <
+            neutral.FinalDerivedOutputs.RacecraftBase.DefenseStabilityQuality);
         Assert.Equal(truthBefore, issue.UpdatedEntrant.DriverFoundation.Driver.ProfileTruth);
     }
 }

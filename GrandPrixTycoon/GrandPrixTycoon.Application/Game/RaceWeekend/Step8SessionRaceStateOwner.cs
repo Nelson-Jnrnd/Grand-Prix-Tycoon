@@ -177,22 +177,40 @@ internal sealed class Step8SessionRaceStateOwner
     private SessionRaceStateRuntime InitializeRuntime(SimulationEntrant entrant)
     {
         var actorPosition = _projectedOrder.GetValueOrDefault(_actorKey, _context.Entrants.Count);
+        var targetEntrant = ResolveProjectedTarget(actorPosition);
+        var actorScore = BuildSessionProjectionScore(entrant, _sessionType);
+        var targetScore = targetEntrant is null ? actorScore + 4d : BuildSessionProjectionScore(targetEntrant, _sessionType);
+        var scoreGap = Math.Clamp((targetScore - actorScore) / 16d, -0.35d, 0.85d);
+        var pressure = NormalizeDriverState(entrant.DriverFoundation.Driver.DynamicState.PressureState.PressureLoad);
+        var intent = entrant.DriverFoundation.ExternalContextRefs.DrivingIntentContext;
+        var issueCarryover = entrant.DriverFoundation.ExternalContextRefs.VehiclePerformanceState.HasActiveIssue
+            ? entrant.DriverFoundation.ExternalContextRefs.VehiclePerformanceState.IssueSeverity * 0.22d
+            : 0d;
+        var openingBattleCarryover = Math.Clamp(
+            (Math.Max(0d, intent.AttackIntent - 0.52d) * 0.18d) +
+            (Math.Max(0d, pressure - 0.48d) * 0.12d),
+            0d,
+            0.22d);
+        var openingTrafficCarryover = Math.Clamp(
+            (intent.PreservationIntent * 0.08d) +
+            (Math.Max(0d, pressure - 0.50d) * 0.10d),
+            0d,
+            0.20d);
+
         return new SessionRaceStateRuntime(
             ActorPosition: actorPosition,
-            GapToTargetSeconds: 0.48d,
-            GapFrontSeconds: 0.48d,
-            GapBackSeconds: 0.58d,
-            TargetEntrantKey: ResolveTargetKey(actorPosition),
+            GapToTargetSeconds: Math.Clamp(0.44d + (Math.Max(0d, scoreGap) * 0.48d) + (issueCarryover * 0.14d), 0.18d, 1.70d),
+            GapFrontSeconds: Math.Clamp(0.50d + (Math.Max(0d, scoreGap) * 0.50d) + (issueCarryover * 0.12d), 0.22d, 1.85d),
+            GapBackSeconds: Math.Clamp(0.56d + (Math.Max(0d, -scoreGap) * 0.36d) + (openingTrafficCarryover * 0.18d), 0.24d, 1.90d),
+            TargetEntrantKey: targetEntrant is null ? ResolveTargetKey(actorPosition) : BuildEntrantKey(targetEntrant),
             ContinuityContext: new RacecraftContinuityContext(
                 ContestedOrderPersists: false,
                 OngoingAttackWindow: false,
                 OngoingDefenseWindow: false,
                 SideBySideCarryover: false,
-                BattleIntensityCarryover: 0d,
-                TrafficPressureCarryover: 0d,
-                IssueManagementPressureCarryover: entrant.DriverFoundation.ExternalContextRefs.VehiclePerformanceState.HasActiveIssue
-                    ? entrant.DriverFoundation.ExternalContextRefs.VehiclePerformanceState.IssueSeverity * 0.22d
-                    : 0d,
+                BattleIntensityCarryover: openingBattleCarryover,
+                TrafficPressureCarryover: openingTrafficCarryover,
+                IssueManagementPressureCarryover: issueCarryover,
                 OpponentLockStrength: 0d,
                 ConsecutiveBattleSamples: 0,
                 ConsecutiveTrafficSamples: 0));
@@ -413,51 +431,28 @@ internal sealed class Step8SessionRaceStateOwner
 
     private static IReadOnlyDictionary<string, int> BuildProjectedOrder(
         RaceWeekendSimulationContext context,
-        SessionType sessionType)
-    {
-        var ordered = context.Entrants
-            .OrderByDescending(x => BuildSessionProjectionScore(x, sessionType))
-            .ThenBy(x => x.DriverName, StringComparer.Ordinal)
-            .ToList();
+        SessionType sessionType) =>
+        Step8SessionProjectionModel.BuildProjectedOrder(context.Entrants, sessionType);
 
-        return ordered
-            .Select((entrant, index) => new { Key = BuildEntrantKey(entrant), Position = index + 1 })
-            .ToDictionary(x => x.Key, x => x.Position, StringComparer.Ordinal);
-    }
-
-    private static double BuildSessionProjectionScore(SimulationEntrant entrant, SessionType sessionType)
-    {
-        var driver = entrant.DriverFoundation.Driver;
-        var pace = (
-            driver.ProfileTruth.PaceProfile.EntryExecutionBaseline +
-            driver.ProfileTruth.PaceProfile.ApexExecutionBaseline +
-            driver.ProfileTruth.PaceProfile.ExitExecutionBaseline +
-            driver.ProfileTruth.PaceProfile.StraightExecutionBaseline) / 4d;
-        var carPace = (
-            GetCar(entrant, CarAttribute.PowerOutput) +
-            GetCar(entrant, CarAttribute.DragEfficiency) +
-            GetCar(entrant, CarAttribute.EntryStability) +
-            GetCar(entrant, CarAttribute.MediumSpeedCornering) +
-            GetCar(entrant, CarAttribute.HighSpeedCornering)) / 5d;
-        var consistency = driver.ProfileTruth.ExecutionDescriptors.ConsistencyBaseline;
-        var issuePenalty = entrant.DriverFoundation.ExternalContextRefs.VehiclePerformanceState.HasActiveIssue
-            ? entrant.DriverFoundation.ExternalContextRefs.VehiclePerformanceState.IssueSeverity * 8d
-            : 0d;
-        var sessionBias = sessionType == SessionType.Qualifying
-            ? (GetCar(entrant, CarAttribute.SetupWindow) * 0.04d)
-            : (GetCar(entrant, CarAttribute.TireManagement) * 0.05d);
-
-        return (pace * 0.52d) + (carPace * 0.38d) + (consistency * 0.10d) + sessionBias - issuePenalty;
-    }
-
-    private static int GetCar(SimulationEntrant entrant, CarAttribute attribute) =>
-        entrant.CarSnapshot.Attributes.TryGetValue(attribute, out var value) ? value : 50;
+    private static double BuildSessionProjectionScore(SimulationEntrant entrant, SessionType sessionType) =>
+        Step8SessionProjectionModel.BuildSessionProjectionScore(entrant, sessionType);
 
     private static string BuildEntrantKey(SimulationEntrant entrant) =>
-        entrant.DriverPageId?.ToString() ?? $"{entrant.TeamId}:{entrant.DriverName}";
+        Step8SessionProjectionModel.BuildEntrantKey(entrant);
 
     private static double NormalizeProjectionScore(double score) =>
-        Math.Clamp((score - 35d) / 45d, 0d, 1d);
+        Step8SessionProjectionModel.NormalizeProjectionScore(score);
+
+    private SimulationEntrant? ResolveProjectedTarget(int actorPosition)
+    {
+        var targetKey = ResolveTargetKey(actorPosition);
+        return targetKey is not null && _projectedField.TryGetValue(targetKey, out var target)
+            ? target
+            : null;
+    }
+
+    private static double NormalizeDriverState(double value) =>
+        Math.Clamp((Math.Clamp(value, 1d, 99d) - 1d) / 98d, 0d, 1d);
 
     internal sealed record Step8SessionStepContext(
         LapContext LapContext,

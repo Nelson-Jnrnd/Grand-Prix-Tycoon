@@ -28,6 +28,13 @@ internal static class DriverSimulationDeterministicRacecraftModel
         var issueSeverity = eventContext.ActorIssueManagementContext.ActiveIssueManagement
             ? Math.Clamp(eventContext.ActorIssueManagementContext.IssueSeverity, 0d, 1d)
             : 0d;
+        var setupConfidence = DriverSimulationDeterministicDryModel.ResolveSetupConfidence(input.SetupBalanceState);
+        var setupBurden = DriverSimulationDeterministicDryModel.ResolveSetupSessionBurden(
+            input.SetupBalanceState,
+            input.MinisectorContext.Phase);
+        var issueBurden = DriverSimulationDeterministicDryModel.ResolveIssueContextBurden(
+            input.VehiclePerformanceState,
+            input.DrivingIntentContext);
         var tireSupport = DriverSimulationDeterministicDryModel.ResolveSupportFactor(input.MinisectorContext.Phase, tireModelOutput);
         var wetCompression = wetWeatherBehaviorOutput.RacecraftContext.OvertakeWindowCompressionFactor - 1d;
         var currentWindowQuality = Math.Clamp(
@@ -36,7 +43,10 @@ internal static class DriverSimulationDeterministicRacecraftModel
             (tireSupport * 0.18d) +
             (baselinePerformanceOutput.LocalPaceScore / 120d) -
             (wetCompression * 0.16d) -
-            (issueSeverity * 0.18d),
+            (issueSeverity * 0.18d) +
+            (setupConfidence * 0.14d) -
+            (setupBurden * 0.18d) -
+            (issueBurden * 0.06d),
             0d,
             1.3d);
         var battleContext = eventContext.LocalBattleContext;
@@ -71,13 +81,14 @@ internal static class DriverSimulationDeterministicRacecraftModel
                 => DriverEventTriggerType.RestartSequence,
             DriverEventTriggerType.OvertakeAttempt when geometryOpen && currentWindowQuality >= (continuity.OngoingAttackWindow ? 0.28d : 0.34d) &&
                                                       battleContext.RelativePaceDelta >= -0.03d &&
-                                                      issueSeverity <= 0.86d
+                                                      issueSeverity <= 0.86d &&
+                                                      setupBurden <= 0.90d
                 => DriverEventTriggerType.OvertakeAttempt,
             DriverEventTriggerType.DefenseResponse when geometryOpen && battleIntensity >= (continuity.OngoingDefenseWindow ? 0.18d : 0.24d)
                 => DriverEventTriggerType.DefenseResponse,
             DriverEventTriggerType.TrafficInteraction when (battleContext.CongestionSeverity >= 0.22d || continuity.TrafficPressureCarryover >= 0.24d) && currentWindowQuality >= 0.26d
                 => DriverEventTriggerType.TrafficInteraction,
-            DriverEventTriggerType.IssueManagement when issueSeverity >= 0.18d
+            DriverEventTriggerType.IssueManagement when issueSeverity >= 0.18d || issueBurden >= 0.26d
                 => DriverEventTriggerType.IssueManagement,
             _ => DriverEventTriggerType.None
         };
@@ -127,6 +138,13 @@ internal static class DriverSimulationDeterministicRacecraftModel
         var issueSeverity = context.ActorIssueManagementContext.ActiveIssueManagement
             ? Math.Clamp(context.ActorIssueManagementContext.IssueSeverity, 0d, 1d)
             : 0d;
+        var setupConfidence = DriverSimulationDeterministicDryModel.ResolveSetupConfidence(input.SetupBalanceState);
+        var setupBurden = DriverSimulationDeterministicDryModel.ResolveSetupSessionBurden(
+            input.SetupBalanceState,
+            input.MinisectorContext.Phase);
+        var issueBurden = DriverSimulationDeterministicDryModel.ResolveIssueContextBurden(
+            input.VehiclePerformanceState,
+            input.DrivingIntentContext);
         var continuity = context.ContinuityContext;
         var riskBudget = Math.Clamp(context.ActorIssueManagementContext.AllowedRiskBudgetFraction, 0d, 1d);
         var requiredConservatism = Math.Clamp(context.ActorIssueManagementContext.RequiredConservatismFraction, 0d, 1d);
@@ -150,6 +168,9 @@ internal static class DriverSimulationDeterministicRacecraftModel
                 stabilityHeadroom,
                 wetPenalty,
                 issueSeverity,
+                setupConfidence,
+                setupBurden,
+                issueBurden,
                 riskBudget,
                 requiredConservatism,
                 mentalRuntimeInfluenceOutputs,
@@ -164,6 +185,9 @@ internal static class DriverSimulationDeterministicRacecraftModel
                 stabilityHeadroom,
                 wetPenalty,
                 issueSeverity,
+                setupConfidence,
+                setupBurden,
+                issueBurden,
                 mentalRuntimeInfluenceOutputs,
                 battle,
                 continuity),
@@ -173,6 +197,8 @@ internal static class DriverSimulationDeterministicRacecraftModel
                 actorExecution,
                 tireSupport,
                 wetWeatherBehaviorOutput.RacecraftContext.RestartInstabilityFactor - 1d,
+                setupConfidence,
+                setupBurden,
                 battle,
                 mentalRuntimeInfluenceOutputs,
                 continuity),
@@ -182,6 +208,8 @@ internal static class DriverSimulationDeterministicRacecraftModel
                 actorExecution,
                 tireSupport,
                 wetWeatherBehaviorOutput.RacecraftContext.RestartInstabilityFactor - 1d,
+                setupConfidence,
+                setupBurden,
                 battle,
                 mentalRuntimeInfluenceOutputs,
                 continuity),
@@ -190,6 +218,9 @@ internal static class DriverSimulationDeterministicRacecraftModel
                 issueManagementQuality,
                 tireSupport,
                 issueSeverity,
+                setupConfidence,
+                setupBurden,
+                issueBurden,
                 riskBudget,
                 requiredConservatism,
                 stabilityHeadroom,
@@ -216,6 +247,9 @@ internal static class DriverSimulationDeterministicRacecraftModel
         double stabilityHeadroom,
         double wetPenalty,
         double issueSeverity,
+        double setupConfidence,
+        double setupBurden,
+        double issueBurden,
         double riskBudget,
         double requiredConservatism,
         MentalRuntimeInfluenceOutputs mentalRuntimeInfluenceOutputs,
@@ -236,13 +270,16 @@ internal static class DriverSimulationDeterministicRacecraftModel
             (continuity.BattleIntensityCarryover * 0.08d) +
             (continuity.SideBySideCarryover ? 0.06d : 0d) +
             (mentalRuntimeInfluenceOutputs.RiskCompressionFactor * 0.10d) -
+            (setupBurden * 0.14d) +
             (wetPenalty * 0.18d) -
             (battle.OffLineRequirementSeverity * 0.12d) -
             (battle.DirtyAirSeverity * 0.06d) -
             (issueSeverity * 0.16d) -
+            (issueBurden * 0.08d) -
             (continuity.IssueManagementPressureCarryover * 0.10d) -
             (requiredConservatism * 0.16d) +
-            (riskBudget * 0.06d),
+            (riskBudget * 0.06d) +
+            (setupConfidence * 0.10d),
             0d,
             1.25d);
         var score = commitment - opponentResistance;
@@ -358,6 +395,9 @@ internal static class DriverSimulationDeterministicRacecraftModel
         double stabilityHeadroom,
         double wetPenalty,
         double issueSeverity,
+        double setupConfidence,
+        double setupBurden,
+        double issueBurden,
         MentalRuntimeInfluenceOutputs mentalRuntimeInfluenceOutputs,
         LocalBattleContext battle,
         RacecraftContinuityContext continuity)
@@ -372,10 +412,13 @@ internal static class DriverSimulationDeterministicRacecraftModel
             (continuity.BattleIntensityCarryover * 0.08d) +
             (continuity.SideBySideCarryover ? 0.06d : 0d) +
             (mentalRuntimeInfluenceOutputs.PressureExecutionModifier * 0.10d) -
+            (setupBurden * 0.12d) +
             (wetPenalty * 0.14d) -
             (issueSeverity * 0.14d) -
+            (issueBurden * 0.06d) -
             (continuity.IssueManagementPressureCarryover * 0.08d) -
-            (Math.Max(0d, battle.RelativePaceDelta) * 0.14d),
+            (Math.Max(0d, battle.RelativePaceDelta) * 0.14d) +
+            (setupConfidence * 0.08d),
             0d,
             1.2d);
         var attackerThreat = Math.Clamp(
@@ -485,6 +528,8 @@ internal static class DriverSimulationDeterministicRacecraftModel
         double actorExecution,
         double tireSupport,
         double restartInstabilityPenalty,
+        double setupConfidence,
+        double setupBurden,
         LocalBattleContext battle,
         MentalRuntimeInfluenceOutputs mentalRuntimeInfluenceOutputs,
         RacecraftContinuityContext continuity)
@@ -493,6 +538,8 @@ internal static class DriverSimulationDeterministicRacecraftModel
             (launchQuality * 0.36d) +
             (actorExecution * 0.18d) +
             (tireSupport * 0.14d) +
+            (setupConfidence * 0.10d) -
+            (setupBurden * 0.10d) +
             (continuity.BattleIntensityCarryover * 0.08d) +
             (mentalRuntimeInfluenceOutputs.RiskCompressionFactor * 0.10d) -
             (battle.CongestionSeverity * 0.18d) -
@@ -700,6 +747,9 @@ internal static class DriverSimulationDeterministicRacecraftModel
         double issueManagementQuality,
         double tireSupport,
         double issueSeverity,
+        double setupConfidence,
+        double setupBurden,
+        double issueBurden,
         double riskBudget,
         double requiredConservatism,
         double stabilityHeadroom,
@@ -715,9 +765,12 @@ internal static class DriverSimulationDeterministicRacecraftModel
             (continuity.IssueManagementPressureCarryover * 0.10d) +
             (requiredConservatism * 0.14d) +
             ((1d - battle.LineCommitmentPressure) * 0.08d) -
+            (setupBurden * 0.08d) +
             (issueSeverity * 0.22d) -
+            (issueBurden * 0.10d) -
             ((1d - riskBudget) * 0.10d) -
-            ((mentalRuntimeInfluenceOutputs.MistakeEscalationModifier - 1d) * 0.18d),
+            ((mentalRuntimeInfluenceOutputs.MistakeEscalationModifier - 1d) * 0.18d) +
+            (setupConfidence * 0.08d),
             0d,
             1.1d);
 

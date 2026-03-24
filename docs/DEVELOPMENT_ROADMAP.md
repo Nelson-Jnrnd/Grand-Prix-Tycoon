@@ -254,17 +254,17 @@ Current first-pass implementation:
 * issue-management follow-through is now part of the live shell rather than only a passive baseline penalty
 * lap, session, and weekend mental commits are now richer through explicit runtime cadence summaries
 * `Step8SessionRaceStateOwner` now owns local battle/traffic/issue continuity upstream of racecraft so the bridge no longer has to be the main synthetic author of local confrontation context
+* setup follow-through is now deeper across extraction, phase execution, tire stress, mistake exposure, and racecraft-relevant behavior
+* reliability/issue breadth is now deeper across preservation behavior, pace realization, battle willingness, and mental/cadence follow-through
+* qualifying can now feed bounded setup/reliability/form/battle context into the next Step 8 session through internal carryover summaries without widening the public result family or introducing persistence
 
 Remaining Step 8 depth:
 
 * broaden and improve the curated track-demand dataset
-* deepen broader session/runtime breadth on top of the now-live cadence and race-state owner:
-  * richer setup and reliability follow-through
-  * broader local competitive continuity where it improves management-facing realism
-  * any later persistence only when the surrounding lifecycle requires it
+* broaden full-grid continuity and race-control realism on top of the current local owner and bounded session carryover model
+* improve internal traceability and management-facing interpretation without redesigning the public bridge/result family
 * extend the current fixed per-session weather model later with intra-session evolution only when the surrounding lifecycle justifies it
 * decide when and how driver-model truth/runtime state should persist across weekend/session boundaries
-* continue deepening setup/reliability and issue-management behavior on top of the established bridge contracts
 
 Why it comes later:
 A strong simulation depends on the existence of rules, teams, finances, staff, and car development foundations.

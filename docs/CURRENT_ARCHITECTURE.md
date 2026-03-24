@@ -884,9 +884,9 @@ The project is a 5-layer Clean Architecture (.NET MAUI + Blazor WebView) with:
 
 **Fully implemented systems:** historical data, encyclopedia browsing, save/team selection, dashboard, calendar progression, championship state, rules engine, finance, staff management, car/development management UI and backend, contracts, negotiations, inbox.
 
-**Placeholder / in progress:** some dashboard stub values, broader relationship/lifecycle depth on top of the live Step 8 mental/racecraft shell, and broader track-demand dataset coverage.
+**Placeholder / in progress:** some dashboard stub values, broader full-grid Step 8 race-control depth, public Step 8 diagnostics/reporting, persistence for runtime/weekend continuity, and broader track-demand dataset coverage.
 
-**Immediate next target:** deepen the remaining Step 8 mental/racecraft and issue-management follow-through on top of the live shared-derived-output, weather-context, setup, reliability, and dry-tire shell.
+**Immediate next target:** deepen full-grid competitive continuity and validation/traceability on top of the live Step 8 shell while keeping persistence and public bridge/result expansion deferred unless the surrounding lifecycle requires them.
 
 ## Step 7C Update (2026-03-12)
 
@@ -997,7 +997,7 @@ Current limit:
 
 * the live bridge still uses curated built-in track profiles as authored-layout fallback
 * wet behavior is now real in the shell, and weekend weather truth is now resolved upstream once per weekend; intra-session weather evolution and forecast/player-facing weather are still deferred
-* mental and racecraft stages remain placeholder-compatible; future driver/setup/tire/weather systems should keep plugging into the established hook contracts rather than replacing the bridge contract
+* mental and racecraft are now real deterministic runtime layers, but broader full-grid continuity, public observability, and persistence remain intentionally deferred; future driver/setup/tire/weather systems should keep plugging into the established hook contracts rather than replacing the bridge contract
 
 ## Driver Model Foundation Update (2026-03-23)
 
@@ -1016,26 +1016,28 @@ Current architecture update:
 * `RaceWeekendSimulationContextFactory` now resolves one hidden `WeekendWeatherTruth` per weekend through `IWeekendWeatherTruthResolver`, and stores it on the Step 8 application-layer weekend context rather than in driver truth containers
 * `RaceWeekendSimulationBridge` now projects `SessionWeatherTruth` onto session-local `WeatherTrackState` just before running the shell for `Qualifying` and `FeatureRace`, so `WeatherTrackState` is now a runtime projection, not the upstream owner of weather truth
 * tire input assembly and baseline local pace resolution now propagate wet/setup/reliability context through the live runtime without widening the bridge-facing result family
-* mental runtime influence is now real and deterministic:
-  * runtime influence outputs are derived before wet/racecraft consumers read them
-  * mental transitions now own bounded updates to confidence, pressure, recovery, form, and limited morale
-  * `DriverMentalLifecycleCoordinator` now accumulates minisector mental evidence into lap summaries and commits additional bounded mental truth at lap, session, and weekend boundaries without changing persistence ownership
+* `DriverPerformanceProfileFactory` now seeds setup mismatch and reliability context from richer car, track, driver, and session inputs so non-neutral setup and issue context enter the shell with more realistic runtime shape
+  * mental runtime influence is now real and deterministic:
+    * runtime influence outputs are derived before wet/racecraft consumers read them
+    * mental transitions now own bounded updates to confidence, pressure, recovery, form, and limited morale
+    * `DriverMentalLifecycleCoordinator` now accumulates minisector mental evidence into lap summaries and commits additional bounded mental truth at lap, session, and weekend boundaries without changing persistence ownership
   * relationship write-backs remain conservative and narrowly scoped rather than becoming a full new relationship-management subsystem
-* racecraft is no longer a dormant compatibility seam:
-  * the live shell now resolves overtakes, defense, starts/restarts, traffic, and issue-management interventions through deterministic event-local outputs
-  * `Step8SessionRaceStateOwner` now owns runtime-only projected local order, nearby pairing, ongoing battle continuity, traffic pressure continuity, and issue-management continuity across minisectors within a session shell run
-  * `RaceWeekendSimulationBridge` now orchestrates the shell around that owner instead of inventing full local battle state ad hoc inside the bridge loop
-  * `RacecraftContinuityContext` is now the internal continuity packet flowing from the owner into racecraft event resolution
-* immediate local consequences now adjust belief state and local execution/pace/mistake exposure on the same shell path before mental transition processing
+  * racecraft is no longer a dormant compatibility seam:
+    * the live shell now resolves overtakes, defense, starts/restarts, traffic, and issue-management interventions through deterministic event-local outputs
+    * `Step8SessionRaceStateOwner` now owns runtime-only projected local order, nearby pairing, ongoing battle continuity, traffic pressure continuity, and issue-management continuity across minisectors within a session shell run
+    * `RaceWeekendSimulationBridge` now orchestrates the shell around that owner instead of inventing full local battle state ad hoc inside the bridge loop
+    * `RacecraftContinuityContext` is now the internal continuity packet flowing from the owner into racecraft event resolution
+    * internal `Step8SessionProjectionModel` logic now centralizes projected-order scoring plus a bounded session carryover summary so qualifying can feed comparative context into the next Step 8 session without widening public results
+  * immediate local consequences now adjust belief state and local execution/pace/mistake exposure on the same shell path before mental transition processing
 * the public bridge-facing contract remains unchanged even though the internal Step 8 shell is materially deeper
 
-Current limit:
+  Current limit:
 
-* shared derived outputs, the Tire Model V2 dry path, wet-weather behavior, mental runtime/transitions, racecraft event resolution, and issue-management follow-through are now real deterministic implementations on the live shell
+* shared derived outputs, the Tire Model V2 dry path, wet-weather behavior, mental runtime/transitions, racecraft event resolution, deeper setup follow-through, broader issue-management follow-through, and bounded session-to-session competitive carryover are now real deterministic implementations on the live shell
 * lap/session/weekend mental cadence depth and a stronger upstream session race-state owner are now implemented on the live shell
-* broader relationship interaction handling and broader session/runtime breadth beyond the local owner remain intentionally incomplete
+* broader relationship interaction handling, broader full-grid race-control depth, and public observability/reporting beyond the unchanged bridge surface remain intentionally incomplete
 * weekend weather truth is fixed per simulated session for the full session run; intra-session evolution, drying-line sophistication, and player-facing forecast/reporting are still deferred
-* driver-model truth/runtime state, session race-state continuity, and weekend weather truth are not yet persisted outside the current race-weekend assembly path
+* driver-model truth/runtime state, bounded session carryover, session race-state continuity, and weekend weather truth are not yet persisted outside the current race-weekend assembly path
 
 ## Track Tool Update (2026-03-14)
 
