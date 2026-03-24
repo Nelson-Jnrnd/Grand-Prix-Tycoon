@@ -29,7 +29,10 @@ public sealed class RaceWeekendSimulationBridge : IRaceWeekendSimulationBridge
         _weatherTrackStateProjector = weatherTrackStateProjector ?? throw new ArgumentNullException(nameof(weatherTrackStateProjector));
     }
 
-    public SimulationBridgeResult Build(RaceWeekendSimulationContext context)
+    public SimulationBridgeResult Build(RaceWeekendSimulationContext context) =>
+        BuildInternal(context).PublicResult;
+
+    internal Step8BridgeBuildArtifact BuildInternal(RaceWeekendSimulationContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
 
@@ -44,13 +47,17 @@ public sealed class RaceWeekendSimulationBridge : IRaceWeekendSimulationBridge
                 "Qualifying"))
             .ToList();
         var qualifyingContext = context with { Entrants = qualifyingProjectedField };
+        var qualifyingFieldSnapshot = Step8SessionProjectionModel.BuildFieldSnapshot(
+            qualifyingProjectedField,
+            SessionType.Qualifying);
         var qualifyingAggregations = qualifyingProjectedField.ToDictionary(
             Step8SessionProjectionModel.BuildEntrantKey,
             entrant => ExecuteDriverModel(
                 qualifyingContext,
                 entrant,
                 SessionType.Qualifying,
-                sessionSequence: 1),
+                sessionSequence: 1,
+                qualifyingFieldSnapshot),
             StringComparer.Ordinal);
         var qualifyingCarryover = qualifyingAggregations.ToDictionary(
             pair => pair.Key,
@@ -71,13 +78,22 @@ public sealed class RaceWeekendSimulationBridge : IRaceWeekendSimulationBridge
             })
             .ToList();
         var raceContext = context with { Entrants = raceProjectedField };
+        var raceFieldSnapshot = Step8SessionProjectionModel.BuildFieldSnapshot(
+            raceProjectedField,
+            SessionType.FeatureRace,
+            qualifyingCarryover);
         var raceAggregations = raceProjectedField.ToDictionary(
             Step8SessionProjectionModel.BuildEntrantKey,
             entrant => ExecuteDriverModel(
                 raceContext,
                 entrant,
                 SessionType.FeatureRace,
-                sessionSequence: 2),
+                sessionSequence: 2,
+                raceFieldSnapshot),
+            StringComparer.Ordinal);
+        var raceCarryover = raceAggregations.ToDictionary(
+            pair => pair.Key,
+            pair => Step8SessionProjectionModel.BuildCarryoverSummary(pair.Value.FinalEntrant, pair.Value.SessionSummary),
             StringComparer.Ordinal);
         var entrants = context.Entrants
             .Select(entrant =>
@@ -89,12 +105,30 @@ public sealed class RaceWeekendSimulationBridge : IRaceWeekendSimulationBridge
                     raceAggregations[entrantKey]);
             })
             .ToList();
-
-        return new SimulationBridgeResult(
+        var publicResult = new SimulationBridgeResult(
             context.SeriesSlug,
             context.SeriesProfile,
             context.TrackProfile,
             entrants);
+
+        return new Step8BridgeBuildArtifact(
+            publicResult,
+            new Step8BridgeSessionDiagnostics(
+                SessionType.Qualifying,
+                qualifyingFieldSnapshot,
+                qualifyingAggregations.ToDictionary(
+                    pair => pair.Key,
+                    pair => pair.Value.OwnerDiagnostics,
+                    StringComparer.Ordinal),
+                qualifyingCarryover),
+            new Step8BridgeSessionDiagnostics(
+                SessionType.FeatureRace,
+                raceFieldSnapshot,
+                raceAggregations.ToDictionary(
+                    pair => pair.Key,
+                    pair => pair.Value.OwnerDiagnostics,
+                    StringComparer.Ordinal),
+                raceCarryover));
     }
 
     private EntrantEventPerformanceProfile BuildEntrantProfile(
@@ -219,12 +253,13 @@ public sealed class RaceWeekendSimulationBridge : IRaceWeekendSimulationBridge
         RaceWeekendSimulationContext context,
         SimulationEntrant entrant,
         SessionType sessionType,
-        int sessionSequence)
+        int sessionSequence,
+        Step8FieldSnapshot fieldSnapshot)
     {
         var currentEntrant = entrant;
         var results = new List<DriverMinisectorExecutionResult>();
         var sessionSeed = StableRandom.Seed(context.BaseSeed, sessionType);
-        var raceStateOwner = new Step8SessionRaceStateOwner(context, sessionType, entrant);
+        var raceStateOwner = new Step8SessionRaceStateOwner(context, sessionType, entrant, fieldSnapshot);
         var lifecycleCoordinator = new DriverMentalLifecycleCoordinator(
             entrant.DriverFoundation.ExternalContextRefs.SessionContext.SessionName,
             entrant.DriverFoundation.ExternalContextRefs.SessionContext.DrivingMode,
@@ -271,7 +306,8 @@ public sealed class RaceWeekendSimulationBridge : IRaceWeekendSimulationBridge
         return new DriverShellAggregation(
             currentEntrant,
             results,
-            sessionCommit.SessionSummary ?? lifecycleCoordinator.BuildSessionSummary());
+            sessionCommit.SessionSummary ?? lifecycleCoordinator.BuildSessionSummary(),
+            raceStateOwner.BuildDiagnostics());
     }
 
     private static MinisectorPerformanceProfile BuildEffectivePerformance(
@@ -621,266 +657,6 @@ public sealed class RaceWeekendSimulationBridge : IRaceWeekendSimulationBridge
         _ => attr.ToString()
     };
 
-    private static IReadOnlyDictionary<string, int> BuildSyntheticRaceOrder(
-        RaceWeekendSimulationContext context,
-        SessionType sessionType)
-    {
-        var ordered = context.Entrants
-            .OrderByDescending(x => BuildSessionProjectionScore(x, sessionType))
-            .ThenBy(x => x.DriverName, StringComparer.Ordinal)
-            .ToList();
-
-        return ordered
-            .Select((entrant, index) => new { Key = BuildEntrantKey(entrant), Position = index + 1 })
-            .ToDictionary(x => x.Key, x => x.Position, StringComparer.Ordinal);
-    }
-
-    private static double ResolveTrafficDensity(
-        RaceWeekendSimulationContext context,
-        SessionType sessionType,
-        SimulationEntrant entrant,
-        int minisectorIndex)
-    {
-        var fieldDensity = Math.Clamp((context.Entrants.Count - 1) / 18d, 0d, 1d);
-        var sessionBias = sessionType == SessionType.FeatureRace ? 0.18d : 0.08d;
-        var phaseBias = context.TrackProfile.Minisectors[minisectorIndex].Phase switch
-        {
-            MinisectorPhase.Entry => 0.06d,
-            MinisectorPhase.Apex => 0.08d,
-            MinisectorPhase.Exit => 0.04d,
-            _ => 0.02d
-        };
-        var localNoise = StableRandom.Range(0d, 0.12d, context.BaseSeed, sessionType, entrant.DriverPageId, minisectorIndex, "traffic");
-        return Math.Clamp(fieldDensity + sessionBias + phaseBias + localNoise, 0d, 0.95d);
-    }
-
-    private static DriverEventTriggerType ResolveRequestedTriggerType(
-        RaceWeekendSimulationContext context,
-        SimulationEntrant entrant,
-        SessionType sessionType,
-        MinisectorDefinition minisector,
-        LapContext lapContext,
-        int minisectorIndex,
-        IReadOnlyDictionary<string, int> raceOrder)
-    {
-        if (lapContext.IsStartLap && minisectorIndex == 0)
-        {
-            return DriverEventTriggerType.StartSequence;
-        }
-
-        if (lapContext.IsRestartLap && minisectorIndex == 0)
-        {
-            return DriverEventTriggerType.RestartSequence;
-        }
-
-        var issueState = entrant.DriverFoundation.ExternalContextRefs.VehiclePerformanceState;
-        if (issueState.HasActiveIssue && issueState.IssueSeverity >= 0.42d)
-        {
-            return DriverEventTriggerType.IssueManagement;
-        }
-
-        var entrantKey = BuildEntrantKey(entrant);
-        var position = raceOrder.GetValueOrDefault(entrantKey, context.Entrants.Count);
-        var score = BuildSessionProjectionScore(entrant, sessionType);
-        var front = context.Entrants
-            .Where(x => raceOrder.GetValueOrDefault(BuildEntrantKey(x), int.MaxValue) < position)
-            .OrderByDescending(x => BuildSessionProjectionScore(x, sessionType))
-            .FirstOrDefault();
-        var back = context.Entrants
-            .Where(x => raceOrder.GetValueOrDefault(BuildEntrantKey(x), int.MaxValue) > position)
-            .OrderBy(x => BuildSessionProjectionScore(x, sessionType))
-            .FirstOrDefault();
-        var frontScore = front is null ? score + 6d : BuildSessionProjectionScore(front, sessionType);
-        var backScore = back is null ? score - 6d : BuildSessionProjectionScore(back, sessionType);
-        var attackWindow = minisector.Phase is MinisectorPhase.Exit or MinisectorPhase.Straight &&
-                           (score >= frontScore - 1.8d);
-        var defenseWindow = minisector.Phase is MinisectorPhase.Entry or MinisectorPhase.Apex &&
-                            (backScore >= score - 1.2d);
-        var trafficWindow = lapContext.TrafficDensity >= 0.28d &&
-                            minisector.Phase != MinisectorPhase.Straight;
-
-        if (attackWindow)
-        {
-            return DriverEventTriggerType.OvertakeAttempt;
-        }
-
-        if (defenseWindow)
-        {
-            return DriverEventTriggerType.DefenseResponse;
-        }
-
-        return trafficWindow
-            ? DriverEventTriggerType.TrafficInteraction
-            : DriverEventTriggerType.None;
-    }
-
-    private static RacecraftEventContext BuildSyntheticRacecraftEventContext(
-        RaceWeekendSimulationContext context,
-        SimulationEntrant entrant,
-        SessionType sessionType,
-        MinisectorDefinition minisector,
-        LapContext lapContext,
-        int minisectorIndex,
-        IReadOnlyDictionary<string, int> raceOrder,
-        DriverEventTriggerType triggerType)
-    {
-        var entrantKey = BuildEntrantKey(entrant);
-        var position = raceOrder.GetValueOrDefault(entrantKey, context.Entrants.Count);
-        var actorScore = BuildSessionProjectionScore(entrant, sessionType);
-        var front = context.Entrants
-            .Where(x => BuildEntrantKey(x) != entrantKey && raceOrder.GetValueOrDefault(BuildEntrantKey(x), int.MaxValue) == position - 1)
-            .FirstOrDefault();
-        var back = context.Entrants
-            .Where(x => BuildEntrantKey(x) != entrantKey && raceOrder.GetValueOrDefault(BuildEntrantKey(x), int.MaxValue) == position + 1)
-            .FirstOrDefault();
-        var opponent = triggerType == DriverEventTriggerType.DefenseResponse ? back ?? front : front ?? back;
-        var opponentScore = opponent is null ? actorScore - 2d : BuildSessionProjectionScore(opponent, sessionType);
-        var relativePaceDelta = Math.Clamp((actorScore - opponentScore) / 8d, -1d, 1d);
-        var gapBase = 0.38d + (Math.Abs(relativePaceDelta) * 0.36d);
-        var gapNoise = StableRandom.Range(0d, 0.32d, context.BaseSeed, sessionType, entrant.DriverPageId, minisectorIndex, triggerType, "gap");
-        var gapSeconds = Math.Clamp(gapBase + gapNoise, 0.18d, 1.40d);
-        var overlap = Math.Clamp(
-            0.18d +
-            (Math.Max(0d, 0.75d - gapSeconds) * 0.68d) +
-            (Math.Max(0d, relativePaceDelta) * 0.20d) +
-            (minisector.Phase == MinisectorPhase.Entry ? 0.10d : 0d),
-            0d,
-            1d);
-        var sideBySide = overlap >= 0.58d;
-        var visibilityCompromised = entrant.DriverFoundation.ExternalContextRefs.WeatherTrackState.VisibilityFraction < 0.86d;
-        var congestionSeverity = Math.Clamp(
-            lapContext.TrafficDensity * 0.65d +
-            (context.Entrants.Count >= 12 ? 0.10d : 0d) +
-            StableRandom.Range(0d, 0.10d, context.BaseSeed, entrant.DriverPageId, minisectorIndex, "congestion"),
-            0d,
-            1d);
-        var dirtyAirSeverity = Math.Clamp(
-            (minisector.Phase == MinisectorPhase.Straight ? 0.08d : 0.24d) +
-            (Math.Max(0d, 0.9d - gapSeconds) * 0.42d),
-            0d,
-            1d);
-        var slipstreamAssist = minisector.Phase == MinisectorPhase.Straight
-            ? Math.Clamp(0.18d + (Math.Max(0d, 1.2d - gapSeconds) * 0.30d), 0d, 0.9d)
-            : 0d;
-        var linePressure = Math.Clamp(
-            (sideBySide ? 0.34d : 0.12d) +
-            (minisector.Phase == MinisectorPhase.Entry ? 0.22d : 0.10d) +
-            (minisector.SpeedClass == MinisectorSpeedClass.High ? 0.16d : 0.08d),
-            0d,
-            1d);
-        var offLineSeverity = Math.Clamp(
-            (sideBySide ? 0.24d : 0.08d) +
-            (visibilityCompromised ? 0.10d : 0d) +
-            (entrant.DriverFoundation.ExternalContextRefs.WeatherTrackState.SurfaceWetnessFraction * 0.24d),
-            0d,
-            1d);
-        var opponentIssueState = opponent?.DriverFoundation.ExternalContextRefs.VehiclePerformanceState;
-        var raceOrderContext = new RaceOrderContext(
-            ActorPosition: position,
-            OpponentPosition: opponent is null ? position : raceOrder.GetValueOrDefault(BuildEntrantKey(opponent), position),
-            GapToOpponentSeconds: gapSeconds,
-            GapFrontSeconds: front is null ? 2.5d : gapSeconds,
-            GapBackSeconds: back is null ? 2.5d : Math.Clamp(gapSeconds + 0.16d, 0.18d, 2.2d),
-            SameLapBattle: true,
-            BlueFlagContext: false,
-            SafetyCarOrRestartContext: lapContext.IsRestartLap,
-            DrsOrEquivalentAssistAvailable: sessionType == SessionType.FeatureRace && minisector.Phase == MinisectorPhase.Straight);
-        var localBattleContext = new LocalBattleContext(
-            RelativePaceDelta: relativePaceDelta,
-            OverlapFraction: overlap,
-            ApproachDeltaSpeedKph: Math.Clamp((relativePaceDelta * 12d) + (slipstreamAssist * 7d), -8d, 18d),
-            DirtyAirSeverity: dirtyAirSeverity,
-            SlipstreamAssistFactor: slipstreamAssist,
-            LineCommitmentPressure: linePressure,
-            OffLineRequirementSeverity: offLineSeverity,
-            CongestionSeverity: congestionSeverity,
-            OpponentAttackQuality: NormalizeProjectionScore(opponentScore + 1.0d),
-            OpponentDefenseQuality: NormalizeProjectionScore(opponentScore + 0.4d),
-            OpponentStabilityQuality: NormalizeProjectionScore(opponentScore),
-            OpponentIssuePressure: opponentIssueState?.IssueSeverity ?? 0d,
-            SideBySideState: sideBySide,
-            BrakingZoneOpportunity: minisector.Phase == MinisectorPhase.Entry,
-            TractionZoneOpportunity: minisector.Phase is MinisectorPhase.Exit or MinisectorPhase.Straight,
-            VisibilityCompromised: visibilityCompromised);
-        var actorIssueContext = BuildIssueManagementContext(entrant.DriverFoundation);
-        var opponentIssueContext = BuildIssueManagementContext(opponent?.DriverFoundation);
-
-        return new RacecraftEventContext(
-            EventType: MapEventType(triggerType),
-            TriggerPoint: ResolveTriggerPoint(triggerType, minisector, lapContext),
-            DriverEventTriggerType: triggerType,
-            IsAuthorized: true,
-            RaceOrderContext: raceOrderContext,
-            LocalBattleContext: localBattleContext,
-            ActorIssueManagementContext: actorIssueContext,
-            OpponentIssueManagementContext: opponentIssueContext,
-            ContinuityContext: new RacecraftContinuityContext(
-                ContestedOrderPersists: sideBySide,
-                OngoingAttackWindow: triggerType is DriverEventTriggerType.OvertakeAttempt or DriverEventTriggerType.StartSequence or DriverEventTriggerType.RestartSequence,
-                OngoingDefenseWindow: triggerType == DriverEventTriggerType.DefenseResponse,
-                SideBySideCarryover: sideBySide,
-                BattleIntensityCarryover: overlap * 0.50d,
-                TrafficPressureCarryover: congestionSeverity * 0.60d,
-                IssueManagementPressureCarryover: actorIssueContext.IssueSeverity * 0.70d,
-                OpponentLockStrength: overlap * 0.45d,
-                ConsecutiveBattleSamples: sideBySide ? 2 : 0,
-                ConsecutiveTrafficSamples: congestionSeverity >= 0.28d ? 2 : 0));
-    }
-
-    private static CarIssueManagementContext BuildIssueManagementContext(DriverSimulationFoundation? foundation)
-    {
-        if (foundation is null)
-        {
-            return new CarIssueManagementContext(false, 0d, 1d, 0d, 0d, 0d, 0d);
-        }
-
-        var vehicleState = foundation.ExternalContextRefs.VehiclePerformanceState;
-        var conservatism = Math.Clamp(foundation.ExternalContextRefs.DrivingIntentContext.IssueManagementConservatism, 0d, 1d);
-        var severity = vehicleState.HasActiveIssue ? Math.Clamp(vehicleState.IssueSeverity, 0d, 1d) : 0d;
-        return new CarIssueManagementContext(
-            ActiveIssueManagement: vehicleState.HasActiveIssue,
-            IssueSeverity: severity,
-            AllowedRiskBudgetFraction: Math.Clamp(1d - (severity * 0.60d) - (conservatism * 0.20d), 0.12d, 1d),
-            RequiredConservatismFraction: Math.Clamp((severity * 0.55d) + (conservatism * 0.30d), 0d, 1d),
-            PowerLimitationFraction: severity * 0.30d,
-            BrakingLimitationFraction: severity * 0.34d,
-            StabilityPenaltyFraction: severity * 0.28d);
-    }
-
-    private static RacecraftEventType MapEventType(DriverEventTriggerType triggerType) =>
-        triggerType switch
-        {
-            DriverEventTriggerType.OvertakeAttempt => RacecraftEventType.OvertakeAttempt,
-            DriverEventTriggerType.DefenseResponse => RacecraftEventType.DefensiveResponse,
-            DriverEventTriggerType.StartSequence => RacecraftEventType.StartLaunch,
-            DriverEventTriggerType.RestartSequence => RacecraftEventType.RestartLaunch,
-            DriverEventTriggerType.IssueManagement => RacecraftEventType.IssueManagementIntervention,
-            _ => RacecraftEventType.TrafficInteraction
-        };
-
-    private static RacecraftEventTriggerPoint ResolveTriggerPoint(
-        DriverEventTriggerType triggerType,
-        MinisectorDefinition minisector,
-        LapContext lapContext) =>
-        triggerType switch
-        {
-            DriverEventTriggerType.StartSequence => RacecraftEventTriggerPoint.StartPhase,
-            DriverEventTriggerType.RestartSequence => RacecraftEventTriggerPoint.RestartPhase,
-            DriverEventTriggerType.IssueManagement => RacecraftEventTriggerPoint.IssueTriggered,
-            DriverEventTriggerType.OvertakeAttempt when minisector.Phase == MinisectorPhase.Entry => RacecraftEventTriggerPoint.InMinisectorWindow,
-            DriverEventTriggerType.DefenseResponse when minisector.Phase == MinisectorPhase.Entry => RacecraftEventTriggerPoint.InMinisectorWindow,
-            _ => RacecraftEventTriggerPoint.PreMinisector
-        };
-
-    private static double BuildSessionProjectionScore(SimulationEntrant entrant, SessionType sessionType) =>
-        Step8SessionProjectionModel.BuildSessionProjectionScore(entrant, sessionType);
-
-    private static string BuildEntrantKey(SimulationEntrant entrant) =>
-        Step8SessionProjectionModel.BuildEntrantKey(entrant);
-
-    private static double NormalizeProjectionScore(double score) =>
-        Step8SessionProjectionModel.NormalizeProjectionScore(score);
-
     private static SetupBalanceState ProjectSetupBalanceState(
         SetupBalanceState baselineState,
         Step8SessionCarryoverSummary? carryoverSummary,
@@ -1047,5 +823,6 @@ public sealed class RaceWeekendSimulationBridge : IRaceWeekendSimulationBridge
     private sealed record DriverShellAggregation(
         SimulationEntrant FinalEntrant,
         IReadOnlyList<DriverMinisectorExecutionResult> Results,
-        SessionMentalSummary SessionSummary);
+        SessionMentalSummary SessionSummary,
+        Step8SessionOwnerDiagnostics OwnerDiagnostics);
 }

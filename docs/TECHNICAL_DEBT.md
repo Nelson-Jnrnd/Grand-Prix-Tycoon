@@ -127,7 +127,7 @@ Systems like finance, staff, development, and race simulation must interact stro
 
 ### Issue
 
-The live driver-model shell now includes real shared derived outputs, Tire Model V2 dry behavior, a real wet-weather modifier layer, cadence-aware mental commits, deterministic racecraft event resolution, deeper setup follow-through, broader issue-management follow-through, a runtime-owned session race-state continuity layer, a bounded in-event session carryover model, and a deterministic upstream weekend-weather source. The main remaining incompleteness is no longer shallow setup/reliability or disconnected qualifying/race runs, but broader full-grid continuity, observability/reporting breadth, and intentionally deferred persistence.
+The live driver-model shell now includes real shared derived outputs, Tire Model V2 dry behavior, a real wet-weather modifier layer, cadence-aware mental commits, deterministic racecraft event resolution, deeper setup follow-through, broader issue-management follow-through, a runtime-owned session race-state continuity layer, a bounded in-event session carryover model, a broader event-scoped comparative field snapshot/owner model, and deterministic internal traceability for comparative startup and key runtime windows. The main remaining incompleteness is no longer shallow setup/reliability or narrow pairwise continuity, but public observability/reporting consumption, intentionally deferred persistence, and deciding how much farther event-scoped race-control breadth should go before it stops improving management decisions.
 
 ### Why this matters
 
@@ -135,15 +135,15 @@ The new contracts and ownership boundaries are now safe to build on, and the liv
 
 ### Main risk
 
-Future work could accidentally treat the runtime-only `Step8SessionRaceStateOwner` and bounded `Step8SessionCarryoverSummary` as if they were already persisted long-term systems, or could start tuning aggressively around first-pass event-scope continuity formulas before broader full-grid continuity and reporting exist.
+Future work could accidentally treat the runtime-only `Step8SessionRaceStateOwner`, `Step8FieldSnapshot`, and bounded `Step8SessionCarryoverSummary` diagnostics as if they were already persisted long-term systems or player-facing truth, or could start tuning aggressively around first-pass event-scope continuity formulas before player-facing reporting and lifecycle persistence are designed.
 
 ### Current affected areas
 
 * `DriverSimulationPipeline`
 * deterministic mental/racecraft stage implementations and helper models under `Application/Game/RaceWeekend/DriverModel`
-* `Step8SessionRaceStateOwner`, which now owns session-local confrontation continuity upstream of racecraft
-* `RaceWeekendSimulationBridge`, which now orchestrates around the owner and internal session carryover projection but still retains some legacy synthetic helper code that should not regain authority
-* internal `Step8SessionProjectionModel` carryover/projection logic, which is safe inside the Step 8 event scope but must not silently become a persistence contract
+* `Step8SessionRaceStateOwner`, which now owns broader event-scoped comparative continuity upstream of racecraft
+* `RaceWeekendSimulationBridge`, which now orchestrates around the owner and internal session carryover projection and must remain only an orchestrator rather than regaining comparative authority
+* internal `Step8SessionProjectionModel` carryover/projection logic plus `Step8CompetitiveContextDiagnostics`, which are safe inside the Step 8 event scope but must not silently become a persistence or player-belief contract
 * `DriverPerformanceProfileFactory`, which now only retains neutral weather as a defensive baseline rather than the production owner of weather truth
 * weekend weather resolver/projector wiring under `Application/Game/RaceWeekend/Weather`
 * current race-weekend bridge aggregation, which now depends on real dry/wet/setup/reliability/weather/mental/racecraft outputs plus boundary commits while still keeping public result shapes unchanged
@@ -151,7 +151,7 @@ Future work could accidentally treat the runtime-only `Step8SessionRaceStateOwne
 ### Desired direction
 
 Keep replacing unfinished breadth incrementally behind the existing contracts.
-The next safe work is broader full-grid competitive continuity plus better internal traceability/reporting on top of the current runtime owner and bounded carryover model, while keeping persistence deferred until the surrounding lifecycle really demands it.
+The next safe work is a player-facing observability/reporting layer that consumes the new internal diagnostics without leaking hidden truth, or a persistence/lifecycle pass once the surrounding weekend/save flow genuinely requires long-lived continuity.
 
 ### Main risk
 

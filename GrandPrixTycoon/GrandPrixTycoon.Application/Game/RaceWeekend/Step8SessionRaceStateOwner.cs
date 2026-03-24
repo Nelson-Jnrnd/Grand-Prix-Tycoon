@@ -1,7 +1,6 @@
-using GrandPrixTycoon.Domain.ChampionshipRules;
-using GrandPrixTycoon.Domain.Management.Car;
-using GrandPrixTycoon.Domain.Simulation.Drivers;
 using GrandPrixTycoon.Application.Game.RaceWeekend.DriverModel;
+using GrandPrixTycoon.Domain.ChampionshipRules;
+using GrandPrixTycoon.Domain.Simulation.Drivers;
 
 namespace GrandPrixTycoon.Application.Game.RaceWeekend;
 
@@ -9,22 +8,35 @@ internal sealed class Step8SessionRaceStateOwner
 {
     private readonly RaceWeekendSimulationContext _context;
     private readonly SessionType _sessionType;
+    private readonly Step8FieldSnapshot _fieldSnapshot;
+    private readonly Step8SessionStartupContext _startupContext;
     private readonly string _actorKey;
     private readonly IReadOnlyDictionary<string, int> _projectedOrder;
+    private readonly IReadOnlyDictionary<string, double> _projectedScores;
     private readonly IReadOnlyDictionary<string, SimulationEntrant> _projectedField;
+    private readonly List<Step8OwnerWindowTrace> _windowTraces = [];
     private SessionRaceStateRuntime _runtime;
 
     public Step8SessionRaceStateOwner(
         RaceWeekendSimulationContext context,
         SessionType sessionType,
-        SimulationEntrant entrant)
+        SimulationEntrant entrant,
+        Step8FieldSnapshot fieldSnapshot)
     {
         _context = context;
         _sessionType = sessionType;
-        _actorKey = BuildEntrantKey(entrant);
-        _projectedOrder = BuildProjectedOrder(context, sessionType);
-        _projectedField = context.Entrants.ToDictionary(BuildEntrantKey, StringComparer.Ordinal);
-        _runtime = InitializeRuntime(entrant);
+        _fieldSnapshot = fieldSnapshot ?? throw new ArgumentNullException(nameof(fieldSnapshot));
+        _actorKey = Step8SessionProjectionModel.BuildEntrantKey(entrant);
+        _startupContext = _fieldSnapshot.StartupContexts[_actorKey];
+        _projectedOrder = _fieldSnapshot.ProjectedOrder;
+        _projectedScores = _fieldSnapshot.OrderedEntrants.ToDictionary(
+            projected => projected.EntrantKey,
+            projected => projected.ProjectionScore,
+            StringComparer.Ordinal);
+        _projectedField = context.Entrants.ToDictionary(
+            Step8SessionProjectionModel.BuildEntrantKey,
+            StringComparer.Ordinal);
+        _runtime = InitializeRuntime();
     }
 
     public Step8SessionStepContext BuildStepContext(
@@ -33,15 +45,35 @@ internal sealed class Step8SessionRaceStateOwner
         int minisectorIndex)
     {
         var continuity = _runtime.ContinuityContext;
+        var activeFieldContext = BuildActiveFieldContext(_runtime.ActorPosition);
+        var opportunityPressure = Math.Clamp((_runtime.OpportunityPressure * 0.55d) + (activeFieldContext.OpportunityPressure * 0.45d), 0d, 1d);
+        var threatPressure = Math.Clamp((_runtime.ThreatPressure * 0.55d) + (activeFieldContext.ThreatPressure * 0.45d), 0d, 1d);
+        var packCompression = Math.Clamp((_runtime.PackCompression * 0.55d) + (activeFieldContext.PackCompression * 0.45d), 0d, 1d);
+        var issuePressure = Math.Clamp(
+            continuity.IssueManagementPressureCarryover +
+            entrant.DriverFoundation.ExternalContextRefs.VehiclePerformanceState.IssueSeverity * 0.18d,
+            0d,
+            1d);
         var lapContext = new LapContext(
             LapNumber: 1,
             IsStartLap: _sessionType == SessionType.FeatureRace && minisectorIndex == 0,
             IsRestartLap: false,
             FuelMassKg: _sessionType == SessionType.FeatureRace ? 42d : 8d,
-            TrafficDensity: ResolveTrafficDensity(minisector, continuity));
+            TrafficDensity: ResolveTrafficDensity(minisector, continuity, activeFieldContext));
 
-        var opponent = ResolveOpponent();
-        var localBattleContext = BuildLocalBattleContext(entrant, opponent, minisector, lapContext, continuity);
+        var primaryAttackTargetKey = activeFieldContext.PrimaryAttackRival?.EntrantKey ?? _runtime.PrimaryAttackTargetKey;
+        var primaryDefenseTargetKey = activeFieldContext.PrimaryDefenseRival?.EntrantKey ?? _runtime.PrimaryDefenseTargetKey;
+        var opponent = ResolveOpponent(primaryAttackTargetKey, primaryDefenseTargetKey, continuity, opportunityPressure, threatPressure);
+        var localBattleContext = BuildLocalBattleContext(
+            entrant,
+            opponent,
+            minisector,
+            lapContext,
+            continuity,
+            activeFieldContext,
+            opportunityPressure,
+            threatPressure,
+            packCompression);
         var issueContext = BuildIssueManagementContext(entrant.DriverFoundation);
         var opponentIssueContext = BuildIssueManagementContext(opponent?.DriverFoundation);
         var triggerType = ResolveRequestedTriggerType(
@@ -49,11 +81,21 @@ internal sealed class Step8SessionRaceStateOwner
             lapContext,
             continuity,
             localBattleContext,
-            issueContext);
+            issueContext,
+            opportunityPressure,
+            threatPressure,
+            activeFieldContext);
 
         RacecraftEventContext? eventContext = null;
         if (triggerType != DriverEventTriggerType.None)
         {
+            var opponentPosition = opponent is null
+                ? _runtime.ActorPosition
+                : _projectedOrder.GetValueOrDefault(Step8SessionProjectionModel.BuildEntrantKey(opponent), _runtime.ActorPosition);
+            var gapToOpponent = string.Equals(primaryDefenseTargetKey, opponent is null ? null : Step8SessionProjectionModel.BuildEntrantKey(opponent), StringComparison.Ordinal)
+                ? _runtime.GapToDefenseWindowSeconds
+                : _runtime.GapToAttackWindowSeconds;
+
             eventContext = new RacecraftEventContext(
                 EventType: MapEventType(triggerType),
                 TriggerPoint: ResolveTriggerPoint(triggerType, minisector),
@@ -61,12 +103,10 @@ internal sealed class Step8SessionRaceStateOwner
                 IsAuthorized: true,
                 RaceOrderContext: new RaceOrderContext(
                     ActorPosition: _runtime.ActorPosition,
-                    OpponentPosition: opponent is null
-                        ? _runtime.ActorPosition
-                        : _projectedOrder.GetValueOrDefault(BuildEntrantKey(opponent), _runtime.ActorPosition),
-                    GapToOpponentSeconds: _runtime.GapToTargetSeconds,
-                    GapFrontSeconds: _runtime.GapFrontSeconds,
-                    GapBackSeconds: _runtime.GapBackSeconds,
+                    OpponentPosition: opponentPosition,
+                    GapToOpponentSeconds: gapToOpponent,
+                    GapFrontSeconds: _runtime.GapToAttackWindowSeconds,
+                    GapBackSeconds: _runtime.GapToDefenseWindowSeconds,
                     SameLapBattle: true,
                     BlueFlagContext: false,
                     SafetyCarOrRestartContext: lapContext.IsRestartLap,
@@ -76,6 +116,24 @@ internal sealed class Step8SessionRaceStateOwner
                 OpponentIssueManagementContext: opponentIssueContext,
                 ContinuityContext: continuity);
         }
+
+        _windowTraces.Add(new Step8OwnerWindowTrace(
+            minisectorIndex,
+            minisector.Phase,
+            minisector.SpeedClass,
+            _runtime.ActorPosition,
+            primaryAttackTargetKey,
+            primaryDefenseTargetKey,
+            _runtime.NearbyEntrantKeys,
+            _runtime.GapToAttackWindowSeconds,
+            _runtime.GapToDefenseWindowSeconds,
+            opportunityPressure,
+            threatPressure,
+            packCompression,
+            lapContext.TrafficDensity,
+            issuePressure,
+            triggerType,
+            continuity));
 
         return new Step8SessionStepContext(
             lapContext,
@@ -89,14 +147,22 @@ internal sealed class Step8SessionRaceStateOwner
         var eventContext = result.RacecraftEvaluation.EventContext;
         var resolution = result.RacecraftResolutionOutput;
         var continuity = _runtime.ContinuityContext;
-        var targetKey = _runtime.TargetEntrantKey;
 
         if (resolution.EventType != RacecraftEventType.TrafficInteraction &&
             resolution.EventType != RacecraftEventType.IssueManagementIntervention &&
             eventContext is null)
         {
+            var decayedFieldContext = BuildActiveFieldContext(_runtime.ActorPosition);
             _runtime = _runtime with
             {
+                PrimaryAttackTargetKey = decayedFieldContext.PrimaryAttackRival?.EntrantKey,
+                PrimaryDefenseTargetKey = decayedFieldContext.PrimaryDefenseRival?.EntrantKey,
+                NearbyEntrantKeys = BuildNearbyEntrantKeys(decayedFieldContext),
+                GapToAttackWindowSeconds = BlendGap(_runtime.GapToAttackWindowSeconds, ResolveGapToAttackWindow(decayedFieldContext, _runtime.ActorPosition), 0.70d),
+                GapToDefenseWindowSeconds = BlendGap(_runtime.GapToDefenseWindowSeconds, ResolveGapToDefenseWindow(decayedFieldContext, _runtime.ActorPosition), 0.70d),
+                OpportunityPressure = Math.Clamp((_runtime.OpportunityPressure * 0.58d) + (decayedFieldContext.OpportunityPressure * 0.42d), 0d, 1d),
+                ThreatPressure = Math.Clamp((_runtime.ThreatPressure * 0.58d) + (decayedFieldContext.ThreatPressure * 0.42d), 0d, 1d),
+                PackCompression = Math.Clamp((_runtime.PackCompression * 0.60d) + (decayedFieldContext.PackCompression * 0.40d), 0d, 1d),
                 ContinuityContext = continuity with
                 {
                     ContestedOrderPersists = false,
@@ -116,22 +182,57 @@ internal sealed class Step8SessionRaceStateOwner
 
         var positionShift = resolution.PositionConsequences.PositionDelta;
         var newActorPosition = Math.Clamp(_runtime.ActorPosition - positionShift, 1, _context.Entrants.Count);
-        var nextGap = Math.Clamp(
-            _runtime.GapToTargetSeconds +
-            resolution.TimingConsequences.SpacingDeltaSeconds +
-            resolution.TimingConsequences.TimeDeltaSeconds,
-            0.10d,
-            2.60d);
+        var refreshedFieldContext = BuildActiveFieldContext(newActorPosition);
         var contestedPersists = resolution.PositionConsequences.SideBySideContinues ||
                                 resolution.OutcomeState == RacecraftOutcomeState.NeutralContinuation;
+        var newGapToAttack = Math.Clamp(
+            BlendGap(
+                _runtime.GapToAttackWindowSeconds +
+                resolution.TimingConsequences.SpacingDeltaSeconds +
+                resolution.TimingConsequences.TimeDeltaSeconds,
+                ResolveGapToAttackWindow(refreshedFieldContext, newActorPosition),
+                contestedPersists ? 0.55d : 0.38d),
+            0.10d,
+            2.80d);
+        var newGapToDefense = Math.Clamp(
+            BlendGap(
+                _runtime.GapToDefenseWindowSeconds -
+                resolution.TimingConsequences.SpacingDeltaSeconds +
+                (resolution.PositionConsequences.PositionMaintained ? -0.04d : 0.08d),
+                ResolveGapToDefenseWindow(refreshedFieldContext, newActorPosition),
+                contestedPersists ? 0.55d : 0.38d),
+            0.10d,
+            2.80d);
 
         _runtime = _runtime with
         {
             ActorPosition = newActorPosition,
-            GapToTargetSeconds = nextGap,
-            GapFrontSeconds = Math.Clamp(nextGap + (resolution.PositionConsequences.PassCompleted ? 0.18d : 0.10d), 0.10d, 2.80d),
-            GapBackSeconds = Math.Clamp(nextGap + (resolution.PositionConsequences.PositionMaintained ? 0.08d : 0.22d), 0.10d, 2.80d),
-            TargetEntrantKey = contestedPersists ? targetKey : ResolveTargetKey(newActorPosition),
+            PrimaryAttackTargetKey = refreshedFieldContext.PrimaryAttackRival?.EntrantKey,
+            PrimaryDefenseTargetKey = refreshedFieldContext.PrimaryDefenseRival?.EntrantKey,
+            NearbyEntrantKeys = BuildNearbyEntrantKeys(refreshedFieldContext),
+            GapToAttackWindowSeconds = newGapToAttack,
+            GapToDefenseWindowSeconds = newGapToDefense,
+            OpportunityPressure = Math.Clamp(
+                (refreshedFieldContext.OpportunityPressure * 0.52d) +
+                (_runtime.OpportunityPressure * 0.18d) +
+                (resolution.ActorAdvantageSignal * 0.22d) +
+                (contestedPersists ? 0.08d : 0d),
+                0d,
+                1d),
+            ThreatPressure = Math.Clamp(
+                (refreshedFieldContext.ThreatPressure * 0.52d) +
+                (_runtime.ThreatPressure * 0.18d) +
+                (resolution.OpponentAdvantageSignal * 0.22d) +
+                (contestedPersists ? 0.08d : 0d),
+                0d,
+                1d),
+            PackCompression = Math.Clamp(
+                (refreshedFieldContext.PackCompression * 0.55d) +
+                (_runtime.PackCompression * 0.15d) +
+                (contestedPersists ? 0.12d : 0d) +
+                (resolution.EventIntensity * 0.08d),
+                0d,
+                1d),
             ContinuityContext = continuity with
             {
                 ContestedOrderPersists = contestedPersists,
@@ -146,12 +247,14 @@ internal sealed class Step8SessionRaceStateOwner
                 SideBySideCarryover = resolution.PositionConsequences.SideBySideContinues,
                 BattleIntensityCarryover = Math.Clamp(
                     (continuity.BattleIntensityCarryover * (contestedPersists ? 0.84d : 0.58d)) +
-                    (resolution.EventIntensity * 0.72d),
+                    (resolution.EventIntensity * 0.72d) +
+                    (refreshedFieldContext.PackCompression * 0.10d),
                     0d,
                     1d),
                 TrafficPressureCarryover = Math.Clamp(
                     (continuity.TrafficPressureCarryover * 0.68d) +
                     (eventContext?.LocalBattleContext.CongestionSeverity ?? 0d) * 0.42d +
+                    (refreshedFieldContext.TrafficCompression * 0.12d) +
                     (resolution.EventType == RacecraftEventType.TrafficInteraction ? 0.10d : 0d),
                     0d,
                     1d),
@@ -174,61 +277,60 @@ internal sealed class Step8SessionRaceStateOwner
         };
     }
 
-    private SessionRaceStateRuntime InitializeRuntime(SimulationEntrant entrant)
-    {
-        var actorPosition = _projectedOrder.GetValueOrDefault(_actorKey, _context.Entrants.Count);
-        var targetEntrant = ResolveProjectedTarget(actorPosition);
-        var actorScore = BuildSessionProjectionScore(entrant, _sessionType);
-        var targetScore = targetEntrant is null ? actorScore + 4d : BuildSessionProjectionScore(targetEntrant, _sessionType);
-        var scoreGap = Math.Clamp((targetScore - actorScore) / 16d, -0.35d, 0.85d);
-        var pressure = NormalizeDriverState(entrant.DriverFoundation.Driver.DynamicState.PressureState.PressureLoad);
-        var intent = entrant.DriverFoundation.ExternalContextRefs.DrivingIntentContext;
-        var issueCarryover = entrant.DriverFoundation.ExternalContextRefs.VehiclePerformanceState.HasActiveIssue
-            ? entrant.DriverFoundation.ExternalContextRefs.VehiclePerformanceState.IssueSeverity * 0.22d
-            : 0d;
-        var openingBattleCarryover = Math.Clamp(
-            (Math.Max(0d, intent.AttackIntent - 0.52d) * 0.18d) +
-            (Math.Max(0d, pressure - 0.48d) * 0.12d),
-            0d,
-            0.22d);
-        var openingTrafficCarryover = Math.Clamp(
-            (intent.PreservationIntent * 0.08d) +
-            (Math.Max(0d, pressure - 0.50d) * 0.10d),
-            0d,
-            0.20d);
+    public Step8SessionOwnerDiagnostics BuildDiagnostics() =>
+        new(_actorKey, _startupContext, _windowTraces.ToList());
 
-        return new SessionRaceStateRuntime(
-            ActorPosition: actorPosition,
-            GapToTargetSeconds: Math.Clamp(0.44d + (Math.Max(0d, scoreGap) * 0.48d) + (issueCarryover * 0.14d), 0.18d, 1.70d),
-            GapFrontSeconds: Math.Clamp(0.50d + (Math.Max(0d, scoreGap) * 0.50d) + (issueCarryover * 0.12d), 0.22d, 1.85d),
-            GapBackSeconds: Math.Clamp(0.56d + (Math.Max(0d, -scoreGap) * 0.36d) + (openingTrafficCarryover * 0.18d), 0.24d, 1.90d),
-            TargetEntrantKey: targetEntrant is null ? ResolveTargetKey(actorPosition) : BuildEntrantKey(targetEntrant),
-            ContinuityContext: new RacecraftContinuityContext(
+    private SessionRaceStateRuntime InitializeRuntime() =>
+        new(
+            _startupContext.ProjectedPosition,
+            _startupContext.GapToAttackWindowSeconds,
+            _startupContext.GapToDefenseWindowSeconds,
+            _startupContext.PrimaryAttackTargetKey,
+            _startupContext.PrimaryDefenseTargetKey,
+            _startupContext.NearbyEntrantKeys,
+            _startupContext.StartupOpportunityPressure,
+            _startupContext.StartupThreatPressure,
+            _startupContext.StartupPackCompression,
+            new RacecraftContinuityContext(
                 ContestedOrderPersists: false,
                 OngoingAttackWindow: false,
                 OngoingDefenseWindow: false,
                 SideBySideCarryover: false,
-                BattleIntensityCarryover: openingBattleCarryover,
-                TrafficPressureCarryover: openingTrafficCarryover,
-                IssueManagementPressureCarryover: issueCarryover,
+                BattleIntensityCarryover: _startupContext.StartupBattleSeed,
+                TrafficPressureCarryover: _startupContext.StartupTrafficSeed,
+                IssueManagementPressureCarryover: _startupContext.StartupIssueSeed,
                 OpponentLockStrength: 0d,
                 ConsecutiveBattleSamples: 0,
                 ConsecutiveTrafficSamples: 0));
-    }
 
-    private SimulationEntrant? ResolveOpponent()
+    private Step8NearbyFieldContext BuildActiveFieldContext(int actorPosition) =>
+        Step8SessionProjectionModel.ResolveNearbyFieldContext(_fieldSnapshot, _actorKey, actorPosition);
+
+    private SimulationEntrant? ResolveOpponent(
+        string? primaryAttackTargetKey,
+        string? primaryDefenseTargetKey,
+        RacecraftContinuityContext continuity,
+        double opportunityPressure,
+        double threatPressure)
     {
-        if (_runtime.TargetEntrantKey is not null &&
-            _projectedField.TryGetValue(_runtime.TargetEntrantKey, out var locked))
+        var preferDefense = continuity.OngoingDefenseWindow || threatPressure > opportunityPressure + 0.04d;
+        var preferredKey = preferDefense ? primaryDefenseTargetKey : primaryAttackTargetKey;
+        if (preferredKey is not null &&
+            _projectedField.TryGetValue(preferredKey, out var preferredOpponent))
         {
-            return locked;
+            return preferredOpponent;
         }
 
-        return _projectedField
-            .Where(pair => pair.Key != _actorKey)
-            .OrderBy(pair => Math.Abs(_projectedOrder.GetValueOrDefault(pair.Key, int.MaxValue) - _runtime.ActorPosition))
-            .Select(pair => pair.Value)
-            .FirstOrDefault();
+        var secondaryKey = preferDefense ? primaryAttackTargetKey : primaryDefenseTargetKey;
+        if (secondaryKey is not null &&
+            _projectedField.TryGetValue(secondaryKey, out var secondaryOpponent))
+        {
+            return secondaryOpponent;
+        }
+
+        return _runtime.NearbyEntrantKeys
+            .Select(key => _projectedField.GetValueOrDefault(key))
+            .FirstOrDefault(entrant => entrant is not null);
     }
 
     private LocalBattleContext BuildLocalBattleContext(
@@ -236,14 +338,30 @@ internal sealed class Step8SessionRaceStateOwner
         SimulationEntrant? opponent,
         MinisectorDefinition minisector,
         LapContext lapContext,
-        RacecraftContinuityContext continuity)
+        RacecraftContinuityContext continuity,
+        Step8NearbyFieldContext activeFieldContext,
+        double opportunityPressure,
+        double threatPressure,
+        double packCompression)
     {
-        var actorScore = BuildSessionProjectionScore(entrant, _sessionType);
-        var opponentScore = opponent is null ? actorScore - 2d : BuildSessionProjectionScore(opponent, _sessionType);
-        var relativePaceDelta = Math.Clamp(((actorScore - opponentScore) / 8d) + (continuity.BattleIntensityCarryover * 0.08d), -1d, 1d);
+        var actorScore = _projectedScores.GetValueOrDefault(_actorKey);
+        var opponentKey = opponent is null ? null : Step8SessionProjectionModel.BuildEntrantKey(opponent);
+        var opponentScore = opponentKey is null
+            ? actorScore - 2d
+            : _projectedScores.GetValueOrDefault(opponentKey, actorScore - 2d);
+        var usingDefenseTarget = string.Equals(opponentKey, _runtime.PrimaryDefenseTargetKey, StringComparison.Ordinal);
+        var baseGap = usingDefenseTarget ? _runtime.GapToDefenseWindowSeconds : _runtime.GapToAttackWindowSeconds;
+        var relativePaceDelta = Math.Clamp(
+            ((actorScore - opponentScore) / 8d) +
+            (continuity.BattleIntensityCarryover * 0.08d) +
+            (opportunityPressure * 0.10d) -
+            (threatPressure * 0.06d),
+            -1d,
+            1d);
         var gapSeconds = Math.Clamp(
-            _runtime.GapToTargetSeconds -
-            (continuity.BattleIntensityCarryover * 0.12d) +
+            baseGap -
+            (continuity.BattleIntensityCarryover * 0.12d) -
+            (packCompression * 0.08d) +
             (continuity.SideBySideCarryover ? 0.10d : 0d),
             0.12d,
             1.60d);
@@ -251,11 +369,19 @@ internal sealed class Step8SessionRaceStateOwner
             0.14d +
             (Math.Max(0d, 0.78d - gapSeconds) * 0.68d) +
             (Math.Max(0d, relativePaceDelta) * 0.18d) +
-            (continuity.BattleIntensityCarryover * 0.22d),
+            (continuity.BattleIntensityCarryover * 0.22d) +
+            (activeFieldContext.PackCompression * 0.08d),
             0d,
             1d);
         var sideBySide = continuity.SideBySideCarryover || overlap >= 0.56d;
         var visibilityCompromised = entrant.DriverFoundation.ExternalContextRefs.WeatherTrackState.VisibilityFraction < 0.86d;
+        var congestionSeverity = Math.Clamp(
+            (lapContext.TrafficDensity * 0.54d) +
+            (activeFieldContext.TrafficCompression * 0.22d) +
+            (packCompression * 0.12d) +
+            (_runtime.NearbyEntrantKeys.Count / 4d * 0.12d),
+            0d,
+            1d);
 
         return new LocalBattleContext(
             RelativePaceDelta: relativePaceDelta,
@@ -264,15 +390,17 @@ internal sealed class Step8SessionRaceStateOwner
             DirtyAirSeverity: Math.Clamp(
                 (minisector.Phase == MinisectorPhase.Straight ? 0.08d : 0.20d) +
                 (Math.Max(0d, 0.95d - gapSeconds) * 0.40d) +
+                (activeFieldContext.PackCompression * 0.08d) +
                 (continuity.SideBySideCarryover ? 0.06d : 0d),
                 0d,
                 1d),
             SlipstreamAssistFactor: minisector.Phase == MinisectorPhase.Straight
-                ? Math.Clamp(0.14d + (Math.Max(0d, 1.1d - gapSeconds) * 0.34d), 0d, 0.9d)
+                ? Math.Clamp(0.14d + (Math.Max(0d, 1.1d - gapSeconds) * 0.34d) + (opportunityPressure * 0.08d), 0d, 0.9d)
                 : 0d,
             LineCommitmentPressure: Math.Clamp(
                 (sideBySide ? 0.32d : 0.12d) +
                 (continuity.BattleIntensityCarryover * 0.18d) +
+                (Math.Max(opportunityPressure, threatPressure) * 0.10d) +
                 (minisector.Phase == MinisectorPhase.Entry ? 0.18d : 0.08d),
                 0d,
                 1d),
@@ -282,18 +410,14 @@ internal sealed class Step8SessionRaceStateOwner
                 (entrant.DriverFoundation.ExternalContextRefs.WeatherTrackState.SurfaceWetnessFraction * 0.24d),
                 0d,
                 1d),
-            CongestionSeverity: Math.Clamp(
-                lapContext.TrafficDensity * 0.70d +
-                (continuity.TrafficPressureCarryover * 0.26d),
-                0d,
-                1d),
-            OpponentAttackQuality: NormalizeProjectionScore(opponentScore + 1.0d),
-            OpponentDefenseQuality: NormalizeProjectionScore(opponentScore + 0.4d),
-            OpponentStabilityQuality: NormalizeProjectionScore(opponentScore),
+            CongestionSeverity: congestionSeverity,
+            OpponentAttackQuality: Step8SessionProjectionModel.NormalizeProjectionScore(opponentScore + 1.0d),
+            OpponentDefenseQuality: Step8SessionProjectionModel.NormalizeProjectionScore(opponentScore + 0.4d),
+            OpponentStabilityQuality: Step8SessionProjectionModel.NormalizeProjectionScore(opponentScore),
             OpponentIssuePressure: opponent?.DriverFoundation.ExternalContextRefs.VehiclePerformanceState.IssueSeverity ?? 0d,
             SideBySideState: sideBySide,
-            BrakingZoneOpportunity: minisector.Phase == MinisectorPhase.Entry || continuity.OngoingDefenseWindow,
-            TractionZoneOpportunity: minisector.Phase is MinisectorPhase.Exit or MinisectorPhase.Straight || continuity.OngoingAttackWindow,
+            BrakingZoneOpportunity: minisector.Phase == MinisectorPhase.Entry || continuity.OngoingDefenseWindow || threatPressure >= opportunityPressure + 0.04d,
+            TractionZoneOpportunity: minisector.Phase is MinisectorPhase.Exit or MinisectorPhase.Straight || continuity.OngoingAttackWindow || opportunityPressure >= threatPressure - 0.03d,
             VisibilityCompromised: visibilityCompromised);
     }
 
@@ -302,7 +426,10 @@ internal sealed class Step8SessionRaceStateOwner
         LapContext lapContext,
         RacecraftContinuityContext continuity,
         LocalBattleContext localBattleContext,
-        CarIssueManagementContext issueContext)
+        CarIssueManagementContext issueContext,
+        double opportunityPressure,
+        double threatPressure,
+        Step8NearbyFieldContext activeFieldContext)
     {
         if (lapContext.IsStartLap && minisector.Phase != MinisectorPhase.Apex)
         {
@@ -321,42 +448,46 @@ internal sealed class Step8SessionRaceStateOwner
         }
 
         if (continuity.OngoingDefenseWindow &&
-            (localBattleContext.SideBySideState || minisector.Phase is MinisectorPhase.Entry or MinisectorPhase.Apex))
+            (localBattleContext.SideBySideState ||
+             threatPressure >= opportunityPressure - 0.05d ||
+             minisector.Phase is MinisectorPhase.Entry or MinisectorPhase.Apex))
         {
             return DriverEventTriggerType.DefenseResponse;
         }
 
         if (continuity.OngoingAttackWindow &&
-            (localBattleContext.SideBySideState || minisector.Phase is MinisectorPhase.Exit or MinisectorPhase.Straight))
+            (localBattleContext.SideBySideState ||
+             opportunityPressure >= threatPressure - 0.05d ||
+             minisector.Phase is MinisectorPhase.Exit or MinisectorPhase.Straight))
         {
             return DriverEventTriggerType.OvertakeAttempt;
         }
 
         if (minisector.Phase is MinisectorPhase.Exit or MinisectorPhase.Straight &&
-            localBattleContext.RelativePaceDelta >= -0.02d &&
-            localBattleContext.OverlapFraction >= 0.26d)
+            localBattleContext.RelativePaceDelta >= -0.06d &&
+            (localBattleContext.OverlapFraction >= 0.24d || opportunityPressure >= 0.32d))
         {
             return DriverEventTriggerType.OvertakeAttempt;
         }
 
         if (minisector.Phase is MinisectorPhase.Entry or MinisectorPhase.Apex &&
-            localBattleContext.OverlapFraction >= 0.22d &&
-            localBattleContext.CongestionSeverity >= 0.18d)
+            (localBattleContext.OverlapFraction >= 0.20d || threatPressure >= 0.30d))
         {
             return DriverEventTriggerType.DefenseResponse;
         }
 
         return lapContext.TrafficDensity >= 0.26d ||
-               continuity.TrafficPressureCarryover >= 0.22d
+               continuity.TrafficPressureCarryover >= 0.22d ||
+               activeFieldContext.TrafficCompression >= 0.36d
             ? DriverEventTriggerType.TrafficInteraction
             : DriverEventTriggerType.None;
     }
 
     private double ResolveTrafficDensity(
         MinisectorDefinition minisector,
-        RacecraftContinuityContext continuity)
+        RacecraftContinuityContext continuity,
+        Step8NearbyFieldContext activeFieldContext)
     {
-        var fieldDensity = Math.Clamp((_context.Entrants.Count - 1) / 18d, 0d, 1d);
         var sessionBias = _sessionType == SessionType.FeatureRace ? 0.18d : 0.08d;
         var phaseBias = minisector.Phase switch
         {
@@ -367,23 +498,49 @@ internal sealed class Step8SessionRaceStateOwner
         };
 
         return Math.Clamp(
-            fieldDensity +
+            _fieldSnapshot.FieldDensity +
             sessionBias +
             phaseBias +
+            (activeFieldContext.PackCompression * 0.24d) +
+            (activeFieldContext.TrafficCompression * 0.18d) +
             (continuity.TrafficPressureCarryover * 0.30d) +
             (continuity.ContestedOrderPersists ? 0.05d : 0d),
             0d,
             0.95d);
     }
 
-    private string? ResolveTargetKey(int actorPosition)
-    {
-        var targetPosition = actorPosition <= 1 ? 2 : actorPosition - 1;
-        return _projectedOrder
-            .Where(pair => pair.Key != _actorKey && pair.Value == targetPosition)
-            .Select(pair => pair.Key)
-            .FirstOrDefault();
-    }
+    private static IReadOnlyList<string> BuildNearbyEntrantKeys(Step8NearbyFieldContext fieldContext) =>
+        fieldContext.FrontWindow
+            .Select(rival => rival.EntrantKey)
+            .Concat(fieldContext.RearWindow.Select(rival => rival.EntrantKey))
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+
+    private static double ResolveGapToAttackWindow(Step8NearbyFieldContext fieldContext, int actorPosition) =>
+        fieldContext.PrimaryAttackRival is null
+            ? 2.40d
+            : Math.Clamp(
+                0.26d +
+                (Math.Max(0d, fieldContext.PrimaryAttackRival.ScoreDelta) * 0.20d) +
+                ((actorPosition - 1) / 20d) +
+                (fieldContext.PackCompression * 0.12d) -
+                (fieldContext.OpportunityPressure * 0.16d),
+                0.14d,
+                2.40d);
+
+    private static double ResolveGapToDefenseWindow(Step8NearbyFieldContext fieldContext, int actorPosition) =>
+        fieldContext.PrimaryDefenseRival is null
+            ? 2.40d
+            : Math.Clamp(
+                0.28d +
+                (Math.Max(0d, -fieldContext.PrimaryDefenseRival.ScoreDelta) * 0.16d) +
+                ((20 - actorPosition) / 20d * 0.05d) -
+                (fieldContext.ThreatPressure * 0.18d),
+                0.14d,
+                2.40d);
+
+    private static double BlendGap(double currentGap, double targetGap, double currentWeight) =>
+        (currentGap * currentWeight) + (targetGap * (1d - currentWeight));
 
     private static CarIssueManagementContext BuildIssueManagementContext(DriverSimulationFoundation? foundation)
     {
@@ -429,31 +586,6 @@ internal sealed class Step8SessionRaceStateOwner
             _ => RacecraftEventTriggerPoint.PreMinisector
         };
 
-    private static IReadOnlyDictionary<string, int> BuildProjectedOrder(
-        RaceWeekendSimulationContext context,
-        SessionType sessionType) =>
-        Step8SessionProjectionModel.BuildProjectedOrder(context.Entrants, sessionType);
-
-    private static double BuildSessionProjectionScore(SimulationEntrant entrant, SessionType sessionType) =>
-        Step8SessionProjectionModel.BuildSessionProjectionScore(entrant, sessionType);
-
-    private static string BuildEntrantKey(SimulationEntrant entrant) =>
-        Step8SessionProjectionModel.BuildEntrantKey(entrant);
-
-    private static double NormalizeProjectionScore(double score) =>
-        Step8SessionProjectionModel.NormalizeProjectionScore(score);
-
-    private SimulationEntrant? ResolveProjectedTarget(int actorPosition)
-    {
-        var targetKey = ResolveTargetKey(actorPosition);
-        return targetKey is not null && _projectedField.TryGetValue(targetKey, out var target)
-            ? target
-            : null;
-    }
-
-    private static double NormalizeDriverState(double value) =>
-        Math.Clamp((Math.Clamp(value, 1d, 99d) - 1d) / 98d, 0d, 1d);
-
     internal sealed record Step8SessionStepContext(
         LapContext LapContext,
         DriverEventTriggerType RequestedTriggerType,
@@ -462,9 +594,13 @@ internal sealed class Step8SessionRaceStateOwner
 
     private sealed record SessionRaceStateRuntime(
         int ActorPosition,
-        double GapToTargetSeconds,
-        double GapFrontSeconds,
-        double GapBackSeconds,
-        string? TargetEntrantKey,
+        double GapToAttackWindowSeconds,
+        double GapToDefenseWindowSeconds,
+        string? PrimaryAttackTargetKey,
+        string? PrimaryDefenseTargetKey,
+        IReadOnlyList<string> NearbyEntrantKeys,
+        double OpportunityPressure,
+        double ThreatPressure,
+        double PackCompression,
         RacecraftContinuityContext ContinuityContext);
 }

@@ -64,6 +64,50 @@ Contributors do not need to follow this rigidly every time, but entries should r
 
 ---
 
+## Entry 052 - Step 8 driver-model batch 8 implemented: broader event-scoped competitive continuity and internal traceability
+
+**Area:** Race weekend simulation / driver model / comparative race-state ownership
+**Status:** Implemented
+
+### What changed
+
+The next Step 8 execution batch is now live on the same single authoritative minisector shell:
+
+* broader comparative continuity is now owned upstream instead of being mostly pairwise-local:
+  * `Step8SessionProjectionModel` now builds a per-session field snapshot plus per-entrant startup context rather than only scalar projected order and narrow carryover
+  * startup context now includes nearby-field windows, projected opportunity/threat pressure, pack compression, and structured projection breakdowns for setup confidence, setup burden, wet readiness, issue burden, confidence, form, and recovery read
+  * `Step8SessionCarryoverSummary` now keeps structured diagnostic signals explaining what carryover evidence fed the next session
+* `Step8SessionRaceStateOwner` is now a stronger authoritative runtime owner of comparative context:
+  * it now consumes the broader field snapshot at session start
+  * it owns primary attack/defense targets, nearby-field windows, pressure/threat shaping, confrontation continuity, traffic continuity, and issue-management continuity across minisectors
+  * battle and traffic shaping now react to more than one rival in the nearby field even though racecraft still consumes the existing bounded local event packets
+* `RaceWeekendSimulationBridge` now orchestrates around the owner and session field snapshots without retaining the older synthetic comparative helper path
+* management-facing internal traceability is now richer without widening the public bridge/result family:
+  * new internal diagnostic records now capture session projection breakdowns, startup carryover, startup comparative context, and owner window traces through the simulated session
+  * `RaceWeekendSimulationBridge.BuildInternal(...)` now exposes those internal diagnostics to deterministic tests while `Build(...)` still returns the unchanged public `SimulationBridgeResult`
+* deterministic coverage now proves:
+  * broader nearby-field continuity and startup context
+  * owner authority over comparative continuity
+  * stable internal diagnostics without public-surface expansion
+  * unchanged public contracts and existing non-persistence guardrails
+
+### What remains / next step
+
+* persistence/save-schema support for driver dynamic state, relationship state, session race-state continuity, session carryover summaries, and weekend weather truth remains intentionally deferred
+* Step 8 still does not expose the new comparative diagnostics publicly; player-facing observability/reporting remains a later layer
+* the runtime-owned comparative continuity remains event-scoped only; it is not a campaign-memory or full race-control persistence system
+* the next recommended batch is either:
+  * a player-facing observability/reporting pass that consumes the new internal diagnostics cleanly, or
+  * a persistence/lifecycle pass once the surrounding weekend/save flow genuinely requires long-lived continuity
+
+### Notes / risks
+
+* this is still not a balancing pass
+* the canonical 12-stage minisector order, single authoritative runtime path, unchanged public bridge/result family, and current wet/tire/mental/racecraft ownership boundaries were preserved
+* no persisted `wetSkill`, `overtakeSkill`, `defenseSkill`, `trafficSkill`, or `startSkill` were introduced
+
+---
+
 ## Entry 051 - Step 8 driver-model batch 7 implemented: deeper setup/reliability breadth and bounded session carryover
 
 **Area:** Race weekend simulation / driver model / session continuity

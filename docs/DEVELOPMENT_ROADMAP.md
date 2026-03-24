@@ -257,12 +257,15 @@ Current first-pass implementation:
 * setup follow-through is now deeper across extraction, phase execution, tire stress, mistake exposure, and racecraft-relevant behavior
 * reliability/issue breadth is now deeper across preservation behavior, pace realization, battle willingness, and mental/cadence follow-through
 * qualifying can now feed bounded setup/reliability/form/battle context into the next Step 8 session through internal carryover summaries without widening the public result family or introducing persistence
+* Step 8 comparative continuity is now broader than a narrow single synthetic duel:
+  * `Step8SessionProjectionModel` now builds a per-session field snapshot with startup diagnostics and broader nearby-field comparative context
+  * `Step8SessionRaceStateOwner` now owns nearby-field pressure/threat shaping, bounded attack/defense target continuity, traffic continuity, and issue-management continuity across minisectors
+  * internal diagnostics for startup carryover, projection breakdowns, and owner window traces now exist for deterministic validation without widening the public bridge/result family
 
 Remaining Step 8 depth:
 
 * broaden and improve the curated track-demand dataset
-* broaden full-grid continuity and race-control realism on top of the current local owner and bounded session carryover model
-* improve internal traceability and management-facing interpretation without redesigning the public bridge/result family
+* decide how the new internal Step 8 diagnostics should feed a later player-facing observability/reporting layer without leaking hidden truth
 * extend the current fixed per-session weather model later with intra-session evolution only when the surrounding lifecycle justifies it
 * decide when and how driver-model truth/runtime state should persist across weekend/session boundaries
 
@@ -494,7 +497,7 @@ The placeholder resolver is replaced by a more credible motorsport simulation sy
 
 ### Immediate priority
 
-* **Broaden Step 8 depth on the live shell without reopening architecture**: shared driver-derived outputs, Tire Model V2 dry-path behavior, wet behavior, cadence-aware mental commits, racecraft event resolution, issue-management follow-through, and session race-state ownership are now real deterministic runtime systems; the next immediate simulation pass is broader setup/reliability and local competitive breadth on top of the same bridge/pipeline seam
+* **Choose the next Step 8 consumer/lifecycle pass without reopening architecture**: broader event-scoped competitive continuity and internal diagnostics are now live on the existing shell; the next immediate Step 8 decision is whether to expose that depth through a player-facing observability/reporting layer or persist selected continuity once the surrounding weekend/save lifecycle truly requires it
 
 ### Secondary priority
 

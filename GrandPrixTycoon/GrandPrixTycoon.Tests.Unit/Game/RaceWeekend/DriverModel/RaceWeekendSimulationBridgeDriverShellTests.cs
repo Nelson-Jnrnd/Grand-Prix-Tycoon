@@ -30,6 +30,30 @@ public sealed class RaceWeekendSimulationBridgeDriverShellTests
     }
 
     [Fact]
+    public void BuildInternal_ExposesBroaderProjectionAndOwnerDiagnosticsWithoutChangingPublicSurface()
+    {
+        var bridge = new RaceWeekendSimulationBridge(new DriverSimulationPipeline());
+        var entrants = new[]
+        {
+            DriverSimulationTestData.CreateEntrant(driverPageId: 44, driverName: "Subject"),
+            DriverSimulationTestData.CreateEntrant(driverPageId: 45, driverName: "Front Rival"),
+            DriverSimulationTestData.CreateEntrant(driverPageId: 46, driverName: "Rear Rival"),
+            DriverSimulationTestData.CreateEntrant(driverPageId: 47, driverName: "Pack Rival")
+        };
+        var context = DriverSimulationTestData.CreateContext(entrants);
+
+        var artifact = bridge.BuildInternal(context);
+        var subjectKey = Step8SessionProjectionModel.BuildEntrantKey(entrants[0]);
+        var ownerDiagnostics = artifact.RaceDiagnostics.OwnerDiagnostics[subjectKey];
+
+        Assert.Equal(4, artifact.PublicResult.Entrants.Count);
+        Assert.True(ownerDiagnostics.StartupContext.NearbyEntrantKeys.Count >= 2);
+        Assert.True(ownerDiagnostics.StartupContext.NearbyFieldContext.PackCompression >= 0d);
+        Assert.True(ownerDiagnostics.Windows.Count == context.TrackProfile.Minisectors.Count);
+        Assert.Contains(ownerDiagnostics.Windows, trace => trace.NearbyEntrantKeys.Count >= 1);
+    }
+
+    [Fact]
     public void Build_ProjectsWeekendWeatherTruthThroughSessionLocalShellRuns()
     {
         var bridge = new RaceWeekendSimulationBridge(new DriverSimulationPipeline(), new SessionWeatherTrackStateProjector());

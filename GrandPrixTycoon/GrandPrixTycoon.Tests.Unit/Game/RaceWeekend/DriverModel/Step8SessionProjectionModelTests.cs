@@ -82,6 +82,8 @@ public sealed class Step8SessionProjectionModelTests
         Assert.True(carryover.BattleIntensity > 0.2d);
         Assert.True(carryover.WetAdaptationSuccess > 0d);
         Assert.True(carryover.RecoveryReadiness > 0d);
+        Assert.True(carryover.Diagnostics.AggregateIssueSignal > 0d);
+        Assert.True(carryover.Diagnostics.BattleSampleRate > 0d);
     }
 
     [Fact]
@@ -174,5 +176,32 @@ public sealed class Step8SessionProjectionModelTests
         Assert.True(
             Step8SessionProjectionModel.BuildSessionProjectionScore(strongEntrant, SessionType.FeatureRace) >
             Step8SessionProjectionModel.BuildSessionProjectionScore(burdenedEntrant, SessionType.FeatureRace));
+    }
+
+    [Fact]
+    public void BuildFieldSnapshot_BuildsBroaderNearbyFieldContextAndStartupDiagnostics()
+    {
+        var entrants = new[]
+        {
+            DriverSimulationTestData.CreateEntrant(driverPageId: 101, driverName: "Front Runner"),
+            DriverSimulationTestData.CreateEntrant(driverPageId: 102, driverName: "Attack Window"),
+            DriverSimulationTestData.CreateEntrant(driverPageId: 103, driverName: "Subject"),
+            DriverSimulationTestData.CreateEntrant(driverPageId: 104, driverName: "Rear Threat"),
+            DriverSimulationTestData.CreateEntrant(driverPageId: 105, driverName: "Traffic Tail")
+        };
+
+        var snapshot = Step8SessionProjectionModel.BuildFieldSnapshot(entrants, SessionType.FeatureRace);
+        var subjectKey = Step8SessionProjectionModel.BuildEntrantKey(entrants[2]);
+        var startup = snapshot.StartupContexts[subjectKey];
+
+        Assert.True(snapshot.OrderedEntrants.Count >= 5);
+        Assert.True(startup.NearbyFieldContext.FrontWindow.Count >= 1);
+        Assert.True(startup.NearbyFieldContext.RearWindow.Count >= 1);
+        Assert.True(startup.NearbyEntrantKeys.Count >= 2);
+        Assert.True(startup.StartupPackCompression >= 0d);
+        Assert.True(startup.StartupOpportunityPressure >= 0d);
+        Assert.True(startup.StartupThreatPressure >= 0d);
+        Assert.NotNull(startup.PrimaryAttackTargetKey);
+        Assert.NotNull(startup.PrimaryDefenseTargetKey);
     }
 }

@@ -17,10 +17,12 @@ public sealed class Step8SessionRaceStateOwnerTests
             [
                 actor,
                 DriverSimulationTestData.CreateEntrant(driverPageId: 45, driverName: "Rival A"),
-                DriverSimulationTestData.CreateEntrant(driverPageId: 46, driverName: "Rival B")
+                DriverSimulationTestData.CreateEntrant(driverPageId: 46, driverName: "Rival B"),
+                DriverSimulationTestData.CreateEntrant(driverPageId: 47, driverName: "Rival C")
             ],
             weekendWeatherTruth: null);
-        var owner = new Step8SessionRaceStateOwner(context, SessionType.FeatureRace, actor);
+        var fieldSnapshot = Step8SessionProjectionModel.BuildFieldSnapshot(context.Entrants, SessionType.FeatureRace);
+        var owner = new Step8SessionRaceStateOwner(context, SessionType.FeatureRace, actor, fieldSnapshot);
 
         var firstStep = owner.BuildStepContext(actor, context.TrackProfile.Minisectors[2], minisectorIndex: 2);
         var firstResult = ExecuteOwnedMinisector(actor, context.TrackProfile.Minisectors[2], 2, firstStep);
@@ -38,6 +40,32 @@ public sealed class Step8SessionRaceStateOwnerTests
     }
 
     [Fact]
+    public void Owner_UsesBroaderNearbyFieldWindowForContinuity()
+    {
+        var actor = DriverSimulationTestData.CreateEntrant(driverPageId: 44, driverName: "Actor");
+        var context = DriverSimulationTestData.CreateContext(
+            [
+                DriverSimulationTestData.CreateEntrant(driverPageId: 41, driverName: "Leader"),
+                DriverSimulationTestData.CreateEntrant(driverPageId: 42, driverName: "Leader Two"),
+                actor,
+                DriverSimulationTestData.CreateEntrant(driverPageId: 45, driverName: "Threat One"),
+                DriverSimulationTestData.CreateEntrant(driverPageId: 46, driverName: "Threat Two")
+            ],
+            weekendWeatherTruth: null);
+        var fieldSnapshot = Step8SessionProjectionModel.BuildFieldSnapshot(context.Entrants, SessionType.FeatureRace);
+        var owner = new Step8SessionRaceStateOwner(context, SessionType.FeatureRace, actor, fieldSnapshot);
+
+        _ = owner.BuildStepContext(actor, context.TrackProfile.Minisectors[1], minisectorIndex: 1);
+        var diagnostics = owner.BuildDiagnostics();
+
+        Assert.True(diagnostics.StartupContext.NearbyEntrantKeys.Count >= 2);
+        Assert.True(
+            diagnostics.StartupContext.NearbyFieldContext.FrontWindow.Count +
+            diagnostics.StartupContext.NearbyFieldContext.RearWindow.Count >= 2);
+        Assert.True(diagnostics.StartupContext.StartupPackCompression >= 0d);
+    }
+
+    [Fact]
     public void Owner_CarriesTrafficPressureAcrossMinisectors()
     {
         var actor = CreateSlowEntrant(driverPageId: 44, driverName: "Traffic Actor");
@@ -49,7 +77,8 @@ public sealed class Step8SessionRaceStateOwnerTests
                 DriverSimulationTestData.CreateEntrant(driverPageId: 47, driverName: "Fast Rival 3")
             ],
             weekendWeatherTruth: null);
-        var owner = new Step8SessionRaceStateOwner(context, SessionType.FeatureRace, actor);
+        var fieldSnapshot = Step8SessionProjectionModel.BuildFieldSnapshot(context.Entrants, SessionType.FeatureRace);
+        var owner = new Step8SessionRaceStateOwner(context, SessionType.FeatureRace, actor, fieldSnapshot);
 
         var firstStep = owner.BuildStepContext(actor, context.TrackProfile.Minisectors[2], minisectorIndex: 2);
         var firstResult = ExecuteOwnedMinisector(actor, context.TrackProfile.Minisectors[2], 2, firstStep);
@@ -74,7 +103,8 @@ public sealed class Step8SessionRaceStateOwnerTests
                 DriverSimulationTestData.CreateEntrant(driverPageId: 46, driverName: "Healthy Rival 2")
             ],
             weekendWeatherTruth: null);
-        var owner = new Step8SessionRaceStateOwner(context, SessionType.FeatureRace, actor);
+        var fieldSnapshot = Step8SessionProjectionModel.BuildFieldSnapshot(context.Entrants, SessionType.FeatureRace);
+        var owner = new Step8SessionRaceStateOwner(context, SessionType.FeatureRace, actor, fieldSnapshot);
 
         var firstStep = owner.BuildStepContext(actor, context.TrackProfile.Minisectors[1], minisectorIndex: 1);
         var firstResult = ExecuteOwnedMinisector(actor, context.TrackProfile.Minisectors[1], 1, firstStep);
@@ -99,7 +129,8 @@ public sealed class Step8SessionRaceStateOwnerTests
                 DriverSimulationTestData.CreateEntrant(driverPageId: 46, driverName: "Rival B")
             ],
             weekendWeatherTruth: null);
-        var owner = new Step8SessionRaceStateOwner(context, SessionType.FeatureRace, actor);
+        var fieldSnapshot = Step8SessionProjectionModel.BuildFieldSnapshot(context.Entrants, SessionType.FeatureRace);
+        var owner = new Step8SessionRaceStateOwner(context, SessionType.FeatureRace, actor, fieldSnapshot);
 
         var firstStep = owner.BuildStepContext(actor, context.TrackProfile.Minisectors[2], minisectorIndex: 2);
         var firstResult = ExecuteOwnedMinisector(actor, context.TrackProfile.Minisectors[2], 2, firstStep);
@@ -107,10 +138,13 @@ public sealed class Step8SessionRaceStateOwnerTests
 
         var secondStep = owner.BuildStepContext(firstResult.UpdatedEntrant, context.TrackProfile.Minisectors[1], minisectorIndex: 1);
         var secondResult = ExecuteOwnedMinisector(firstResult.UpdatedEntrant, context.TrackProfile.Minisectors[1], 1, secondStep);
+        var diagnostics = owner.BuildDiagnostics();
 
         Assert.Equal(secondStep.RequestedTriggerType, secondResult.RacecraftEvaluation.TriggerType);
         Assert.Equal(secondStep.ContinuityContext, secondResult.RacecraftEvaluation.EventContext?.ContinuityContext);
         Assert.Equal(secondStep.ContinuityContext, secondResult.RacecraftContinuityContext);
+        Assert.True(diagnostics.Windows.Count >= 2);
+        Assert.Contains(diagnostics.Windows, trace => trace.NearbyEntrantKeys.Count >= 1);
     }
 
     private DriverMinisectorExecutionResult ExecuteOwnedMinisector(
