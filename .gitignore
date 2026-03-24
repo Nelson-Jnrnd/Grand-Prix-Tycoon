@@ -58,3 +58,4 @@ nunit-*.xml
 /.appdata/NuGet
 /.dotnet
 /.nuget/packages
+/GrandPrixTycoon/.vs/GrandPrixTycoon.slnx/DesignTimeBuild/.dtbcache.v2
