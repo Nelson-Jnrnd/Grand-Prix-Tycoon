@@ -11,6 +11,7 @@ using GrandPrixTycoon.Application.Game.RaceWeekend.DriverModel;
 using GrandPrixTycoon.Application.Game.RaceWeekend.Weather;
 using GrandPrixTycoon.Application.Game.Rules;
 using GrandPrixTycoon.Application.Game.Contracts;
+using GrandPrixTycoon.Application.Game.Drivers;
 using GrandPrixTycoon.Application.Game.Inbox;
 using GrandPrixTycoon.Application.Game.Negotiations;
 using GrandPrixTycoon.Application.Game.Roster;
@@ -273,6 +274,11 @@ namespace GrandPrixTycoon.App
                     sp.GetRequiredService<SessionWeatherTrackStateProjector>()));
             builder.Services.AddSingleton<IRaceWeekendSimulationBridge>(sp => sp.GetRequiredService<RaceWeekendSimulationBridge>());
             builder.Services.AddSingleton<DriverWeekendObservabilityService>();
+            builder.Services.AddSingleton<DriverInsightRuntimeStore>();
+            builder.Services.AddSingleton<IDriverInsightService>(sp => new DriverInsightService(
+                sp.GetRequiredService<DriverInsightRuntimeStore>(),
+                sp.GetRequiredService<IGameSessionService>(),
+                sp.GetRequiredService<IInboxService>()));
             builder.Services.AddSingleton<IRaceWeekendResolver>(sp => new AdvancedRaceWeekendResolver(
                 sp.GetRequiredService<RaceWeekendSimulationBridge>(),
                 sp.GetRequiredService<Step8BridgeArtifactStore>()));
@@ -292,6 +298,7 @@ namespace GrandPrixTycoon.App
                 sp.GetRequiredService<ITimeProgressionService>(),
                 sp.GetRequiredService<IRaceWeekendCompletionRepository>(),
                 sp.GetRequiredService<DriverWeekendObservabilityService>(),
+                sp.GetRequiredService<IDriverInsightService>(),
                 sp.GetRequiredService<Step8BridgeArtifactStore>()));
 
             builder.Services.AddSingleton<IDashboardService>(sp => new DashboardService(

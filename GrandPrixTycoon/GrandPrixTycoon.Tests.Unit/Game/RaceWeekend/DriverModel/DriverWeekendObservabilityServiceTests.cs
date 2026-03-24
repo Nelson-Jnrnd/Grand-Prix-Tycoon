@@ -156,6 +156,44 @@ public sealed class DriverWeekendObservabilityServiceTests
     }
 
     [Fact]
+    public void BuildLatestInsightSummaries_PackagesMultipleReportTypes_WithEvidenceGating()
+    {
+        var service = new DriverWeekendObservabilityService(new Step8BridgeArtifactStore());
+        var now = new DateTimeOffset(2026, 3, 24, 12, 0, 0, TimeSpan.Zero);
+        var ledger = BuildLedger([
+            CreateEvidence(DriverObservableDomain.PaceExecution, 0.71d, now.AddDays(-1), DriverObservationSourceType.Qualifying),
+            CreateEvidence(DriverObservableDomain.SetupAdaptation, 0.76d, now.AddDays(-1), DriverObservationSourceType.EngineerFeedback),
+            CreateEvidence(DriverObservableDomain.SessionForm, 0.68d, now.AddDays(-1), DriverObservationSourceType.OfficialResult),
+            CreateEvidence(DriverObservableDomain.PressureHandling, 0.66d, now.AddDays(-1), DriverObservationSourceType.RacecraftEvent)
+        ]);
+        var belief = service.RecomputeBeliefs(ledger, now);
+        var visibility = service.BuildVisibilityFlags(belief, ledger);
+        var reportState = service.BuildReportingState(belief, ledger, visibility);
+        var state = new DriverObservabilityState(
+            DriverPageId: 44,
+            ObserverOrganizationId: 12,
+            KnowledgeVersion: 1,
+            LastGlobalBeliefUpdateTimestamp: now,
+            LastReportGenerationTimestamp: null,
+            BeliefState: belief,
+            EvidenceLog: ledger,
+            ReportState: reportState,
+            VisibilityFlags: visibility);
+
+        var reports = service.BuildReports("Insight Driver", "Test Team", state, now);
+        var packagedState = state with
+        {
+            ReportState = service.BuildReportingState(belief, ledger, visibility, reports)
+        };
+        var latestInsights = service.BuildLatestInsightSummaries(packagedState, reports);
+
+        Assert.True(latestInsights.Count >= 3);
+        Assert.Contains(latestInsights, summary => summary.ReportType == DriverReportType.SessionDebrief);
+        Assert.Contains(latestInsights, summary => summary.ReportType == DriverReportType.SetupRead);
+        Assert.Contains(latestInsights, summary => summary.ReportType == DriverReportType.WetRead && summary.Severity == DriverInsightSeverity.Warning);
+    }
+
+    [Fact]
     public void PublicStep8ResultSurfaces_RemainUnchanged()
     {
         var bridgeProperties = typeof(SimulationBridgeResult).GetProperties().Select(property => property.Name).OrderBy(name => name).ToArray();

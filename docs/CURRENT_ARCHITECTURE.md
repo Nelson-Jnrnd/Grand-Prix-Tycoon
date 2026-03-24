@@ -1066,12 +1066,19 @@ Current architecture update:
   * report generation from belief state only
 * `RaceWeekendService.FinalizeAsync(...)` now consumes that service and attaches a `WeekendDriverDebrief` payload to `WeekendCompletionResult`
 * `RaceWeekendPage.razor` is the first live player-facing consumer and renders driver debrief cards for the player team after official weekend completion
+* `DriverReportingState` now also carries bounded delivery records plus latest-insight summaries for player-facing reuse
+* new `Application/Game/Drivers/DriverInsightRuntimeStore` and `DriverInsightService` now sit above the same observability output and own:
+  * runtime-local storage of latest player-team driver insight cards keyed by game + driver
+  * inbox delivery orchestration for top-priority newly changed insights
+  * duplicate suppression by surface + driver + report-type + content-hash
+* `RaceWeekendService.FinalizeAsync(...)` now publishes the same player-team debrief into that delivery service after observability is built, rather than creating a second reporting path
+* `GameTeamOverview.razor` is now the second live management-facing consumer after `RaceWeekendPage.razor`, rendering a `Driver Insights` card from the runtime store
 * MAUI DI now wires the same deterministic Step 8 runtime stages used by the live shell/tests rather than older placeholder stage registrations for mental/racecraft/immediate consequence flow
 
 Current limit:
 
-* observability is now live only as a same-run debrief/reporting layer; it is not yet persisted across saves or weekends
-* the first live consumer is the race-weekend debrief only; inbox/scouting screens and broader management knowledge UX are still deferred
+* rich observability delivery is still same-run/runtime-local outside the existing persisted inbox messages; it is not yet persisted across saves or app restarts as structured insight state
+* live consumers are now the race-weekend debrief, persisted inbox messages, and `GameTeamOverview.razor`; broader dashboard/scouting/history flows are still deferred
 * `DriverSimulationFoundation.PlayerBeliefState` remains as a compatibility packet, but the new observability aggregate is now the authoritative source for evidence, belief, gating, and report generation
 * the internal bridge artifact store is intentionally in-memory and event-local for now; resumed/future-session debrief persistence is a later lifecycle decision rather than part of the current race-result contract
 

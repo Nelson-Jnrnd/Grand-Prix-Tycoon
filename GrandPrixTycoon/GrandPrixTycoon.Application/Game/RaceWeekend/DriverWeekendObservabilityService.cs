@@ -232,7 +232,9 @@ public sealed class DriverWeekendObservabilityService
         DriverObservabilityBeliefState beliefState,
         DriverEvidenceLedger ledger,
         DriverVisibilityFlags visibilityFlags,
-        IReadOnlyList<DriverReportOutput>? reports = null)
+        IReadOnlyList<DriverReportOutput>? reports = null,
+        IReadOnlyList<DriverReportDeliveryRecord>? deliveryRecords = null,
+        IReadOnlyList<DriverLatestInsightSummary>? latestInsights = null)
     {
         ArgumentNullException.ThrowIfNull(beliefState);
         ArgumentNullException.ThrowIfNull(ledger);
@@ -328,7 +330,9 @@ public sealed class DriverWeekendObservabilityService
             hashes,
             summaries,
             warnings.Distinct().ToList(),
-            insights.Distinct().ToList());
+            insights.Distinct().ToList(),
+            deliveryRecords ?? [],
+            latestInsights ?? []);
     }
 
     internal IReadOnlyList<DriverReportOutput> BuildReports(
@@ -344,6 +348,25 @@ public sealed class DriverWeekendObservabilityService
         return DefaultReportTypes
             .Select(reportType => BuildReport(driverName, teamName, state, generatedAtUtc, reportType))
             .Where(report => report.Sections.Count > 0)
+            .ToList();
+    }
+
+    internal IReadOnlyList<DriverLatestInsightSummary> BuildLatestInsightSummaries(
+        DriverObservabilityState state,
+        IReadOnlyList<DriverReportOutput> reports)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        ArgumentNullException.ThrowIfNull(reports);
+
+        var warningFlags = state.ReportState.ActiveWarnings;
+        var insightFlags = state.ReportState.UnreadInsightFlags;
+
+        return reports
+            .Select(report => BuildLatestInsightSummary(report, warningFlags, insightFlags))
+            .Where(summary => summary is not null)
+            .Cast<DriverLatestInsightSummary>()
+            .OrderByDescending(summary => summary.Priority)
+            .ThenBy(summary => summary.Title, StringComparer.Ordinal)
             .ToList();
     }
 
@@ -370,10 +393,22 @@ public sealed class DriverWeekendObservabilityService
             ReportState: BuildReportingState(beliefState, ledger, visibilityFlags),
             VisibilityFlags: visibilityFlags);
         var reports = BuildReports(profile.Entrant.DriverName, profile.Entrant.TeamName, placeholderState, generatedAtUtc);
+        var reportState = BuildReportingState(beliefState, ledger, visibilityFlags, reports);
+        var placeholderWithReports = placeholderState with
+        {
+            ReportState = reportState
+        };
+        var latestInsights = BuildLatestInsightSummaries(placeholderWithReports, reports);
         var finalState = placeholderState with
         {
             LastReportGenerationTimestamp = generatedAtUtc,
-            ReportState = BuildReportingState(beliefState, ledger, visibilityFlags, reports)
+            ReportState = BuildReportingState(
+                beliefState,
+                ledger,
+                visibilityFlags,
+                reports,
+                deliveryRecords: [],
+                latestInsights: latestInsights)
         };
 
         return new WeekendDriverDebriefEntry(
@@ -1015,6 +1050,38 @@ public sealed class DriverWeekendObservabilityService
             null,
             []);
 
+    private static DriverLatestInsightSummary? BuildLatestInsightSummary(
+        DriverReportOutput report,
+        IReadOnlyList<DriverReportWarningFlag> warningFlags,
+        IReadOnlyList<DriverInsightFlag> insightFlags)
+    {
+        var primarySection = report.Sections
+            .FirstOrDefault(section => section.Topic != DriverReportTopic.Unknowns)
+            ?? report.Sections.FirstOrDefault();
+
+        if (primarySection is null)
+        {
+            return null;
+        }
+
+        var title = FormatReportTitle(report.ReportType);
+        var severity = ResolveInsightSeverity(report.ReportType, primarySection, warningFlags);
+        var priority = ResolveInsightPriority(report.ReportType, severity, primarySection);
+
+        return new DriverLatestInsightSummary(
+            report.ReportType,
+            primarySection.Topic,
+            title,
+            primarySection.TextBody,
+            BuildReportHash(report),
+            severity,
+            priority,
+            IsNew: false,
+            primarySection.SourceBadges,
+            insightFlags.Take(2).ToList(),
+            warningFlags);
+    }
+
     private static NumericEstimateWidget BuildNumericWidget(BeliefEstimate estimate)
     {
         var uncertainty = Math.Clamp((1d - estimate.Confidence) * 0.30d, 0.08d, 0.26d);
@@ -1072,6 +1139,67 @@ public sealed class DriverWeekendObservabilityService
             <= 0.30d => $"{sourceLead} consistently points to a weaker {strongLabel} impression.",
             _ => $"{sourceLead} supports a balanced {nounLabel} read without a sharp edge either way."
         };
+    }
+
+    internal static string FormatReportTitle(DriverReportType reportType) => reportType switch
+    {
+        DriverReportType.ScoutingSummary => "Scouting Summary",
+        DriverReportType.SessionDebrief => "Session Debrief",
+        DriverReportType.QualifyingToRaceCarryover => "Carryover Insight",
+        DriverReportType.WetRead => "Wet Read",
+        DriverReportType.PressureRead => "Pressure Read",
+        DriverReportType.SetupRead => "Setup Read",
+        DriverReportType.LongitudinalDriverReview => "Longitudinal Review",
+        _ => reportType.ToString()
+    };
+
+    private static DriverInsightSeverity ResolveInsightSeverity(
+        DriverReportType reportType,
+        DriverReportSection primarySection,
+        IReadOnlyList<DriverReportWarningFlag> warningFlags)
+    {
+        if (primarySection.Topic == DriverReportTopic.Unknowns)
+        {
+            return DriverInsightSeverity.Warning;
+        }
+
+        return reportType switch
+        {
+            DriverReportType.WetRead when warningFlags.Contains(DriverReportWarningFlag.NoWetData) => DriverInsightSeverity.Warning,
+            DriverReportType.PressureRead when warningFlags.Contains(DriverReportWarningFlag.MixedSignals) => DriverInsightSeverity.Warning,
+            DriverReportType.SetupRead when warningFlags.Contains(DriverReportWarningFlag.ConfoundedSetup) => DriverInsightSeverity.Warning,
+            _ => DriverInsightSeverity.Info
+        };
+    }
+
+    private static int ResolveInsightPriority(
+        DriverReportType reportType,
+        DriverInsightSeverity severity,
+        DriverReportSection primarySection)
+    {
+        var basePriority = reportType switch
+        {
+            DriverReportType.PressureRead => 95,
+            DriverReportType.WetRead => 90,
+            DriverReportType.SetupRead => 82,
+            DriverReportType.QualifyingToRaceCarryover => 80,
+            DriverReportType.SessionDebrief => 76,
+            DriverReportType.LongitudinalDriverReview => 72,
+            DriverReportType.ScoutingSummary => 64,
+            _ => 60
+        };
+
+        if (severity == DriverInsightSeverity.Warning)
+        {
+            basePriority += 8;
+        }
+
+        if (primarySection.Topic == DriverReportTopic.Unknowns)
+        {
+            basePriority += 4;
+        }
+
+        return basePriority;
     }
 
     private static string FormatSources(IReadOnlyList<DriverObservationSourceType> sources) =>

@@ -83,6 +83,19 @@ public enum DriverInsightFlag
     StrongCarryoverRead = 5
 }
 
+public enum DriverReportDeliverySurface
+{
+    WeekendDebrief = 0,
+    TeamOverview = 1,
+    Inbox = 2
+}
+
+public enum DriverInsightSeverity
+{
+    Info = 0,
+    Warning = 1
+}
+
 public sealed record DriverEvidenceSampleContext(
     double CarCompetitivenessBand,
     double SetupQualityBand,
@@ -174,7 +187,9 @@ public sealed record DriverReportingState(
     IReadOnlyList<string> LastDeliveredReportHashes,
     IReadOnlyDictionary<DriverReportTopic, string> LastKnownNarrativeSummaries,
     IReadOnlyList<DriverReportWarningFlag> ActiveWarnings,
-    IReadOnlyList<DriverInsightFlag> UnreadInsightFlags);
+    IReadOnlyList<DriverInsightFlag> UnreadInsightFlags,
+    IReadOnlyList<DriverReportDeliveryRecord> DeliveryRecords,
+    IReadOnlyList<DriverLatestInsightSummary> LatestInsights);
 
 public sealed record DriverVisibilityFlags(
     bool CanShowSetupSection,
@@ -246,3 +261,25 @@ public sealed record DriverReportOutput(
     IReadOnlyList<DriverInsightFlag> InsightFlags,
     DriverSourceCoverageSummary SourceCoverageSummary,
     bool HiddenTruthLeakCheckPassed);
+
+public sealed record DriverReportDeliveryRecord(
+    DriverReportDeliverySurface Surface,
+    DriverReportType ReportType,
+    string ContentHash,
+    int Round,
+    int Priority,
+    DateTimeOffset DeliveredAtUtc,
+    bool WasNew);
+
+public sealed record DriverLatestInsightSummary(
+    DriverReportType ReportType,
+    DriverReportTopic Topic,
+    string Title,
+    string Headline,
+    string ContentHash,
+    DriverInsightSeverity Severity,
+    int Priority,
+    bool IsNew,
+    IReadOnlyList<DriverObservationSourceType> SourceBadges,
+    IReadOnlyList<DriverInsightFlag> InsightFlags,
+    IReadOnlyList<DriverReportWarningFlag> WarningFlags);

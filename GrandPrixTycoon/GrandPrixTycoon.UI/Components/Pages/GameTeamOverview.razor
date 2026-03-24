@@ -1,5 +1,6 @@
 @page "/dashboard/{GameId:guid}/team"
 @layout InGameLayout
+@using GrandPrixTycoon.Application.Game.Drivers
 @using GrandPrixTycoon.Application.Game.Roster
 @using GrandPrixTycoon.Application.Game.Contracts
 @using GrandPrixTycoon.Application.Game.Staff
@@ -9,6 +10,7 @@
 @inject IRosterService RosterService
 @inject IContractManagementService ContractService
 @inject IStaffService StaffService
+@inject IDriverInsightService DriverInsightService
 
 <MudText Typo="Typo.h6" Class="mb-3">Team</MudText>
 
@@ -64,6 +66,107 @@ else
         }
     </DashboardCard>
 
+    <DashboardCard Title="Driver Insights"
+                   Subtitle="@_driverInsightSubtitle"
+                   FooterText="Open Inbox"
+                   FooterHref="@($"/dashboard/{GameId}/inbox")">
+        @if (_driverInsights is not null && _driverInsights.Drivers.Count > 0)
+        {
+            @foreach (var driver in _driverInsights.Drivers)
+            {
+                <MudPaper Elevation="0" Class="mb-2"
+                          Style="border: 1px solid var(--mud-palette-lines-default); border-radius: 10px; padding: 12px 14px;">
+                    <MudStack Spacing="1">
+                        <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+                            <MudStack Spacing="0">
+                                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+                                    <MudText Typo="Typo.subtitle2" Style="font-weight: 700;">@driver.DriverName</MudText>
+                                    @if (driver.HasNewInsights)
+                                    {
+                                        <MudChip T="string" Size="Size.Small" Color="Color.Primary" Variant="Variant.Filled">
+                                            New
+                                        </MudChip>
+                                    }
+                                </MudStack>
+                                <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                    Knowledge @driver.KnowledgeDisplay
+                                </MudText>
+                            </MudStack>
+                            @if (!string.IsNullOrWhiteSpace(driver.WarningText))
+                            {
+                                <MudChip T="string"
+                                         Size="Size.Small"
+                                         Variant="Variant.Outlined"
+                                         Color="@(driver.WarningSeverity == "Warning" ? Color.Warning : Color.Info)">
+                                    @(driver.WarningSeverity == "Warning" ? "Attention" : "Info")
+                                </MudChip>
+                            }
+                        </MudStack>
+
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">@driver.LatestTitle</MudText>
+                        <MudText Typo="Typo.body2">@driver.LatestHeadline</MudText>
+
+                        @if (driver.InsightChips.Count > 0)
+                        {
+                            <MudStack Row="true" Spacing="1" Style="flex-wrap: wrap;">
+                                @foreach (var chip in driver.InsightChips)
+                                {
+                                    <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Color="Color.Primary">
+                                        @chip
+                                    </MudChip>
+                                }
+                            </MudStack>
+                        }
+
+                        @if (driver.SourceBadges.Count > 0)
+                        {
+                            <MudStack Row="true" Spacing="1" Style="flex-wrap: wrap;">
+                                @foreach (var sourceBadge in driver.SourceBadges)
+                                {
+                                    <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Secondary">
+                                        @sourceBadge
+                                    </MudChip>
+                                }
+                            </MudStack>
+                        }
+
+                        @if (!string.IsNullOrWhiteSpace(driver.WarningText))
+                        {
+                            <MudAlert Dense="true"
+                                      Severity="@(driver.WarningSeverity == "Warning" ? Severity.Warning : Severity.Info)">
+                                @driver.WarningText
+                            </MudAlert>
+                        }
+
+                        @if (driver.Items.Count > 1)
+                        {
+                            <MudDivider Class="my-1" />
+                            @foreach (var item in driver.Items.Skip(1).Take(2))
+                            {
+                                <MudStack Spacing="0">
+                                    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+                                        <MudText Typo="Typo.caption" Color="Color.Secondary">@item.Title</MudText>
+                                        @if (item.IsNew)
+                                        {
+                                            <MudChip T="string" Size="Size.Small" Color="Color.Primary" Variant="Variant.Text">
+                                                New
+                                            </MudChip>
+                                        }
+                                    </MudStack>
+                                    <MudText Typo="Typo.body2">@item.Headline</MudText>
+                                </MudStack>
+                            }
+                        }
+                    </MudStack>
+                </MudPaper>
+            }
+        }
+        else
+        {
+            <MudText Typo="Typo.body2" Color="Color.Secondary">No driver insight reports have been surfaced yet.</MudText>
+        }
+    </DashboardCard>
+
     <DashboardCard Title="Contracts"
                    Subtitle="@_contractSubtitle"
                    FooterText="View All Contracts"
@@ -89,6 +192,7 @@ else
     private RosterViewModel? _roster;
     private ContractIndexViewModel? _contracts;
     private StaffOverviewViewModel? _staffOverview;
+    private TeamDriverInsightsVm? _driverInsights;
     private bool _loading = true;
 
     private int _expiringCount => _contracts?.EmployeeContracts.Count(c => c.DaysUntilExpiry <= 90) ?? 0;
@@ -103,6 +207,10 @@ else
     private string _contractSubtitle => _contracts is null ? string.Empty
         : $"{_contracts.EmployeeContracts.Count} active";
 
+    private string _driverInsightSubtitle => _driverInsights is null
+        ? string.Empty
+        : $"{_driverInsights.Drivers.Count} driver(s) with recent reads";
+
     protected override async Task OnInitializedAsync()
     {
         try
@@ -110,10 +218,12 @@ else
             var rosterTask = RosterService.GetTeamRosterAsync(GameId);
             var contractsTask = ContractService.GetContractsForTeamAsync(GameId);
             var staffTask = StaffService.GetStaffOverviewAsync(GameId);
-            await Task.WhenAll(rosterTask, contractsTask, staffTask);
+            var insightsTask = DriverInsightService.GetTeamInsightsAsync(GameId);
+            await Task.WhenAll(rosterTask, contractsTask, staffTask, insightsTask);
             _roster = await rosterTask;
             _contracts = await contractsTask;
             _staffOverview = await staffTask;
+            _driverInsights = await insightsTask;
         }
         catch
         {

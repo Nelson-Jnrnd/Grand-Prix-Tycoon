@@ -1,5 +1,6 @@
 using GrandPrixTycoon.Application.Championship;
 using GrandPrixTycoon.Application.Game;
+using GrandPrixTycoon.Application.Game.Drivers;
 using GrandPrixTycoon.Application.Game.Finance;
 using GrandPrixTycoon.Application.Game.Rules;
 using GrandPrixTycoon.Application.Seasons;
@@ -29,6 +30,7 @@ public sealed class RaceWeekendService : IRaceWeekendService
     private readonly ITimeProgressionService _timeProgressionService;
     private readonly IRaceWeekendCompletionRepository _completionRepository;
     private readonly DriverWeekendObservabilityService _driverObservabilityService;
+    private readonly IDriverInsightService _driverInsightService;
     private readonly Step8BridgeArtifactStore _bridgeArtifactStore;
 
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
@@ -47,6 +49,7 @@ public sealed class RaceWeekendService : IRaceWeekendService
         ITimeProgressionService timeProgressionService,
         IRaceWeekendCompletionRepository completionRepository,
         DriverWeekendObservabilityService driverObservabilityService,
+        IDriverInsightService driverInsightService,
         Step8BridgeArtifactStore bridgeArtifactStore)
     {
         _sessionService = sessionService ?? throw new ArgumentNullException(nameof(sessionService));
@@ -62,6 +65,7 @@ public sealed class RaceWeekendService : IRaceWeekendService
         _timeProgressionService = timeProgressionService ?? throw new ArgumentNullException(nameof(timeProgressionService));
         _completionRepository = completionRepository ?? throw new ArgumentNullException(nameof(completionRepository));
         _driverObservabilityService = driverObservabilityService ?? throw new ArgumentNullException(nameof(driverObservabilityService));
+        _driverInsightService = driverInsightService ?? throw new ArgumentNullException(nameof(driverInsightService));
         _bridgeArtifactStore = bridgeArtifactStore ?? throw new ArgumentNullException(nameof(bridgeArtifactStore));
     }
 
@@ -294,6 +298,9 @@ public sealed class RaceWeekendService : IRaceWeekendService
             raceDate,
             calendarItem.TrackId,
             session.TeamId);
+        driverDebrief = await _driverInsightService
+            .PublishWeekendInsightsAsync(gameId, session.TeamId, driverDebrief, ct)
+            .ConfigureAwait(false);
         _bridgeArtifactStore.Clear(gameId, result.Round);
 
         return new WeekendCompletionResult(

@@ -266,12 +266,16 @@ Current first-pass implementation:
   * `DriverWeekendObservabilityService` consumes internal Step 8 diagnostics and execution traces to build evidence-ledger, belief-state, gating, and report output
   * `RaceWeekendService.FinalizeAsync(...)` now attaches a `WeekendDriverDebrief` payload to `WeekendCompletionResult`
   * `RaceWeekendPage.razor` now renders the first live management-facing driver debrief for the player team
+* broader delivery/productization is now live on top of that same observability layer:
+  * persisted inbox messages can now surface top-priority new driver insights without widening public Step 8 result DTOs
+  * `GameTeamOverview.razor` now exposes a runtime-local `Driver Insights` management card for the player team
+  * delivery deduplication now uses observability-owned reporting state plus a bounded runtime store rather than hidden truth or public bridge DTO changes
   * public Step 8 bridge/result DTOs remain unchanged
 
 Remaining Step 8 depth:
 
 * broaden and improve the curated track-demand dataset
-* decide when the new observability layer should gain persistence and broader inbox/scouting delivery rather than only weekend-debrief consumption
+* decide when the new observability layer should gain persistence/save-resume support beyond the current inbox + runtime team-management delivery
 * extend the current fixed per-session weather model later with intra-session evolution only when the surrounding lifecycle justifies it
 * decide when and how driver-model truth/runtime state should persist across weekend/session boundaries
 
@@ -503,7 +507,7 @@ The placeholder resolver is replaced by a more credible motorsport simulation sy
 
 ### Immediate priority
 
-* **Choose the next Step 8 lifecycle/productization pass without reopening architecture**: player-facing observability and race-weekend debrief reporting are now live on top of the existing shell; the next immediate Step 8 decision is whether to persist observability/continuity for save-resume flows or broaden the new evidence/belief/reporting layer into inbox/scouting surfaces
+* **Choose the next Step 8 lifecycle/productization pass without reopening architecture**: race-weekend debrief, inbox delivery, and team-management insight review are now live on top of the existing shell; the next immediate Step 8 decision is whether to persist observability/delivery state for save-resume flows or broaden the same reporting layer onto more existing management surfaces
 
 ### Secondary priority
 

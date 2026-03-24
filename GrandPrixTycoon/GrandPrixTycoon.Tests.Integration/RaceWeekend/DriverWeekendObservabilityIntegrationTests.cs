@@ -1,7 +1,11 @@
 using GrandPrixTycoon.Application.Championship;
+using GrandPrixTycoon.Application.Game;
+using GrandPrixTycoon.Application.Game.Drivers;
+using GrandPrixTycoon.Application.Game.Inbox;
 using GrandPrixTycoon.Application.Game.RaceWeekend;
 using GrandPrixTycoon.Application.Game.RaceWeekend.DriverModel;
 using GrandPrixTycoon.Application.Game.RaceWeekend.Weather;
+using GrandPrixTycoon.Domain.Game;
 using GrandPrixTycoon.Domain.ChampionshipRules;
 using GrandPrixTycoon.Domain.Management.Car;
 using GrandPrixTycoon.Domain.RaceWeekend;
@@ -45,6 +49,52 @@ public sealed class DriverWeekendObservabilityIntegrationTests
         Assert.NotNull(debrief);
         Assert.NotEmpty(debrief!.Drivers);
         Assert.Contains(debrief.Drivers, driver => driver.Reports.Any(report => report.ReportType == DriverReportType.SessionDebrief));
+        Assert.Equal(["Entrants", "SeriesProfile", "SeriesSlug", "TrackProfile"], typeof(SimulationBridgeResult).GetProperties().Select(property => property.Name).OrderBy(name => name).ToArray());
+    }
+
+    [Fact]
+    public async Task AuthoritativeStep8Run_CanFeedInsightDelivery_ThroughInboxAndTeamSurface()
+    {
+        var store = new Step8BridgeArtifactStore();
+        var bridge = new RaceWeekendSimulationBridge(new DriverSimulationPipeline());
+        var resolver = new AdvancedRaceWeekendResolver(bridge, store);
+        var observabilityService = new DriverWeekendObservabilityService(store);
+        var inbox = new FakeInboxService();
+        var gameId = Guid.Parse("22222222-2222-2222-2222-222222222222");
+        var insightService = new DriverInsightService(
+            new DriverInsightRuntimeStore(),
+            new FakeGameSessionService(gameId, teamId: 12),
+            inbox);
+        var entrants = new[]
+        {
+            CreateEntrant(driverPageId: 44, driverName: "Player One", teamId: 12, teamName: "Test Team"),
+            CreateEntrant(driverPageId: 45, driverName: "Player Two", teamId: 12, teamName: "Test Team"),
+            CreateEntrant(driverPageId: 46, driverName: "Rival", teamId: 13, teamName: "Rival Team")
+        };
+        var weatherTruth = new WeekendWeatherTruth(
+            24681,
+            new Dictionary<SessionType, SessionWeatherTruth>
+            {
+                [SessionType.Qualifying] = new(SurfaceStateClass.Dry, 0d, 0d, 1d),
+                [SessionType.FeatureRace] = new(SurfaceStateClass.Wet, 0.66d, 0.14d, 0.78d)
+            });
+        var context = CreateContext(entrants, weatherTruth);
+        var raw = resolver.Resolve(context);
+        var official = BuildOfficialWeekendResult(raw, context);
+        var debrief = observabilityService.BuildWeekendDebrief(
+            context.GameId,
+            official,
+            context.Weekend.RaceDate,
+            context.Weekend.TrackId,
+            observerOrganizationId: 12);
+
+        var publishedDebrief = await insightService.PublishWeekendInsightsAsync(gameId, 12, debrief);
+        var teamInsights = await insightService.GetTeamInsightsAsync(gameId);
+
+        Assert.NotNull(publishedDebrief);
+        Assert.Equal(2, teamInsights.Drivers.Count);
+        Assert.NotEmpty(inbox.Items);
+        Assert.All(teamInsights.Drivers, driver => Assert.False(string.IsNullOrWhiteSpace(driver.LatestHeadline)));
         Assert.Equal(["Entrants", "SeriesProfile", "SeriesSlug", "TrackProfile"], typeof(SimulationBridgeResult).GetProperties().Select(property => property.Name).OrderBy(name => name).ToArray());
     }
 
@@ -212,4 +262,68 @@ public sealed class DriverWeekendObservabilityIntegrationTests
             OverallRating: 72,
             ReliabilityRating: 74,
             InstalledParts: []);
+
+    private sealed record InboxItem(string Title, string Body);
+
+    private sealed class FakeInboxService : IInboxService
+    {
+        public List<InboxItem> Items { get; } = [];
+
+        public Task<InboxIndexVm> GetInboxAsync(Guid gameId, CancellationToken ct = default) =>
+            Task.FromResult(new InboxIndexVm([], 0));
+
+        public Task<int> GetUnreadCountAsync(Guid gameId, CancellationToken ct = default) =>
+            Task.FromResult(0);
+
+        public Task MarkReadAsync(Guid gameId, Guid itemId, CancellationToken ct = default) => Task.CompletedTask;
+        public Task MarkAllReadAsync(Guid gameId, CancellationToken ct = default) => Task.CompletedTask;
+
+        public Task AddItemAsync(Guid gameId, int teamId, string title, string body, string severity, string? deepLinkSegment = null, CancellationToken ct = default)
+        {
+            Items.Add(new InboxItem(title, body));
+            return Task.CompletedTask;
+        }
+    }
+
+    private sealed class FakeGameSessionService : IGameSessionService
+    {
+        private readonly GameSession _session;
+
+        public FakeGameSessionService(Guid gameId, int teamId)
+        {
+            _session = new GameSession(
+                gameId,
+                "Integration Test Save",
+                1,
+                "F1",
+                teamId,
+                "Test Team",
+                new DateOnly(2026, 7, 5),
+                2026,
+                GameStatus.Active,
+                DateTimeOffset.UtcNow,
+                DateTimeOffset.UtcNow);
+        }
+
+        public Task<GameSession?> GetByIdAsync(Guid id, CancellationToken ct = default) =>
+            Task.FromResult<GameSession?>(id == _session.Id ? _session : null);
+
+        public Task<IReadOnlyList<GameSessionSummary>> GetAllAsync(CancellationToken ct = default) =>
+            throw new NotSupportedException();
+
+        public Task<GameSession> CreateAsync(CreateGameRequest request, CancellationToken ct = default) =>
+            throw new NotSupportedException();
+
+        public Task UpdateAsync(GameSession session, CancellationToken ct = default) =>
+            throw new NotSupportedException();
+
+        public Task DeleteAsync(Guid id, CancellationToken ct = default) =>
+            throw new NotSupportedException();
+
+        public Task<IReadOnlyList<SeriesSelectionItem>> GetAvailableSeriesAsync(CancellationToken ct = default) =>
+            throw new NotSupportedException();
+
+        public Task<IReadOnlyList<TeamSelectionItem>> GetTeamsForSeriesAsync(int seriesId, CancellationToken ct = default) =>
+            throw new NotSupportedException();
+    }
 }

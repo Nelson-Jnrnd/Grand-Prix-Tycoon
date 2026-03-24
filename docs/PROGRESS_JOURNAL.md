@@ -64,6 +64,55 @@ Contributors do not need to follow this rigidly every time, but entries should r
 
 ---
 
+## Entry 054 - Step 8 driver-model batch 10 implemented: broader report delivery surfaces and bounded orchestration
+
+**Area:** Race weekend simulation / driver observability / management-facing delivery
+**Status:** Implemented
+
+### What changed
+
+The observability/reporting layer now reaches broader player-facing surfaces without changing the authoritative Step 8 runtime seam:
+
+* `DriverReportingState` now carries bounded delivery bookkeeping and latest-insight summaries in addition to warning and insight flags
+* a new runtime-only `DriverInsightRuntimeStore` and `DriverInsightService` now package player-team debrief output into:
+  * persisted inbox messages for concise surfacing
+  * runtime-local team-management insight cards for richer follow-up review
+* `RaceWeekendService.FinalizeAsync(...)` now publishes player-team debrief output into that delivery service after the same authoritative debrief is built
+* `GameTeamOverview.razor` now has a live `Driver Insights` card showing:
+  * latest impression headline
+  * unlocked insight chips
+  * active warning state
+  * evidence/provenance badges
+  * `New` markers for insights not previously surfaced in the current runtime session
+* the existing inbox flow is now reused for Step 8 delivery:
+  * only top-priority newly changed insights generate inbox items
+  * duplicate spam is suppressed by surface + driver + report-type + content-hash delivery records
+  * inbox items deep-link back into the existing team-management surface rather than widening Step 8 result DTOs
+* deterministic coverage now proves:
+  * multiple report types can be packaged into latest-insight summaries
+  * new insights surface once
+  * duplicate inbox spam is prevented
+  * team-management surface view models consume only observability-owned outputs
+  * the authoritative diagnostics -> observability -> delivery path still runs on the same single Step 8 shell
+
+### What remains / next step
+
+* rich driver-insight summaries remain runtime-local only; app restart/save-load still drops the team-overview card state by design
+* the inbox persists concise surfaced messages, but that inbox persistence is not observability-state persistence
+* dashboard action-center integration, a dedicated scouting screen, and broader historical insight browsing remain deferred
+* the next recommended batch is either:
+  * a bounded persistence/lifecycle pass for observability delivery state once save/resume truly needs it, or
+  * broader management/report consumption on additional existing pages while keeping the same observability boundary
+
+### Notes / risks
+
+* this is not a persistence/save-schema pass
+* public `SimulationBridgeResult` / `EntrantEventPerformanceProfile` surfaces remain unchanged
+* no hidden-truth values are exposed directly through inbox or team-management delivery
+* delivery bookkeeping remains separate from belief truth and hidden truth
+
+---
+
 ## Entry 053 - Step 8 driver-model batch 9 implemented: player-facing observability, belief, and debrief reporting
 
 **Area:** Race weekend simulation / driver model / management-facing reporting

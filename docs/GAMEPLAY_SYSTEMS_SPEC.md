@@ -326,6 +326,7 @@ The UI should expose points gained from the official processed result rather tha
 ### Interactions
 
 * consumes official result and championship update data
+* now also consumes observability-owned driver insight reporting for player-team debrief, inbox delivery, and team-management follow-up
 * later may also surface finance effects and development consequences
 
 ---
@@ -1007,6 +1008,7 @@ This area groups team-organization systems together.
 * staff page/tab
 * organizational overview
 * contract visibility for key team personnel
+* latest player-team driver insight review fed from the observability/reporting layer
 
 ### Notes
 

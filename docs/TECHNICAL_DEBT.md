@@ -160,24 +160,25 @@ The next safe work is a player-facing observability/reporting layer that consume
 
 ### Issue
 
-The Step 8 observability/evidence/belief/reporting layer is now implemented and wired into the weekend debrief, but it is intentionally same-run and in-memory only. The bridge-to-debrief handoff currently depends on `Step8BridgeArtifactStore`, and the first live UI surface is only `RaceWeekendPage.razor`.
+The Step 8 observability/evidence/belief/reporting layer is now implemented and wired into the weekend debrief, persisted inbox delivery, and a runtime-local team-management insight card. The bridge-to-debrief handoff still depends on `Step8BridgeArtifactStore`, while rich insight storage depends on the runtime-only `DriverInsightRuntimeStore`.
 
 ### Why this matters
 
-The architecture is now safer because player-facing reporting no longer has to read hidden truth directly, but the new layer is not yet durable across app restarts, save/load, or later inbox/scouting workflows.
+The architecture is now safer because player-facing reporting no longer has to read hidden truth directly, and broader delivery no longer needs a second reporting path. The remaining limit is that the richer team-management insight state is still not durable across app restarts, save/load, or later historical-review/scouting workflows.
 
 ### Main risk
 
 Future work could assume that:
 
 * observability state already persists across weekends
-* the internal bridge artifact store is a long-lived lifecycle contract
+* the internal bridge artifact store or runtime `DriverInsightRuntimeStore` are long-lived lifecycle contracts
+* persisted inbox messages are equivalent to persisted observability state
 * the older compatibility `DriverBeliefState` is still the right source for future player-facing knowledge
 
 ### Desired direction
 
 Keep the new observability aggregate as the only authoritative player-knowledge source.
-Add persistence only when the save/weekend lifecycle truly requires it, and keep that persistence separate from hidden driver truth and public Step 8 result DTOs.
+Add persistence only when the save/weekend lifecycle truly requires it, keep that persistence separate from hidden driver truth and public Step 8 result DTOs, and do not let inbox persistence become a shortcut replacement for real observability-state persistence.
 
 ### Main risk
 
