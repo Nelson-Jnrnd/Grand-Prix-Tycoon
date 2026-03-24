@@ -3,6 +3,7 @@ using GrandPrixTycoon.Application.Championship;
 using GrandPrixTycoon.Domain.Management.Finance;
 using GrandPrixTycoon.Domain.ChampionshipRules;
 using GrandPrixTycoon.Domain.RaceWeekend;
+using GrandPrixTycoon.Domain.Simulation.Drivers;
 
 namespace GrandPrixTycoon.Application.Game.RaceWeekend;
 
@@ -130,7 +131,27 @@ public sealed record WeekendCompletionResult(
     ChampionshipSnapshot ChampionshipSnapshot,
     RaceWeekendFinanceEffect FinanceEffect,
     AdvanceResult PostRaceAdvance,
+    WeekendDriverDebrief? DriverDebrief,
     bool WasRecovered);
+
+public sealed record WeekendDriverDebrief(
+    int Round,
+    int RaceId,
+    string RaceName,
+    IReadOnlyList<WeekendDriverDebriefEntry> Drivers);
+
+public sealed record WeekendDriverDebriefEntry(
+    long? DriverPageId,
+    string DriverName,
+    int? TeamId,
+    string TeamName,
+    DriverObservabilityState ObservabilityState,
+    IReadOnlyList<DriverReportOutput> Reports)
+{
+    [JsonIgnore]
+    public DriverReportOutput? SessionDebrief =>
+        Reports.FirstOrDefault(report => report.ReportType == DriverReportType.SessionDebrief);
+}
 
 public sealed record RaceWeekendPreparationResult(
     int Round,

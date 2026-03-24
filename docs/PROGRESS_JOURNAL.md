@@ -64,6 +64,77 @@ Contributors do not need to follow this rigidly every time, but entries should r
 
 ---
 
+## Entry 053 - Step 8 driver-model batch 9 implemented: player-facing observability, belief, and debrief reporting
+
+**Area:** Race weekend simulation / driver model / management-facing reporting
+**Status:** Implemented
+
+### What changed
+
+The next Step 8 execution batch is now live on top of the same single authoritative minisector shell:
+
+* a distinct observability-owned state family now exists in `GrandPrixTycoon.Domain/Simulation/Drivers/DriverObservabilityContracts.cs`
+  * `DriverObservabilityState`
+  * `DriverEvidenceLedger`
+  * domain-scoped `BeliefEstimate` blocks
+  * `DriverReportingState`
+  * `DriverVisibilityFlags`
+  * confidence-limited `DriverReportOutput` structures
+* the new observability layer is explicitly separate from hidden driver truth and from the older thin compatibility `DriverBeliefState`
+* `RaceWeekendSimulationBridge.BuildInternal(...)` now feeds an internal observability artifact with per-entrant session summaries and minisector execution traces without widening `SimulationBridgeResult` or `EntrantEventPerformanceProfile`
+* `DriverWeekendObservabilityService` now ingests evidence from the live Step 8 runtime, including:
+  * session projection breakdowns
+  * startup competitive context
+  * qualifying-to-race carryover summaries
+  * owner/runtime battle window traces
+  * wet-running context
+  * setup and issue-burden signals
+  * bounded mental trend summaries
+  * racecraft event outcomes
+  * session-end official outcomes
+* belief recomputation is now live with:
+  * repeated-evidence confidence growth
+  * contradiction-sensitive confidence reduction
+  * freshness decay
+  * dry-versus-wet context separation
+  * visibility gating for sections/widgets
+* management-facing reporting is now generated from belief state only, not from hidden truth:
+  * scouting-style summary
+  * session debrief
+  * qualifying-to-race carryover insight
+  * wet read
+  * pressure read
+  * setup read
+  * longitudinal review
+* `RaceWeekendService.FinalizeAsync(...)` now attaches a debrief-facing `WeekendDriverDebrief` payload to `WeekendCompletionResult`
+* `RaceWeekendPage.razor` now renders a first live driver debrief section for the player team after results are confirmed
+* MAUI DI/runtime wiring was corrected so the live app uses the same deterministic Step 8 runtime depth already assumed by the Step 8 shell/tests instead of older placeholder stage registrations
+* deterministic unit/integration coverage now protects:
+  * evidence provenance
+  * confidence growth/contradiction/staleness behavior
+  * wet gating
+  * uncertainty-aware report wording
+  * no raw internal packet-name leaks
+  * unchanged public Step 8 result surfaces
+  * same-run bridge diagnostics -> observability -> debrief integration
+
+### What remains / next step
+
+* observability state is still runtime/debrief-local; persistence/save-schema support remains intentionally deferred
+* the first live player-facing surface is the race-weekend debrief only; broader inbox/scouting/longitudinal management surfaces remain later work
+* the old thin `DriverBeliefState` compatibility packet still exists and should be retired later once no older runtime code depends on it
+* the next recommended batch is a persistence/lifecycle pass for observability and selected Step 8 continuity only if the surrounding save/weekend flow now truly needs it; otherwise the next safe product-facing batch is a broader scouting/inbox/report-delivery layer built on the new observability state
+
+### Notes / risks
+
+* this is not a truth/persistence redesign and not a balancing pass
+* the single authoritative Step 8 runtime path was preserved
+* public Step 8 bridge/result DTOs remained unchanged
+* no exact hidden driver truth values are exposed through the new debrief layer
+* no persisted `wetSkill`, `overtakeSkill`, `defenseSkill`, `trafficSkill`, or `startSkill` were introduced
+
+---
+
 ## Entry 052 - Step 8 driver-model batch 8 implemented: broader event-scoped competitive continuity and internal traceability
 
 **Area:** Race weekend simulation / driver model / comparative race-state ownership

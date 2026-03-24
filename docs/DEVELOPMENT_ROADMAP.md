@@ -261,11 +261,17 @@ Current first-pass implementation:
   * `Step8SessionProjectionModel` now builds a per-session field snapshot with startup diagnostics and broader nearby-field comparative context
   * `Step8SessionRaceStateOwner` now owns nearby-field pressure/threat shaping, bounded attack/defense target continuity, traffic continuity, and issue-management continuity across minisectors
   * internal diagnostics for startup carryover, projection breakdowns, and owner window traces now exist for deterministic validation without widening the public bridge/result family
+* a first player-facing observability/reporting layer is now live on top of that same runtime:
+  * hidden truth, evidence, belief, visibility gates, and player-facing reporting are now structurally separated
+  * `DriverWeekendObservabilityService` consumes internal Step 8 diagnostics and execution traces to build evidence-ledger, belief-state, gating, and report output
+  * `RaceWeekendService.FinalizeAsync(...)` now attaches a `WeekendDriverDebrief` payload to `WeekendCompletionResult`
+  * `RaceWeekendPage.razor` now renders the first live management-facing driver debrief for the player team
+  * public Step 8 bridge/result DTOs remain unchanged
 
 Remaining Step 8 depth:
 
 * broaden and improve the curated track-demand dataset
-* decide how the new internal Step 8 diagnostics should feed a later player-facing observability/reporting layer without leaking hidden truth
+* decide when the new observability layer should gain persistence and broader inbox/scouting delivery rather than only weekend-debrief consumption
 * extend the current fixed per-session weather model later with intra-session evolution only when the surrounding lifecycle justifies it
 * decide when and how driver-model truth/runtime state should persist across weekend/session boundaries
 
@@ -497,7 +503,7 @@ The placeholder resolver is replaced by a more credible motorsport simulation sy
 
 ### Immediate priority
 
-* **Choose the next Step 8 consumer/lifecycle pass without reopening architecture**: broader event-scoped competitive continuity and internal diagnostics are now live on the existing shell; the next immediate Step 8 decision is whether to expose that depth through a player-facing observability/reporting layer or persist selected continuity once the surrounding weekend/save lifecycle truly requires it
+* **Choose the next Step 8 lifecycle/productization pass without reopening architecture**: player-facing observability and race-weekend debrief reporting are now live on top of the existing shell; the next immediate Step 8 decision is whether to persist observability/continuity for save-resume flows or broaden the new evidence/belief/reporting layer into inbox/scouting surfaces
 
 ### Secondary priority
 

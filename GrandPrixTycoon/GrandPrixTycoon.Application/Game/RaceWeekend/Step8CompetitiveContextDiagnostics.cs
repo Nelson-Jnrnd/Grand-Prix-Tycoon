@@ -1,3 +1,4 @@
+using GrandPrixTycoon.Application.Game.RaceWeekend.DriverModel;
 using GrandPrixTycoon.Domain.ChampionshipRules;
 using GrandPrixTycoon.Domain.Simulation.Drivers;
 
@@ -95,11 +96,22 @@ internal sealed record Step8SessionOwnerDiagnostics(
     Step8SessionStartupContext StartupContext,
     IReadOnlyList<Step8OwnerWindowTrace> Windows);
 
+internal sealed record Step8EntrantSessionDiagnostics(
+    string EntrantKey,
+    long? DriverPageId,
+    string DriverName,
+    int? TeamId,
+    string TeamName,
+    SessionType SessionType,
+    SessionMentalSummary SessionSummary,
+    IReadOnlyList<DriverMinisectorExecutionResult> Results);
+
 internal sealed record Step8BridgeSessionDiagnostics(
     SessionType SessionType,
     Step8FieldSnapshot FieldSnapshot,
     IReadOnlyDictionary<string, Step8SessionOwnerDiagnostics> OwnerDiagnostics,
-    IReadOnlyDictionary<string, Step8SessionCarryoverSummary> GeneratedCarryover);
+    IReadOnlyDictionary<string, Step8SessionCarryoverSummary> GeneratedCarryover,
+    IReadOnlyDictionary<string, Step8EntrantSessionDiagnostics> EntrantDiagnostics);
 
 internal sealed record Step8BridgeBuildArtifact(
     SimulationBridgeResult PublicResult,

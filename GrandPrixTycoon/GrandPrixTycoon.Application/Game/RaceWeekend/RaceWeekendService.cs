@@ -28,6 +28,8 @@ public sealed class RaceWeekendService : IRaceWeekendService
     private readonly IFinanceService _financeService;
     private readonly ITimeProgressionService _timeProgressionService;
     private readonly IRaceWeekendCompletionRepository _completionRepository;
+    private readonly DriverWeekendObservabilityService _driverObservabilityService;
+    private readonly Step8BridgeArtifactStore _bridgeArtifactStore;
 
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
@@ -43,7 +45,9 @@ public sealed class RaceWeekendService : IRaceWeekendService
         ISeasonCatalog seasonCatalog,
         IFinanceService financeService,
         ITimeProgressionService timeProgressionService,
-        IRaceWeekendCompletionRepository completionRepository)
+        IRaceWeekendCompletionRepository completionRepository,
+        DriverWeekendObservabilityService driverObservabilityService,
+        Step8BridgeArtifactStore bridgeArtifactStore)
     {
         _sessionService = sessionService ?? throw new ArgumentNullException(nameof(sessionService));
         _calendarProvider = calendarProvider ?? throw new ArgumentNullException(nameof(calendarProvider));
@@ -57,6 +61,8 @@ public sealed class RaceWeekendService : IRaceWeekendService
         _financeService = financeService ?? throw new ArgumentNullException(nameof(financeService));
         _timeProgressionService = timeProgressionService ?? throw new ArgumentNullException(nameof(timeProgressionService));
         _completionRepository = completionRepository ?? throw new ArgumentNullException(nameof(completionRepository));
+        _driverObservabilityService = driverObservabilityService ?? throw new ArgumentNullException(nameof(driverObservabilityService));
+        _bridgeArtifactStore = bridgeArtifactStore ?? throw new ArgumentNullException(nameof(bridgeArtifactStore));
     }
 
     public async Task<RaceWeekendContext> GetContextAsync(Guid gameId, int round, CancellationToken ct = default)
@@ -282,12 +288,21 @@ public sealed class RaceWeekendService : IRaceWeekendService
         }
 
         var snapshot = await _championshipService.GetSnapshotAsync(gameId, ct).ConfigureAwait(false);
+        var driverDebrief = _driverObservabilityService.BuildWeekendDebrief(
+            gameId,
+            result,
+            raceDate,
+            calendarItem.TrackId,
+            session.TeamId);
+        _bridgeArtifactStore.Clear(gameId, result.Round);
+
         return new WeekendCompletionResult(
             result,
             applyResult,
             snapshot,
             financeEffect,
             postRaceAdvance,
+            driverDebrief,
             WasRecovered: resumeFromStage >= RaceWeekendCompletionStage.ChampionshipApplied);
     }
 

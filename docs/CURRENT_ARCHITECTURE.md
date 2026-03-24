@@ -1041,6 +1041,40 @@ Current architecture update:
 * weekend weather truth is fixed per simulated session for the full session run; intra-session evolution, drying-line sophistication, and player-facing forecast/reporting are still deferred
 * driver-model truth/runtime state, bounded session carryover, session race-state continuity, and weekend weather truth are not yet persisted outside the current race-weekend assembly path
 
+## Driver Observability Update (2026-03-24)
+
+Step 8 now also has a first live player-facing knowledge layer on top of the hidden runtime shell.
+
+Current architecture update:
+
+* `GrandPrixTycoon.Domain/Simulation/Drivers/DriverObservabilityContracts.cs` now owns a separate observability/reporting contract family rather than reusing hidden driver truth containers
+* the canonical split is now explicit in code:
+  * hidden truth and runtime truth remain in `DriverModelRoot`, dynamic/familiarity/relationship state, weather truth, tire truth, and runtime diagnostics
+  * player/team knowledge now lives in `DriverObservabilityState`, `DriverEvidenceLedger`, domain-scoped `BeliefEstimate` blocks, `DriverReportingState`, and `DriverVisibilityFlags`
+* `RaceWeekendSimulationBridge.BuildInternal(...)` still keeps the public `SimulationBridgeResult` family unchanged, but now also emits internal per-session/per-entrant observability-ready diagnostics for:
+  * projection breakdowns
+  * startup context
+  * owner continuity windows
+  * carryover summaries
+  * session mental summaries
+  * minisector execution outputs
+* `Step8BridgeArtifactStore` now provides a bounded same-run in-memory handoff from the authoritative Step 8 bridge/resolver path into later debrief/report generation
+* `DriverWeekendObservabilityService` in `Application/Game/RaceWeekend/` now owns:
+  * evidence ingestion from the internal Step 8 artifact
+  * belief-state recomputation
+  * visibility gating
+  * report generation from belief state only
+* `RaceWeekendService.FinalizeAsync(...)` now consumes that service and attaches a `WeekendDriverDebrief` payload to `WeekendCompletionResult`
+* `RaceWeekendPage.razor` is the first live player-facing consumer and renders driver debrief cards for the player team after official weekend completion
+* MAUI DI now wires the same deterministic Step 8 runtime stages used by the live shell/tests rather than older placeholder stage registrations for mental/racecraft/immediate consequence flow
+
+Current limit:
+
+* observability is now live only as a same-run debrief/reporting layer; it is not yet persisted across saves or weekends
+* the first live consumer is the race-weekend debrief only; inbox/scouting screens and broader management knowledge UX are still deferred
+* `DriverSimulationFoundation.PlayerBeliefState` remains as a compatibility packet, but the new observability aggregate is now the authoritative source for evidence, belief, gating, and report generation
+* the internal bridge artifact store is intentionally in-memory and event-local for now; resumed/future-session debrief persistence is a later lifecycle decision rather than part of the current race-result contract
+
 ## Track Tool Update (2026-03-14)
 
 Track authoring architecture is now broader than the earlier structured-import-only pass.

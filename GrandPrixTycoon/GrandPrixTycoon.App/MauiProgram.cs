@@ -245,15 +245,15 @@ namespace GrandPrixTycoon.App
             builder.Services.AddSingleton<SessionWeatherTrackStateProjector>();
             builder.Services.AddSingleton<IWeekendWeatherTruthResolver, DeterministicWeekendWeatherTruthResolver>();
             builder.Services.AddSingleton<ISharedDriverDerivationStage, PlaceholderSharedDriverDerivationStage>();
-            builder.Services.AddSingleton<IMentalRuntimeInfluenceStage, PlaceholderMentalRuntimeInfluenceStage>();
+            builder.Services.AddSingleton<IMentalRuntimeInfluenceStage, DeterministicMentalRuntimeInfluenceStage>();
             builder.Services.AddSingleton<IWetWeatherResolutionStage, DeterministicWetWeatherResolutionStage>();
             builder.Services.AddSingleton<ITireInputAssemblyStage, PlaceholderTireInputAssemblyStage>();
             builder.Services.AddSingleton<ITireModelStage, PlaceholderTireModelStage>();
             builder.Services.AddSingleton<IBaselineDriverPerformanceStage, PlaceholderBaselineDriverPerformanceStage>();
-            builder.Services.AddSingleton<IRacecraftTriggerStage, PlaceholderRacecraftTriggerStage>();
-            builder.Services.AddSingleton<IRacecraftResolutionStage, PlaceholderRacecraftResolutionStage>();
-            builder.Services.AddSingleton<IImmediateDriverConsequenceStage, PlaceholderImmediateDriverConsequenceStage>();
-            builder.Services.AddSingleton<IMentalTransitionStage, PlaceholderMentalTransitionStage>();
+            builder.Services.AddSingleton<IRacecraftTriggerStage, DeterministicRacecraftTriggerStage>();
+            builder.Services.AddSingleton<IRacecraftResolutionStage, DeterministicRacecraftResolutionStage>();
+            builder.Services.AddSingleton<IImmediateDriverConsequenceStage, DeterministicImmediateDriverConsequenceStage>();
+            builder.Services.AddSingleton<IMentalTransitionStage, DeterministicMentalTransitionStage>();
             builder.Services.AddSingleton<IDriverSimulationPipeline>(sp => new DriverSimulationPipeline(
                 sp.GetRequiredService<ISharedDriverDerivationStage>(),
                 sp.GetRequiredService<IMentalRuntimeInfluenceStage>(),
@@ -266,11 +266,16 @@ namespace GrandPrixTycoon.App
                 sp.GetRequiredService<IImmediateDriverConsequenceStage>(),
                 sp.GetRequiredService<IMentalTransitionStage>()));
             builder.Services.AddSingleton<IRaceWeekendSimulationContextFactory, RaceWeekendSimulationContextFactory>();
-            builder.Services.AddSingleton<IRaceWeekendSimulationBridge>(sp =>
+            builder.Services.AddSingleton<Step8BridgeArtifactStore>();
+            builder.Services.AddSingleton<RaceWeekendSimulationBridge>(sp =>
                 new RaceWeekendSimulationBridge(
                     sp.GetRequiredService<IDriverSimulationPipeline>(),
                     sp.GetRequiredService<SessionWeatherTrackStateProjector>()));
-            builder.Services.AddSingleton<IRaceWeekendResolver, AdvancedRaceWeekendResolver>();
+            builder.Services.AddSingleton<IRaceWeekendSimulationBridge>(sp => sp.GetRequiredService<RaceWeekendSimulationBridge>());
+            builder.Services.AddSingleton<DriverWeekendObservabilityService>();
+            builder.Services.AddSingleton<IRaceWeekendResolver>(sp => new AdvancedRaceWeekendResolver(
+                sp.GetRequiredService<RaceWeekendSimulationBridge>(),
+                sp.GetRequiredService<Step8BridgeArtifactStore>()));
             builder.Services.AddSingleton<IRaceWeekendCompletionRepository>(sp =>
                 new SqliteRaceWeekendCompletionRepository(sp.GetRequiredService<SqliteGameStateDatabase>()));
             builder.Services.AddSingleton<IRaceWeekendService>(sp => new RaceWeekendService(
@@ -285,7 +290,9 @@ namespace GrandPrixTycoon.App
                 sp.GetRequiredService<ISeasonCatalog>(),
                 sp.GetRequiredService<IFinanceService>(),
                 sp.GetRequiredService<ITimeProgressionService>(),
-                sp.GetRequiredService<IRaceWeekendCompletionRepository>()));
+                sp.GetRequiredService<IRaceWeekendCompletionRepository>(),
+                sp.GetRequiredService<DriverWeekendObservabilityService>(),
+                sp.GetRequiredService<Step8BridgeArtifactStore>()));
 
             builder.Services.AddSingleton<IDashboardService>(sp => new DashboardService(
                 sp.GetRequiredService<IGameSessionService>(),

@@ -4,6 +4,7 @@
 @using GrandPrixTycoon.Application.Game
 @using GrandPrixTycoon.Application.Game.RaceWeekend
 @using GrandPrixTycoon.Domain.RaceWeekend
+@using GrandPrixTycoon.Domain.Simulation.Drivers
 @inject IRaceWeekendService RaceWeekendService
 @inject IChampionshipService ChampionshipService
 @inject ICurrentGameSession CurrentSession
@@ -103,6 +104,73 @@ else if (_finalized && _result is not null && _context is not null)
 
     @if (_completion is not null)
     {
+        @if (PlayerDriverDebriefs.Count > 0)
+        {
+            <MudText Typo="Typo.h6" Class="mb-2">Driver Debrief</MudText>
+            @foreach (var driver in PlayerDriverDebriefs)
+            {
+                <MudPaper Elevation="1" Style="border-radius: 12px; padding: 16px;" Class="mb-4">
+                    <MudStack Spacing="2">
+                        <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center">
+                            <MudStack Spacing="0">
+                                <MudText Typo="Typo.subtitle1" Style="font-weight:700">@driver.DriverName</MudText>
+                                <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                    Knowledge @driver.ObservabilityState.BeliefState.OverallKnowledgeRating.ToString("P0")
+                                </MudText>
+                            </MudStack>
+                            <MudStack Row="true" Spacing="1">
+                                @foreach (var insight in driver.ObservabilityState.ReportState.UnreadInsightFlags.Take(3))
+                                {
+                                    <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary">
+                                        @FormatInsight(insight)
+                                    </MudChip>
+                                }
+                            </MudStack>
+                        </MudStack>
+
+                        @foreach (var report in VisibleDriverReports(driver))
+                        {
+                            <MudDivider />
+                            <MudStack Spacing="1">
+                                <MudText Typo="Typo.subtitle2">@FormatReportTitle(report.ReportType)</MudText>
+                                @foreach (var reportSection in report.Sections)
+                                {
+                                    <MudStack Spacing="0">
+                                        <MudText Typo="Typo.caption" Color="Color.Secondary">@FormatReportTopic(reportSection.Topic)</MudText>
+                                        <MudText Typo="Typo.body2">@reportSection.TextBody</MudText>
+                                        @if (reportSection.OptionalEstimate is not null)
+                                        {
+                                            <MudText Typo="Typo.caption" Color="Color.Tertiary">
+                                                Confidence @reportSection.OptionalEstimate.DisplayConfidence.ToString("P0")
+                                            </MudText>
+                                        }
+                                        @if (reportSection.SourceBadges.Count > 0)
+                                        {
+                                            <MudStack Row="true" Spacing="1" Class="mt-1">
+                                                @foreach (var badge in reportSection.SourceBadges)
+                                                {
+                                                    <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Color="Color.Secondary">
+                                                        @FormatSourceBadge(badge)
+                                                    </MudChip>
+                                                }
+                                            </MudStack>
+                                        }
+                                    </MudStack>
+                                }
+                            </MudStack>
+                        }
+
+                        @if (driver.ObservabilityState.ReportState.ActiveWarnings.Count > 0)
+                        {
+                            <MudAlert Severity="Severity.Info" Dense="true">
+                                @string.Join(" ", driver.ObservabilityState.ReportState.ActiveWarnings.Take(2).Select(FormatWarning))
+                            </MudAlert>
+                        }
+                    </MudStack>
+                </MudPaper>
+            }
+        }
+
         <MudText Typo="Typo.h6" Class="mb-2">Weekend Finance</MudText>
         <MudPaper Elevation="1" Style="border-radius: 12px; padding: 16px;" Class="mb-4">
             <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center">
@@ -524,8 +592,77 @@ else if (_context is not null)
     private IReadOnlyList<TeamStandingDelta> TeamDeltas =>
         _completion?.ChampionshipApplyResult.TeamDeltas ?? [];
 
+    private IReadOnlyList<WeekendDriverDebriefEntry> PlayerDriverDebriefs =>
+        _completion?.DriverDebrief?.Drivers
+            .Where(driver => IsPlayerTeam(driver.TeamId, driver.TeamName))
+            .ToList() ?? [];
+
     private bool IsPlayerTeam(int? teamId, string teamName) =>
         string.Equals(_playerTeamName, teamName, StringComparison.OrdinalIgnoreCase);
+
+    private static IReadOnlyList<DriverReportOutput> VisibleDriverReports(WeekendDriverDebriefEntry entry) =>
+        entry.Reports
+            .Where(report => report.Sections.Count > 0 && report.ReportType != DriverReportType.ScoutingSummary)
+            .ToList();
+
+    private static string FormatReportTitle(DriverReportType reportType) => reportType switch
+    {
+        DriverReportType.SessionDebrief => "Session Debrief",
+        DriverReportType.QualifyingToRaceCarryover => "Carryover Insight",
+        DriverReportType.WetRead => "Wet Read",
+        DriverReportType.PressureRead => "Pressure Read",
+        DriverReportType.SetupRead => "Setup Read",
+        DriverReportType.LongitudinalDriverReview => "Longitudinal Review",
+        _ => reportType.ToString()
+    };
+
+    private static string FormatReportTopic(DriverReportTopic topic) => topic switch
+    {
+        DriverReportTopic.PaceOverview => "Pace",
+        DriverReportTopic.SetupRead => "Setup",
+        DriverReportTopic.TireRead => "Tires",
+        DriverReportTopic.WetRead => "Wet Running",
+        DriverReportTopic.PressureRead => "Pressure",
+        DriverReportTopic.RacecraftRead => "Racecraft",
+        DriverReportTopic.EngineerFit => "Engineer Fit",
+        DriverReportTopic.CarryoverRead => "Carryover",
+        DriverReportTopic.FormTrend => "Form",
+        _ => "Unknowns"
+    };
+
+    private static string FormatSourceBadge(DriverObservationSourceType sourceType) => sourceType switch
+    {
+        DriverObservationSourceType.Qualifying => "Qualifying",
+        DriverObservationSourceType.RaceSession => "Race",
+        DriverObservationSourceType.WetSession => "Wet",
+        DriverObservationSourceType.RacecraftEvent => "Battles",
+        DriverObservationSourceType.EngineerFeedback => "Engineer",
+        DriverObservationSourceType.SessionCarryover => "Carryover",
+        DriverObservationSourceType.OfficialResult => "Outcome",
+        _ => sourceType.ToString()
+    };
+
+    private static string FormatWarning(DriverReportWarningFlag warning) => warning switch
+    {
+        DriverReportWarningFlag.LowEvidence => "Evidence is still limited.",
+        DriverReportWarningFlag.MixedSignals => "Recent samples point in different directions.",
+        DriverReportWarningFlag.StaleEvidence => "Some reads are already losing freshness.",
+        DriverReportWarningFlag.NoWetData => "Wet running is still largely unknown.",
+        DriverReportWarningFlag.ConfoundedSetup => "Setup evidence is still confounded by context.",
+        DriverReportWarningFlag.SparseRacecraftSample => "Racecraft evidence remains sparse.",
+        _ => warning.ToString()
+    };
+
+    private static string FormatInsight(DriverInsightFlag insight) => insight switch
+    {
+        DriverInsightFlag.PaceReadUnlocked => "Pace Read",
+        DriverInsightFlag.SetupReadUnlocked => "Setup Read",
+        DriverInsightFlag.WetReadUnlocked => "Wet Read",
+        DriverInsightFlag.PressureReadUnlocked => "Pressure Read",
+        DriverInsightFlag.MixedSignalsDetected => "Mixed Signals",
+        DriverInsightFlag.StrongCarryoverRead => "Carryover Read",
+        _ => insight.ToString()
+    };
 
     private static string FormatPoints(decimal points, bool isClassified) =>
         !isClassified ? "—" : points == 0m ? "0" : points.ToString("0.#");

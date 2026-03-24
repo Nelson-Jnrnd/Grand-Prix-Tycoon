@@ -120,7 +120,11 @@ public sealed class RaceWeekendSimulationBridge : IRaceWeekendSimulationBridge
                     pair => pair.Key,
                     pair => pair.Value.OwnerDiagnostics,
                     StringComparer.Ordinal),
-                qualifyingCarryover),
+                qualifyingCarryover,
+                qualifyingAggregations.ToDictionary(
+                    pair => pair.Key,
+                    pair => BuildEntrantSessionDiagnostics(pair.Key, pair.Value, SessionType.Qualifying),
+                    StringComparer.Ordinal)),
             new Step8BridgeSessionDiagnostics(
                 SessionType.FeatureRace,
                 raceFieldSnapshot,
@@ -128,7 +132,11 @@ public sealed class RaceWeekendSimulationBridge : IRaceWeekendSimulationBridge
                     pair => pair.Key,
                     pair => pair.Value.OwnerDiagnostics,
                     StringComparer.Ordinal),
-                raceCarryover));
+                raceCarryover,
+                raceAggregations.ToDictionary(
+                    pair => pair.Key,
+                    pair => BuildEntrantSessionDiagnostics(pair.Key, pair.Value, SessionType.FeatureRace),
+                    StringComparer.Ordinal)));
     }
 
     private EntrantEventPerformanceProfile BuildEntrantProfile(
@@ -819,6 +827,23 @@ public sealed class RaceWeekendSimulationBridge : IRaceWeekendSimulationBridge
 
     private static double NormalizeDriverState(double value) =>
         Math.Clamp((Math.Clamp(value, 1d, 99d) - 1d) / 98d, 0d, 1d);
+
+    private static Step8EntrantSessionDiagnostics BuildEntrantSessionDiagnostics(
+        string entrantKey,
+        DriverShellAggregation aggregation,
+        SessionType sessionType)
+    {
+        var entrant = aggregation.FinalEntrant;
+        return new Step8EntrantSessionDiagnostics(
+            entrantKey,
+            entrant.DriverPageId,
+            entrant.DriverName,
+            entrant.TeamId,
+            entrant.TeamName,
+            sessionType,
+            aggregation.SessionSummary,
+            aggregation.Results);
+    }
 
     private sealed record DriverShellAggregation(
         SimulationEntrant FinalEntrant,

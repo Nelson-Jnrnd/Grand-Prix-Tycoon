@@ -2,18 +2,24 @@ namespace GrandPrixTycoon.Application.Game.RaceWeekend;
 
 public sealed class AdvancedRaceWeekendResolver : IRaceWeekendResolver
 {
-    private readonly IRaceWeekendSimulationBridge _bridge;
+    private readonly RaceWeekendSimulationBridge _bridge;
+    private readonly Step8BridgeArtifactStore _artifactStore;
 
-    public AdvancedRaceWeekendResolver(IRaceWeekendSimulationBridge bridge)
+    public AdvancedRaceWeekendResolver(
+        RaceWeekendSimulationBridge bridge,
+        Step8BridgeArtifactStore artifactStore)
     {
         _bridge = bridge ?? throw new ArgumentNullException(nameof(bridge));
+        _artifactStore = artifactStore ?? throw new ArgumentNullException(nameof(artifactStore));
     }
 
     public RawWeekendOutcome Resolve(RaceWeekendSimulationContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        var bridge = _bridge.Build(context);
+        var artifact = _bridge.BuildInternal(context);
+        _artifactStore.Store(context.GameId, context.Weekend.Round, artifact);
+        var bridge = artifact.PublicResult;
 
         var qualifying = BuildQualifying(context, bridge);
         var gridByDriver = qualifying

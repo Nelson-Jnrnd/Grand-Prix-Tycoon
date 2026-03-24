@@ -153,6 +153,32 @@ Future work could accidentally treat the runtime-only `Step8SessionRaceStateOwne
 Keep replacing unfinished breadth incrementally behind the existing contracts.
 The next safe work is a player-facing observability/reporting layer that consumes the new internal diagnostics without leaking hidden truth, or a persistence/lifecycle pass once the surrounding weekend/save flow genuinely requires long-lived continuity.
 
+## 1.3A Step 8 observability is now live, but persistence and broader delivery surfaces remain deferred
+
+**Status:** Confirmed
+**Severity:** Medium
+
+### Issue
+
+The Step 8 observability/evidence/belief/reporting layer is now implemented and wired into the weekend debrief, but it is intentionally same-run and in-memory only. The bridge-to-debrief handoff currently depends on `Step8BridgeArtifactStore`, and the first live UI surface is only `RaceWeekendPage.razor`.
+
+### Why this matters
+
+The architecture is now safer because player-facing reporting no longer has to read hidden truth directly, but the new layer is not yet durable across app restarts, save/load, or later inbox/scouting workflows.
+
+### Main risk
+
+Future work could assume that:
+
+* observability state already persists across weekends
+* the internal bridge artifact store is a long-lived lifecycle contract
+* the older compatibility `DriverBeliefState` is still the right source for future player-facing knowledge
+
+### Desired direction
+
+Keep the new observability aggregate as the only authoritative player-knowledge source.
+Add persistence only when the save/weekend lifecycle truly requires it, and keep that persistence separate from hidden driver truth and public Step 8 result DTOs.
+
 ### Main risk
 
 * cross-domain leakage

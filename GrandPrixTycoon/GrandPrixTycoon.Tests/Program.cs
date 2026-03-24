@@ -253,7 +253,9 @@ internal static class TestRunner
 
     private static Task AdvancedResolverIsDeterministicAsync()
     {
-        var resolver = new AdvancedRaceWeekendResolver(new RaceWeekendSimulationBridge());
+        var resolver = new AdvancedRaceWeekendResolver(
+            new RaceWeekendSimulationBridge(),
+            new Step8BridgeArtifactStore());
         var context = BuildContext(
             raceId: 3,
             raceName: "British Grand Prix",
@@ -307,6 +309,7 @@ internal static class TestRunner
                 new EntryWithDrivers(2, "22", 20, "Team B", [new EntryDriverInfo(2, "Driver Two", null)])
             ]);
 
+        var artifactStore = new Step8BridgeArtifactStore();
         var service = new RaceWeekendService(
             new StubGameSessionService(session),
             new StubSeasonCalendarProvider([
@@ -322,14 +325,16 @@ internal static class TestRunner
                     BuildEntrant(2, "Driver Two", 20, "Team B", PowerSnapshot(20))
                 ],
                 baseWeekend: weekend)),
-            new AdvancedRaceWeekendResolver(new RaceWeekendSimulationBridge()),
+            new AdvancedRaceWeekendResolver(new RaceWeekendSimulationBridge(), artifactStore),
             new StubChampionshipService(),
             new StubRulesResolver(),
             CreateOfficializer(),
             new StubSeasonCatalog(new Season(2026, 1, "Formula Test", 2026)),
             new StubFinanceService(),
             new StubTimeProgressionService(),
-            new InMemoryCompletionRepository());
+            new InMemoryCompletionRepository(),
+            new DriverWeekendObservabilityService(artifactStore),
+            artifactStore);
 
         var result = await service.SimulateAsync(gameId, 1).ConfigureAwait(false);
 
@@ -523,6 +528,7 @@ internal static class TestRunner
             0);
 
         var progression = new StubTimeProgressionService();
+        var artifactStore = new Step8BridgeArtifactStore();
         var service = new RaceWeekendService(
             new StubGameSessionService(session),
             new StubSeasonCalendarProvider([
@@ -540,14 +546,16 @@ internal static class TestRunner
                     BuildEntrant(1, "Driver One", 10, "Team A", BalancedSnapshot(10)),
                     BuildEntrant(2, "Driver Two", 20, "Team B", PowerSnapshot(20))
                 ])),
-            new AdvancedRaceWeekendResolver(new RaceWeekendSimulationBridge()),
+            new AdvancedRaceWeekendResolver(new RaceWeekendSimulationBridge(), artifactStore),
             new StubChampionshipService(session),
             new StubRulesResolver(),
             CreateOfficializer(),
             new StubSeasonCatalog(new Season(2026, 1, "Formula Test", 2026)),
             new StubFinanceService(),
             progression,
-            new InMemoryCompletionRepository());
+            new InMemoryCompletionRepository(),
+            new DriverWeekendObservabilityService(artifactStore),
+            artifactStore);
 
         var simulated = await service.SimulateAsync(gameId, 1).ConfigureAwait(false);
         var completion = await service.FinalizeAsync(gameId, simulated).ConfigureAwait(false);
