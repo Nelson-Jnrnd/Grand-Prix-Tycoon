@@ -2189,3 +2189,23 @@ Step 8 is now materially safer to maintain and calibrate:
 * the internal `DriverBeliefEstimateState` packet still exists as a bounded compatibility layer for the live shell, but it remains non-persisted and non-authoritative next to the observability aggregate
 * broader Step 8 persistence, relationship/familiarity durability, weather-truth durability, and mid-weekend resume remain intentionally deferred
 * future Step 8 work is now primarily calibration/balancing, data breadth, and later lifecycle-driven expansion rather than major structural rewiring
+
+---
+
+## Entry 048 - World data extraction rebuilt in WorldData/
+
+**Area:** Data / world model
+**Status:** First version implemented. Not connected to the app, which still reads `fia_drivers.sqlite`.
+
+### What changed
+
+`WorldData/` replaces the scraper of `DataScrapping/`. It reads the source text of the season pages, 40 per request, keeps it on disk, and
+rebuilds the whole database offline. Each driver, team and circuit has one identity, and every season is checked against itself.
+
+Coverage: 26 championships, 315 seasons, 2000 to 2026. Race dates exist for 97% of the races; the first database had none.
+
+### What remains
+
+* the first database has 95 championships: the minor ones are not in `series.json` yet
+* part of the Wikidata items are still to be read, run `python -m worlddata fetch` again
+* 1 season has no standings on its page (Japanese Formula 3, 2008)

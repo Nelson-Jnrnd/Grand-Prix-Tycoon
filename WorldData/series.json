@@ -1,0 +1,31 @@
+{
+  "_note": "One row per championship. {y} is the season year, {y-} is a split season named after the year it ends in, such as 2014–15 for 2015. Several titles are tried because Wikipedia renames pages; redirects are followed. tier: 1 = top level, 2 to 5 = the ladder below it.",
+  "series": [
+    {"id": "f1", "name": "Formula One", "tier": 1, "region": "World", "from": 2000, "to": 2026, "titles": ["{y} Formula One World Championship"]},
+    {"id": "f2", "name": "FIA Formula 2", "tier": 2, "region": "World", "from": 2017, "to": 2026, "titles": ["{y} Formula 2 Championship"]},
+    {"id": "gp2", "name": "GP2 Series", "tier": 2, "region": "World", "from": 2005, "to": 2016, "titles": ["{y} GP2 Series"]},
+    {"id": "f3000", "name": "International Formula 3000", "tier": 2, "region": "World", "from": 2000, "to": 2004, "titles": ["{y} International Formula 3000 Championship", "{y} International Formula 3000 season"]},
+    {"id": "fr35", "name": "Formula Renault 3.5", "tier": 2, "region": "Europe", "from": 2005, "to": 2015, "titles": ["{y} Formula Renault 3.5 Series"]},
+    {"id": "f3", "name": "FIA Formula 3", "tier": 3, "region": "World", "from": 2019, "to": 2026, "titles": ["{y} FIA Formula 3 Championship"]},
+    {"id": "gp3", "name": "GP3 Series", "tier": 3, "region": "World", "from": 2010, "to": 2018, "titles": ["{y} GP3 Series"]},
+    {"id": "f3eu", "name": "FIA Formula 3 European Championship", "tier": 3, "region": "Europe", "from": 2012, "to": 2018, "titles": ["{y} FIA Formula 3 European Championship"]},
+    {"id": "f3euro", "name": "Formula 3 Euro Series", "tier": 3, "region": "Europe", "from": 2003, "to": 2012, "titles": ["{y} Formula 3 Euro Series"]},
+    {"id": "f3gb", "name": "British Formula 3", "tier": 3, "region": "United Kingdom", "from": 2000, "to": 2014, "titles": ["{y} British Formula 3 International Series", "{y} British Formula 3 season", "{y} British Formula Three Championship", "{y} British Formula 3 Championship"]},
+    {"id": "gb3", "name": "GB3 Championship", "tier": 4, "region": "United Kingdom", "from": 2016, "to": 2026, "titles": ["{y} GB3 Championship", "{y} BRDC British Formula 3 Championship"]},
+    {"id": "f3jp", "name": "Japanese Formula 3", "tier": 3, "region": "Japan", "from": 2000, "to": 2019, "titles": ["{y} Japanese Formula 3 Championship"]},
+    {"id": "freca", "name": "Formula Regional European Championship", "tier": 4, "region": "Europe", "from": 2019, "to": 2026, "titles": ["{y} Formula Regional European Championship"]},
+    {"id": "fr20", "name": "Eurocup Formula Renault 2.0", "tier": 4, "region": "Europe", "from": 2005, "to": 2020, "titles": ["{y} Eurocup Formula Renault 2.0", "{y} Formula Renault Eurocup"]},
+    {"id": "f4it", "name": "Italian F4", "tier": 5, "region": "Italy", "from": 2014, "to": 2026, "titles": ["{y} Italian F4 Championship"]},
+    {"id": "f4gb", "name": "F4 British Championship", "tier": 5, "region": "United Kingdom", "from": 2015, "to": 2026, "titles": ["{y} F4 British Championship", "{y} MSA Formula Championship"]},
+    {"id": "f4es", "name": "F4 Spanish Championship", "tier": 5, "region": "Spain", "from": 2016, "to": 2026, "titles": ["{y} F4 Spanish Championship"]},
+    {"id": "f4de", "name": "ADAC Formula 4", "tier": 5, "region": "Germany", "from": 2015, "to": 2022, "titles": ["{y} ADAC Formula 4 Championship"]},
+    {"id": "f4fr", "name": "French F4", "tier": 5, "region": "France", "from": 2011, "to": 2026, "titles": ["{y} French F4 Championship"]},
+    {"id": "f4ae", "name": "Formula 4 UAE", "tier": 5, "region": "Middle East", "from": 2017, "to": 2026, "titles": ["{y} Formula 4 UAE Championship", "{y-} Formula 4 UAE Championship", "{y} F4 Middle East Championship"]},
+    {"id": "f1a", "name": "F1 Academy", "tier": 5, "region": "World", "from": 2023, "to": 2026, "titles": ["{y} F1 Academy season", "{y} F1 Academy"]},
+    {"id": "wseries", "not_held": [2020], "name": "W Series", "tier": 4, "region": "World", "from": 2019, "to": 2022, "titles": ["{y} W Series", "{y} W Series season"]},
+    {"id": "indycar", "name": "IndyCar Series", "tier": 1, "region": "North America", "from": 2003, "to": 2026, "titles": ["{y} IndyCar Series", "{y} IndyCar Series season"]},
+    {"id": "indynxt", "not_held": [2020], "name": "Indy NXT", "tier": 2, "region": "North America", "from": 2002, "to": 2026, "titles": ["{y} Indy NXT", "{y} Indy Lights", "{y} Indy Pro Series"]},
+    {"id": "fe", "name": "Formula E", "tier": 1, "region": "World", "from": 2015, "to": 2026, "titles": ["{y-} Formula E World Championship", "{y-} Formula E Championship"]},
+    {"id": "sf", "name": "Super Formula", "tier": 2, "region": "Japan", "from": 2013, "to": 2026, "titles": ["{y} Super Formula Championship", "{y} Super Formula season"]}
+  ]
+}
