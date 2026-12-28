@@ -1,13 +1,15 @@
-"""python -m worlddata fetch | build | verify   (run from the WorldData folder)"""
+"""python -m worlddata fetch | build | audit | export | verify   (run from the WorldData folder)"""
 import argparse
 import datetime
+from pathlib import Path
 
-from . import build, earlier, registry, season, verify, wiki
+from . import audit, build, careers, earlier, export, registry, season, verify, wiki
 
 parser = argparse.ArgumentParser(prog="worlddata", description=__doc__)
-parser.add_argument("step", choices=["fetch", "build", "verify"])
+parser.add_argument("step", choices=["fetch", "build", "audit", "export", "verify"])
 parser.add_argument("--series", nargs="*", help="only these ids of series.json")
 parser.add_argument("--refresh-year", type=int, nargs="*", default=[], help="read these seasons again although they are in the cache")
+parser.add_argument("--careers", action="store_true", help="fetch: also read the page of every driver, which verify compares with the database")
 parser.add_argument("--cache", default="cache")
 parser.add_argument("--out", default="data/worlddata.sqlite")
 args = parser.parse_args()
@@ -24,7 +26,16 @@ if args.step == "fetch":
     links = build.link_titles(cache, args.series)
     wiki.fetch_redirects(cache, [t for t in links if earlier.subject(t) is None], log=say)
     wiki.fetch_subjects(cache, links, log=say)
+    if args.careers:
+        wiki.fetch_pages(cache, careers.pages(args.out), log=say)
 elif args.step == "build":
     print(build.report(build.build(cache, args.out, args.series, this_year=datetime.date.today().year, log=say)))
+elif args.step == "audit":
+    text = audit.run(args.out, cache)
+    Path(args.out).with_name("AUDIT.md").write_text(text, encoding="utf-8")
+    print(text)
+elif args.step == "export":
+    print(export.run(args.out, "explorer/data"))
 else:
     print(verify.formula_one(args.out))
+    print(careers.report(args.out, cache))

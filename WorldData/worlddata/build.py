@@ -3,6 +3,9 @@ import json
 import re
 import sqlite3
 from collections import Counter, defaultdict
+from concurrent.futures import ProcessPoolExecutor
+from datetime import date
+from difflib import SequenceMatcher
 from pathlib import Path
 
 from . import countries, earlier, registry, season as seasons, wiki
@@ -21,7 +24,7 @@ CREATE TABLE entry   (id INTEGER PRIMARY KEY, season_id TEXT NOT NULL REFERENCES
                       team_id INTEGER REFERENCES team, entered_as TEXT, number TEXT, rounds TEXT);
 CREATE TABLE race    (id INTEGER PRIMARY KEY, season_id TEXT NOT NULL REFERENCES season, sequence INTEGER NOT NULL, round INTEGER NOT NULL,
                       code TEXT NOT NULL, session TEXT, circuit_id INTEGER REFERENCES circuit, date TEXT, date_exact INTEGER NOT NULL, cancelled INTEGER NOT NULL,
-                      UNIQUE (season_id, sequence));
+                      exhibition INTEGER NOT NULL, UNIQUE (season_id, sequence));
 CREATE TABLE result  (race_id INTEGER NOT NULL REFERENCES race, driver_id INTEGER NOT NULL REFERENCES driver, team_id INTEGER REFERENCES team,
                       position INTEGER, status TEXT NOT NULL, pole INTEGER NOT NULL, fastest_lap INTEGER NOT NULL, PRIMARY KEY (race_id, driver_id)) WITHOUT ROWID;
 CREATE TABLE standing (season_id TEXT NOT NULL REFERENCES season, driver_id INTEGER NOT NULL REFERENCES driver, class INTEGER NOT NULL,
@@ -35,19 +38,56 @@ CREATE VIEW career AS
          SUM(r.pole) AS poles, SUM(r.fastest_lap) AS fastest_laps, SUM(r.status = 'Ret') AS retirements, t.position, t.points
   FROM result r JOIN race a ON a.id = r.race_id JOIN season s ON s.id = a.season_id JOIN series e ON e.id = s.series_id
        LEFT JOIN standing t ON t.season_id = s.id AND t.driver_id = r.driver_id
-  WHERE NOT a.cancelled GROUP BY r.driver_id, s.id;
+  WHERE NOT a.cancelled AND NOT a.exhibition GROUP BY r.driver_id, s.id;
 """
+
+
+def _spellings():
+    """Names that Wikipedia itself writes in two ways, for drivers who have no page to tell that they are one person."""
+    return {key(k): v for k, v in json.loads((registry.ROOT / "names.json").read_text(encoding="utf-8"))["same_person"].items()}
+
+
+def _one_spelling(parsed):
+    """The entry list and the results of one page often spell a driver in two ways. Someone who entered and is never seen in the results,
+    and someone in the results who never entered, of one country and with nearly one name, are one person."""
+    entered, seen = ({key(p["name"]): p for p in people} for people in (parsed["entries"], parsed["standings"]))
+    pages = [{p["page"] for p in people.values()} - {None} for people in (entered, seen)]
+    missing = {k: p for k, p in entered.items() if k not in seen and p["page"] not in pages[1]}
+    extra = {k: p for k, p in seen.items() if k not in entered and p["page"] not in pages[0]}
+    for old, person in missing.items():
+        close = [k for k, p in extra.items() if countries.code(p["flag"]) == countries.code(person["flag"]) and not (p["page"] and person["page"])
+                 and (SequenceMatcher(None, old, k).ratio() >= 0.88 or set(old.split()) <= set(k.split()) or set(k.split()) <= set(old.split()))]
+        if len(close) == 1:
+            spelling = extra.pop(close[0])
+            for entry in parsed["entries"]:
+                if key(entry["name"]) == old:
+                    entry["name"], entry["page"] = spelling["name"], entry["page"] or spelling["page"]
+
+
+def _load(job):
+    """One season, read by a process of its own. None when no page was found."""
+    folder, spellings, series, year = job
+    cache = wiki.Cache(folder)
+    page = registry.find_page(cache, series, year)
+    if page is None:
+        return None
+    shown = {c: cache.get("call", c) for c in seasons.data_calls(page["text"])}
+    parsed = seasons.parse(page["text"], year, {c: t for c, t in shown.items() if t is not None}, series.get("main_table", {}).get(str(year)))
+    for person in parsed["entries"] + parsed["standings"] + parsed["results"]:
+        person["name"] = spellings.get(key(person["name"]), person["name"])
+    _one_spelling(parsed)
+    return page, parsed
 
 
 def load_seasons(cache, only=None, log=print):
     """Parses every cached season. Yields (series, year, page, parsed)."""
-    for series, year in registry.seasons(only):
-        page = registry.find_page(cache, series, year)
-        if page is None:
-            log(f"{series['id']} {year}: no page")
-            continue
-        shown = {c: cache.get("call", c) for c in seasons.data_calls(page["text"])}
-        yield series, year, page, seasons.parse(page["text"], year, {c: t for c, t in shown.items() if t is not None})
+    wanted, spellings = list(registry.seasons(only)), _spellings()
+    with ProcessPoolExecutor() as readers:
+        for (series, year), found in zip(wanted, readers.map(_load, [(cache.folder, spellings, s, y) for s, y in wanted], chunksize=4)):
+            if found is None:
+                log(f"{series['id']} {year}: no page")
+                continue
+            yield series, year, *found
 
 
 def link_titles(cache, only=None):
@@ -71,6 +111,7 @@ class People:
         self.subjects = {}
         self.found = {}                       # identity -> facts gathered along the way
         self.by_name = defaultdict(set)       # name key -> linked identities
+        self.namesakes = set()                # name keys that two drivers of one season share
 
     def subject(self, title):
         """What Wikidata says of a page, or what the first scraper had read of it, or only its title."""
@@ -83,7 +124,15 @@ class People:
                 or {"item": None, "page": end or title, "claims": {}, "unread": True}
         return self.subjects[title]
 
-    def linked(self, person):
+    def linked(self, person, year):
+        subject = self.subject(person["page"])
+        born = _born(subject)
+        # A link can lead to a namesake: someone of another century is not the driver.
+        if born and not 10 <= year - int(born[:4]) <= 85:
+            return None
+        return self._linked(person)
+
+    def _linked(self, person):
         subject = self.subject(person["page"])
         human = any(v.get("id") == "Q5" for v in subject.get("claims", {}).get("P31", []))
         if subject.get("item") and human:
@@ -94,7 +143,7 @@ class People:
         return None
 
     def learn(self, person, year):
-        identity = self.linked(person)
+        identity = self.linked(person, year)
         if identity:
             self.by_name[key(person["name"])].add(identity)
             self.by_name[key(self.subject(person["page"])["page"].split(" (")[0])].add(identity)
@@ -109,16 +158,20 @@ class People:
             facts["subject"] = self.subject(person["page"])
 
     def identify(self, person, year):
-        identity = self.linked(person)
+        identity = self.linked(person, year)
         if identity:
             return identity
         # No page of their own: the same name, flag and period as one known driver is that driver.
         flag = countries.code(person["flag"])
-        same = [i for i in self.by_name.get(key(person["name"]), ()) if self.found[i]["flags"].get(flag) or flag is None
+        name = key(person["name"])
+        same = [i for i in self.by_name.get(name, ()) if self.found[i]["flags"].get(flag) or flag is None or name not in self.namesakes
                 if min(abs(year - y) for y in self.found[i]["years"]) <= 6]
         if len(same) == 1:
             return same[0]
-        identity = ("name", f"{key(person['name'])}|{flag}" if flag else key(person["name"]))
+        # Young drivers change the licence they race under, so the flag tells two people apart only where both are on one list.
+        # Chinese and Korean names come with the family name first or last.
+        name = " ".join(sorted(name.split()))
+        identity = ("name", f"{name}|{flag}" if flag and key(person["name"]) in self.namesakes else name)
         self.note(identity, person, year)
         return identity
 
@@ -128,6 +181,16 @@ def _born(subject):
         if value["precision"] >= 11:
             return value["time"][1:11]
     return None
+
+
+def born_on_page(text):
+    """The birth date of the box at the top of a driver page, which many people read and correct: right where Wikidata sometimes is not."""
+    found = re.search(r"\{\{\s*(?:birth[ _-]date(?:[ _]and[ _]age)?|bda|birth-date and age)\s*\|([^{}]*)\}\}", text, re.I)
+    numbers = [a.strip() for a in found[1].split("|") if "=" not in a] if found else []
+    try:
+        return date(*map(int, numbers[:3])).isoformat()
+    except (TypeError, ValueError):
+        return None
 
 
 def _top(counter):
@@ -140,6 +203,10 @@ def build(cache, target, only=None, this_year=None, log=print):
     for _, year, _, data in parsed:
         for person in data["entries"] + data["standings"]:
             people.learn(person, year)
+        listed = defaultdict(set)
+        for person in data["standings"]:
+            listed[key(person["name"])].add((person["flag"], person["position"]))
+        people.namesakes |= {name for name, rows in listed.items() if len({flag for flag, _ in rows}) > 1 and len(rows) > 1}
     # Drivers first, so that the order of identities depends on nothing but the data.
     target = Path(target)
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -193,21 +260,28 @@ def build(cache, target, only=None, this_year=None, log=print):
                 identity = place("circuit", spot["circuit_page"], spot["circuit"])
                 circuit = number("circuit", identity)
                 seen_names.setdefault(("name", "circuit", identity), (spot["circuit"], spot["flag"]))
-            db.execute("INSERT INTO race VALUES (?,?,?,?,?,?,?,?,?,?)", (race_id, season_id, sequence, race["round"], race["code"], race["session"] or None,
-                                                                     circuit, spot["date"] if spot else None, bool(spot and spot["exact"]), cancelled(outcomes[race["column"]])))
+            db.execute("INSERT INTO race VALUES (?,?,?,?,?,?,?,?,?,?,?)", (race_id, season_id, sequence, race["round"], race["code"], race["session"] or None,
+                                                                     circuit, spot["date"] if spot else None, bool(spot and spot["exact"]), cancelled(outcomes[race["column"]]), not race["round"]))
             for result in outcomes[race["column"]]:
                 driver = number("driver", people.identify(result, year))
                 teams = {t for rounds, t in drives[driver] if rounds is None or race["round"] in rounds} or {t for _, t in drives[driver]}
                 db.execute("INSERT OR IGNORE INTO result VALUES (?,?,?,?,?,?,?)", (race_id, driver, teams.pop() if len(teams) == 1 else None, result["position"],
                                                                                  result["status"], result["pole"], result["fastest_lap"]))
+        if data["entries"]:
+            db.executemany("INSERT INTO problem VALUES (?, 'warning', 'driver_without_entry', ?)", [(season_id, who) for (who,) in {
+                (r["name"],) for r in data["results"] if r["status"] in STARTED and ids["driver"][people.identify(r, year)] not in drives}])
         for line in data["standings"]:
             db.execute("INSERT OR IGNORE INTO standing VALUES (?,?,?,?,?)", (season_id, number("driver", people.identify(line, year)), line["class"], line["position"], line["points"]))
     for identity, driver in ids["driver"].items():
         facts = people.found[identity]
         subject = facts["subject"] or {}
         name = re.sub(r" \(.*\)$", "", subject["page"]) if subject.get("page") else _top(facts["names"])
-        db.execute("INSERT INTO driver VALUES (?,?,?,?,?,?,?)", (driver, name, subject.get("page"), subject.get("item"), _top(facts["flags"]), _born(subject),
-                                                                     ("first scraper" if subject.get("earlier") else "wikidata") if _born(subject) else None))
+        own_page = (cache.get("page", subject["page"]) if subject.get("page") else None) or {}
+        born, born_from = born_on_page(own_page.get("text", "")), "page"
+        if not born and _born(subject):
+            born, born_from = _born(subject), "first scraper" if subject.get("earlier") else "wikidata"
+        db.execute("INSERT INTO driver VALUES (?,?,?,?,?,?,?)", (driver, name, subject.get("page"), subject.get("item"), _top(facts["flags"]), born,
+                                                                     born_from if born else None))
     for identity, team in ids["team"].items():
         subject = seen_names.get(("team", identity), {})
         db.execute("INSERT INTO team VALUES (?,?,?,?,?)", (team, _top(team_names[identity]), subject.get("page"), subject.get("item"), _top(team_flags[identity])))
@@ -233,6 +307,11 @@ def _where(data):
     races, calendar, out = data["races"], data["calendar"], {}
     if len(calendar) == len(races):
         for i, line in enumerate(calendar, 1):
+            out[i] = {**line, "date": line["dates"][0] if line["dates"] else None, "exact": len(line["dates"]) == 1}
+        return out
+    counting = [i for i, race in enumerate(races, 1) if race["round"]]
+    if len(calendar) == len(counting):
+        for i, line in zip(counting, calendar):
             out[i] = {**line, "date": line["dates"][0] if line["dates"] else None, "exact": len(line["dates"]) == 1}
         return out
     rounds = {line["round"]: line for line in calendar}
