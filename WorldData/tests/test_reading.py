@@ -1,10 +1,12 @@
 """The table shapes that broke the first scraper, each in a few lines of real wikitext."""
+import sqlite3
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from worlddata import checks, countries, registry, season, wikitext  # noqa: E402
+from worlddata import audit, build, careers, checks, countries, registry, season, wiki, wikitext  # noqa: E402
 
 PAGE = """
 == Entries ==
@@ -137,6 +139,8 @@ class Pieces(unittest.TestCase):
         self.assertEqual(season.rounds_of("1–2, 5", 8), [1, 2, 5])
         self.assertEqual(season.rounds_of("All", 3), [1, 2, 3])
         self.assertEqual(season.rounds_of("1, 5, NC", 8), [1, 5])
+        self.assertEqual(season.rounds_of("7, 11 16", 18), [7, 11, 16])
+        self.assertEqual(season.rounds_of("2–3A, 6", 18), [2, 3, 6])
         self.assertIsNone(season.rounds_of("Selected events", 8))
 
     def test_names_compare_without_accents(self):
@@ -157,6 +161,50 @@ class Pieces(unittest.TestCase):
     def test_split_seasons_are_named_after_their_last_year(self):
         fe = next(s for s in registry.load() if s["id"] == "fe")
         self.assertIn("2014–15 Formula E Championship", registry.titles(fe, 2015))
+
+    def test_a_season_before_new_year_belongs_to_the_year_before(self):
+        table = "{|\n! Round !! Circuit !! Date\n|-\n| 1 || Dubai || 18 November\n|-\n| 2 || Yas Marina || 27 January\n|}\n"
+        self.assertEqual([c["dates"] for c in season.parse(table, 2017)["calendar"]], [["2016-11-18"], ["2017-01-27"]])
+
+    def test_a_race_that_is_not_in_the_calendar_does_not_count(self):
+        races = [{"round": i, "code": c} for i, c in enumerate(("STP", "THE", "LBH"), 1)]
+        calendar = [{"round": 1, "circuit": "Streets of St. Petersburg", "place": None}, {"round": 2, "circuit": "Streets of Long Beach", "place": None}]
+        season._mark_exhibitions(races, calendar)
+        self.assertEqual([r["round"] for r in races], [1, 0, 2])
+
+    def test_standings_that_head_the_drivers_column_name(self):
+        table = "== Drivers' Championship ==\n{|\n! Rank !! Name !! SUZ !! MOT !! Points\n" + "".join(f"|-\n| {i} || [[Driver {i}]] || {i} || {i} || {9 - i}\n" for i in range(1, 5)) + "|}\n"
+        found = season.parse(table, 2000)
+        self.assertEqual((len(found["standings"]), [r["code"] for r in found["races"]]), (4, ["SUZ", "MOT"]))
+
+    def test_the_audit_sees_what_is_missing(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder) / "base.sqlite"
+            db = sqlite3.connect(target)
+            db.executescript(build.SCHEMA + """
+                INSERT INTO series VALUES ('gp3', 'GP3 Series', 3, 'Europe');
+                INSERT INTO season VALUES ('gp3-2010', 'gp3', 2010, 1, 'p', 1, 'd');
+                INSERT INTO driver (id, name, born) VALUES (1, 'A', '1990-01-01'), (2, 'B', '1901-01-01');
+                INSERT INTO entry (season_id, driver_id) VALUES ('gp3-2010', 1);
+                INSERT INTO race VALUES (1, 'gp3-2010', 1, 1, 'BAR', NULL, NULL, '2010-05-08', 1, 0, 0), (2, 'gp3-2010', 2, 2, 'IST', NULL, NULL, '2010-05-01', 1, 0, 0);
+                INSERT INTO result VALUES (1, 1, NULL, 1, 'finished', 0, 0), (1, 2, NULL, 6, 'finished', 0, 0);""")
+            db.commit()
+            audit.run(target, wiki.Cache(folder))
+            told = {i: (g, e) for i, g, e in db.execute("SELECT item, got, expected FROM coverage WHERE year = 2010")}
+            kinds = {r[0] for r in db.execute("SELECT kind FROM problem")}
+            db.close()
+        self.assertEqual([told[i] for i in ("season", "standings", "entries", "results", "places")], [(1, 1), (0, 1), (1, 1), (1, 2), (2, 6)])
+        self.assertEqual(kinds, {"age", "date_order", "missing_places"})
+
+    def test_the_birth_date_of_a_driver_page(self):
+        self.assertEqual(build.born_on_page("| birth_date = {{Birth date and age|df=yes|1975|9|20}}"), "1975-09-20")
+        self.assertIsNone(build.born_on_page("{{Birth date and age|1975|9}}"))
+
+    def test_a_career_table(self):
+        table = ("{|\n! Season !! Series !! Team !! Races !! Wins !! Points !! Position\n|-\n| 2024 || [[2024 Formula 2 Championship|FIA Formula 2]] || A || 28 || 2 || 170½ || 5th\n"
+                 "|-\n| rowspan=2 | 2023 || [[2023 GP3 Series|GP3]] || B || 6 || 0 || 1 || 9th\n|-\n| [[2023 GP3 Series|GP3]] || C || 2 || 0 || 1 || 9th\n|}\n")
+        told = careers.read(table, {"formula 2 championship": "f2", "gp3 series": "gp3"})
+        self.assertEqual(told, {("f2", 2024): {"races": 28, "wins": 2, "points": 170.5, "position": 5}})
 
 
 if __name__ == "__main__":

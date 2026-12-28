@@ -2209,3 +2209,22 @@ Coverage: 26 championships, 315 seasons, 2000 to 2026. Race dates exist for 97% 
 * the first database has 95 championships: the minor ones are not in `series.json` yet
 * part of the Wikidata items are still to be read, run `python -m worlddata fetch` again
 * 1 season has no standings on its page (Japanese Formula 3, 2008)
+
+---
+
+## Entry 049 - Small championships, audit and explorer for WorldData
+
+**Area:** Data / world model
+**Status:** Implemented. Still not connected to the app.
+
+### What changed
+
+* 84 championships instead of 26, down to national Formula 4 and Formula Renault: 805 seasons instead of 315
+* `audit` measures at any time what is missing and what looks wrong, and compares the results with the career tables of driver pages
+* `export` and `explorer/index.html` show the whole database on a phone or a computer
+* corrected: 37 drivers present twice, 10 wrong birth dates, 9 seasons without dates, races counted although they gave no points
+
+### What remains
+
+* birth dates of the drivers of small championships: run `python -m worlddata fetch --careers`, then `build`, `audit` and `export`
+* the seasons that `WorldData/data/AUDIT.md` lists as incomplete, most of them because Wikipedia has no page or no table for them

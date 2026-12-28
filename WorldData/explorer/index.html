@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Explorateur course auto</title>
+<meta name="claude:search" content="Database explorer for single-seater motorsport since 2000, from Formula One to Formula 4. Browse championships, seasons, results grids, drivers, teams and circuits, and see for each season what is complete, missing or doubtful. White page with a red signal colour and a chart of seasons by year; works like a sports statistics site. In French.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,400..700;112,800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f3f3f3);--soft:light-dark(#5b5b5b,#a9a9a9);--line:light-dark(#d9d9d9,#333);--fill:light-dark(#f1f1f1,#1c1c1c);--red:light-dark(#d9002a,#ff4d64);--onred:light-dark(#fff,#150003)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+header,main,footer{max-width:1240px;margin:auto;padding-inline:16px}
+header{border-top:8px solid var(--red);padding-top:18px}
+h1,h2{font-weight:800;font-stretch:112%;line-height:1.05;margin:0;overflow-wrap:break-word}
+h1{font-size:clamp(28px,6vw,46px)}h2{font-size:22px;margin:34px 0 10px}
+p{margin:8px 0;max-width:68ch}
+a{color:inherit;text-decoration-color:var(--red);text-underline-offset:3px}
+button,input,select{font:inherit;font-size:16px;color:inherit;background:var(--bg);border:1px solid var(--soft);border-radius:0;min-height:44px;padding:0 12px}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--red);outline-offset:1px}
+nav{display:flex;gap:4px 20px;flex-wrap:wrap;margin:14px 0 0;border-bottom:1px solid var(--ink)}
+nav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-weight:600;border-bottom:4px solid transparent}
+nav a[aria-current=page]{border-color:var(--red)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tools input{flex:1 1 220px}.tools select{flex:0 1 220px}
+.soft{color:var(--soft)}.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%}
+th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--soft);font-size:14px}
+.n{text-align:right;white-space:nowrap}.rank{font-weight:700;width:2.2em}
+.grid td,.grid th{padding:6px 5px;text-align:center;white-space:nowrap;font-size:14px}
+.grid .name{text-align:left;white-space:normal;min-width:112px;max-width:180px;background:var(--bg);position:sticky;left:0}
+.w{font-weight:800;background:var(--red);color:var(--onred)}.pod{background:var(--fill);font-weight:700}.out{color:var(--soft)}
+.pole{text-decoration:underline;text-underline-offset:3px}.fast{font-style:italic}
+.map{display:grid;grid-template-columns:minmax(92px,230px) minmax(0,1fr);gap:0 10px;margin-top:8px}
+.map>a{font-size:14px;line-height:1.2;text-decoration:none;display:flex;align-items:center;min-height:30px;overflow-wrap:anywhere}
+.map>a:hover{text-decoration:underline}
+.years{display:grid;grid-template-columns:repeat(27,minmax(0,1fr));gap:2px;align-items:stretch}
+.years a,.years i{display:block;min-height:30px;border-block:3px solid var(--bg)}
+.ok{background:var(--ink)}.part{background:var(--red)}.none{background:linear-gradient(var(--line),var(--line)) center/100% 2px no-repeat}
+.scale{font-size:13px;color:var(--soft);display:grid;grid-template-columns:repeat(27,minmax(0,1fr));gap:2px}.scale span{white-space:nowrap}
+.key{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:14px;margin:12px 0}.key b{display:inline-block;width:16px;height:16px;margin-right:6px;vertical-align:-2px}
+.figs{display:flex;flex-wrap:wrap;gap:12px 32px;margin:18px 0}.figs div{line-height:1.2}.figs strong{display:block;font-size:30px;font-weight:800;font-stretch:112%}
+.bar{display:grid;grid-template-columns:minmax(110px,240px) minmax(0,1fr) 62px;gap:10px;align-items:center;margin:9px 0;font-size:15px}
+.bar span:nth-child(2){background:var(--fill);height:16px}.bar b{display:block;height:100%;background:var(--ink)}.bar.low b{background:var(--red)}
+ul{padding-left:20px;margin:8px 0}li{margin:5px 0}
+.more{margin:16px 0}.steps{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.steps a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--soft);text-decoration:none}
+footer{padding-block:40px 60px;font-size:14px;color:var(--soft)}
+@media(max-width:600px){.years a,.years i{min-height:34px}.map{grid-template-columns:104px minmax(0,1fr)}.years,.scale{gap:1px}.wide{display:none}td,th{padding-right:8px}nav{gap:4px 8px;font-size:min(15px,3.7vw)}.bar{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}.bar span:nth-child(2){grid-row:2;grid-column:1/-1}.tools select{flex:1 1 140px}}
+</style>
+</head>
+<body>
+<header>
+<a href="#series" style="text-decoration:none"><strong>Base de données course auto</strong></a>
+<nav id="nav"><a href="#series">Championnats</a><a href="#drivers">Pilotes</a><a href="#teams">Équipes</a><a href="#circuits">Circuits</a><a href="#check">Contrôle</a></nav>
+</header>
+<main id="main" tabindex="-1" style="outline:none"><p id="wait" style="margin-top:24px">Chargement de la base…</p></main>
+<footer>Données tirées des pages de saison de Wikipédia (en anglais), sous licence CC BY-SA 4.0, et de Wikidata. Chaque saison renvoie à la version exacte de la page lue.</footer>
+<script>
+{
+const $ = (id) => document.getElementById(id), main = $('main');
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const num = (v) => v == null ? '' : Number(v).toLocaleString('fr-FR');
+const fold = (s) => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ø/gi, 'o').replace(/ł/gi, 'l').toLowerCase();
+const count = (n, one, many = one + 's') => `${num(n)} ${n > 1 ? many : one}`;
+const names = new Intl.DisplayNames(['fr'], {type: 'region'});
+const land = (c) => { try { return c ? names.of(c) : ''; } catch { return c; } };
+const day = (d) => d ? d.split('-').reverse().join('/') : '';
+const wiki = (page, rev) => `https://en.wikipedia.org/${rev ? `w/index.php?oldid=${encodeURIComponent(rev)}` : `wiki/${encodeURIComponent(page.replace(/ /g, '_'))}`}`;
+const FIRST = 2000, LAST = 2026, PAGE = 60;
+const NEEDED = ['season', 'standings', 'entries', 'results', 'places'];
+const ITEMS = {season: 'Pages de saison trouvées', standings: 'Classements finaux', entries: 'Listes des engagés', results: 'Courses avec un vainqueur', places: 'Places remplies dans les courses',
+  dates: 'Dates des courses', circuits: 'Circuits des courses', teams: 'Résultats avec une équipe', countries: 'Pays des pilotes', births: 'Dates de naissance des pilotes'};
+const LACK = {season: 'aucune page trouvée sur Wikipédia', standings: 'pas de classement final', entries: 'pas de liste des engagés', results: 'des courses sans vainqueur', places: 'des places sans pilote'};
+const KINDS = {winners: 'Course sans vainqueur unique', no_standings: 'Pas de classement final', no_entries: 'Pas de liste des engagés', age: 'Âge impossible', date_year: 'Date hors de la saison',
+  shared_position: 'Deux pilotes à la même place', winner_differs: 'Vainqueur différent entre deux tableaux de la page', missing_places: 'Places sans pilote dans une course', race_count_differs: 'Nombre de courses différent entre deux tableaux de la page',
+  no_race_results: 'Pas de résultat course par course', points_out_of_order: 'Points qui ne suivent pas le classement', date_order: 'Dates dans le désordre', rounds_not_read: 'Manches d’un engagé non comprises', no_dates: 'Aucune date', driver_without_entry: 'Pilote absent de la liste des engagés'};
+const REGIONS = {'United Kingdom': 'Royaume-Uni', 'South America': 'Amérique du Sud', Italy: 'Italie', China: 'Chine', Brazil: 'Brésil', 'North America': 'Amérique du Nord', 'Middle East': 'Moyen-Orient', World: 'Monde', Australia: 'Australie', Russia: 'Russie', Spain: 'Espagne', 'New Zealand': 'Nouvelle-Zélande', India: 'Inde', Mexico: 'Mexique', Asia: 'Asie', Japan: 'Japon', Scandinavia: 'Scandinavie', Germany: 'Allemagne'};
+const WHAT = {races: 'courses', wins: 'victoires', podiums: 'podiums', poles: 'poles', fastest_laps: 'meilleurs tours', points: 'points', position: 'place finale'};
+const ACT = {Ret: 'Abandon', DNS: 'Non partant', DSQ: 'Disqualifié', NC: 'Non classé', DNQ: 'Non qualifié', WD: 'Forfait', C: 'Annulée'};
+let series, seasons, drivers, teams, circuits, careers, S = {}, D = {}, T = {}, C = {}, state = {};
+const held = {}, byDriver = new Map(), byTeam = new Map(), files = {};
+
+const load = (name) => files[name] ??= fetch(`data/${name}.json`).then((r) => { if (!r.ok) throw new Error(`${name} : ${r.status}`); return r.json(); }).catch((e) => { delete files[name]; throw e; });
+const lacks = (s) => NEEDED.filter((i) => s.items[i] && s.items[i][1] && s.items[i][0] < 0.95 * s.items[i][1]);
+const status = (s) => !s.items.season[0] ? 'none' : lacks(s).length ? 'part' : 'ok';
+const seasonLink = (id) => { const [s, y] = id.split('-'); return `<a href="#${esc(id)}">${esc(S[s].name)} ${esc(y)}</a>`; };
+const driverLink = (id) => `<a href="#driver-${id}">${esc(D[id]?.name)}</a>`;
+const teamLink = (id) => id ? `<a href="#team-${id}">${esc(T[id]?.name)}</a>` : '';
+const show = (html) => { main.innerHTML = html; };
+
+function pageSeries() {
+  const tiers = [...new Set(series.map((s) => s.tier))].sort(), regions = [...new Set(series.map((s) => s.region))].sort((a, b) => a.localeCompare(b));
+  const read = seasons.filter((s) => s.items.season[0]);
+  show(`<h1 style="margin-top:22px">${num(read.length)} saisons, ${num(drivers.length)} pilotes</h1>
+  <p>De la Formule 1 à la Formule 4, depuis 2000. Touchez un championnat, ou une case pour ouvrir la saison.</p>
+  <div class="key"><span><b class="ok"></b>complète</span><span><b class="part"></b>incomplète</span><span><b class="none"></b>pas de page lue</span></div>
+  <div class="tools"><input id="q" type="search" placeholder="Chercher un championnat" aria-label="Chercher un championnat" value="${esc(state.sq)}">
+  <select id="tier" aria-label="Niveau"><option value="">Tous les niveaux</option>${tiers.map((t) => `<option value="${t}" ${state.tier == t ? 'selected' : ''}>Niveau ${t}${t == 1 ? ' (le plus haut)' : ''}</option>`).join('')}</select></div>
+  <div id="list"></div>`);
+  const draw = () => {
+    state.sq = $('q').value; state.tier = $('tier').value;
+    const some = series.filter((s) => (!state.tier || s.tier == state.tier) && fold(s.name + ' ' + s.region).includes(fold(state.sq)));
+    $('list').innerHTML = some.length ? `<div class="map"><span></span><div class="scale" aria-hidden="true">${Array.from({length: LAST - FIRST + 1}, (_, i) => `<span>${i % 5 ? '' : FIRST + i}</span>`).join('')}</div>${some.map((s) =>
+      `<a href="#${s.id}">${esc(s.name)}</a><div class="years">${Array.from({length: LAST - FIRST + 1}, (_, i) => { const y = FIRST + i, x = held[`${s.id}-${y}`];
+        return !x ? '<i></i>' : status(x) === 'none' ? '<i class="none"></i>' : `<a class="${status(x)}" href="#${s.id}-${y}" aria-label="${esc(s.name)} ${y}" title="${y}"></a>`; }).join('')}</div>`).join('')}</div>` : '<p>Aucun championnat ne correspond.</p>';
+  };
+  $('q').oninput = draw; $('tier').onchange = draw; draw();
+}
+
+async function pageOneSeries(id) {
+  const data = await load(`series-${id}`), s = S[id], mine = seasons.filter((x) => x.series === id).sort((a, b) => b.year - a.year);
+  const champion = Object.fromEntries(data.map((d) => [d.season, d.standings.find((r) => r[1] === 1)]));
+  show(`<h1 style="margin-top:22px">${esc(s.name)}</h1><p class="soft">Niveau ${s.tier}, ${esc(s.region)}</p>
+  <table><thead><tr><th>Année</th><th>Premier du classement</th><th class="n">Points</th><th>État</th></tr></thead><tbody>${mine.map((x) => { const key = `${id}-${x.year}`, c = champion[key], st = status(x);
+    return `<tr><td class="rank">${st === 'none' ? x.year : `<a href="#${key}">${x.year}</a>`}</td><td>${c ? driverLink(c[0]) + (x.finished ? '' : ' <span class="soft">(en cours)</span>') : ''}</td><td class="n">${c ? num(c[2]) : ''}</td><td>${st === 'ok' ? 'Complète' : lacks(x).map((i) => LACK[i]).join(', ')}</td></tr>`; }).join('')}</tbody></table>`);
+}
+
+const cell = (v) => {
+  const m = /^(\d+|[A-Za-z]+)(\*?)(p?)(f?)$/.exec(v);
+  if (!v || !m) return '<td></td>';
+  const n = Number(m[1]), kind = n === 1 ? 'w' : n && n <= 3 ? 'pod' : n ? '' : 'out';
+  return `<td class="${kind}${m[3] ? ' pole' : ''}${m[4] ? ' fast' : ''}"${ACT[m[1]] ? ` title="${ACT[m[1]]}"` : ''}>${m[1]}${m[2]}</td>`;
+};
+
+async function pageSeason(id) {
+  const [sid, year] = id.split('-'), info = held[id], d = (await load(`series-${sid}`)).find((x) => x.season === id), res = new Map(d.results);
+  const near = seasons.filter((x) => x.series === sid && x.items.season[0]).map((x) => x.year).sort(), at = near.indexOf(+year), gone = lacks(info);
+  const heads = d.races.map((r) => `<th title="${esc(C[r[3]]?.name ?? r[1])}${r[4] ? ' ' + day(r[4]) : ''}">${esc(r[1])}${r[2] ? `<br>${esc(r[2])}` : ''}</th>`).join('');
+  const line = (s) => `<tr><td class="rank">${s[1] ?? ''}</td><td class="name">${driverLink(s[0])}</td><td><b>${num(s[2])}</b></td>${(res.get(s[0]) ?? []).map(cell).join('')}</tr>`;
+  const classes = [...new Set(d.standings.map((s) => s[3]))];
+  const rounds = d.races.map((r) => { const i = d.races.indexOf(r), win = d.results.find((x) => /^1(\D|$)/.test(x[1][i])); return `<tr><td class="rank">${r[6] ? 'hors ch.' : r[0]}</td><td>${r[3] ? `<a href="#circuit-${r[3]}">${esc(C[r[3]].name)}</a>` : esc(r[1])}${r[2] ? ` <span class="soft">${esc(r[2])}</span>` : ''}</td><td class="n">${day(r[4])}</td><td>${r[5] ? 'annulée' : win ? driverLink(win[0]) : ''}</td></tr>`; }).join('');
+  show(`<h1 style="margin-top:22px"><a href="#${sid}" style="text-decoration:none">${esc(S[sid].name)}</a> ${year}</h1>
+  <div class="steps">${at > 0 ? `<a href="#${sid}-${near[at - 1]}">← ${near[at - 1]}</a>` : ''}${at < near.length - 1 ? `<a href="#${sid}-${near[at + 1]}">${near[at + 1]} →</a>` : ''}<a href="${wiki(info.page, info.revision)}">Page Wikipédia lue</a></div>
+  <p>${count(info.races, 'course')}, ${count(d.standings.length, 'pilote classé', 'pilotes classés')}. ${info.finished ? gone.length ? `Saison incomplète : ${gone.map((i) => LACK[i]).join(', ')}.` : 'Saison complète.' : 'Saison en cours.'} ${info.errors + info.warnings ? `<a href="#${id}" id="tocheck">${count(info.errors + info.warnings, 'point')} à vérifier</a>.` : ''}</p>
+  ${d.standings.length ? classes.map((k) => `<h2>${classes.length > 1 ? `Classement, catégorie ${k}` : 'Classement et résultats'}</h2><div class="scroll"><table class="grid"><thead><tr><th></th><th class="name">Pilote</th><th>Pts</th>${heads}</tr></thead><tbody>${d.standings.filter((s) => s[3] === k).map(line).join('')}</tbody></table></div>`).join('') + (d.races.length ? '<p class="soft">Rouge : victoire. Souligné : pole. Italique : meilleur tour. Astérisque : classé sans finir.</p>' : '') : ''}
+  ${d.races.length ? `<h2>Calendrier</h2><div class="scroll"><table><thead><tr><th>Manche</th><th>Circuit</th><th class="n">Date</th><th>Vainqueur</th></tr></thead><tbody>${rounds}</tbody></table></div>` : ''}
+  ${d.entries.length ? `<h2>Engagés</h2><div class="scroll"><table><thead><tr><th>N°</th><th>Pilote</th><th>Équipe</th><th>Manches</th></tr></thead><tbody>${d.entries.map((e) => `<tr><td class="rank">${esc(e[3])}</td><td>${driverLink(e[0])}</td><td>${teamLink(e[1])}</td><td>${esc((e[4] ?? '').replace(/,/g, ', '))}</td></tr>`).join('')}</tbody></table></div>` : ''}
+  ${d.problems.length ? `<h2 id="points">Points à vérifier</h2><ul>${d.problems.map((p) => `<li><b>${KINDS[p[1]] ?? esc(p[1])}</b> <span class="soft">${esc(p[2])}</span></li>`).join('')}</ul>` : ''}
+  ${d.differences.length ? `<h2>Écarts avec les fiches des pilotes</h2><p class="soft">La fiche Wikipédia du pilote donne un autre chiffre que la page de la saison. Souvent une course annulée ou un départ manqué, compté d’un côté seulement.</p><ul>${d.differences.map((x) => `<li>${driverLink(x[0])}, ${WHAT[x[1]]} : ${num(x[2])} sur sa fiche, ${num(x[3])} ici</li>`).join('')}</ul>` : ''}`);
+  if ($('tocheck')) $('tocheck').onclick = (e) => { e.preventDefault(); $('points').scrollIntoView(); };
+}
+
+/** A searchable list drawn a page at a time. */
+function listing({title, note, hint, rows, extra = '', match, sorts, head, line, key}) {
+  const st = state[key] ??= {q: '', sort: 0, n: PAGE};
+  show(`<h1 style="margin-top:22px">${title}</h1><p class="soft">${note}</p><div class="tools"><input id="q" type="search" placeholder="${hint}" aria-label="${hint}" value="${esc(st.q)}">${extra}
+  ${sorts.length > 1 ? `<select id="sort" aria-label="Trier">${sorts.map((s, i) => `<option value="${i}" ${st.sort == i ? 'selected' : ''}>${s[0]}</option>`).join('')}</select>` : ''}</div><p id="found" class="soft" aria-live="polite"></p><table><thead>${head}</thead><tbody id="rows"></tbody></table><button id="more" class="more">Voir la suite</button>`);
+  const picks = [...main.querySelectorAll('[data-pick]')];
+  picks.forEach((p) => { p.value = st[p.id] ?? ''; });
+  const draw = () => {
+    const words = fold(st.q).split(/\s+/).filter(Boolean);
+    const some = rows.filter((r) => words.every((w) => r.fold.includes(w)) && (!match || match(r, st))).sort(sorts[st.sort][1]);
+    $('found').textContent = count(some.length, 'résultat');
+    $('rows').innerHTML = some.slice(0, st.n).map(line).join('');
+    $('more').hidden = some.length <= st.n;
+  };
+  $('q').oninput = () => { st.q = $('q').value; st.n = PAGE; draw(); };
+  if ($('sort')) $('sort').onchange = () => { st.sort = +$('sort').value; st.n = PAGE; draw(); };
+  picks.forEach((p) => { p.onchange = () => { st[p.id] = p.value; st.n = PAGE; draw(); }; });
+  $('more').onclick = () => { st.n += PAGE; draw(); };
+  draw();
+}
+const byName = (a, b) => a.name.localeCompare(b.name, 'fr');
+const countryPick = (rows) => `<select id="land" data-pick aria-label="Pays"><option value="">Tous les pays</option>${[...new Set(rows.map((r) => r.country).filter(Boolean))].map((c) => [c, land(c)]).sort((a, b) => a[1].localeCompare(b[1], 'fr')).map(([c, n]) => `<option value="${esc(c)}">${esc(n)}</option>`).join('')}</select>`;
+
+const pageDrivers = () => listing({key: 'drivers', title: 'Pilotes', note: `${count(drivers.filter((d) => d.born).length, 'pilote')} avec une date de naissance, sur ${num(drivers.length)}.`, hint: 'Chercher un pilote', rows: drivers,
+  extra: countryPick(drivers) + `<select id="in" data-pick aria-label="Championnat"><option value="">Tous les championnats</option>${series.map((s) => `<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select>`,
+  match: (r, st) => (!st.land || r.country === st.land) && (!st.in || (byDriver.get(r.id) ?? []).some((c) => c[1].startsWith(st.in + '-'))),
+  sorts: [['Plus de victoires', (a, b) => b.wins - a.wins || b.starts - a.starts], ['Plus de courses', (a, b) => b.starts - a.starts], ['Nom', byName], ['Plus jeunes', (a, b) => (b.born ?? '').localeCompare(a.born ?? '')]],
+  head: '<tr><th>Pilote</th><th>Pays</th><th class="n">Né en</th><th class="n">Courses</th><th class="n">Vict.</th></tr>',
+  line: (d) => `<tr><td><a href="#driver-${d.id}">${esc(d.name)}</a></td><td>${esc(land(d.country))}</td><td class="n">${d.born ? d.born.slice(0, 4) : '?'}</td><td class="n">${num(d.starts)}</td><td class="n">${num(d.wins)}</td></tr>`});
+
+const pageTeams = () => listing({key: 'teams', title: 'Équipes', note: 'Une équipe garde son nom le plus courant quand il change d’une année à l’autre. Deux pilotes pendant une saison comptent pour deux.', hint: 'Chercher une équipe', rows: teams, extra: countryPick(teams),
+  match: (r, st) => !st.land || r.country === st.land, sorts: [['Plus de saisons', (a, b) => b.n - a.n], ['Nom', byName]],
+  head: '<tr><th>Équipe</th><th>Pays</th><th class="n">Saisons de pilotes</th></tr>', line: (t) => `<tr><td><a href="#team-${t.id}">${esc(t.name)}</a></td><td>${esc(land(t.country))}</td><td class="n">${num(t.n)}</td></tr>`});
+
+const pageCircuits = () => listing({key: 'circuits', title: 'Circuits', note: count(circuits.length, 'circuit'), hint: 'Chercher un circuit', rows: circuits, extra: countryPick(circuits),
+  match: (r, st) => !st.land || r.country === st.land, sorts: [['Nom', byName]],
+  head: '<tr><th>Circuit</th><th>Pays</th></tr>', line: (c) => `<tr><td><a href="#circuit-${c.id}">${esc(c.name)}</a></td><td>${esc(land(c.country))}</td></tr>`});
+
+function pageDriver(id) {
+  const d = D[id], rows = (byDriver.get(id) ?? []).slice().sort((a, b) => +b[1].split('-')[1] - +a[1].split('-')[1] || S[a[1].split('-')[0]].tier - S[b[1].split('-')[0]].tier);
+  const sum = (i) => rows.reduce((t, r) => t + (r[i] ?? 0), 0);
+  show(`<h1 style="margin-top:22px">${esc(d.name)}</h1><p>${[land(d.country), d.born ? `né(e) le ${day(d.born)}` : 'date de naissance inconnue'].filter(Boolean).map(esc).join(', ')}${d.page ? `, <a href="${wiki(d.page)}">page Wikipédia</a>` : ', sans page Wikipédia connue'}</p>
+  <div class="figs">${[[3, 'courses'], [4, 'victoires'], [5, 'podiums'], [6, 'poles']].map(([i, n]) => `<div><strong>${num(sum(i))}</strong>${n}</div>`).join('')}</div>
+  <div class="scroll"><table><thead><tr><th>Saison</th><th>Équipe</th><th class="n">Courses</th><th class="n">Vict.</th><th class="n">Pod.</th><th class="n">Place</th><th class="n">Pts</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${seasonLink(r[1])}</td><td>${teamLink(r[2])}</td><td class="n">${num(r[3])}</td><td class="n">${num(r[4])}</td><td class="n">${num(r[5])}</td><td class="n"><b>${r[7] ?? ''}</b></td><td class="n">${num(r[8])}</td></tr>`).join('')}</tbody></table></div>${rows.length ? '' : '<p>Engagé, mais aucun résultat dans la base.</p>'}`);
+}
+
+function pageTeam(id) {
+  const t = T[id], rows = (byTeam.get(id) ?? []).slice().sort((a, b) => +b[1].split('-')[1] - +a[1].split('-')[1] || a[1].localeCompare(b[1]) || (a[7] ?? 99) - (b[7] ?? 99));
+  show(`<h1 style="margin-top:22px">${esc(t.name)}</h1><p>${esc(land(t.country))}${t.page ? ` <a href="${wiki(t.page)}">Page Wikipédia</a>` : ''}</p><p class="soft">Un pilote passé par plusieurs équipes dans l’année apparaît dans celle de la plupart de ses courses.</p>
+  <div class="scroll"><table><thead><tr><th>Saison</th><th>Pilote</th><th class="n">Courses</th><th class="n">Vict.</th><th class="n">Place</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${seasonLink(r[1])}</td><td>${driverLink(r[0])}</td><td class="n">${num(r[3])}</td><td class="n">${num(r[4])}</td><td class="n">${r[7] ?? ''}</td></tr>`).join('')}</tbody></table></div>`);
+}
+
+async function pageCircuit(id) {
+  const c = C[id];
+  show(`<h1 style="margin-top:22px">${esc(c.name)}</h1><p>${esc(land(c.country))}${c.page ? ` <a href="${wiki(c.page)}">Page Wikipédia</a>` : ''}</p><p id="wait">Recherche des courses…</p>`);
+  let done = 0;
+  const all = await Promise.all(series.map((s) => load(`series-${s.id}`).then((x) => { if ($('wait')) $('wait').textContent = `Recherche des courses… ${++done} championnats sur ${series.length}`; return x; })));
+  if (location.hash !== `#circuit-${id}`) return;
+  const found = all.flat().flatMap((d) => d.races.map((r, i) => ({r, i, d})).filter((x) => x.r[3] === id)).sort((a, b) => (b.r[4] ?? '').localeCompare(a.r[4] ?? ''));
+  $('wait').outerHTML = `<p>${count(found.length, 'course')} dans la base.</p><div class="scroll"><table><thead><tr><th>Date</th><th>Saison</th><th>Vainqueur</th></tr></thead><tbody>${found.map(({r, i, d}) => { const w = d.results.find((x) => /^1(\D|$)/.test(x[1][i])); return `<tr><td>${day(r[4])}</td><td>${seasonLink(d.season)}</td><td>${w ? driverLink(w[0]) : ''}</td></tr>`; }).join('')}</tbody></table></div>`;
+}
+
+async function pageCheck() {
+  const total = {};
+  seasons.forEach((s) => Object.entries(s.items).forEach(([i, [g, e]]) => { (total[i] ??= [0, 0])[0] += g; total[i][1] += e; }));
+  const read = seasons.filter((s) => s.items.season[0]), ready = read.filter((s) => status(s) === 'ok'), none = seasons.filter((s) => status(s) === 'none'), part = read.filter((s) => status(s) === 'part');
+  const bar = (name, g, e) => { const p = e ? 100 * g / e : 0; return `<div class="bar${p < 95 ? ' low' : ''}" title="${num(g)} sur ${num(e)}"><span>${name}</span><span><b style="width:${p}%"></b></span><span class="n">${p.toLocaleString('fr-FR', {maximumFractionDigits: 1, minimumFractionDigits: 1})} %</span></div>`; };
+  show(`<h1 style="margin-top:22px">${num(ready.length)} saisons complètes sur ${num(read.length)} lues</h1>
+  <p>Une saison est complète quand elle a sa liste d’engagés, son classement final, un vainqueur à chaque course et presque toutes les places remplies.</p>
+  <h2>Ce qui est rempli</h2>${Object.entries(ITEMS).filter(([i]) => total[i]).map(([i, n]) => bar(n, ...total[i])).join('')}
+  <h2>Ce qui est juste</h2><p>Comparaison avec le tableau de carrière que d’autres rédacteurs tiennent sur la fiche de chaque pilote.</p><div id="same"><p class="soft">Chargement…</p></div>
+  <h2>Points à vérifier</h2><div class="tools"><select id="kind" aria-label="Type de point"></select></div><ul id="probs"></ul><button id="moreprobs">Voir la suite</button>
+  <h2>${count(part.length, 'saison incomplète', 'saisons incomplètes')}</h2><ul>${part.map((s) => `<li>${seasonLink(`${s.series}-${s.year}`)} : ${lacks(s).map((i) => LACK[i]).join(', ')}</li>`).join('')}</ul>
+  <h2>${count(none.length, 'saison')} sans page trouvée</h2><p class="soft">Le championnat a pu ne pas avoir lieu cette année-là, ou Wikipédia n’a pas de page pour la saison.</p><ul>${series.map((x) => [x, none.filter((s) => s.series === x.id).map((s) => s.year).sort()]).filter((x) => x[1].length).map(([x, y]) => `<li><a href="#${x.id}">${esc(x.name)}</a> : ${y.join(', ')}</li>`).join('')}</ul>`);
+  const all = (await Promise.all([...series.map((s) => load(`series-${s.id}`)), load('compared')]));
+  if (!$('same')) return;
+  const same = all.pop(), probs = all.flat().flatMap((d) => d.problems.map((p) => [d.season, ...p])), kinds = [...new Set(probs.map((p) => p[2]))].map((k) => [k, probs.filter((p) => p[2] === k).length, probs.find((p) => p[2] === k)[1]]).sort((a, b) => a[2].localeCompare(b[2]) || b[1] - a[1]);
+  $('same').innerHTML = same.map(([w, g, e]) => bar(WHAT[w][0].toUpperCase() + WHAT[w].slice(1), g, e)).join('') + '<p class="soft">Les courses, les poles et les meilleurs tours diffèrent plus souvent : départs manqués et courses annulées ne sont pas comptés partout de la même façon.</p>';
+  $('kind').innerHTML = `<option value="">Tous les types (${num(probs.length)})</option>` + kinds.map(([k, n]) => `<option value="${esc(k)}">${KINDS[k] ?? esc(k)} (${num(n)})</option>`).join('');
+  let n = 40;
+  const draw = () => { const k = $('kind').value, some = probs.filter((p) => !k || p[2] === k); $('probs').innerHTML = some.slice(0, n).map((p) => `<li>${seasonLink(p[0])} : ${KINDS[p[2]] ?? esc(p[2])} <span class="soft">${esc(p[3])}</span></li>`).join(''); $('moreprobs').hidden = some.length <= n; };
+  $('kind').onchange = () => { n = 40; draw(); }; $('moreprobs').onclick = () => { n += 80; draw(); }; draw();
+}
+
+let last;
+async function route() {
+  const h = decodeURIComponent(location.hash.slice(1)) || 'series', m = /^(driver|team|circuit)-(\d+)$/.exec(h);
+  const tab = m ? m[1] + 's' : ['drivers', 'teams', 'circuits', 'check'].includes(h) ? h : 'series';
+  $('nav').querySelectorAll('a').forEach((a) => a.hash === `#${tab}` ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  if (h !== last) scrollTo(0, 0);
+  last = h;
+  try {
+    if (m && {driver: D, team: T, circuit: C}[m[1]][m[2]]) await ({driver: pageDriver, team: pageTeam, circuit: pageCircuit}[m[1]])(+m[2]);
+    else if ({drivers: 1, teams: 1, circuits: 1, check: 1}[h]) await ({drivers: pageDrivers, teams: pageTeams, circuits: pageCircuits, check: pageCheck}[h])();
+    else if (held[h]?.items.season[0]) await pageSeason(h);
+    else if (S[h]) await pageOneSeries(h);
+    else pageSeries();
+  } catch (e) { show(`<p style="margin-top:24px">Cette partie n’a pas pu être chargée (${esc(e.message)}).</p><button id="again">Réessayer</button>`); $('again').onclick = route; }
+}
+
+(async () => {
+  try {
+    let done = 0;
+    const list = ['series', 'seasons', 'drivers', 'teams', 'circuits', 'careers'];
+    const got = await Promise.all(list.map((n) => load(n).then((x) => { $('wait').textContent = `Chargement de la base… ${++done} fichiers sur ${list.length}`; return x; })));
+    [series, seasons, drivers, teams, circuits, careers] = got;
+    drivers = drivers.map(([id, name, country, born, page, starts, wins]) => ({id, name, country, born, page, starts, wins, fold: fold(name)}));
+    teams = teams.map(([id, name, country, page]) => ({id, name, country, page, fold: fold(name), n: 0}));
+    circuits = circuits.map(([id, name, country, page]) => ({id, name, country, page, fold: fold(name)}));
+    series.sort((a, b) => a.tier - b.tier); series.forEach((s) => { s.region = REGIONS[s.region] ?? s.region; S[s.id] = s; }); seasons.forEach((s) => { held[`${s.series}-${s.year}`] = s; });
+    drivers.forEach((d) => { D[d.id] = d; }); teams.forEach((t) => { T[t.id] = t; }); circuits.forEach((c) => { C[c.id] = c; });
+    const put = (map, k, v) => map.has(k) ? map.get(k).push(v) : map.set(k, [v]);
+    careers.forEach((c) => { put(byDriver, c[0], c); if (c[2]) { put(byTeam, c[2], c); T[c[2]].n++; } });
+    addEventListener('hashchange', route); route();
+  } catch (e) { show(`<p style="margin-top:24px">La base n’a pas pu être chargée (${esc(e.message)}).</p><button onclick="location.reload()">Réessayer</button>`); }
+})();
+}
+</script>
+</body>
+</html>
