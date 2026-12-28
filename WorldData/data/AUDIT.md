@@ -13,7 +13,7 @@
 | circuits | 13,036 | 13,324 | 97.8 % |
 | results with a team | 252,414 | 254,608 | 99.1 % |
 | countries of drivers | 23,594 | 23,742 | 99.4 % |
-| birth dates of drivers | 13,974 | 23,742 | 58.9 % |
+| birth dates of drivers | 14,784 | 23,742 | 62.3 % |
 
 765 of 873 seasons have all they need: season page, final standings, entry list, races with a winner, places filled in each race.
 
@@ -91,10 +91,10 @@
 
 | Value | Same | Compared | Share |
 | --- | --- | --- | --- |
-| races | 6,819 | 7,273 | 93.8 % |
-| wins | 7,170 | 7,223 | 99.3 % |
-| podiums | 6,813 | 6,966 | 97.8 % |
-| poles | 7,049 | 7,273 | 96.9 % |
-| fastest_laps | 6,583 | 6,997 | 94.1 % |
-| points | 6,860 | 7,054 | 97.2 % |
-| position | 6,671 | 6,773 | 98.5 % |
+| races | 9,888 | 10,522 | 94.0 % |
+| wins | 10,359 | 10,447 | 99.2 % |
+| podiums | 9,827 | 10,063 | 97.7 % |
+| poles | 10,172 | 10,496 | 96.9 % |
+| fastest_laps | 9,571 | 10,099 | 94.8 % |
+| points | 9,912 | 10,209 | 97.1 % |
+| position | 9,590 | 9,767 | 98.2 % |
