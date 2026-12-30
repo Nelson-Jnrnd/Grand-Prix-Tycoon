@@ -2239,7 +2239,7 @@ Coverage: 26 championships, 315 seasons, 2000 to 2026. Race dates exist for 97% 
 
 **What changed**
 - 137 championships and 1,084 seasons, up from 84 and 805. New ones are mostly small national championships: Formula Ford, Formula Palmer Audi, Barber Dodge, Formula Renault of a dozen countries, Formula Masters, Formula Master, Eurocup-3 and others. 9,750 drivers, 330,181 results.
-- Table `elsewhere`: 28,308 seasons of GT, endurance and other racing, from the pages of the drivers, and the champion of 87 years that have no season page.
+- Table `elsewhere`: 28,308 seasons of GT, endurance and other racing, from the pages of the drivers, and the champion of 86 years that have no season page.
 - New check: the champion of each season against the list on the page of the championship. All 790 compared are the same.
 - Drivers written in two ways or linked to a page that does not exist are joined; 139 more birth dates come from Wikipedia in other languages.
 - `fetch --dump` reads the monthly dump of Wikipedia, without the speed limit of the site.
