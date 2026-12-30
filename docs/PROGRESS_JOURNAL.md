@@ -2228,3 +2228,22 @@ Coverage: 26 championships, 315 seasons, 2000 to 2026. Race dates exist for 97% 
 
 * birth dates of the drivers of small championships: run `python -m worlddata fetch --careers`, then `build`, `audit` and `export`
 * the seasons that `WorldData/data/AUDIT.md` lists as incomplete, most of them because Wikipedia has no page or no table for them
+
+---
+
+## Entry 050 - WorldData completed: more junior championships, champions, careers outside the base
+
+**Date / period**: 30 December 2026
+**Area**: World data
+**Status**: Implemented
+
+**What changed**
+- 137 championships and 1,084 seasons, up from 84 and 805. New ones are mostly small national championships: Formula Ford, Formula Palmer Audi, Barber Dodge, Formula Renault of a dozen countries, Formula Masters, Formula Master, Eurocup-3 and others. 9,750 drivers, 330,181 results.
+- Table `elsewhere`: 28,308 seasons of GT, endurance and other racing, from the pages of the drivers, and the champion of 86 years that have no season page.
+- New check: the champion of each season against the list on the page of the championship. All 790 compared are the same.
+- Drivers written in two ways or linked to a page that does not exist are joined; 139 more birth dates come from Wikipedia in other languages.
+- `fetch --dump` reads the monthly dump of Wikipedia, without the speed limit of the site.
+
+**What remains / next step**
+- 102 seasons have no page on Wikipedia, and small pages often lack an entry list. `WorldData/data/AUDIT.md` lists them.
+- Drivers without a page have no birth date: 54 % of season entries have one.

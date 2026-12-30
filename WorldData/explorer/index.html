@@ -73,10 +73,10 @@ const NEEDED = ['season', 'standings', 'entries', 'results', 'places'];
 const ITEMS = {season: 'Pages de saison trouvées', standings: 'Classements finaux', entries: 'Listes des engagés', results: 'Courses avec un vainqueur', places: 'Places remplies dans les courses',
   dates: 'Dates des courses', circuits: 'Circuits des courses', teams: 'Résultats avec une équipe', countries: 'Pays des pilotes', births: 'Dates de naissance des pilotes'};
 const LACK = {season: 'aucune page trouvée sur Wikipédia', standings: 'pas de classement final', entries: 'pas de liste des engagés', results: 'des courses sans vainqueur', places: 'des places sans pilote'};
-const KINDS = {winners: 'Course sans vainqueur unique', no_standings: 'Pas de classement final', no_entries: 'Pas de liste des engagés', age: 'Âge impossible', date_year: 'Date hors de la saison',
+const KINDS = {champion_differs: 'Champion différent sur la page du championnat', winners: 'Course sans vainqueur unique', no_standings: 'Pas de classement final', no_entries: 'Pas de liste des engagés', age: 'Âge impossible', date_year: 'Date hors de la saison',
   shared_position: 'Deux pilotes à la même place', winner_differs: 'Vainqueur différent entre deux tableaux de la page', missing_places: 'Places sans pilote dans une course', race_count_differs: 'Nombre de courses différent entre deux tableaux de la page',
   no_race_results: 'Pas de résultat course par course', points_out_of_order: 'Points qui ne suivent pas le classement', date_order: 'Dates dans le désordre', rounds_not_read: 'Manches d’un engagé non comprises', no_dates: 'Aucune date', driver_without_entry: 'Pilote absent de la liste des engagés'};
-const REGIONS = {'United Kingdom': 'Royaume-Uni', 'South America': 'Amérique du Sud', Italy: 'Italie', China: 'Chine', Brazil: 'Brésil', 'North America': 'Amérique du Nord', 'Middle East': 'Moyen-Orient', World: 'Monde', Australia: 'Australie', Russia: 'Russie', Spain: 'Espagne', 'New Zealand': 'Nouvelle-Zélande', India: 'Inde', Mexico: 'Mexique', Asia: 'Asie', Japan: 'Japon', Scandinavia: 'Scandinavie', Germany: 'Allemagne'};
+const REGIONS = {'Finland': 'Finlande', 'Belgium': 'Belgique', 'Northern Europe': 'Europe du Nord', 'United Kingdom': 'Royaume-Uni', 'South America': 'Amérique du Sud', Italy: 'Italie', China: 'Chine', Brazil: 'Brésil', 'North America': 'Amérique du Nord', 'Middle East': 'Moyen-Orient', World: 'Monde', Australia: 'Australie', Russia: 'Russie', Spain: 'Espagne', 'New Zealand': 'Nouvelle-Zélande', India: 'Inde', Mexico: 'Mexique', Asia: 'Asie', Japan: 'Japon', Scandinavia: 'Scandinavie', Germany: 'Allemagne'};
 const WHAT = {races: 'courses', wins: 'victoires', podiums: 'podiums', poles: 'poles', fastest_laps: 'meilleurs tours', points: 'points', position: 'place finale'};
 const ACT = {Ret: 'Abandon', DNS: 'Non partant', DSQ: 'Disqualifié', NC: 'Non classé', DNQ: 'Non qualifié', WD: 'Forfait', C: 'Annulée'};
 let series, seasons, drivers, teams, circuits, careers, S = {}, D = {}, T = {}, C = {}, state = {};
@@ -110,11 +110,13 @@ function pageSeries() {
 }
 
 async function pageOneSeries(id) {
-  const data = await load(`series-${id}`), s = S[id], mine = seasons.filter((x) => x.series === id).sort((a, b) => b.year - a.year);
+  const [data, all] = await Promise.all([load(`series-${id}`), load('elsewhere')]), partial = all.filter((r) => r[2] === id && r[9]).sort((a, b) => b[1] - a[1] || a[9] - b[9]);
+  const s = S[id], mine = seasons.filter((x) => x.series === id).sort((a, b) => b.year - a.year);
   const champion = Object.fromEntries(data.map((d) => [d.season, d.standings.find((r) => r[1] === 1)]));
   show(`<h1 style="margin-top:22px">${esc(s.name)}</h1><p class="soft">Niveau ${s.tier}, ${esc(s.region)}</p>
   <table><thead><tr><th>Année</th><th>Premier du classement</th><th class="n">Points</th><th>État</th></tr></thead><tbody>${mine.map((x) => { const key = `${id}-${x.year}`, c = champion[key], st = status(x);
-    return `<tr><td class="rank">${st === 'none' ? x.year : `<a href="#${key}">${x.year}</a>`}</td><td>${c ? driverLink(c[0]) + (x.finished ? '' : ' <span class="soft">(en cours)</span>') : ''}</td><td class="n">${c ? num(c[2]) : ''}</td><td>${st === 'ok' ? 'Complète' : lacks(x).map((i) => LACK[i]).join(', ')}</td></tr>`; }).join('')}</tbody></table>`);
+    return `<tr><td class="rank">${st === 'none' ? x.year : `<a href="#${key}">${x.year}</a>`}</td><td>${c ? driverLink(c[0]) + (x.finished ? '' : ' <span class="soft">(en cours)</span>') : ''}</td><td class="n">${c ? num(c[2]) : ''}</td><td>${st === 'ok' ? 'Complète' : lacks(x).map((i) => LACK[i]).join(', ')}</td></tr>`; }).join('')}</tbody></table>
+  ${partial.length ? `<h2>Saisons sans page</h2><p class="soft">Places lues sur les pages des pilotes. La liste n’est pas complète.</p><table><thead><tr><th>Année</th><th>Pilote</th><th class="n">Place</th><th class="n">Points</th></tr></thead><tbody>${partial.map((r) => `<tr><td class="rank">${r[1]}</td><td>${driverLink(r[0])}</td><td class="n">${r[9]}</td><td class="n">${num(r[10])}</td></tr>`).join('')}</tbody></table>` : ''}`);
 }
 
 const cell = (v) => {
@@ -180,12 +182,14 @@ const pageCircuits = () => listing({key: 'circuits', title: 'Circuits', note: co
   match: (r, st) => !st.land || r.country === st.land, sorts: [['Nom', byName]],
   head: '<tr><th>Circuit</th><th>Pays</th></tr>', line: (c) => `<tr><td><a href="#circuit-${c.id}">${esc(c.name)}</a></td><td>${esc(land(c.country))}</td></tr>`});
 
-function pageDriver(id) {
+async function pageDriver(id) {
+  const other = (await load('elsewhere')).filter((r) => r[0] === id);
   const d = D[id], rows = (byDriver.get(id) ?? []).slice().sort((a, b) => +b[1].split('-')[1] - +a[1].split('-')[1] || S[a[1].split('-')[0]].tier - S[b[1].split('-')[0]].tier);
   const sum = (i) => rows.reduce((t, r) => t + (r[i] ?? 0), 0);
   show(`<h1 style="margin-top:22px">${esc(d.name)}</h1><p>${[land(d.country), d.born ? `né(e) le ${day(d.born)}` : 'date de naissance inconnue'].filter(Boolean).map(esc).join(', ')}${d.page ? `, <a href="${wiki(d.page)}">page Wikipédia</a>` : ', sans page Wikipédia connue'}</p>
   <div class="figs">${[[3, 'courses'], [4, 'victoires'], [5, 'podiums'], [6, 'poles']].map(([i, n]) => `<div><strong>${num(sum(i))}</strong>${n}</div>`).join('')}</div>
-  <div class="scroll"><table><thead><tr><th>Saison</th><th>Équipe</th><th class="n">Courses</th><th class="n">Vict.</th><th class="n">Pod.</th><th class="n">Place</th><th class="n">Pts</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${seasonLink(r[1])}</td><td>${teamLink(r[2])}</td><td class="n">${num(r[3])}</td><td class="n">${num(r[4])}</td><td class="n">${num(r[5])}</td><td class="n"><b>${r[7] ?? ''}</b></td><td class="n">${num(r[8])}</td></tr>`).join('')}</tbody></table></div>${rows.length ? '' : '<p>Engagé, mais aucun résultat dans la base.</p>'}`);
+  <div class="scroll"><table><thead><tr><th>Saison</th><th>Équipe</th><th class="n">Courses</th><th class="n">Vict.</th><th class="n">Pod.</th><th class="n">Place</th><th class="n">Pts</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${seasonLink(r[1])}</td><td>${teamLink(r[2])}</td><td class="n">${num(r[3])}</td><td class="n">${num(r[4])}</td><td class="n">${num(r[5])}</td><td class="n"><b>${r[7] ?? ''}</b></td><td class="n">${num(r[8])}</td></tr>`).join('')}</tbody></table></div>${rows.length ? '' : '<p>Engagé, mais aucun résultat dans la base.</p>'}
+  ${other.length ? `<h2>Autres saisons</h2><p class="soft">Lues sur la page Wikipédia du pilote : la base n’a pas les résultats course par course de ces championnats.</p><div class="scroll"><table><thead><tr><th>Année</th><th>Championnat</th><th>Équipe</th><th class="n">Courses</th><th class="n">Vict.</th><th class="n">Pod.</th><th class="n">Place</th></tr></thead><tbody>${other.map((r) => `<tr><td>${r[1]}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td><td class="n">${num(r[5])}</td><td class="n">${num(r[6])}</td><td class="n">${num(r[7])}</td><td class="n"><b>${r[9] ?? ''}</b></td></tr>`).join('')}</tbody></table></div>` : ''}`);
 }
 
 function pageTeam(id) {

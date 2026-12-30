@@ -1,6 +1,7 @@
 """Turns one season page into entries, races, results and final standings."""
 import re
 import unicodedata
+from collections import Counter
 from datetime import date, timedelta
 from itertools import combinations, groupby
 
@@ -127,6 +128,23 @@ def _entries(all_tables):
                     seen.add(mark)
                     out.append(entry)
     return out
+
+
+def _entries_of_standings(table):
+    """Who drove for whom, on a page without an entry list whose standings name the team."""
+    top = _header(table)
+    driver, team = (_column(table.rows[top], pattern) for pattern in (DRIVER, TEAM)) if top is not None else (None, None)
+    if team is None:
+        return []
+    out = {}
+    for row in table.rows[top + 1:]:
+        who, cell = _at(row, driver), _at(row, team)
+        if who and cell and cell.text and cell is not who and not DRIVER.match(who.text):
+            for person in _people(who)[:1]:
+                link = next((l for l in cell.links if l.text), None)
+                out.setdefault(key(person["name"]), {**person, "team": cell.text, "team_page": link.target if link else None, "team_flag": cell.flag,
+                                                     "constructor": None, "number": None, "rounds_text": None})
+    return list(out.values())
 
 
 def _outcome(cell):
@@ -365,10 +383,16 @@ def parse(text, year, expansions=None, main_table=None):
     all_tables = tables(text)
     ranked = sorted((t for t in all_tables if not main_table or main_table.lower() in t.heading.lower()), key=_grid_score, reverse=True)
     races, standings, results = _standings(ranked[0]) if ranked and _grid_score(ranked[0]) else ([], [], [])
+    if not results:                                  # a grid that nobody filled in: only its points count
+        races = []
     points_grid = _shows_points(standings, results)
     if points_grid:
         races, results = [], []
     standings = standings or _plain_standings(all_tables)
+    firsts = Counter(s["class"] for s in standings if s["position"] == 1)
+    for line in standings:                           # some pages number everyone without points 1
+        if line["position"] == 1 and line["points"] is None and firsts[line["class"]] > 2:
+            line["position"] = None
     calendar = _calendar(all_tables, year)
     if len(calendar) == len(races):                  # Formula E counts two races on one weekend as two rounds: the calendar knows
         for race, line in zip(races, calendar):
@@ -376,8 +400,11 @@ def parse(text, year, expansions=None, main_table=None):
     else:
         _mark_exhibitions(races, calendar)
     entries = _entries(all_tables)
+    listed = bool(entries)
+    if not entries:
+        entries = next((e for t in [t for t in ranked if _grid_score(t)] + all_tables if (e := _entries_of_standings(t))), [])
     total = max([r["round"] for r in races] + [c["round"] for c in calendar], default=0)
     for entry in entries:
         entry["rounds"] = rounds_of(entry["rounds_text"], total) if entry["rounds_text"] else None
     return {"entries": entries, "races": races, "results": results, "standings": standings, "calendar": calendar, "winners": _winners(all_tables),
-            "points_grid": points_grid}
+            "points_grid": points_grid, "entries_listed": listed}

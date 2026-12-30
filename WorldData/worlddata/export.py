@@ -65,6 +65,8 @@ def run(target, folder):
             careers.append([driver, season, None, None, None, None, None, place, _number(points)])
     _write(folder, "careers", careers)
 
+    _write(folder, "elsewhere", [[*map(_number, r)] for r in rows("SELECT driver_id, year, series_id, series, team, starts, wins, podiums, poles, position, points FROM elsewhere ORDER BY driver_id, year DESC")])
+
     _write(folder, "compared", [[*r] for r in rows("SELECT what, same, total FROM compared ORDER BY rowid")])
     entries = grouped("SELECT season_id, driver_id, team_id, entered_as, number, rounds FROM entry ORDER BY id")
     standings = grouped("SELECT season_id, driver_id, position, points, class FROM standing ORDER BY class, position IS NULL, position, points DESC")
