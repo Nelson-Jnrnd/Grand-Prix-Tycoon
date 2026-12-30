@@ -12,20 +12,33 @@ def cancelled(outcomes):
     return bool(outcomes) and not any(o["status"] in STARTED for o in outcomes) and any(o["status"] == "C" for o in outcomes)
 
 
-def check(season, finished):
+def _same(one, other):
+    """The page of a championship often shortens a name or drops an accent: one shared word is enough."""
+    return one["page"] and one["page"] == other["page"] or bool(set(key(one["name"]).split()) & set(key(other["name"]).split()))
+
+
+def check(season, finished, champions=None):
     """Returns (severity, check, detail). `error` means the data is wrong or missing, `warning` means look at it."""
     out = []
     if not finished:
         return [("info", "season_not_finished", "")]
     if not season["entries"]:
         out.append(("error", "no_entries", ""))
+    elif not season.get("entries_listed", True):
+        out.append(("info", "entries_from_standings", "the page has no entry list, the teams come from the standings"))
     if not season["standings"]:
         return [*out, ("error", "no_standings", "")]
+    first = [s for s in season["standings"] if s["class"] == 1 and s["position"] == 1]
+    told = [person for place, person, _ in champions or [] if place == 1]
+    if first and told and not any(_same(s, told[0]) for s in first):
+        out.append(("warning", "champion_differs", f"{first[0]['name']} in the season, {told[0]['name']} on the page of the championship"))
     if not season["races"]:
         return [*out, ("warning", "no_race_results", "the grid gives points, not places" if season["points_grid"] else "the page has only the final standings")]
     by_race = defaultdict(list)
     for result in season["results"]:
         by_race[result["column"]].append(result)
+    classes = {key(s["name"]): s["class"] for s in season["standings"]}
+    by_class = False
     held, counting = [], [r for r in season["races"] if r["round"]]
     for race in season["races"]:
         label = f"round {race['round']} {race['code']} {race['session']}".strip()
@@ -35,11 +48,17 @@ def check(season, finished):
         if race["round"]:
             held.append(race)
         places = Counter(o["position"] for o in outcomes if o["position"])
+        firsts = Counter(classes.get(key(o["name"])) for o in outcomes if o["position"] == 1)
+        if places[1] > 1 and max(firsts.values()) == 1:
+            by_class = True
+            continue
         if places[1] != 1:
             out.append(("error", "winners", f"{label}: {places[1]} winners"))
         for place, count in places.items():
             if count > 1 and place != 1:
                 out.append(("warning", "shared_position", f"{label}: {count} drivers in position {place}"))
+    if by_class:
+        out.append(("info", "places_by_class", "the grid gives the places within each class"))
     # The winners come from another table of the page, filled in by hand on its own.
     same = [races for races in (season["races"], counting, held) if len(races) == len(season["winners"])]
     if same:

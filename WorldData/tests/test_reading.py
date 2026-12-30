@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from worlddata import audit, build, careers, checks, countries, registry, season, wiki, wikitext  # noqa: E402
+from worlddata import audit, build, careers, checks, countries, dumps, registry, season, wiki, wikitext  # noqa: E402
 
 PAGE = """
 == Entries ==
@@ -199,11 +199,62 @@ class Pieces(unittest.TestCase):
     def test_the_birth_date_of_a_driver_page(self):
         self.assertEqual(build.born_on_page("| birth_date = {{Birth date and age|df=yes|1975|9|20}}"), "1975-09-20")
         self.assertIsNone(build.born_on_page("{{Birth date and age|1975|9}}"))
+        self.assertEqual(build.born_on_page("'''A B''' (born 4 June 1990 in [[Metz]]) is a driver"), "1990-06-04")
+        self.assertEqual(build.born_on_page("'''A B''' (born June 4, 1990) is a driver"), "1990-06-04")
+        self.assertIsNone(build.born_on_page("'''A B''' (born 1990) is a driver"))
+
+    def test_the_list_of_champions(self):
+        table = ("== Champions ==\n{|\n! Season !! Champion !! Second !! Team Champion\n|-\n| 2005 || {{flagicon|GBR}} [[A Bee]] || {{flagicon|FRA}} C Dee || T\n"
+                 "|-\n| 2006 || colspan=3 | Not held\n|-\n| 2015–16 || [[E Eff]] || G Aitch || T\n|-\n| 2016 || [[I Jay]] || K Ell || T\n|}\n")
+        found, idle = careers.champions(table)
+        self.assertEqual({y: [(p, d["name"]) for p, d, _ in rows] for y, rows in found.items()},
+                         {2005: [(1, "A Bee"), (2, "C Dee")], 2015: [(1, "E Eff"), (2, "G Aitch")], 2016: [(1, "I Jay"), (2, "K Ell")]})
+        self.assertEqual(idle, {2006})
+
+    def test_the_champion_is_compared(self):
+        parsed = season.parse(PAGE, 2024)
+        winner = next(s for s in parsed["standings"] if s["position"] == 1)
+        kinds = lambda name: {k for _, k, _ in checks.check(parsed, True, [(1, {"name": name, "page": None}, None)])}
+        self.assertNotIn("champion_differs", kinds(winner["name"].upper()))
+        self.assertIn("champion_differs", kinds("Somebody Else"))
+
+    def test_one_section_of_a_shared_page(self):
+        table = lambda who: "{|\n! Pos !! Driver !! Team !! Points\n" + "".join(f"|-\n| {i} || [[Driver {who}{i}]] || Team {i} || {9 - i}\n" for i in range(1, 6)) + "|}\n"
+        text = "===2006 [[Formula Renault 2.0 Italia]] season===\n" + table("I") + "===2006 [[Formula Renault 2.0 Brazil]] season===\n" + table("B") \
+            + "====2006 Brazil Winter Series====\n" + table("W")
+        with tempfile.TemporaryDirectory() as folder:
+            cache = wiki.Cache(folder)
+            cache.put("page", "2006 Formula Renault seasons", {"title": "2006 Formula Renault seasons", "text": text})
+            found = season.parse(registry.find_page(cache, {"id": "br", "titles": [], "section": "Brazil"}, 2006)["text"], 2006)
+        self.assertEqual([s["name"] for s in found["standings"]], [f"Driver B{i}" for i in range(1, 6)])
+        self.assertEqual((found["entries"][0]["team"], found["entries_listed"]), ("Team 1", False))
+
+    def test_a_block_of_the_dump(self):
+        block = ("<page><title>A &amp; B</title><id>7</id><revision><id>9</id><timestamp>2026-12-01T00:00:00Z</timestamp>"
+                 '<text bytes="3">#REDIRECT [[c_d#x]]</text></revision></page>')
+        page = dumps.pages_of(block, {"A & B"})["A & B"]
+        self.assertEqual((page["revid"], dumps.leads(page)), (9, "C d"))
+
+    def test_a_career_beyond_the_base(self):
+        table = ("{|\n! Season !! Series !! Team !! Races !! Wins !! Position\n|-\n| 2024 || [[2024 Formula 2 Championship|FIA Formula 2]] || A || 28 || 2 || 5th\n"
+                 "|-\n| 2025 || GT Masters || B || 6 || 0 || 9th\n|}\n")
+        rows = careers.elsewhere(table, {"formula 2 championship": {2024: "f2"}}, {"f2-2024"}, 2026)
+        self.assertEqual([(y, s, title, team) for y, s, title, team, _ in rows], [(2025, None, "GT Masters", "B")])
+
+    def test_a_long_career_is_one_driver_and_a_red_link_no_other(self):
+        person = lambda page: {"name": "A Bee", "page": page, "flag": "USA"}
+        with tempfile.TemporaryDirectory() as folder:
+            cache = wiki.Cache(folder)
+            cache.put("page", "A Bee", {"title": "A Bee", "text": ""})
+            cache.put("page", "A Bee (racing driver)", {"missing": True})
+            people = build.People(cache)
+            people.learn(person("A Bee"), 2002)
+            self.assertEqual({people.identify(person(p), y) for p, y in (("A Bee", 2002), (None, 2020), ("A Bee (racing driver)", 2010))}, {("page", "A Bee")})
 
     def test_a_career_table(self):
         table = ("{|\n! Season !! Series !! Team !! Races !! Wins !! Points !! Position\n|-\n| 2024 || [[2024 Formula 2 Championship|FIA Formula 2]] || A || 28 || 2 || 170½ || 5th\n"
                  "|-\n| rowspan=2 | 2023 || [[2023 GP3 Series|GP3]] || B || 6 || 0 || 1 || 9th\n|-\n| [[2023 GP3 Series|GP3]] || C || 2 || 0 || 1 || 9th\n|}\n")
-        told = careers.read(table, {"formula 2 championship": "f2", "gp3 series": "gp3"})
+        told = careers.read(table, {"formula 2 championship": {2024: "f2"}, "gp3 series": {2023: "gp3"}})
         self.assertEqual(told, {("f2", 2024): {"races": 28, "wins": 2, "points": 170.5, "position": 5}})
 
 

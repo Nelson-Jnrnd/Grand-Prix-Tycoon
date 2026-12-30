@@ -44,9 +44,9 @@ def formula_one(target, years=None):
         def find(race, name):
             if (race, name) in ours:
                 return ours[race, name]
-            # 'Alex Albon' and 'Alexander Albon', 'Carlos Sainz' and 'Carlos Sainz Jr.', 'Andrea Kimi' and 'Kimi Antonelli'
+            # Wikipedia writes Zhou Guanyu, Jolpica Guanyu Zhou. 'Alex Albon' and 'Alexander Albon', 'Carlos Sainz' and 'Carlos Sainz Jr.', 'Andrea Kimi' and 'Kimi Antonelli'
             last = name.split()[-1]
-            near = [v for (r, n), v in ours.items() if r == race and last in n.split() and (n.split()[0][0] == name[0] or set(n.split()[:-1]) & set(name.split()[:-1]))]
+            near = [v for (r, n), v in ours.items() if r == race and last in n.split() and (sorted(n.split()) == sorted(name.split()) or n.split()[0][0] == name[0] or set(n.split()[:-1]) & set(name.split()[:-1]))]
             return near[0] if len(near) == 1 else None
         same, wrong = 0, []
         for (race, name), place in judge.items():

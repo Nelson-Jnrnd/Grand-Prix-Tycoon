@@ -14,7 +14,7 @@ RS SRB Serbia SCG|RU RUS Russia RAF RAC AIN Russian_Automobile_Federation|SA SAU
 SM SMR San_Marino|SV SLV El_Salvador|TH THA Thailand|TR TUR Turkey|TW TWN TAI TPE Taiwan Chinese_Taipei|UA UKR Ukraine|US USA United_States
 UY URY URU Uruguay|UZ UZB Uzbekistan|VE VEN Venezuela|VN VNM VIE Vietnam|ZA ZAF RSA South_Africa|ZW ZWE ZIM Zimbabwe|AE ARE UAE United_Arab_Emirates
 AD AND Andorra|AO AGO ANG Angola|AM ARM Armenia|BY BLR Belarus|GE GEO Georgia|MD MDA Moldova|MK MKD North_Macedonia|TT TTO TRI Trinidad_and_Tobago
-BM BMU Bermuda|HN HND HON Honduras|TN TUN Tunisia|SN SEN Senegal|MM MMR Myanmar|KY CYM CAY Cayman_Islands|BA BIH Bosnia_and_Herzegovina|AW ABW ARU Aruba|GY GUY Guyana|SM RSM SMR San_Marino|ZA SAF|AU South_Australia|US Minnesota
+BM BMU Bermuda|HN HND HON Honduras|TN TUN Tunisia|SN SEN Senegal|MM MMR Myanmar|KY CYM CAY Cayman_Islands|BA BIH Bosnia_and_Herzegovina|AW ABW ARU Aruba|GY GUY Guyana|SM RSM SMR San_Marino|ZA SAF|AU South_Australia|US Minnesota Florida Connecticut Virginia CT FL|AU Australian_Capital_Territory Western_Australia|NL The_Netherlands|DE FRG
 IM IMN Isle_of_Man|JE JEY Jersey|GG GGY Guernsey|XK KOS KVX Kosovo|ME MNE Montenegro|CU CUB Cuba|IQ IRQ Iraq|SY SYR Syria|BN BRU Brunei|KH CAM Cambodia|AL ALB Albania|GF GUF French_Guiana|RW RWA Rwanda|AG ATG Antigua_and_Barbuda|MG MDG MAD Madagascar
 """
 CODES = {}
