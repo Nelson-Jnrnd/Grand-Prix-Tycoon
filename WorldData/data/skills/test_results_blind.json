@@ -1,0 +1,301 @@
+{
+ "race, all": {
+  "method": {
+   "duels": 2373,
+   "accuracy": 0.6245,
+   "log_loss": 0.6431
+  },
+  "filter alone": {
+   "duels": 2373,
+   "accuracy": 0.5963,
+   "log_loss": 0.653,
+   "gain of the method": [
+    0.0099,
+    0.0044
+   ]
+  },
+  "joint alone": {
+   "duels": 2373,
+   "accuracy": 0.6136,
+   "log_loss": 0.6484,
+   "gain of the method": [
+    0.0052,
+    0.0018
+   ]
+  },
+  "no junior record": {
+   "duels": 2373,
+   "accuracy": 0.6058,
+   "log_loss": 0.652,
+   "gain of the method": [
+    0.0089,
+    0.0033
+   ]
+  },
+  "present rule": {
+   "duels": 2373,
+   "accuracy": 0.583,
+   "log_loss": 0.6641,
+   "gain of the method": [
+    0.021,
+    0.0058
+   ]
+  },
+  "pace without racecraft": {
+   "duels": 2373,
+   "accuracy": 0.6186,
+   "log_loss": 0.6481,
+   "gain of the method": [
+    0.005,
+    0.0038
+   ]
+  }
+ },
+ "race, newcomers": {
+  "method": {
+   "duels": 435,
+   "accuracy": 0.646,
+   "log_loss": 0.6289
+  },
+  "filter alone": {
+   "duels": 435,
+   "accuracy": 0.623,
+   "log_loss": 0.6477,
+   "gain of the method": [
+    0.0188,
+    0.0146
+   ]
+  },
+  "joint alone": {
+   "duels": 435,
+   "accuracy": 0.6414,
+   "log_loss": 0.6369,
+   "gain of the method": [
+    0.0081,
+    0.0038
+   ]
+  },
+  "no junior record": {
+   "duels": 435,
+   "accuracy": 0.6103,
+   "log_loss": 0.6562,
+   "gain of the method": [
+    0.0273,
+    0.0131
+   ]
+  },
+  "present rule": {
+   "duels": 435,
+   "accuracy": 0.5207,
+   "log_loss": 0.6868,
+   "gain of the method": [
+    0.0579,
+    0.0214
+   ]
+  },
+  "pace without racecraft": {
+   "duels": 435,
+   "accuracy": 0.6575,
+   "log_loss": 0.6297,
+   "gain of the method": [
+    0.0008,
+    0.0038
+   ]
+  }
+ },
+ "qualifying, all": {
+  "method": {
+   "duels": 3136,
+   "accuracy": 0.6358,
+   "log_loss": 0.6421
+  },
+  "filter alone": {
+   "duels": 3136,
+   "accuracy": 0.6295,
+   "log_loss": 0.6504,
+   "gain of the method": [
+    0.0083,
+    0.0062
+   ]
+  },
+  "joint alone": {
+   "duels": 3136,
+   "accuracy": 0.6298,
+   "log_loss": 0.6526,
+   "gain of the method": [
+    0.0105,
+    0.0029
+   ]
+  },
+  "no junior record": {
+   "duels": 3136,
+   "accuracy": 0.635,
+   "log_loss": 0.6532,
+   "gain of the method": [
+    0.011,
+    0.005
+   ]
+  },
+  "present rule": {
+   "duels": 3136,
+   "accuracy": 0.5866,
+   "log_loss": 0.6627,
+   "gain of the method": [
+    0.0206,
+    0.0087
+   ]
+  }
+ },
+ "qualifying, newcomers": {
+  "method": {
+   "duels": 597,
+   "accuracy": 0.6499,
+   "log_loss": 0.6432
+  },
+  "filter alone": {
+   "duels": 597,
+   "accuracy": 0.6499,
+   "log_loss": 0.6376,
+   "gain of the method": [
+    -0.0056,
+    0.0238
+   ]
+  },
+  "joint alone": {
+   "duels": 597,
+   "accuracy": 0.6265,
+   "log_loss": 0.6654,
+   "gain of the method": [
+    0.0221,
+    0.0084
+   ]
+  },
+  "no junior record": {
+   "duels": 597,
+   "accuracy": 0.5921,
+   "log_loss": 0.6773,
+   "gain of the method": [
+    0.034,
+    0.02
+   ]
+  },
+  "present rule": {
+   "duels": 597,
+   "accuracy": 0.5486,
+   "log_loss": 0.682,
+   "gain of the method": [
+    0.0388,
+    0.0362
+   ]
+  }
+ },
+ "season gap in %, mean error": {
+  "all": {
+   "pairs": 163,
+   "method": 0.213,
+   "filter": 0.202,
+   "joint": 0.297,
+   "no_junior_record": 0.233,
+   "no_gap": 0.243,
+   "real_over_forecast": 0.64
+  },
+  "newcomers": {
+   "pairs": 33,
+   "method": 0.311,
+   "filter": 0.262,
+   "joint": 0.507,
+   "no_junior_record": 0.421,
+   "no_gap": 0.326,
+   "real_over_forecast": 0.6
+  }
+ },
+ "error of a forecast gap in %, measurement noise removed": {
+  "settled drivers, 2006-2011": {
+   "real": 0.244,
+   "claimed_by_the_models": 0.164,
+   "factor": 1.48
+  },
+  "settled drivers": {
+   "real": 0.216,
+   "claimed_by_the_models": 0.146,
+   "factor": 1.48
+  },
+  "with a newcomer": {
+   "real": 0.372,
+   "claimed_by_the_models": 0.269,
+   "factor": 1.38
+  }
+ },
+ "racecraft": {
+  "log loss": {
+   "grid": 0.5902,
+   "grid and pace": 0.5718,
+   "grid, pace and racecraft": 0.5664
+  },
+  "gain": [
+   0.0054,
+   0.0033
+  ],
+  "gain without the strongest driver": [
+   0.0041,
+   0.0035
+  ]
+ },
+ "mistakes, gain in log likelihood (clusters: drivers)": {
+  "mistakes": 412,
+  "experience over constant": [
+   5.1,
+   3.2
+  ],
+  "own record over experience": [
+   1.7,
+   1.5
+  ],
+  "both": [
+   6.7,
+   3.3
+  ]
+ },
+ "wet": {
+  "all": {
+   "duels": 230,
+   "lower_error_in_percent_of_lap": {
+    "dry pace less no difference": [
+     0.0768,
+     0.0208
+    ],
+    "growth of the gap": [
+     0.0171,
+     0.0181
+    ],
+    "own part": [
+     0.0097,
+     0.0042
+    ]
+   },
+   "correlation_of_own_part": 0.207
+  },
+  "without the strongest driver": {
+   "duels": 220,
+   "lower_error_in_percent_of_lap": {
+    "dry pace less no difference": [
+     0.0665,
+     0.021
+    ],
+    "growth of the gap": [
+     0.0152,
+     0.0186
+    ],
+    "own part": [
+     0.0096,
+     0.0041
+    ]
+   },
+   "correlation_of_own_part": 0.177
+  }
+ },
+ "team-mates outside Formula One": {
+  "duels": 75525,
+  "accuracy": 0.6799
+ }
+}

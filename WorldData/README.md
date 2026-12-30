@@ -92,3 +92,8 @@ retired but were classified, which the two sources write differently.
 
 Wikipedia text is under CC BY-SA 4.0 and Wikidata is under CC0. `season.page` and `season.revision` keep the source of each season, for attribution.
 Jolpica is only compared with, never copied. No photo is taken.
+
+## Driver skills
+
+`skills/` turns the results into the driver skills of the game: Pace, Racecraft, Consistency and WetWeather, with a standard error. The values are in `data/skills/`.
+Read `skills/METHOD.md` for the method and its tests, and `skills/VALIDATION.md` for the check with equal cars. After a new build of the database, run `python -m skills --game ... --out data/skills` again.
