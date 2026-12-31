@@ -11,7 +11,7 @@ python3 -m skills --game PATH/content/people-starting-data-276                  
 python3 -m skills --game ... --laps FOLDER --laps-old FOLDER --out OTHER_FOLDER                    # with laps, non-commercial
 python3 -m skills.test_pace        python3 -m skills.tune        python3 -m skills.test_forecast   # tests and settings
 ```
-`values20.json`: the 20 drivers on 1 January 2027, that is the forecast of the season less the growth the game itself adds before the average race. `levels20.json`: also errors, the chance of beating the team-mate in 2027, and the gap to the team-mate measured in 2026 alone, in % and points (qualifying and places; race laps in the second product). That gap uses no other season and is not drawn to any average, so it can differ from the forecast. `skills.json`: 1,822 drivers with errors and status. `values_until_Y.json`: forecasts from data to Y only. Field means are 80, 80, 79, 79 by choice.
+`values20.json`: the 20 drivers on 1 January 2027, that is the forecast of the season less the growth the game itself adds before the average race. `levels20.json`: also errors, the chance of beating the team-mate in 2027, and the gap to the team-mate measured in 2026 alone, in % and points (qualifying and places; race laps in the second product). That gap uses no other season and is not drawn to any average, so it can differ from the forecast. `skills.json`: 1,822 drivers with errors and status. `values_until_Y.json`: forecasts from data to Y only. Field means are 80, 80, 79, 79 by choice. The game uses `skills.json` since 31 December 2026 (DEC-180 of the specifications): its values are fixed by these means, so a new run does not drift.
 
 ## What each skill measures
 

@@ -4,9 +4,9 @@
   "name": "Jenson Button",
   "Pace": 79.87,
   "factors": {
-   "SlowCorners": 77.39,
-   "FastCorners": 83.1,
-   "StreetCircuits": 73.77
+   "SlowCorners": 77.43,
+   "FastCorners": 83.06,
+   "StreetCircuits": 73.86
   }
  },
  {
@@ -14,9 +14,9 @@
   "name": "Kimi Räikkönen",
   "Pace": 79.85,
   "factors": {
-   "SlowCorners": 80.85,
-   "FastCorners": 79.29,
-   "StreetCircuits": 77.96
+   "SlowCorners": 80.84,
+   "FastCorners": 79.3,
+   "StreetCircuits": 77.99
   }
  },
  {
@@ -24,9 +24,9 @@
   "name": "Fernando Alonso",
   "Pace": 92.74,
   "factors": {
-   "SlowCorners": 93.96,
-   "FastCorners": 90.2,
-   "StreetCircuits": 101.3
+   "SlowCorners": 93.94,
+   "FastCorners": 90.23,
+   "StreetCircuits": 101.18
   }
  },
  {
@@ -34,8 +34,8 @@
   "name": "Felipe Massa",
   "Pace": 76.12,
   "factors": {
-   "SlowCorners": 76.71,
-   "FastCorners": 75.67,
+   "SlowCorners": 76.7,
+   "FastCorners": 75.68,
    "StreetCircuits": 75.73
   }
  },
@@ -44,9 +44,9 @@
   "name": "Nico Rosberg",
   "Pace": 87.88,
   "factors": {
-   "SlowCorners": 90.27,
-   "FastCorners": 85.35,
-   "StreetCircuits": 90.32
+   "SlowCorners": 90.24,
+   "FastCorners": 85.39,
+   "StreetCircuits": 90.29
   }
  },
  {
@@ -54,9 +54,9 @@
   "name": "Sebastian Vettel",
   "Pace": 84.21,
   "factors": {
-   "SlowCorners": 84.93,
-   "FastCorners": 82.83,
-   "StreetCircuits": 88.52
+   "SlowCorners": 84.92,
+   "FastCorners": 82.85,
+   "StreetCircuits": 88.46
   }
  },
  {
@@ -64,9 +64,9 @@
   "name": "Adrian Sutil",
   "Pace": 73.66,
   "factors": {
-   "SlowCorners": 72.95,
-   "FastCorners": 75.07,
-   "StreetCircuits": 69.08
+   "SlowCorners": 72.96,
+   "FastCorners": 75.05,
+   "StreetCircuits": 69.15
   }
  },
  {
@@ -74,9 +74,9 @@
   "name": "Lewis Hamilton",
   "Pace": 88.33,
   "factors": {
-   "SlowCorners": 92.2,
-   "FastCorners": 85.23,
-   "StreetCircuits": 86.47
+   "SlowCorners": 92.14,
+   "FastCorners": 85.28,
+   "StreetCircuits": 86.49
   }
  },
  {
@@ -104,9 +104,9 @@
   "name": "Nico Hülkenberg",
   "Pace": 83.61,
   "factors": {
-   "SlowCorners": 82.54,
-   "FastCorners": 85.37,
-   "StreetCircuits": 78.86
+   "SlowCorners": 82.55,
+   "FastCorners": 85.35,
+   "StreetCircuits": 78.93
   }
  },
  {
@@ -114,9 +114,9 @@
   "name": "Pastor Maldonado",
   "Pace": 75.03,
   "factors": {
-   "SlowCorners": 72.52,
-   "FastCorners": 78.12,
-   "StreetCircuits": 69.91
+   "SlowCorners": 72.56,
+   "FastCorners": 78.08,
+   "StreetCircuits": 69.98
   }
  },
  {
@@ -124,9 +124,9 @@
   "name": "Sergio Pérez",
   "Pace": 80.18,
   "factors": {
-   "SlowCorners": 80.82,
-   "FastCorners": 79.42,
-   "StreetCircuits": 81.3
+   "SlowCorners": 80.81,
+   "FastCorners": 79.44,
+   "StreetCircuits": 81.28
   }
  },
  {

@@ -1,142 +1,142 @@
 {
  "Carl Leclear": {
-  "Pace": 83,
+  "Pace": 84,
   "Racecraft": 80,
-  "Consistency": 79,
-  "WetWeather": 77,
+  "Consistency": 81,
+  "WetWeather": 78,
   "TechnicalFeedback": 78
  },
  "Lewis Hamiltonne": {
-  "Pace": 79,
-  "Racecraft": 87,
-  "Consistency": 85,
+  "Pace": 80,
+  "Racecraft": 88,
+  "Consistency": 86,
   "WetWeather": 82,
   "TechnicalFeedback": 77
  },
  "George Russel": {
   "Pace": 80,
   "Racecraft": 76,
-  "Consistency": 83,
+  "Consistency": 84,
   "WetWeather": 79,
-  "TechnicalFeedback": 81
+  "TechnicalFeedback": 82
  },
  "Andrea Antonelle": {
   "Pace": 81,
   "Racecraft": 78,
-  "Consistency": 75,
+  "Consistency": 77,
   "WetWeather": 78,
   "TechnicalFeedback": 74
  },
  "Landon Norris": {
   "Pace": 90,
   "Racecraft": 79,
-  "Consistency": 85,
+  "Consistency": 86,
   "WetWeather": 81,
   "TechnicalFeedback": 79
  },
  "Oscar Piaster": {
-  "Pace": 85,
+  "Pace": 86,
   "Racecraft": 78,
-  "Consistency": 83,
+  "Consistency": 84,
   "WetWeather": 76,
   "TechnicalFeedback": 80
  },
  "Max Verstaan": {
   "Pace": 97,
   "Racecraft": 96,
-  "Consistency": 81,
+  "Consistency": 83,
   "WetWeather": 85,
   "TechnicalFeedback": 86
  },
  "Liam Lawsen": {
-  "Pace": 74,
+  "Pace": 75,
   "Racecraft": 78,
-  "Consistency": 75,
+  "Consistency": 77,
   "WetWeather": 78,
   "TechnicalFeedback": 72
  },
  "Fernando Alonzo": {
-  "Pace": 85,
+  "Pace": 86,
   "Racecraft": 84,
-  "Consistency": 85,
+  "Consistency": 86,
   "WetWeather": 82,
   "TechnicalFeedback": 90
  },
  "Lance Stroller": {
-  "Pace": 68,
-  "Racecraft": 80,
-  "Consistency": 79,
+  "Pace": 69,
+  "Racecraft": 81,
+  "Consistency": 81,
   "WetWeather": 78,
-  "TechnicalFeedback": 78
+  "TechnicalFeedback": 79
  },
  "Pierre Gaslin": {
-  "Pace": 79,
+  "Pace": 80,
   "Racecraft": 78,
-  "Consistency": 82,
+  "Consistency": 83,
   "WetWeather": 79,
   "TechnicalFeedback": 75
  },
  "Franco Colante": {
   "Pace": 72,
   "Racecraft": 78,
-  "Consistency": 73,
-  "WetWeather": 76,
-  "TechnicalFeedback": 75
+  "Consistency": 75,
+  "WetWeather": 77,
+  "TechnicalFeedback": 76
  },
  "Alex Albonn": {
-  "Pace": 76,
+  "Pace": 77,
   "Racecraft": 85,
-  "Consistency": 76,
+  "Consistency": 78,
   "WetWeather": 80,
-  "TechnicalFeedback": 72
+  "TechnicalFeedback": 73
  },
  "Carlos Sainzo": {
   "Pace": 82,
   "Racecraft": 76,
-  "Consistency": 77,
+  "Consistency": 79,
   "WetWeather": 80,
   "TechnicalFeedback": 77
  },
- "Yuki Tsunodo": {
-  "Pace": 71,
-  "Racecraft": 74,
-  "Consistency": 79,
+ "Arvid Lindbladd": {
+  "Pace": 74,
+  "Racecraft": 76,
+  "Consistency": 66,
   "WetWeather": 77,
-  "TechnicalFeedback": 70
+  "TechnicalFeedback": 67
  },
  "Isack Hadjari": {
-  "Pace": 84,
-  "Racecraft": 75,
-  "Consistency": 74,
-  "WetWeather": 76,
-  "TechnicalFeedback": 71
+  "Pace": 85,
+  "Racecraft": 76,
+  "Consistency": 76,
+  "WetWeather": 77,
+  "TechnicalFeedback": 72
  },
- "Esteban Oconne": {
-  "Pace": 76,
-  "Racecraft": 83,
-  "Consistency": 84,
-  "WetWeather": 79,
-  "TechnicalFeedback": 76
+ "Rafael Camarra": {
+  "Pace": 64,
+  "Racecraft": 77,
+  "Consistency": 68,
+  "WetWeather": 77,
+  "TechnicalFeedback": 65
  },
  "Oliver Bearmann": {
   "Pace": 87,
   "Racecraft": 78,
-  "Consistency": 74,
+  "Consistency": 76,
   "WetWeather": 78,
   "TechnicalFeedback": 73
  },
  "Nico Hulkenbergg": {
-  "Pace": 75,
+  "Pace": 76,
   "Racecraft": 83,
-  "Consistency": 79,
+  "Consistency": 81,
   "WetWeather": 83,
-  "TechnicalFeedback": 84
+  "TechnicalFeedback": 85
  },
  "Gabriel Bortole": {
-  "Pace": 75,
+  "Pace": 76,
   "Racecraft": 75,
-  "Consistency": 72,
+  "Consistency": 74,
   "WetWeather": 76,
-  "TechnicalFeedback": 69
+  "TechnicalFeedback": 70
  }
 }
