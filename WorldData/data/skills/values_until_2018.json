@@ -1,0 +1,1202 @@
+[
+ {
+  "name": "Kimi Räikkönen",
+  "wikidata": "Q11192",
+  "page": "Kimi Räikkönen",
+  "last_series": "f1",
+  "last_season": 2018,
+  "basis": "Formula One",
+  "value_season": 2019,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 72.19,
+    "se": 6.1,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 269 times, finishes of 291 starts",
+    "season": 2018,
+    "team_mate": {
+     "name": "Sebastian Vettel",
+     "measured_in_season_alone": {
+      "percent": -0.201,
+      "percent_error": 0.102,
+      "points": -9.1,
+      "points_error": 4.6,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -11.1,
+     "chance_faster_next": 0.03
+    }
+   },
+   "Racecraft": {
+    "value": 80.52,
+    "se": 6.2,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 81.81,
+    "se": 4.9,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "23 accidents, spins and collisions in 291 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 76.02,
+    "se": 3.1,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Fernando Alonso",
+  "wikidata": "Q10514",
+  "page": "Fernando Alonso",
+  "last_series": "f1",
+  "last_season": 2018,
+  "basis": "Formula One",
+  "value_season": 2019,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 88.48,
+    "se": 5.9,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 282 times, finishes of 311 starts",
+    "season": 2018,
+    "team_mate": {
+     "name": "Stoffel Vandoorne",
+     "measured_in_season_alone": {
+      "percent": 0.446,
+      "percent_error": 0.084,
+      "points": 20.3,
+      "points_error": 3.8,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 14.7,
+     "chance_faster_next": 0.99
+    }
+   },
+   "Racecraft": {
+    "value": 92.22,
+    "se": 6.0,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 82.15,
+    "se": 4.8,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "22 accidents, spins and collisions in 311 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 81.05,
+    "se": 3.0,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Sebastian Vettel",
+  "wikidata": "Q42311",
+  "page": "Sebastian Vettel",
+  "last_series": "f1",
+  "last_season": 2018,
+  "basis": "Formula One",
+  "value_season": 2019,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 83.32,
+    "se": 5.9,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 198 times, finishes of 219 starts",
+    "season": 2018,
+    "team_mate": {
+     "name": "Kimi Räikkönen",
+     "measured_in_season_alone": {
+      "percent": 0.201,
+      "percent_error": 0.102,
+      "points": 9.1,
+      "points_error": 4.6,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 11.1,
+     "chance_faster_next": 0.97
+    }
+   },
+   "Racecraft": {
+    "value": 84.55,
+    "se": 6.1,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 83.68,
+    "se": 4.9,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "13 accidents, spins and collisions in 219 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 79.46,
+    "se": 3.1,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Lewis Hamilton",
+  "wikidata": "Q9673",
+  "page": "Lewis Hamilton",
+  "last_series": "f1",
+  "last_season": 2018,
+  "basis": "Formula One",
+  "value_season": 2019,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 89.39,
+    "se": 5.7,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 205 times, finishes of 229 starts",
+    "season": 2018,
+    "team_mate": {
+     "name": "Valtteri Bottas",
+     "measured_in_season_alone": {
+      "percent": 0.255,
+      "percent_error": 0.081,
+      "points": 11.6,
+      "points_error": 3.7,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 9.5,
+     "chance_faster_next": 0.95
+    }
+   },
+   "Racecraft": {
+    "value": 88.26,
+    "se": 5.7,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 85.34,
+    "se": 4.7,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "12 accidents, spins and collisions in 229 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 80.96,
+    "se": 3.0,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Romain Grosjean",
+  "wikidata": "Q82742",
+  "page": "Romain Grosjean",
+  "last_series": "f1",
+  "last_season": 2018,
+  "basis": "Formula One",
+  "value_season": 2019,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 79.35,
+    "se": 5.8,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 125 times, finishes of 143 starts",
+    "season": 2018,
+    "team_mate": {
+     "name": "Kevin Magnussen",
+     "measured_in_season_alone": {
+      "percent": 0.179,
+      "percent_error": 0.117,
+      "points": 8.2,
+      "points_error": 5.3,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 5.1,
+     "chance_faster_next": 0.79
+    }
+   },
+   "Racecraft": {
+    "value": 74.57,
+    "se": 5.8,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 76.54,
+    "se": 5.8,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "17 accidents, spins and collisions in 143 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 78.59,
+    "se": 3.3,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Nico Hülkenberg",
+  "wikidata": "Q76547",
+  "page": "Nico Hülkenberg",
+  "last_series": "f1",
+  "last_season": 2018,
+  "basis": "Formula One",
+  "value_season": 2019,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 85.88,
+    "se": 5.2,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 139 times, finishes of 156 starts",
+    "season": 2018,
+    "team_mate": {
+     "name": "Carlos Sainz Jr.",
+     "measured_in_season_alone": {
+      "percent": 0.143,
+      "percent_error": 0.086,
+      "points": 6.5,
+      "points_error": 3.9,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 2.6,
+     "chance_faster_next": 0.66
+    }
+   },
+   "Racecraft": {
+    "value": 78.08,
+    "se": 5.6,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 75.37,
+    "se": 5.8,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "19 accidents, spins and collisions in 156 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 81.85,
+    "se": 3.2,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Sergio Pérez",
+  "wikidata": "Q82805",
+  "page": "Sergio Pérez",
+  "last_series": "f1",
+  "last_season": 2018,
+  "basis": "Formula One",
+  "value_season": 2019,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 78.52,
+    "se": 5.6,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 138 times, finishes of 155 starts",
+    "season": 2018,
+    "team_mate": {
+     "name": "Esteban Ocon",
+     "measured_in_season_alone": {
+      "percent": -0.182,
+      "percent_error": 0.097,
+      "points": -8.3,
+      "points_error": 4.4,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -7.3,
+     "chance_faster_next": 0.12
+    }
+   },
+   "Racecraft": {
+    "value": 77.89,
+    "se": 5.4,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 83.47,
+    "se": 5.1,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "9 accidents, spins and collisions in 155 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 76.52,
+    "se": 3.2,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Daniel Ricciardo",
+  "wikidata": "Q82816",
+  "page": "Daniel Ricciardo",
+  "last_series": "f1",
+  "last_season": 2018,
+  "basis": "Formula One",
+  "value_season": 2019,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 80.9,
+    "se": 5.8,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 129 times, finishes of 150 starts",
+    "season": 2018,
+    "team_mate": {
+     "name": "Max Verstappen",
+     "measured_in_season_alone": {
+      "percent": -0.18,
+      "percent_error": 0.085,
+      "points": -8.2,
+      "points_error": 3.9,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -9.6,
+     "chance_faster_next": 0.06
+    }
+   },
+   "Racecraft": {
+    "value": 78.95,
+    "se": 5.6,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 86.11,
+    "se": 4.8,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "4 accidents, spins and collisions in 150 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 74.96,
+    "se": 3.2,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Valtteri Bottas",
+  "wikidata": "Q138745",
+  "page": "Valtteri Bottas",
+  "last_series": "f1",
+  "last_season": 2018,
+  "basis": "Formula One",
+  "value_season": 2019,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 79.9,
+    "se": 5.7,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 104 times, finishes of 118 starts",
+    "season": 2018,
+    "team_mate": {
+     "name": "Lewis Hamilton",
+     "measured_in_season_alone": {
+      "percent": -0.255,
+      "percent_error": 0.081,
+      "points": -11.6,
+      "points_error": 3.7,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -9.5,
+     "chance_faster_next": 0.05
+    }
+   },
+   "Racecraft": {
+    "value": 73.9,
+    "se": 5.3,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 87.92,
+    "se": 4.7,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "1 accidents, spins and collisions in 118 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 76.14,
+    "se": 3.3,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Marcus Ericsson",
+  "wikidata": "Q975207",
+  "page": "Marcus Ericsson",
+  "last_series": "f1",
+  "last_season": 2018,
+  "basis": "Formula One",
+  "value_season": 2019,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 70.39,
+    "se": 6.1,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 83 times, finishes of 97 starts",
+    "season": 2018,
+    "team_mate": {
+     "name": "Charles Leclerc",
+     "measured_in_season_alone": {
+      "percent": -0.583,
+      "percent_error": 0.126,
+      "points": -26.5,
+      "points_error": 5.7,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -19.0,
+     "chance_faster_next": 0.01
+    }
+   },
+   "Racecraft": {
+    "value": 82.65,
+    "se": 5.1,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 78.99,
+    "se": 5.7,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "10 accidents, spins and collisions in 97 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 81.73,
+    "se": 3.4,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Kevin Magnussen",
+  "wikidata": "Q1740212",
+  "page": "Kevin Magnussen",
+  "last_series": "f1",
+  "last_season": 2018,
+  "basis": "Formula One",
+  "value_season": 2019,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 74.24,
+    "se": 5.9,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 68 times, finishes of 81 starts",
+    "season": 2018,
+    "team_mate": {
+     "name": "Romain Grosjean",
+     "measured_in_season_alone": {
+      "percent": -0.179,
+      "percent_error": 0.117,
+      "points": -8.2,
+      "points_error": 5.3,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -5.1,
+     "chance_faster_next": 0.21
+    }
+   },
+   "Racecraft": {
+    "value": 80.19,
+    "se": 5.2,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 82.74,
+    "se": 5.5,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "4 accidents, spins and collisions in 81 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 79.39,
+    "se": 3.4,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Esteban Ocon",
+  "wikidata": "Q15074165",
+  "page": "Esteban Ocon",
+  "last_series": "f1",
+  "last_season": 2018,
+  "basis": "Formula One",
+  "value_season": 2019,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 85.82,
+    "se": 6.2,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 46 times, finishes of 50 starts",
+    "season": 2018,
+    "team_mate": {
+     "name": "Sergio Pérez",
+     "measured_in_season_alone": {
+      "percent": 0.182,
+      "percent_error": 0.097,
+      "points": 8.3,
+      "points_error": 4.4,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 7.3,
+     "chance_faster_next": 0.88
+    }
+   },
+   "Racecraft": {
+    "value": 80.0,
+    "se": 4.7,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 76.39,
+    "se": 6.8,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "4 accidents, spins and collisions in 50 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 78.74,
+    "se": 3.5,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Sergey Sirotkin",
+  "wikidata": "Q544206",
+  "page": "Sergey Sirotkin",
+  "last_series": "f1",
+  "last_season": 2018,
+  "basis": "Formula One",
+  "value_season": 2019,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 76.76,
+    "se": 7.4,
+    "certainty": "Low",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 20 times, finishes of 21 starts",
+    "season": 2018,
+    "team_mate": {
+     "name": "Lance Stroll",
+     "measured_in_season_alone": {
+      "percent": 0.06,
+      "percent_error": 0.097,
+      "points": 2.7,
+      "points_error": 4.4,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 3.1,
+     "chance_faster_next": 0.63
+    }
+   },
+   "Racecraft": {
+    "value": 77.87,
+    "se": 3.9,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 72.56,
+    "se": 8.1,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "1 accidents, spins and collisions in 21 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 78.61,
+    "se": 3.6,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Max Verstappen",
+  "wikidata": "Q2239218",
+  "page": "Max Verstappen",
+  "last_series": "f1",
+  "last_season": 2018,
+  "basis": "Formula One",
+  "value_season": 2019,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 90.47,
+    "se": 6.1,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 72 times, finishes of 81 starts",
+    "season": 2018,
+    "team_mate": {
+     "name": "Daniel Ricciardo",
+     "measured_in_season_alone": {
+      "percent": 0.18,
+      "percent_error": 0.085,
+      "points": 8.2,
+      "points_error": 3.9,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 9.6,
+     "chance_faster_next": 0.94
+    }
+   },
+   "Racecraft": {
+    "value": 76.9,
+    "se": 5.0,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 80.07,
+    "se": 5.8,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "7 accidents, spins and collisions in 81 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 81.27,
+    "se": 3.5,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Carlos Sainz Jr.",
+  "wikidata": "Q544856",
+  "page": "Carlos Sainz Jr.",
+  "last_series": "f1",
+  "last_season": 2018,
+  "basis": "Formula One",
+  "value_season": 2019,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 83.31,
+    "se": 5.4,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 75 times, finishes of 81 starts",
+    "season": 2018,
+    "team_mate": {
+     "name": "Nico Hülkenberg",
+     "measured_in_season_alone": {
+      "percent": -0.143,
+      "percent_error": 0.086,
+      "points": -6.5,
+      "points_error": 3.9,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -2.6,
+     "chance_faster_next": 0.34
+    }
+   },
+   "Racecraft": {
+    "value": 78.7,
+    "se": 5.0,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 79.83,
+    "se": 5.8,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "7 accidents, spins and collisions in 81 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 79.46,
+    "se": 3.5,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Stoffel Vandoorne",
+  "wikidata": "Q1344577",
+  "page": "Stoffel Vandoorne",
+  "last_series": "f1",
+  "last_season": 2018,
+  "basis": "Formula One",
+  "value_season": 2019,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 73.78,
+    "se": 6.3,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 41 times, finishes of 41 starts",
+    "season": 2018,
+    "team_mate": {
+     "name": "Fernando Alonso",
+     "measured_in_season_alone": {
+      "percent": -0.446,
+      "percent_error": 0.084,
+      "points": -20.3,
+      "points_error": 3.8,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -14.7,
+     "chance_faster_next": 0.01
+    }
+   },
+   "Racecraft": {
+    "value": 79.99,
+    "se": 4.8,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 75.82,
+    "se": 7.1,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "3 accidents, spins and collisions in 41 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 80.03,
+    "se": 3.6,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Charles Leclerc",
+  "wikidata": "Q17541912",
+  "page": "Charles Leclerc",
+  "last_series": "f1",
+  "last_season": 2018,
+  "basis": "Formula One",
+  "value_season": 2019,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 89.36,
+    "se": 7.3,
+    "certainty": "Low",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 21 times, finishes of 21 starts",
+    "season": 2018,
+    "team_mate": {
+     "name": "Marcus Ericsson",
+     "measured_in_season_alone": {
+      "percent": 0.583,
+      "percent_error": 0.126,
+      "points": 26.5,
+      "points_error": 5.7,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 19.0,
+     "chance_faster_next": 0.99
+    }
+   },
+   "Racecraft": {
+    "value": 77.85,
+    "se": 3.9,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 70.81,
+    "se": 8.2,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "2 accidents, spins and collisions in 21 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 77.87,
+    "se": 3.6,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Pierre Gasly",
+  "wikidata": "Q11816647",
+  "page": "Pierre Gasly",
+  "last_series": "f1",
+  "last_season": 2018,
+  "basis": "Formula One",
+  "value_season": 2019,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 77.85,
+    "se": 8.0,
+    "certainty": "Low",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 21 times, finishes of 26 starts",
+    "season": 2018,
+    "team_mate": {
+     "name": "Brendon Hartley",
+     "measured_in_season_alone": {
+      "percent": 0.173,
+      "percent_error": 0.102,
+      "points": 7.9,
+      "points_error": 4.6,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 11.4,
+     "chance_faster_next": 0.9
+    }
+   },
+   "Racecraft": {
+    "value": 80.36,
+    "se": 4.4,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 72.49,
+    "se": 7.9,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "2 accidents, spins and collisions in 26 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 78.42,
+    "se": 3.6,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Brendon Hartley",
+  "wikidata": "Q361113",
+  "page": "Brendon Hartley",
+  "last_series": "f1",
+  "last_season": 2018,
+  "basis": "Formula One",
+  "value_season": 2019,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 66.4,
+    "se": 8.0,
+    "certainty": "Low",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 20 times, finishes of 25 starts",
+    "season": 2018,
+    "team_mate": {
+     "name": "Pierre Gasly",
+     "measured_in_season_alone": {
+      "percent": -0.173,
+      "percent_error": 0.102,
+      "points": -7.9,
+      "points_error": 4.6,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -11.4,
+     "chance_faster_next": 0.1
+    }
+   },
+   "Racecraft": {
+    "value": 77.08,
+    "se": 4.4,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 72.16,
+    "se": 8.0,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "2 accidents, spins and collisions in 25 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 78.8,
+    "se": 3.6,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Lance Stroll",
+  "wikidata": "Q16238921",
+  "page": "Lance Stroll",
+  "last_series": "f1",
+  "last_season": 2018,
+  "basis": "Formula One",
+  "value_season": 2019,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 73.69,
+    "se": 7.7,
+    "certainty": "Low",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 38 times, finishes of 41 starts",
+    "season": 2018,
+    "team_mate": {
+     "name": "Sergey Sirotkin",
+     "measured_in_season_alone": {
+      "percent": -0.06,
+      "percent_error": 0.097,
+      "points": -2.7,
+      "points_error": 4.4,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -3.1,
+     "chance_faster_next": 0.37
+    }
+   },
+   "Racecraft": {
+    "value": 79.46,
+    "se": 4.3,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 75.73,
+    "se": 7.1,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "3 accidents, spins and collisions in 41 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 80.12,
+    "se": 3.6,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ }
+]

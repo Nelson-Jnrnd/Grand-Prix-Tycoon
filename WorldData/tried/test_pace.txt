@@ -1,0 +1,84 @@
+
+== seasons 2012 to 2024
+qualifying gap, 141 pairs, error of "no gap" 0.267 %
+   mean, free    error 0.196 %  slope 1.07 +- 0.09  inside 1 error 67 %, 2 errors 96 %
+   mean, laps    error 0.200 %  slope 1.14 +- 0.10  inside 1 error 63 %, 2 errors 94 %
+   first         error 0.206 %  slope 1.10 +- 0.10  inside 1 error 64 %, 2 errors 94 %
+   second, free  error 0.192 %  slope 0.96 +- 0.08  inside 1 error 70 %, 2 errors 97 %
+   second, laps  error 0.199 %  slope 1.07 +- 0.11  inside 1 error 63 %, 2 errors 91 %
+race gap, 49 pairs, error of "no gap" 0.243 %
+   mean, free    error 0.163 %  slope 0.83 +- 0.10  inside 1 error 69 %, 2 errors 100 %
+   mean, laps    error 0.164 %  slope 0.90 +- 0.11  inside 1 error 73 %, 2 errors 100 %
+   first         error 0.173 %  slope 0.85 +- 0.14  inside 1 error 67 %, 2 errors 98 %
+   second, free  error 0.161 %  slope 0.77 +- 0.08  inside 1 error 73 %, 2 errors 100 %
+   second, laps  error 0.160 %  slope 0.89 +- 0.10  inside 1 error 71 %, 2 errors 98 %
+qualifying duels, 2658: log loss, and what it saves on the first model
+   mean, free    0.6298  +0.0063 +- 0.0030
+   mean, laps    0.6327  +0.0034 +- 0.0030
+   first         0.6361  +0.0000 +- 0.0000
+   rule          0.6656  -0.0295 +- 0.0084
+   second, free  0.6297  +0.0064 +- 0.0051
+   second, laps  0.6355  +0.0006 +- 0.0054
+race duels, 2008: log loss, and what it saves on the first model
+   mean, free    0.6387  +0.0066 +- 0.0022
+   mean, laps    0.6411  +0.0043 +- 0.0021
+   first         0.6454  +0.0000 +- 0.0000
+   rule          0.6661  -0.0208 +- 0.0057
+   second, free  0.6373  +0.0081 +- 0.0036
+   second, laps  0.6420  +0.0034 +- 0.0037
+
+== seasons 2025 to 2026
+qualifying gap, 22 pairs, error of "no gap" 0.230 %
+   mean, free    error 0.193 %  slope 0.78 +- 0.22  inside 1 error 64 %, 2 errors 100 %
+   mean, laps    error 0.195 %  slope 0.88 +- 0.27  inside 1 error 45 %, 2 errors 95 %
+   first         error 0.199 %  slope 0.87 +- 0.23  inside 1 error 55 %, 2 errors 100 %
+   second, free  error 0.191 %  slope 0.69 +- 0.22  inside 1 error 64 %, 2 errors 95 %
+   second, laps  error 0.195 %  slope 0.82 +- 0.31  inside 1 error 45 %, 2 errors 91 %
+race gap, 21 pairs, error of "no gap" 0.218 %
+   mean, free    error 0.217 %  slope 0.72 +- 0.31  inside 1 error 57 %, 2 errors 86 %
+   mean, laps    error 0.204 %  slope 0.88 +- 0.35  inside 1 error 67 %, 2 errors 86 %
+   first         error 0.210 %  slope 0.77 +- 0.35  inside 1 error 62 %, 2 errors 86 %
+   second, free  error 0.225 %  slope 0.64 +- 0.28  inside 1 error 57 %, 2 errors 86 %
+   second, laps  error 0.198 %  slope 0.93 +- 0.35  inside 1 error 62 %, 2 errors 86 %
+qualifying duels, 477: log loss, and what it saves on the first model
+   mean, free    0.6347  +0.0001 +- 0.0058
+   mean, laps    0.6378  -0.0029 +- 0.0051
+   first         0.6349  +0.0000 +- 0.0000
+   rule          0.6408  -0.0059 +- 0.0197
+   second, free  0.6361  -0.0013 +- 0.0089
+   second, laps  0.6442  -0.0093 +- 0.0092
+race duels, 365: log loss, and what it saves on the first model
+   mean, free    0.6384  +0.0035 +- 0.0049
+   mean, laps    0.6350  +0.0068 +- 0.0040
+   first         0.6419  +0.0000 +- 0.0000
+   rule          0.6514  -0.0095 +- 0.0173
+   second, free  0.6371  +0.0048 +- 0.0075
+   second, laps  0.6316  +0.0102 +- 0.0070
+
+== seasons 2012 to 2026
+qualifying gap, 163 pairs, error of "no gap" 0.262 %
+   mean, free    error 0.195 %  slope 1.03 +- 0.09  inside 1 error 66 %, 2 errors 97 %
+   mean, laps    error 0.199 %  slope 1.10 +- 0.10  inside 1 error 61 %, 2 errors 94 %
+   first         error 0.205 %  slope 1.07 +- 0.09  inside 1 error 63 %, 2 errors 95 %
+   second, free  error 0.192 %  slope 0.92 +- 0.08  inside 1 error 69 %, 2 errors 97 %
+   second, laps  error 0.199 %  slope 1.04 +- 0.10  inside 1 error 61 %, 2 errors 91 %
+race gap, 70 pairs, error of "no gap" 0.236 %
+   mean, free    error 0.179 %  slope 0.80 +- 0.11  inside 1 error 66 %, 2 errors 96 %
+   mean, laps    error 0.176 %  slope 0.90 +- 0.12  inside 1 error 71 %, 2 errors 96 %
+   first         error 0.184 %  slope 0.83 +- 0.13  inside 1 error 66 %, 2 errors 94 %
+   second, free  error 0.181 %  slope 0.74 +- 0.09  inside 1 error 69 %, 2 errors 96 %
+   second, laps  error 0.172 %  slope 0.90 +- 0.11  inside 1 error 69 %, 2 errors 94 %
+qualifying duels, 3135: log loss, and what it saves on the first model
+   mean, free    0.6306  +0.0053 +- 0.0027
+   mean, laps    0.6334  +0.0025 +- 0.0027
+   first         0.6359  +0.0000 +- 0.0000
+   rule          0.6618  -0.0259 +- 0.0078
+   second, free  0.6307  +0.0052 +- 0.0045
+   second, laps  0.6368  -0.0009 +- 0.0048
+race duels, 2373: log loss, and what it saves on the first model
+   mean, free    0.6387  +0.0062 +- 0.0020
+   mean, laps    0.6402  +0.0047 +- 0.0019
+   first         0.6448  +0.0000 +- 0.0000
+   rule          0.6639  -0.0190 +- 0.0055
+   second, free  0.6373  +0.0076 +- 0.0033
+   second, laps  0.6404  +0.0044 +- 0.0033

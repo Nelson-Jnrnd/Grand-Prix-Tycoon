@@ -95,5 +95,14 @@ Jolpica is only compared with, never copied. No photo is taken.
 
 ## Driver skills
 
-`skills/` turns the results into the driver skills of the game: Pace, Racecraft, Consistency and WetWeather, with a standard error. The values are in `data/skills/`.
-Read `skills/METHOD.md` for the method and its tests, and `skills/VALIDATION.md` for the check with equal cars. After a new build of the database, run `python -m skills --game ... --out data/skills` again.
+`skills/` turns the results into the driver skills of the game: Pace, Racecraft, Consistency and WetWeather, each with a standard error and a status (measured, not proven). TechnicalFeedback cannot be seen in results and keeps the game's value. The values are in `data/skills/`; `values20.json` holds the 20 drivers on 1 January 2027.
+A driver is compared with the team-mate, so the car is removed: a world champion need not have the highest Pace. Errors of Pace are 5 to 7 points, so three points between two drivers are not a clear difference.
+
+This part needs numpy (`pip install numpy`); the rest of `WorldData` does not. After a new build of the database, run from `WorldData`:
+
+```
+python3 -m skills --game PATH/content/people-starting-data-276
+```
+
+These values use no lap times. The option `--laps` adds them, from OpenF1 and Jolpica: for non-commercial use only, so neither the laps nor the values made with them belong in this repository.
+Read `skills/METHOD.md` for the method and its tests. `skills/VALIDATION.md` describes the first version of the method. `skills/THEORY.md` says how each skill should ideally be measured, and `skills/EVALUATION.md` is the verdict of the evaluator.

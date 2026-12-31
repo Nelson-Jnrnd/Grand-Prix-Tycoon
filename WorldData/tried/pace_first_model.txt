@@ -1,0 +1,24 @@
+2011 start (567.0832807502228, 'race 486.2 gap 80.9 slope of real on forecast gaps 0.96, race 2.10')
+2011 end (556.3488097753528, 'race 481.4 gap 75.0 slope of real on forecast gaps 0.93, race 1.94') {'growth': 2.0, 'rookie': 0.72, 'step': 0.0002}
+2018 start (1293.9547526634929, 'race 1163.8 gap 130.1 slope of real on forecast gaps 0.94, race 2.16')
+2018 end (1287.9245639850442, 'race 1161.8 gap 126.2 slope of real on forecast gaps 0.91, race 2.02') {'growth': 1.5, 'rookie': 0.54, 'step': 0.0005}
+
+real	0m19.505s
+user	1m7.046s
+sys	0m0.663s
+season 3 1.0 | 2006-2011 567.1 | 2006-2018 1294.0 race 1163.8 gap 130.1 slope of real on forecast gaps 0.94, race 2.16
+season 3 2.0 | 2006-2011 567.2 | 2006-2018 1293.3 race 1163.3 gap 130.1 slope of real on forecast gaps 0.94, race 2.17
+season 3 4.0 | 2006-2011 567.6 | 2006-2018 1292.8 race 1162.6 gap 130.2 slope of real on forecast gaps 0.93, race 2.18
+season 3 8.0 | 2006-2011 568.3 | 2006-2018 1292.9 race 1162.1 gap 130.7 slope of real on forecast gaps 0.91, race 2.17
+season 3 16.0 | 2006-2011 569.4 | 2006-2018 1293.9 race 1162.0 gap 131.9 slope of real on forecast gaps 0.88, race 2.14
+season 3 32.0 | 2006-2011 571.0 | 2006-2018 1296.3 race 1162.4 gap 133.9 slope of real on forecast gaps 0.85, race 2.08
+season 4 2.0 | 2006-2011 567.9 | 2006-2018 1294.4 race 1163.7 gap 130.7 slope of real on forecast gaps 0.93, race 2.16
+season 4 4.0 | 2006-2011 569.5 | 2006-2018 1295.8 race 1163.8 gap 131.9 slope of real on forecast gaps 0.91, race 2.13
+season 4 8.0 | 2006-2011 572.1 | 2006-2018 1298.8 race 1164.6 gap 134.2 slope of real on forecast gaps 0.88, race 2.07
+season 4 16.0 | 2006-2011 575.8 | 2006-2018 1303.9 race 1166.0 gap 137.9 slope of real on forecast gaps 0.83, race 1.99
+season 4 32.0 | 2006-2011 580.4 | 2006-2018 1310.7 race 1167.8 gap 142.9 slope of real on forecast gaps 0.78, race 1.90
+under 25 2.0 | 2006-2011 566.9 | 2006-2018 1293.6 race 1163.7 gap 129.9 slope of real on forecast gaps 0.94, race 2.14
+under 25 4.0 | 2006-2011 567.2 | 2006-2018 1293.9 race 1163.9 gap 130.0 slope of real on forecast gaps 0.93, race 2.10
+under 25 8.0 | 2006-2011 568.5 | 2006-2018 1295.9 race 1164.9 gap 131.0 slope of real on forecast gaps 0.91, race 2.03
+under 25 16.0 | 2006-2011 570.9 | 2006-2018 1299.8 race 1166.6 gap 133.1 slope of real on forecast gaps 0.88, race 1.94
+under 25 32.0 | 2006-2011 574.1 | 2006-2018 1305.3 race 1168.9 gap 136.4 slope of real on forecast gaps 0.84, race 1.84

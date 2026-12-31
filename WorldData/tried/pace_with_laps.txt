@@ -1,0 +1,237 @@
+start {'step': 0.06, 'early': 0.15, 'settle': 0.6, 'keep': 1.0, 'newcomer': 0.2, 'unknown': 0.2, 'offset': 0.05, 'pair': 0.0, 'source': 0.05, 'fresh': 0.15, 'order': 0.7, 'order_with_laps': 0.0, 'clean': 1.0} 326.62 qualifying -168.6 race -49.9 duels 1635.3
+step 0.03 332.27 qualifying -164.4 race -48.1 duels 1634.3
+step 0.045 327.47 qualifying -167.9 race -49.4 duels 1634.3
+step 0.08 329.41 qualifying -166.7 race -49.7 duels 1637.6
+step 0.1 334.98 qualifying -163.2 race -48.7 duels 1640.5
+ -> step 0.06 326.62
+early 0.06 334.32 qualifying -161.7 race -50.3 duels 1638.8
+early 0.1 328.72 qualifying -166.6 race -50.4 duels 1637.0
+early 0.2 328.42 qualifying -167.0 race -49.1 duels 1633.7
+early 0.25 332.53 qualifying -163.5 race -48.1 duels 1632.4
+ -> early 0.15 326.62
+settle 1.0 341.53 qualifying -158.6 race -46.9 duels 1641.0
+settle 0.8 331.94 qualifying -164.9 race -48.6 duels 1636.3
+settle 0.4 328.35 qualifying -167.5 race -50.5 duels 1639.3
+ -> settle 0.6 326.62
+keep 0.97 326.26 qualifying -168.4 race -51.5 duels 1638.4
+keep 0.94 329.37 qualifying -166.3 race -52.2 duels 1643.6
+keep 0.9 334.56 qualifying -162.9 race -52.7 duels 1650.4
+ -> keep 0.97 326.26
+newcomer 0.1 332.05 qualifying -163.7 race -51.7 duels 1642.5
+newcomer 0.15 328.05 qualifying -166.9 race -51.7 duels 1639.9
+newcomer 0.25 326.36 qualifying -168.3 race -51.3 duels 1637.8
+newcomer 0.3 327.74 qualifying -167.2 race -51.0 duels 1637.7
+ -> newcomer 0.2 326.26
+unknown 0.1 326.01 qualifying -168.5 race -51.5 duels 1638.2
+unknown 0.35 326.72 qualifying -168.1 race -51.5 duels 1638.9
+unknown 0.5 327.08 qualifying -167.9 race -51.4 duels 1639.3
+ -> unknown 0.1 326.01
+offset 0.0001 324.65 qualifying -168.1 race -54.5 duels 1641.6
+offset 0.03 323.86 qualifying -168.8 race -53.5 duels 1638.5
+offset 0.08 331.15 qualifying -168.2 race -48.0 duels 1642.0
+offset 0.12 337.59 qualifying -167.8 race -44.4 duels 1649.2
+ -> offset 0.03 323.86
+pair 0.05 324.43 qualifying -168.8 race -52.8 duels 1638.2
+pair 0.08 326.31 qualifying -167.9 race -51.7 duels 1637.9
+ -> pair 0.0 323.86
+source 0.0 324.42 qualifying -168.2 race -53.9 duels 1639.6
+source 0.03 324.07 qualifying -168.5 race -53.8 duels 1639.2
+source 0.08 324.68 qualifying -168.4 race -52.8 duels 1637.5
+ -> source 0.05 323.86
+fresh 0.0 325.46 qualifying -167.1 race -54.1 duels 1640.0
+fresh 0.1 324.27 qualifying -168.3 race -53.8 duels 1639.1
+fresh 0.2 324.21 qualifying -168.6 race -53.2 duels 1638.1
+fresh 0.3 327.13 qualifying -166.3 race -52.5 duels 1637.9
+ -> fresh 0.15 323.86
+order 0.5 323.62 qualifying -169.2 race -53.8 duels 1639.9
+order 1.0 323.82 qualifying -168.5 race -53.5 duels 1637.5
+order 1.3 323.55 qualifying -168.6 race -53.7 duels 1637.6
+order 1.6 323.37 qualifying -168.7 race -54.1 duels 1638.6
+order 2.0 323.06 qualifying -168.9 race -54.6 duels 1639.5
+order 2.5 323.37 qualifying -168.9 race -54.9 duels 1641.5
+ -> order 2.0 323.06
+order_with_laps 0.25 322.51 qualifying -169.1 race -54.7 duels 1638.9
+order_with_laps 0.5 322.23 qualifying -169.2 race -54.8 duels 1638.5
+order_with_laps 1.0 322.08 qualifying -169.2 race -54.7 duels 1638.1
+ -> order_with_laps 1.0 322.08
+clean 1.5 322.12 qualifying -169.4 race -54.2 duels 1637.1
+clean 2.5 322.34 qualifying -169.5 race -53.6 duels 1636.2
+ -> clean 1.0 322.08
+step 0.03 329.99 qualifying -163.9 race -52.4 duels 1638.9
+step 0.045 323.74 qualifying -168.0 race -54.2 duels 1637.6
+step 0.08 324.32 qualifying -168.3 race -54.2 duels 1640.3
+step 0.1 329.45 qualifying -165.5 race -52.8 duels 1643.2
+ -> step 0.06 322.08
+early 0.06 331.84 qualifying -160.5 race -54.3 duels 1640.0
+early 0.1 325.35 qualifying -166.2 race -54.8 duels 1639.3
+early 0.2 322.90 qualifying -168.5 race -54.1 duels 1636.4
+early 0.25 326.21 qualifying -165.5 race -53.2 duels 1634.6
+ -> early 0.15 322.08
+settle 1.0 333.47 qualifying -162.6 race -52.4 duels 1645.6
+settle 0.8 326.32 qualifying -166.9 race -53.8 duels 1640.9
+settle 0.4 323.19 qualifying -168.5 race -55.1 duels 1640.3
+ -> settle 0.6 322.08
+keep 1.0 321.12 qualifying -169.8 race -54.0 duels 1634.6
+keep 0.94 325.72 qualifying -167.1 race -54.8 duels 1642.9
+keep 0.9 331.32 qualifying -163.8 race -54.6 duels 1649.3
+ -> keep 1.0 321.12
+newcomer 0.1 325.18 qualifying -165.9 race -54.2 duels 1635.8
+newcomer 0.15 322.17 qualifying -168.7 race -54.1 duels 1635.0
+newcomer 0.25 321.72 qualifying -169.3 race -53.8 duels 1634.6
+newcomer 0.3 323.43 qualifying -167.9 race -53.6 duels 1634.6
+ -> newcomer 0.2 321.12
+unknown 0.2 321.20 qualifying -169.7 race -54.0 duels 1634.6
+unknown 0.35 321.35 qualifying -169.6 race -54.0 duels 1634.8
+unknown 0.5 321.48 qualifying -169.5 race -53.9 duels 1634.9
+ -> unknown 0.1 321.12
+offset 0.0001 322.74 qualifying -168.5 race -54.5 duels 1637.1
+offset 0.05 321.61 qualifying -170.0 race -53.4 duels 1635.1
+offset 0.08 323.52 qualifying -170.0 race -52.6 duels 1638.2
+offset 0.12 326.74 qualifying -169.5 race -51.7 duels 1643.8
+ -> offset 0.03 321.12
+pair 0.05 321.45 qualifying -169.9 race -53.4 duels 1634.4
+pair 0.08 322.81 qualifying -169.3 race -52.5 duels 1634.1
+ -> pair 0.0 321.12
+source 0.0 321.84 qualifying -169.1 race -54.2 duels 1635.3
+source 0.03 321.45 qualifying -169.4 race -54.1 duels 1635.0
+source 0.08 321.59 qualifying -169.7 race -53.4 duels 1633.9
+ -> source 0.05 321.12
+fresh 0.0 323.11 qualifying -168.0 race -54.2 duels 1636.2
+fresh 0.1 321.71 qualifying -169.2 race -54.2 duels 1635.2
+fresh 0.2 321.32 qualifying -169.7 race -53.7 duels 1634.3
+fresh 0.3 324.21 qualifying -167.7 race -52.9 duels 1634.5
+ -> fresh 0.15 321.12
+order 0.5 323.77 qualifying -169.0 race -52.0 duels 1634.3
+order 0.7 324.48 qualifying -168.4 race -51.5 duels 1633.1
+order 1.0 324.38 qualifying -168.2 race -51.4 duels 1632.0
+order 1.3 323.42 qualifying -168.5 race -52.0 duels 1631.9
+order 1.6 322.28 qualifying -169.0 race -52.9 duels 1632.5
+order 2.5 320.21 qualifying -170.4 race -55.1 duels 1637.0
+ -> order 2.5 320.21
+order_with_laps 0.0 321.12 qualifying -170.0 race -54.7 duels 1637.7
+order_with_laps 0.25 320.52 qualifying -170.3 race -55.0 duels 1637.3
+order_with_laps 0.5 320.25 qualifying -170.4 race -55.1 duels 1637.1
+ -> order_with_laps 1.0 320.21
+clean 1.5 320.19 qualifying -170.5 race -54.7 duels 1636.1
+clean 2.5 320.31 qualifying -170.6 race -54.2 duels 1635.3
+ -> clean 1.0 320.21
+step 0.03 323.94 qualifying -167.4 race -53.5 duels 1634.5
+step 0.045 320.00 qualifying -170.1 race -54.8 duels 1634.9
+step 0.08 324.09 qualifying -168.6 race -54.3 duels 1640.8
+step 0.1 330.19 qualifying -165.3 race -52.7 duels 1644.7
+ -> step 0.045 320.0
+early 0.06 329.62 qualifying -160.9 race -54.8 duels 1635.8
+early 0.1 323.04 qualifying -167.0 race -55.1 duels 1635.6
+early 0.2 321.17 qualifying -169.3 race -54.1 duels 1633.7
+early 0.25 324.87 qualifying -166.2 race -53.0 duels 1632.2
+ -> early 0.15 320.0
+settle 1.0 331.33 qualifying -163.8 race -52.5 duels 1642.8
+settle 0.8 323.63 qualifying -168.2 race -53.9 duels 1637.5
+settle 0.4 323.23 qualifying -168.1 race -55.0 duels 1639.0
+ -> settle 0.6 320.0
+keep 0.97 323.08 qualifying -168.3 race -55.1 duels 1639.4
+keep 0.94 328.67 qualifying -165.1 race -54.8 duels 1645.7
+keep 0.9 336.25 qualifying -160.7 race -54.2 duels 1653.3
+ -> keep 1.0 320.0
+newcomer 0.1 324.95 qualifying -165.5 race -55.1 duels 1636.6
+newcomer 0.15 321.45 qualifying -168.7 race -55.0 duels 1635.4
+newcomer 0.25 320.27 qualifying -170.0 race -54.7 duels 1634.7
+newcomer 0.3 321.73 qualifying -168.7 race -54.4 duels 1634.7
+ -> newcomer 0.2 320.0
+unknown 0.2 320.13 qualifying -170.0 race -54.8 duels 1635.0
+unknown 0.35 320.36 qualifying -169.9 race -54.8 duels 1635.2
+unknown 0.5 320.55 qualifying -169.8 race -54.8 duels 1635.4
+ -> unknown 0.1 320.0
+offset 0.0001 322.62 qualifying -168.0 race -55.0 duels 1637.0
+offset 0.05 320.27 qualifying -170.6 race -54.5 duels 1636.2
+offset 0.08 322.23 qualifying -170.7 race -54.0 duels 1640.6
+offset 0.12 325.66 qualifying -170.2 race -53.2 duels 1647.2
+ -> offset 0.03 320.0
+pair 0.05 319.10 qualifying -171.1 race -54.5 duels 1634.2
+pair 0.08 319.33 qualifying -171.3 race -53.8 duels 1633.5
+ -> pair 0.05 319.1
+source 0.0 320.14 qualifying -170.3 race -54.6 duels 1635.2
+source 0.03 319.63 qualifying -170.7 race -54.6 duels 1634.8
+source 0.08 319.16 qualifying -171.2 race -54.1 duels 1633.1
+ -> source 0.05 319.1
+fresh 0.0 321.05 qualifying -169.5 race -54.8 duels 1636.1
+fresh 0.1 319.67 qualifying -170.6 race -54.7 duels 1635.0
+fresh 0.2 319.32 qualifying -171.1 race -54.2 duels 1633.8
+fresh 0.3 322.26 qualifying -169.1 race -53.3 duels 1634.0
+ -> fresh 0.15 319.1
+order 0.5 324.65 qualifying -168.9 race -50.7 duels 1632.7
+order 0.7 325.63 qualifying -168.1 race -50.1 duels 1631.5
+order 1.0 325.59 qualifying -167.8 race -50.0 duels 1630.4
+order 1.3 324.36 qualifying -168.3 race -50.7 duels 1630.2
+order 1.6 322.77 qualifying -169.1 race -51.7 duels 1630.7
+order 2.0 320.93 qualifying -170.1 race -53.1 duels 1632.5
+ -> order 2.5 319.1
+order_with_laps 0.0 320.13 qualifying -170.8 race -54.1 duels 1635.1
+order_with_laps 0.25 319.46 qualifying -171.0 race -54.4 duels 1634.6
+order_with_laps 0.5 319.17 qualifying -171.1 race -54.5 duels 1634.4
+ -> order_with_laps 1.0 319.1
+clean 1.5 319.08 qualifying -171.2 race -54.2 duels 1633.4
+clean 2.5 319.16 qualifying -171.3 race -53.7 duels 1632.6
+ -> clean 1.0 319.1
+step 0.03 321.58 qualifying -169.6 race -53.5 duels 1634.0
+step 0.06 320.22 qualifying -170.6 race -54.5 duels 1636.2
+step 0.08 324.84 qualifying -168.2 race -53.6 duels 1639.9
+step 0.1 331.36 qualifying -164.5 race -52.1 duels 1643.9
+ -> step 0.045 319.1
+early 0.06 326.15 qualifying -164.2 race -54.7 duels 1635.1
+early 0.1 321.02 qualifying -169.0 race -54.9 duels 1634.8
+early 0.2 320.87 qualifying -169.8 race -53.7 duels 1633.2
+early 0.25 324.88 qualifying -166.5 race -52.6 duels 1631.9
+ -> early 0.15 319.1
+settle 1.0 330.45 qualifying -164.9 race -52.2 duels 1642.5
+settle 0.8 322.76 qualifying -169.2 race -53.6 duels 1636.8
+settle 0.4 322.04 qualifying -169.4 race -54.7 duels 1638.2
+ -> settle 0.6 319.1
+keep 0.97 322.13 qualifying -169.5 race -54.7 duels 1639.0
+keep 0.94 327.50 qualifying -166.6 race -54.4 duels 1645.5
+keep 0.9 334.73 qualifying -162.5 race -53.9 duels 1653.4
+ -> keep 1.0 319.1
+newcomer 0.1 323.43 qualifying -167.1 race -54.8 duels 1635.9
+newcomer 0.15 320.30 qualifying -170.0 race -54.7 duels 1634.8
+newcomer 0.25 319.52 qualifying -170.9 race -54.3 duels 1634.0
+newcomer 0.3 321.08 qualifying -169.5 race -54.1 duels 1634.0
+ -> newcomer 0.2 319.1
+unknown 0.2 319.24 qualifying -171.0 race -54.5 duels 1634.3
+unknown 0.35 319.48 qualifying -170.9 race -54.5 duels 1634.5
+unknown 0.5 319.67 qualifying -170.8 race -54.5 duels 1634.7
+ -> unknown 0.1 319.1
+offset 0.0001 321.24 qualifying -169.4 race -54.7 duels 1636.0
+offset 0.05 319.50 qualifying -171.4 race -54.2 duels 1635.5
+offset 0.08 321.51 qualifying -171.4 race -53.7 duels 1639.6
+offset 0.12 324.98 qualifying -170.8 race -52.9 duels 1646.0
+ -> offset 0.03 319.1
+pair 0.0 320.00 qualifying -170.1 race -54.8 duels 1634.9
+pair 0.08 319.33 qualifying -171.3 race -53.8 duels 1633.5
+ -> pair 0.05 319.1
+source 0.0 320.14 qualifying -170.3 race -54.6 duels 1635.2
+source 0.03 319.63 qualifying -170.7 race -54.6 duels 1634.8
+source 0.08 319.16 qualifying -171.2 race -54.1 duels 1633.1
+ -> source 0.05 319.1
+fresh 0.0 321.05 qualifying -169.5 race -54.8 duels 1636.1
+fresh 0.1 319.67 qualifying -170.6 race -54.7 duels 1635.0
+fresh 0.2 319.32 qualifying -171.1 race -54.2 duels 1633.8
+fresh 0.3 322.26 qualifying -169.1 race -53.3 duels 1634.0
+ -> fresh 0.15 319.1
+order 0.5 324.65 qualifying -168.9 race -50.7 duels 1632.7
+order 0.7 325.63 qualifying -168.1 race -50.1 duels 1631.5
+order 1.0 325.59 qualifying -167.8 race -50.0 duels 1630.4
+order 1.3 324.36 qualifying -168.3 race -50.7 duels 1630.2
+order 1.6 322.77 qualifying -169.1 race -51.7 duels 1630.7
+order 2.0 320.93 qualifying -170.1 race -53.1 duels 1632.5
+ -> order 2.5 319.1
+order_with_laps 0.0 320.13 qualifying -170.8 race -54.1 duels 1635.1
+order_with_laps 0.25 319.46 qualifying -171.0 race -54.4 duels 1634.6
+order_with_laps 0.5 319.17 qualifying -171.1 race -54.5 duels 1634.4
+ -> order_with_laps 1.0 319.1
+clean 1.5 319.08 qualifying -171.2 race -54.2 duels 1633.4
+clean 2.5 319.16 qualifying -171.3 race -53.7 duels 1632.6
+ -> clean 1.0 319.1
+end {'step': 0.045, 'early': 0.15, 'settle': 0.6, 'keep': 1.0, 'newcomer': 0.2, 'unknown': 0.1, 'offset': 0.03, 'pair': 0.05, 'source': 0.05, 'fresh': 0.15, 'order': 2.5, 'order_with_laps': 1.0, 'clean': 1.0} 319.1
+share of a gap that lasts, all: 0.84 +- 0.06, 239 gaps
+share of a gap that lasts, same pair again: 0.91 +- 0.07, 118 gaps
+share of a gap that lasts, new pair: 0.70 +- 0.10, 121 gaps

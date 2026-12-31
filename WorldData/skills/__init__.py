@@ -1,1 +1,1 @@
-"""Driver skills estimated from real results. See ../METHOD.md. Python standard library only."""
+"""Driver skills estimated from real results. See METHOD.md. Needs numpy."""

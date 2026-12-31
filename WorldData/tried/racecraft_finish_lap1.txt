@@ -1,0 +1,21 @@
+finish, all years 2772 resid sd 0.68
+  spread 0.001 evidence -1397.2 ahead 0.0 +- 0.0
+  spread 0.05 evidence -1393.9 ahead 2.03 +- 2.0
+  spread 0.1 evidence -1398.1 ahead -0.54 +- 4.26
+  spread 0.15 evidence -1407.0 ahead -6.27 +- 5.98
+  spread 0.2 evidence -1417.2 ahead -13.05 +- 7.37
+finish, lap pace known 603 resid sd 0.65
+  spread 0.001 evidence -311.7 ahead 0.0 +- 0.0
+  spread 0.05 evidence -310.4 ahead 1.37 +- 0.87
+  spread 0.1 evidence -310.4 ahead 2.47 +- 2.18
+  spread 0.15 evidence -312.2 ahead 2.51 +- 3.29
+  spread 0.2 evidence -314.8 ahead 2.04 +- 4.14
+lap 1 684 resid sd 0.59
+  spread 0.001 evidence -354.6 ahead 0.0 +- 0.0
+  spread 0.05 evidence -349.6 ahead 4.89 +- 1.44
+  spread 0.1 evidence -347.5 ahead 7.44 +- 3.4
+  spread 0.15 evidence -348.6 ahead 6.65 +- 4.78
+  spread 0.2 evidence -350.9 ahead 4.98 +- 5.68
+lap1 v battles 21 0.17730396468254914 sd 0.07888997432121053 0.17145367618610882 sd posterior battles 0.13074382822263442
+lap 1 on battle skill of earlier years 497 0.17 z 0.84
+finish, laps known on battle skill of earlier years 442 -0.05 z -0.16

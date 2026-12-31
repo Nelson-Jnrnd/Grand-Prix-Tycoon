@@ -1,0 +1,1502 @@
+[
+ {
+  "name": "Michael Schumacher",
+  "wikidata": "Q9671",
+  "page": "Michael Schumacher",
+  "last_series": "f1",
+  "last_season": 2012,
+  "basis": "Formula One",
+  "value_season": 2013,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 83.98,
+    "se": 6.9,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 166 times, finishes of 180 starts",
+    "season": 2012,
+    "team_mate": {
+     "name": "Nico Rosberg",
+     "measured_in_season_alone": {
+      "percent": -0.017,
+      "percent_error": 0.118,
+      "points": -0.8,
+      "points_error": 5.4,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -6.8,
+     "chance_faster_next": 0.14
+    }
+   },
+   "Racecraft": {
+    "value": 85.79,
+    "se": 6.4,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 81.87,
+    "se": 5.0,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "15 accidents, spins and collisions in 180 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 81.12,
+    "se": 3.3,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Jenson Button",
+  "wikidata": "Q10510",
+  "page": "Jenson Button",
+  "last_series": "f1",
+  "last_season": 2012,
+  "basis": "Formula One",
+  "value_season": 2013,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 80.83,
+    "se": 5.9,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 218 times, finishes of 230 starts",
+    "season": 2012,
+    "team_mate": {
+     "name": "Lewis Hamilton",
+     "measured_in_season_alone": {
+      "percent": -0.356,
+      "percent_error": 0.111,
+      "points": -16.2,
+      "points_error": 5.0,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -10.0,
+     "chance_faster_next": 0.05
+    }
+   },
+   "Racecraft": {
+    "value": 85.75,
+    "se": 6.1,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 83.34,
+    "se": 4.7,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "20 accidents, spins and collisions in 230 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 79.29,
+    "se": 3.2,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Pedro de la Rosa",
+  "wikidata": "Q82924",
+  "page": "Pedro de la Rosa",
+  "last_series": "f1",
+  "last_season": 2012,
+  "basis": "Formula One",
+  "value_season": 2013,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 69.03,
+    "se": 6.6,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 85 times, finishes of 88 starts",
+    "season": 2012,
+    "team_mate": {
+     "name": "Narain Karthikeyan",
+     "measured_in_season_alone": {
+      "percent": 0.711,
+      "percent_error": 0.161,
+      "points": 32.3,
+      "points_error": 7.3,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 18.9,
+     "chance_faster_next": 0.99
+    }
+   },
+   "Racecraft": {
+    "value": 76.4,
+    "se": 7.2,
+    "certainty": "Low",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 81.76,
+    "se": 5.4,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "13 accidents, spins and collisions in 88 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 77.92,
+    "se": 3.4,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Kimi Räikkönen",
+  "wikidata": "Q11192",
+  "page": "Kimi Räikkönen",
+  "last_series": "f1",
+  "last_season": 2012,
+  "basis": "Formula One",
+  "value_season": 2013,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 84.15,
+    "se": 6.0,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 166 times, finishes of 175 starts",
+    "season": 2012,
+    "team_mate": {
+     "name": "Romain Grosjean",
+     "measured_in_season_alone": {
+      "percent": -0.033,
+      "percent_error": 0.112,
+      "points": -1.5,
+      "points_error": 5.1,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -0.3,
+     "chance_faster_next": 0.48
+    }
+   },
+   "Racecraft": {
+    "value": 86.84,
+    "se": 6.3,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 85.97,
+    "se": 4.5,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "14 accidents, spins and collisions in 175 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 78.81,
+    "se": 3.3,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Fernando Alonso",
+  "wikidata": "Q10514",
+  "page": "Fernando Alonso",
+  "last_series": "f1",
+  "last_season": 2012,
+  "basis": "Formula One",
+  "value_season": 2013,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 94.36,
+    "se": 5.8,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 186 times, finishes of 196 starts",
+    "season": 2012,
+    "team_mate": {
+     "name": "Felipe Massa",
+     "measured_in_season_alone": {
+      "percent": 0.428,
+      "percent_error": 0.11,
+      "points": 19.5,
+      "points_error": 5.0,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 16.2,
+     "chance_faster_next": 1.0
+    }
+   },
+   "Racecraft": {
+    "value": 92.16,
+    "se": 5.9,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 84.64,
+    "se": 4.5,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "15 accidents, spins and collisions in 196 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 81.25,
+    "se": 3.2,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Felipe Massa",
+  "wikidata": "Q82652",
+  "page": "Felipe Massa",
+  "last_series": "f1",
+  "last_season": 2012,
+  "basis": "Formula One",
+  "value_season": 2013,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 78.11,
+    "se": 5.8,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 161 times, finishes of 172 starts",
+    "season": 2012,
+    "team_mate": {
+     "name": "Fernando Alonso",
+     "measured_in_season_alone": {
+      "percent": -0.428,
+      "percent_error": 0.11,
+      "points": -19.5,
+      "points_error": 5.0,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -16.2,
+     "chance_faster_next": 0.0
+    }
+   },
+   "Racecraft": {
+    "value": 75.15,
+    "se": 5.9,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 85.6,
+    "se": 4.5,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "13 accidents, spins and collisions in 172 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 78.58,
+    "se": 3.2,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Mark Webber",
+  "wikidata": "Q82667",
+  "page": "Mark Webber (racing driver)",
+  "last_series": "f1",
+  "last_season": 2012,
+  "basis": "Formula One",
+  "value_season": 2013,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 79.87,
+    "se": 6.4,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 188 times, finishes of 196 starts",
+    "season": 2012,
+    "team_mate": {
+     "name": "Sebastian Vettel",
+     "measured_in_season_alone": {
+      "percent": -0.159,
+      "percent_error": 0.096,
+      "points": -7.2,
+      "points_error": 4.4,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -11.4,
+     "chance_faster_next": 0.03
+    }
+   },
+   "Racecraft": {
+    "value": 76.89,
+    "se": 6.0,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 82.26,
+    "se": 4.8,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "19 accidents, spins and collisions in 196 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 81.88,
+    "se": 3.2,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Timo Glock",
+  "wikidata": "Q76719",
+  "page": "Timo Glock",
+  "last_series": "f1",
+  "last_season": 2012,
+  "basis": "Formula One",
+  "value_season": 2013,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 77.72,
+    "se": 6.1,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 86 times, finishes of 91 starts",
+    "season": 2012,
+    "team_mate": {
+     "name": "Charles Pic",
+     "measured_in_season_alone": {
+      "percent": 0.319,
+      "percent_error": 0.111,
+      "points": 14.5,
+      "points_error": 5.0,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 2.7,
+     "chance_faster_next": 0.62
+    }
+   },
+   "Racecraft": {
+    "value": 77.82,
+    "se": 5.9,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 84.19,
+    "se": 4.9,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "8 accidents, spins and collisions in 91 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 80.53,
+    "se": 3.3,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Narain Karthikeyan",
+  "wikidata": "Q82936",
+  "page": "Narain Karthikeyan",
+  "last_series": "f1",
+  "last_season": 2012,
+  "basis": "Formula One",
+  "value_season": 2013,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 50.08,
+    "se": 6.7,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 38 times, finishes of 46 starts",
+    "season": 2012,
+    "team_mate": {
+     "name": "Pedro de la Rosa",
+     "measured_in_season_alone": {
+      "percent": -0.711,
+      "percent_error": 0.161,
+      "points": -32.3,
+      "points_error": 7.3,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -18.9,
+     "chance_faster_next": 0.01
+    }
+   },
+   "Racecraft": {
+    "value": 77.76,
+    "se": 5.7,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 75.66,
+    "se": 7.0,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "4 accidents, spins and collisions in 46 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 78.29,
+    "se": 3.5,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Nico Rosberg",
+  "wikidata": "Q75820",
+  "page": "Nico Rosberg",
+  "last_series": "f1",
+  "last_season": 2012,
+  "basis": "Formula One",
+  "value_season": 2013,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 90.75,
+    "se": 6.6,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 118 times, finishes of 128 starts",
+    "season": 2012,
+    "team_mate": {
+     "name": "Michael Schumacher",
+     "measured_in_season_alone": {
+      "percent": 0.017,
+      "percent_error": 0.118,
+      "points": 0.8,
+      "points_error": 5.4,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 6.8,
+     "chance_faster_next": 0.86
+    }
+   },
+   "Racecraft": {
+    "value": 80.1,
+    "se": 5.7,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 82.83,
+    "se": 4.9,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "13 accidents, spins and collisions in 128 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 76.11,
+    "se": 3.3,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Sebastian Vettel",
+  "wikidata": "Q42311",
+  "page": "Sebastian Vettel",
+  "last_series": "f1",
+  "last_season": 2012,
+  "basis": "Formula One",
+  "value_season": 2013,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 91.24,
+    "se": 6.4,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 93 times, finishes of 101 starts",
+    "season": 2012,
+    "team_mate": {
+     "name": "Mark Webber",
+     "measured_in_season_alone": {
+      "percent": 0.159,
+      "percent_error": 0.096,
+      "points": 7.2,
+      "points_error": 4.4,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 11.4,
+     "chance_faster_next": 0.97
+    }
+   },
+   "Racecraft": {
+    "value": 82.38,
+    "se": 5.5,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 85.97,
+    "se": 4.7,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "7 accidents, spins and collisions in 101 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 78.29,
+    "se": 3.3,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Lewis Hamilton",
+  "wikidata": "Q9673",
+  "page": "Lewis Hamilton",
+  "last_series": "f1",
+  "last_season": 2012,
+  "basis": "Formula One",
+  "value_season": 2013,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 90.88,
+    "se": 5.9,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 102 times, finishes of 110 starts",
+    "season": 2012,
+    "team_mate": {
+     "name": "Jenson Button",
+     "measured_in_season_alone": {
+      "percent": 0.356,
+      "percent_error": 0.111,
+      "points": 16.2,
+      "points_error": 5.0,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 10.0,
+     "chance_faster_next": 0.95
+    }
+   },
+   "Racecraft": {
+    "value": 80.98,
+    "se": 5.4,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 84.05,
+    "se": 4.8,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "9 accidents, spins and collisions in 110 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 78.14,
+    "se": 3.3,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Heikki Kovalainen",
+  "wikidata": "Q82891",
+  "page": "Heikki Kovalainen",
+  "last_series": "f1",
+  "last_season": 2012,
+  "basis": "Formula One",
+  "value_season": 2013,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 83.37,
+    "se": 5.5,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 102 times, finishes of 109 starts",
+    "season": 2012,
+    "team_mate": {
+     "name": "Vitaly Petrov",
+     "measured_in_season_alone": {
+      "percent": 0.193,
+      "percent_error": 0.112,
+      "points": 8.8,
+      "points_error": 5.1,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 8.9,
+     "chance_faster_next": 0.91
+    }
+   },
+   "Racecraft": {
+    "value": 76.26,
+    "se": 5.3,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 84.55,
+    "se": 4.8,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "9 accidents, spins and collisions in 109 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 79.78,
+    "se": 3.3,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Romain Grosjean",
+  "wikidata": "Q82742",
+  "page": "Romain Grosjean",
+  "last_series": "f1",
+  "last_season": 2012,
+  "basis": "Formula One",
+  "value_season": 2013,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 84.47,
+    "se": 6.8,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 22 times, finishes of 26 starts",
+    "season": 2012,
+    "team_mate": {
+     "name": "Kimi Räikkönen",
+     "measured_in_season_alone": {
+      "percent": 0.033,
+      "percent_error": 0.112,
+      "points": 1.5,
+      "points_error": 5.1,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 0.3,
+     "chance_faster_next": 0.52
+    }
+   },
+   "Racecraft": {
+    "value": 76.63,
+    "se": 5.2,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 65.0,
+    "se": 8.6,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "7 accidents, spins and collisions in 26 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 78.33,
+    "se": 3.6,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Kamui Kobayashi",
+  "wikidata": "Q82798",
+  "page": "Kamui Kobayashi",
+  "last_series": "f1",
+  "last_season": 2012,
+  "basis": "Formula One",
+  "value_season": 2013,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 78.05,
+    "se": 6.5,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 50 times, finishes of 60 starts",
+    "season": 2012,
+    "team_mate": {
+     "name": "Sergio Pérez",
+     "measured_in_season_alone": {
+      "percent": -0.032,
+      "percent_error": 0.125,
+      "points": -1.5,
+      "points_error": 5.7,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -7.0,
+     "chance_faster_next": 0.19
+    }
+   },
+   "Racecraft": {
+    "value": 79.71,
+    "se": 5.0,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 75.63,
+    "se": 6.5,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "8 accidents, spins and collisions in 60 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 80.74,
+    "se": 3.4,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Nico Hülkenberg",
+  "wikidata": "Q76547",
+  "page": "Nico Hülkenberg",
+  "last_series": "f1",
+  "last_season": 2012,
+  "basis": "Formula One",
+  "value_season": 2013,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 82.05,
+    "se": 6.8,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 34 times, finishes of 39 starts",
+    "season": 2012,
+    "team_mate": {
+     "name": "Paul di Resta",
+     "measured_in_season_alone": {
+      "percent": 0.153,
+      "percent_error": 0.103,
+      "points": 7.0,
+      "points_error": 4.7,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 4.6,
+     "chance_faster_next": 0.71
+    }
+   },
+   "Racecraft": {
+    "value": 79.45,
+    "se": 4.7,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 73.72,
+    "se": 7.2,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "5 accidents, spins and collisions in 39 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 80.62,
+    "se": 3.5,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Vitaly Petrov",
+  "wikidata": "Q82901",
+  "page": "Vitaly Petrov",
+  "last_series": "f1",
+  "last_season": 2012,
+  "basis": "Formula One",
+  "value_season": 2013,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 74.44,
+    "se": 6.0,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 53 times, finishes of 57 starts",
+    "season": 2012,
+    "team_mate": {
+     "name": "Heikki Kovalainen",
+     "measured_in_season_alone": {
+      "percent": -0.193,
+      "percent_error": 0.112,
+      "points": -8.8,
+      "points_error": 5.1,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -8.9,
+     "chance_faster_next": 0.09
+    }
+   },
+   "Racecraft": {
+    "value": 79.79,
+    "se": 4.6,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 77.35,
+    "se": 6.4,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "6 accidents, spins and collisions in 57 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 79.41,
+    "se": 3.5,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Bruno Senna",
+  "wikidata": "Q82864",
+  "page": "Bruno Senna",
+  "last_series": "f1",
+  "last_season": 2012,
+  "basis": "Formula One",
+  "value_season": 2013,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 67.92,
+    "se": 6.5,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 39 times, finishes of 46 starts",
+    "season": 2012,
+    "team_mate": {
+     "name": "Pastor Maldonado",
+     "measured_in_season_alone": {
+      "percent": -0.398,
+      "percent_error": 0.105,
+      "points": -18.1,
+      "points_error": 4.8,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -13.4,
+     "chance_faster_next": 0.05
+    }
+   },
+   "Racecraft": {
+    "value": 80.51,
+    "se": 4.7,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 76.74,
+    "se": 6.7,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "4 accidents, spins and collisions in 46 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 78.59,
+    "se": 3.5,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Paul di Resta",
+  "wikidata": "Q82768",
+  "page": "Paul di Resta",
+  "last_series": "f1",
+  "last_season": 2012,
+  "basis": "Formula One",
+  "value_season": 2013,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 77.42,
+    "se": 7.7,
+    "certainty": "Low",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 34 times, finishes of 39 starts",
+    "season": 2012,
+    "team_mate": {
+     "name": "Nico Hülkenberg",
+     "measured_in_season_alone": {
+      "percent": -0.153,
+      "percent_error": 0.103,
+      "points": -7.0,
+      "points_error": 4.7,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -4.6,
+     "chance_faster_next": 0.29
+    }
+   },
+   "Racecraft": {
+    "value": 77.61,
+    "se": 4.3,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 78.03,
+    "se": 6.9,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "1 accidents, spins and collisions in 39 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 76.47,
+    "se": 3.5,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Jérôme d'Ambrosio",
+  "wikidata": "Q171996",
+  "page": "Jérôme d'Ambrosio",
+  "last_series": "f1",
+  "last_season": 2012,
+  "basis": "Formula One",
+  "value_season": 2013,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 70.22,
+    "se": 8.8,
+    "certainty": "Low",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 19 times, finishes of 20 starts",
+    "season": 2012,
+    "team_mate": {
+     "name": "Kimi Räikkönen",
+     "measured_in_season_alone": {
+      "percent": -0.841,
+      "percent_error": 0.395,
+      "points": -38.2,
+      "points_error": 18.0,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -13.9,
+     "chance_faster_next": 0.09
+    }
+   },
+   "Racecraft": {
+    "value": 79.09,
+    "se": 4.5,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 73.34,
+    "se": 8.1,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "0 accidents, spins and collisions in 20 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 78.91,
+    "se": 3.5,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Pastor Maldonado",
+  "wikidata": "Q82845",
+  "page": "Pastor Maldonado",
+  "last_series": "f1",
+  "last_season": 2012,
+  "basis": "Formula One",
+  "value_season": 2013,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 81.33,
+    "se": 7.7,
+    "certainty": "Low",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 34 times, finishes of 39 starts",
+    "season": 2012,
+    "team_mate": {
+     "name": "Bruno Senna",
+     "measured_in_season_alone": {
+      "percent": 0.398,
+      "percent_error": 0.105,
+      "points": 18.1,
+      "points_error": 4.8,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 13.4,
+     "chance_faster_next": 0.95
+    }
+   },
+   "Racecraft": {
+    "value": 76.06,
+    "se": 4.3,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 72.29,
+    "se": 7.5,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "5 accidents, spins and collisions in 39 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 77.9,
+    "se": 3.5,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Sergio Pérez",
+  "wikidata": "Q82805",
+  "page": "Sergio Pérez",
+  "last_series": "f1",
+  "last_season": 2012,
+  "basis": "Formula One",
+  "value_season": 2013,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 85.02,
+    "se": 8.0,
+    "certainty": "Low",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 32 times, finishes of 37 starts",
+    "season": 2012,
+    "team_mate": {
+     "name": "Kamui Kobayashi",
+     "measured_in_season_alone": {
+      "percent": 0.032,
+      "percent_error": 0.125,
+      "points": 1.5,
+      "points_error": 5.7,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 7.0,
+     "chance_faster_next": 0.81
+    }
+   },
+   "Racecraft": {
+    "value": 78.88,
+    "se": 4.4,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 71.44,
+    "se": 7.6,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "5 accidents, spins and collisions in 37 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 78.07,
+    "se": 3.5,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Daniel Ricciardo",
+  "wikidata": "Q82816",
+  "page": "Daniel Ricciardo",
+  "last_series": "f1",
+  "last_season": 2012,
+  "basis": "Formula One",
+  "value_season": 2013,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 82.0,
+    "se": 8.0,
+    "certainty": "Low",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 26 times, finishes of 31 starts",
+    "season": 2012,
+    "team_mate": {
+     "name": "Jean-Éric Vergne",
+     "measured_in_season_alone": {
+      "percent": 0.262,
+      "percent_error": 0.115,
+      "points": 11.9,
+      "points_error": 5.2,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 4.1,
+     "chance_faster_next": 0.67
+    }
+   },
+   "Racecraft": {
+    "value": 77.64,
+    "se": 4.4,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 77.55,
+    "se": 7.1,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "0 accidents, spins and collisions in 31 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 78.05,
+    "se": 3.5,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Jean-Éric Vergne",
+  "wikidata": "Q82829",
+  "page": "Jean-Éric Vergne",
+  "last_series": "f1",
+  "last_season": 2012,
+  "basis": "Formula One",
+  "value_season": 2013,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 77.88,
+    "se": 7.7,
+    "certainty": "Low",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 18 times, finishes of 20 starts",
+    "season": 2012,
+    "team_mate": {
+     "name": "Daniel Ricciardo",
+     "measured_in_season_alone": {
+      "percent": -0.262,
+      "percent_error": 0.115,
+      "points": -11.9,
+      "points_error": 5.2,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -4.1,
+     "chance_faster_next": 0.33
+    }
+   },
+   "Racecraft": {
+    "value": 79.9,
+    "se": 3.9,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 71.03,
+    "se": 8.2,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "2 accidents, spins and collisions in 20 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 79.44,
+    "se": 3.6,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Charles Pic",
+  "wikidata": "Q82965",
+  "page": "Charles Pic",
+  "last_series": "f1",
+  "last_season": 2012,
+  "basis": "Formula One",
+  "value_season": 2013,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 75.05,
+    "se": 7.5,
+    "certainty": "Low",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 17 times, finishes of 20 starts",
+    "season": 2012,
+    "team_mate": {
+     "name": "Timo Glock",
+     "measured_in_season_alone": {
+      "percent": -0.319,
+      "percent_error": 0.111,
+      "points": -14.5,
+      "points_error": 5.0,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -2.7,
+     "chance_faster_next": 0.38
+    }
+   },
+   "Racecraft": {
+    "value": 79.55,
+    "se": 4.0,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 74.53,
+    "se": 7.8,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "0 accidents, spins and collisions in 20 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 78.4,
+    "se": 3.6,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ }
+]

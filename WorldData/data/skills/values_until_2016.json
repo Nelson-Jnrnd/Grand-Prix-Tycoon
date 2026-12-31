@@ -1,0 +1,1442 @@
+[
+ {
+  "name": "Jenson Button",
+  "wikidata": "Q10510",
+  "page": "Jenson Button",
+  "last_series": "f1",
+  "last_season": 2016,
+  "basis": "Formula One",
+  "value_season": 2017,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 80.35,
+    "se": 5.3,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 279 times, finishes of 307 starts",
+    "season": 2016,
+    "team_mate": {
+     "name": "Fernando Alonso",
+     "measured_in_season_alone": {
+      "percent": -0.205,
+      "percent_error": 0.102,
+      "points": -9.3,
+      "points_error": 4.6,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -7.3,
+     "chance_faster_next": 0.12
+    }
+   },
+   "Racecraft": {
+    "value": 92.1,
+    "se": 5.9,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 83.91,
+    "se": 4.7,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "22 accidents, spins and collisions in 307 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 79.52,
+    "se": 2.9,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Kimi Räikkönen",
+  "wikidata": "Q11192",
+  "page": "Kimi Räikkönen",
+  "last_series": "f1",
+  "last_season": 2016,
+  "basis": "Formula One",
+  "value_season": 2017,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 75.55,
+    "se": 5.6,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 232 times, finishes of 251 starts",
+    "season": 2016,
+    "team_mate": {
+     "name": "Sebastian Vettel",
+     "measured_in_season_alone": {
+      "percent": -0.131,
+      "percent_error": 0.116,
+      "points": -5.9,
+      "points_error": 5.3,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -7.9,
+     "chance_faster_next": 0.11
+    }
+   },
+   "Racecraft": {
+    "value": 80.76,
+    "se": 6.1,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 82.59,
+    "se": 4.9,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "20 accidents, spins and collisions in 251 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 77.17,
+    "se": 3.1,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Fernando Alonso",
+  "wikidata": "Q10514",
+  "page": "Fernando Alonso",
+  "last_series": "f1",
+  "last_season": 2016,
+  "basis": "Formula One",
+  "value_season": 2017,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 87.62,
+    "se": 5.4,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 243 times, finishes of 272 starts",
+    "season": 2016,
+    "team_mate": {
+     "name": "Jenson Button",
+     "measured_in_season_alone": {
+      "percent": 0.205,
+      "percent_error": 0.102,
+      "points": 9.3,
+      "points_error": 4.6,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 7.3,
+     "chance_faster_next": 0.88
+    }
+   },
+   "Racecraft": {
+    "value": 94.45,
+    "se": 6.0,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 84.07,
+    "se": 4.7,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "18 accidents, spins and collisions in 272 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 82.64,
+    "se": 3.0,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Felipe Massa",
+  "wikidata": "Q82652",
+  "page": "Felipe Massa",
+  "last_series": "f1",
+  "last_season": 2016,
+  "basis": "Formula One",
+  "value_season": 2017,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 72.52,
+    "se": 6.0,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 226 times, finishes of 250 starts",
+    "season": 2016,
+    "team_mate": {
+     "name": "Valtteri Bottas",
+     "measured_in_season_alone": {
+      "percent": -0.224,
+      "percent_error": 0.102,
+      "points": -10.2,
+      "points_error": 4.6,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -8.0,
+     "chance_faster_next": 0.09
+    }
+   },
+   "Racecraft": {
+    "value": 77.32,
+    "se": 5.9,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 82.75,
+    "se": 4.8,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "19 accidents, spins and collisions in 250 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 79.66,
+    "se": 3.0,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Nico Rosberg",
+  "wikidata": "Q75820",
+  "page": "Nico Rosberg",
+  "last_series": "f1",
+  "last_season": 2016,
+  "basis": "Formula One",
+  "value_season": 2017,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 85.18,
+    "se": 6.1,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 183 times, finishes of 206 starts",
+    "season": 2016,
+    "team_mate": {
+     "name": "Lewis Hamilton",
+     "measured_in_season_alone": {
+      "percent": -0.092,
+      "percent_error": 0.101,
+      "points": -4.2,
+      "points_error": 4.6,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -4.1,
+     "chance_faster_next": 0.25
+    }
+   },
+   "Racecraft": {
+    "value": 76.28,
+    "se": 6.0,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 84.32,
+    "se": 4.8,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "14 accidents, spins and collisions in 206 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 74.62,
+    "se": 3.0,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Sebastian Vettel",
+  "wikidata": "Q42311",
+  "page": "Sebastian Vettel",
+  "last_series": "f1",
+  "last_season": 2016,
+  "basis": "Formula One",
+  "value_season": 2017,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 83.42,
+    "se": 5.6,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 161 times, finishes of 178 starts",
+    "season": 2016,
+    "team_mate": {
+     "name": "Kimi Räikkönen",
+     "measured_in_season_alone": {
+      "percent": 0.131,
+      "percent_error": 0.116,
+      "points": 5.9,
+      "points_error": 5.3,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 7.9,
+     "chance_faster_next": 0.89
+    }
+   },
+   "Racecraft": {
+    "value": 84.24,
+    "se": 5.8,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 83.82,
+    "se": 4.9,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "11 accidents, spins and collisions in 178 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 79.47,
+    "se": 3.1,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Lewis Hamilton",
+  "wikidata": "Q9673",
+  "page": "Lewis Hamilton",
+  "last_series": "f1",
+  "last_season": 2016,
+  "basis": "Formula One",
+  "value_season": 2017,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 89.24,
+    "se": 6.0,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 167 times, finishes of 188 starts",
+    "season": 2016,
+    "team_mate": {
+     "name": "Nico Rosberg",
+     "measured_in_season_alone": {
+      "percent": 0.092,
+      "percent_error": 0.101,
+      "points": 4.2,
+      "points_error": 4.6,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 4.1,
+     "chance_faster_next": 0.75
+    }
+   },
+   "Racecraft": {
+    "value": 85.3,
+    "se": 5.9,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 83.73,
+    "se": 4.9,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "12 accidents, spins and collisions in 188 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 80.09,
+    "se": 3.1,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Romain Grosjean",
+  "wikidata": "Q82742",
+  "page": "Romain Grosjean",
+  "last_series": "f1",
+  "last_season": 2016,
+  "basis": "Formula One",
+  "value_season": 2017,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 79.69,
+    "se": 5.7,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 90 times, finishes of 102 starts",
+    "season": 2016,
+    "team_mate": {
+     "name": "Esteban Gutiérrez",
+     "measured_in_season_alone": {
+      "percent": 0.056,
+      "percent_error": 0.102,
+      "points": 2.5,
+      "points_error": 4.7,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 1.3,
+     "chance_faster_next": 0.58
+    }
+   },
+   "Racecraft": {
+    "value": 76.77,
+    "se": 5.7,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 78.68,
+    "se": 5.7,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "12 accidents, spins and collisions in 102 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 79.32,
+    "se": 3.4,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Nico Hülkenberg",
+  "wikidata": "Q76547",
+  "page": "Nico Hülkenberg",
+  "last_series": "f1",
+  "last_season": 2016,
+  "basis": "Formula One",
+  "value_season": 2017,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 82.01,
+    "se": 5.9,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 101 times, finishes of 115 starts",
+    "season": 2016,
+    "team_mate": {
+     "name": "Sergio Pérez",
+     "measured_in_season_alone": {
+      "percent": 0.064,
+      "percent_error": 0.1,
+      "points": 2.9,
+      "points_error": 4.5,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 2.4,
+     "chance_faster_next": 0.66
+    }
+   },
+   "Racecraft": {
+    "value": 76.38,
+    "se": 5.4,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 77.19,
+    "se": 5.8,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "14 accidents, spins and collisions in 115 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 82.84,
+    "se": 3.2,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Sergio Pérez",
+  "wikidata": "Q82805",
+  "page": "Sergio Pérez",
+  "last_series": "f1",
+  "last_season": 2016,
+  "basis": "Formula One",
+  "value_season": 2017,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 79.56,
+    "se": 5.9,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 100 times, finishes of 114 starts",
+    "season": 2016,
+    "team_mate": {
+     "name": "Nico Hülkenberg",
+     "measured_in_season_alone": {
+      "percent": -0.064,
+      "percent_error": 0.1,
+      "points": -2.9,
+      "points_error": 4.5,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -2.4,
+     "chance_faster_next": 0.34
+    }
+   },
+   "Racecraft": {
+    "value": 78.91,
+    "se": 5.3,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 82.3,
+    "se": 5.3,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "8 accidents, spins and collisions in 114 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 76.7,
+    "se": 3.3,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Daniel Ricciardo",
+  "wikidata": "Q82816",
+  "page": "Daniel Ricciardo",
+  "last_series": "f1",
+  "last_season": 2016,
+  "basis": "Formula One",
+  "value_season": 2017,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 84.23,
+    "se": 5.4,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 93 times, finishes of 109 starts",
+    "season": 2016,
+    "team_mate": {
+     "name": "Max Verstappen",
+     "measured_in_season_alone": {
+      "percent": 0.148,
+      "percent_error": 0.108,
+      "points": 6.7,
+      "points_error": 4.9,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 1.3,
+     "chance_faster_next": 0.56
+    }
+   },
+   "Racecraft": {
+    "value": 76.28,
+    "se": 5.2,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 86.92,
+    "se": 4.9,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "2 accidents, spins and collisions in 109 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 77.15,
+    "se": 3.3,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Esteban Gutiérrez",
+  "wikidata": "Q18915",
+  "page": "Esteban Gutiérrez",
+  "last_series": "f1",
+  "last_season": 2016,
+  "basis": "Formula One",
+  "value_season": 2017,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 78.38,
+    "se": 6.2,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 47 times, finishes of 59 starts",
+    "season": 2016,
+    "team_mate": {
+     "name": "Romain Grosjean",
+     "measured_in_season_alone": {
+      "percent": -0.056,
+      "percent_error": 0.102,
+      "points": -2.5,
+      "points_error": 4.7,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -1.3,
+     "chance_faster_next": 0.42
+    }
+   },
+   "Racecraft": {
+    "value": 78.04,
+    "se": 5.1,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 77.0,
+    "se": 6.6,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "5 accidents, spins and collisions in 59 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 77.72,
+    "se": 3.4,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Valtteri Bottas",
+  "wikidata": "Q138745",
+  "page": "Valtteri Bottas",
+  "last_series": "f1",
+  "last_season": 2016,
+  "basis": "Formula One",
+  "value_season": 2017,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 80.53,
+    "se": 6.2,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 66 times, finishes of 77 starts",
+    "season": 2016,
+    "team_mate": {
+     "name": "Felipe Massa",
+     "measured_in_season_alone": {
+      "percent": 0.224,
+      "percent_error": 0.102,
+      "points": 10.2,
+      "points_error": 4.6,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 8.0,
+     "chance_faster_next": 0.91
+    }
+   },
+   "Racecraft": {
+    "value": 75.8,
+    "se": 5.0,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 85.05,
+    "se": 5.4,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "1 accidents, spins and collisions in 77 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 78.35,
+    "se": 3.3,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Daniil Kvyat",
+  "wikidata": "Q979668",
+  "page": "Daniil Kvyat",
+  "last_series": "f1",
+  "last_season": 2016,
+  "basis": "Formula One",
+  "value_season": 2017,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 75.2,
+    "se": 6.1,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 51 times, finishes of 57 starts",
+    "season": 2016,
+    "team_mate": {
+     "name": "Carlos Sainz Jr.",
+     "measured_in_season_alone": {
+      "percent": -0.368,
+      "percent_error": 0.116,
+      "points": -16.7,
+      "points_error": 5.3,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -8.1,
+     "chance_faster_next": 0.16
+    }
+   },
+   "Racecraft": {
+    "value": 78.36,
+    "se": 4.6,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 80.06,
+    "se": 6.3,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "2 accidents, spins and collisions in 57 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 77.46,
+    "se": 3.4,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Marcus Ericsson",
+  "wikidata": "Q975207",
+  "page": "Marcus Ericsson",
+  "last_series": "f1",
+  "last_season": 2016,
+  "basis": "Formula One",
+  "value_season": 2017,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 74.16,
+    "se": 7.2,
+    "certainty": "Low",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 44 times, finishes of 56 starts",
+    "season": 2016,
+    "team_mate": {
+     "name": "Felipe Nasr",
+     "measured_in_season_alone": {
+      "percent": 0.274,
+      "percent_error": 0.125,
+      "points": 12.5,
+      "points_error": 5.7,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -0.2,
+     "chance_faster_next": 0.49
+    }
+   },
+   "Racecraft": {
+    "value": 80.33,
+    "se": 4.7,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 76.18,
+    "se": 6.7,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "5 accidents, spins and collisions in 56 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 81.27,
+    "se": 3.5,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Kevin Magnussen",
+  "wikidata": "Q1740212",
+  "page": "Kevin Magnussen",
+  "last_series": "f1",
+  "last_season": 2016,
+  "basis": "Formula One",
+  "value_season": 2017,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 81.06,
+    "se": 7.1,
+    "certainty": "Low",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 33 times, finishes of 40 starts",
+    "season": 2016,
+    "team_mate": {
+     "name": "Jolyon Palmer",
+     "measured_in_season_alone": {
+      "percent": 0.064,
+      "percent_error": 0.091,
+      "points": 2.9,
+      "points_error": 4.1,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 2.4,
+     "chance_faster_next": 0.61
+    }
+   },
+   "Racecraft": {
+    "value": 78.3,
+    "se": 4.7,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 76.0,
+    "se": 7.1,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "2 accidents, spins and collisions in 40 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 79.6,
+    "se": 3.5,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Esteban Ocon",
+  "wikidata": "Q15074165",
+  "page": "Esteban Ocon",
+  "last_series": "f1",
+  "last_season": 2016,
+  "basis": "Formula One",
+  "value_season": 2017,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 76.54,
+    "se": 8.3,
+    "certainty": "Low",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 8 times, finishes of 9 starts",
+    "season": 2016,
+    "team_mate": {
+     "name": "Pascal Wehrlein",
+     "measured_in_season_alone": {
+      "percent": -0.217,
+      "percent_error": 0.137,
+      "points": -9.9,
+      "points_error": 6.2,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -5.5,
+     "chance_faster_next": 0.28
+    }
+   },
+   "Racecraft": {
+    "value": 78.81,
+    "se": 4.0,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 70.53,
+    "se": 8.7,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "0 accidents, spins and collisions in 9 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 79.59,
+    "se": 3.6,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Max Verstappen",
+  "wikidata": "Q2239218",
+  "page": "Max Verstappen",
+  "last_series": "f1",
+  "last_season": 2016,
+  "basis": "Formula One",
+  "value_season": 2017,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 82.96,
+    "se": 7.2,
+    "certainty": "Low",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 36 times, finishes of 40 starts",
+    "season": 2016,
+    "team_mate": {
+     "name": "Daniel Ricciardo",
+     "measured_in_season_alone": {
+      "percent": -0.148,
+      "percent_error": 0.108,
+      "points": -6.7,
+      "points_error": 4.9,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -1.3,
+     "chance_faster_next": 0.44
+    }
+   },
+   "Racecraft": {
+    "value": 78.47,
+    "se": 4.3,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 75.05,
+    "se": 7.2,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "3 accidents, spins and collisions in 40 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 79.54,
+    "se": 3.6,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Felipe Nasr",
+  "wikidata": "Q777319",
+  "page": "Felipe Nasr",
+  "last_series": "f1",
+  "last_season": 2016,
+  "basis": "Formula One",
+  "value_season": 2017,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 74.32,
+    "se": 8.2,
+    "certainty": "Low",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 36 times, finishes of 39 starts",
+    "season": 2016,
+    "team_mate": {
+     "name": "Marcus Ericsson",
+     "measured_in_season_alone": {
+      "percent": -0.274,
+      "percent_error": 0.125,
+      "points": -12.5,
+      "points_error": 5.7,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 0.2,
+     "chance_faster_next": 0.51
+    }
+   },
+   "Racecraft": {
+    "value": 77.56,
+    "se": 4.3,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 76.06,
+    "se": 7.1,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "2 accidents, spins and collisions in 39 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 78.54,
+    "se": 3.6,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Carlos Sainz Jr.",
+  "wikidata": "Q544856",
+  "page": "Carlos Sainz Jr.",
+  "last_series": "f1",
+  "last_season": 2016,
+  "basis": "Formula One",
+  "value_season": 2017,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 83.3,
+    "se": 7.3,
+    "certainty": "Low",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 36 times, finishes of 40 starts",
+    "season": 2016,
+    "team_mate": {
+     "name": "Daniil Kvyat",
+     "measured_in_season_alone": {
+      "percent": 0.368,
+      "percent_error": 0.116,
+      "points": 16.7,
+      "points_error": 5.3,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 8.1,
+     "chance_faster_next": 0.84
+    }
+   },
+   "Racecraft": {
+    "value": 79.55,
+    "se": 4.4,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 76.31,
+    "se": 7.1,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "2 accidents, spins and collisions in 40 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 79.42,
+    "se": 3.6,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Jolyon Palmer",
+  "wikidata": "Q714365",
+  "page": "Jolyon Palmer",
+  "last_series": "f1",
+  "last_season": 2016,
+  "basis": "Formula One",
+  "value_season": 2017,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 78.67,
+    "se": 7.5,
+    "certainty": "Low",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 18 times, finishes of 20 starts",
+    "season": 2016,
+    "team_mate": {
+     "name": "Kevin Magnussen",
+     "measured_in_season_alone": {
+      "percent": -0.064,
+      "percent_error": 0.091,
+      "points": -2.9,
+      "points_error": 4.1,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -2.4,
+     "chance_faster_next": 0.39
+    }
+   },
+   "Racecraft": {
+    "value": 78.19,
+    "se": 4.0,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 68.94,
+    "se": 8.5,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "3 accidents, spins and collisions in 20 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 79.41,
+    "se": 3.6,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Stoffel Vandoorne",
+  "wikidata": "Q1344577",
+  "page": "Stoffel Vandoorne",
+  "last_series": "f1",
+  "last_season": 2016,
+  "basis": "Formula One",
+  "value_season": 2017,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 82.9,
+    "se": 9.2,
+    "certainty": "Low",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 1 times, finishes of 1 starts",
+    "season": 2016,
+    "team_mate": {
+     "name": "Jenson Button",
+     "measured_in_season_alone": {
+      "percent": 0.07,
+      "percent_error": 0.418,
+      "points": 3.2,
+      "points_error": 19.0,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 2.5,
+     "chance_faster_next": 0.6
+    }
+   },
+   "Racecraft": {
+    "value": 78.47,
+    "se": 4.0,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 67.47,
+    "se": 9.4,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "0 accidents, spins and collisions in 1 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 79.04,
+    "se": 3.6,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Rio Haryanto",
+  "wikidata": "Q981543",
+  "page": "Rio Haryanto",
+  "last_series": "f1",
+  "last_season": 2016,
+  "basis": "Formula One",
+  "value_season": 2017,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 70.05,
+    "se": 7.9,
+    "certainty": "Low",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 10 times, finishes of 12 starts",
+    "season": 2016,
+    "team_mate": {
+     "name": "Pascal Wehrlein",
+     "measured_in_season_alone": {
+      "percent": -0.442,
+      "percent_error": 0.153,
+      "points": -20.1,
+      "points_error": 7.0,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -12.0,
+     "chance_faster_next": 0.1
+    }
+   },
+   "Racecraft": {
+    "value": 77.24,
+    "se": 4.0,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 67.8,
+    "se": 8.9,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "2 accidents, spins and collisions in 12 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 77.78,
+    "se": 3.6,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Pascal Wehrlein",
+  "wikidata": "Q85762",
+  "page": "Pascal Wehrlein",
+  "last_series": "f1",
+  "last_season": 2016,
+  "basis": "Formula One",
+  "value_season": 2017,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 82.0,
+    "se": 7.5,
+    "certainty": "Low",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 18 times, finishes of 21 starts",
+    "season": 2016,
+    "team_mate": {
+     "name": "Rio Haryanto",
+     "measured_in_season_alone": {
+      "percent": 0.442,
+      "percent_error": 0.153,
+      "points": 20.1,
+      "points_error": 7.0,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 12.0,
+     "chance_faster_next": 0.9
+    }
+   },
+   "Racecraft": {
+    "value": 79.38,
+    "se": 3.9,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 69.3,
+    "se": 8.4,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "3 accidents, spins and collisions in 21 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 79.76,
+    "se": 3.6,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ }
+]

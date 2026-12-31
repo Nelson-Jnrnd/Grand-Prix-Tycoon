@@ -2,8 +2,8 @@
 """Tests of the method. Every number for season Y (2012 to 2026) comes from results up to Y - 1 only; the odds are calibrated on the
 forecasts of earlier seasons (from 2006). Two minutes on four cores.
   python3 -m skills.test_forecast                                  # data/skills/test_results.json, one minute on four cores
-  python3 test_forecast.py blind    with settings found on earlier seasons only (tune.py) -> test_results_blind.json
-  python3 test_forecast.py early    with more change in the first seasons (tune.py early, not adopted) -> test_results_early.json"""
+  python3 -m skills.test_forecast blind    with settings found on earlier seasons only (tune_first.py) -> test_results_blind.json
+  python3 -m skills.test_forecast early    with more change in the first seasons (tune_first.py early, not adopted) -> test_results_early.json"""
 import collections
 import json
 import math
@@ -20,7 +20,7 @@ from skills.strength import Strength
 
 F, D, R = F1(), Drivers(), all_races()
 YEARS = range(2012, 2027)
-# found by tune.py on 2006-2011, used until 2018; and on 2006-2018, used from 2019
+# found by tune_first.py on 2006-2011, used until 2018; and on 2006-2018, used from 2019
 BLIND = {2018: dict(growth=2., rookie=.72, step=.0002), 2026: dict(growth=1.5, rookie=.54, step=.0005)}
 
 
