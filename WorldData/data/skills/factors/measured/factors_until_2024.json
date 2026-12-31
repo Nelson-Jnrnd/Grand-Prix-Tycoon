@@ -1,0 +1,242 @@
+[
+ {
+  "wikidata": "Q10514",
+  "name": "Fernando Alonso",
+  "Pace": 86.55,
+  "factors": {
+   "SlowCorners": 85.96,
+   "FastCorners": 85.96,
+   "StreetCircuits": 93.09
+  }
+ },
+ {
+  "wikidata": "Q9673",
+  "name": "Lewis Hamilton",
+  "Pace": 83.06,
+  "factors": {
+   "SlowCorners": 83.3,
+   "FastCorners": 83.3,
+   "StreetCircuits": 80.44
+  }
+ },
+ {
+  "wikidata": "Q76547",
+  "name": "Nico Hülkenberg",
+  "Pace": 77.55,
+  "factors": {
+   "SlowCorners": 78.1,
+   "FastCorners": 78.1,
+   "StreetCircuits": 71.55
+  }
+ },
+ {
+  "wikidata": "Q82805",
+  "name": "Sergio Pérez",
+  "Pace": 72.74,
+  "factors": {
+   "SlowCorners": 72.04,
+   "FastCorners": 72.04,
+   "StreetCircuits": 80.49
+  }
+ },
+ {
+  "wikidata": "Q82816",
+  "name": "Daniel Ricciardo",
+  "Pace": 75.54,
+  "factors": {
+   "SlowCorners": 75.82,
+   "FastCorners": 75.82,
+   "StreetCircuits": 72.44
+  }
+ },
+ {
+  "wikidata": "Q138745",
+  "name": "Valtteri Bottas",
+  "Pace": 76.71,
+  "factors": {
+   "SlowCorners": 77.15,
+   "FastCorners": 77.15,
+   "StreetCircuits": 71.87
+  }
+ },
+ {
+  "wikidata": "Q1740212",
+  "name": "Kevin Magnussen",
+  "Pace": 69.13,
+  "factors": {
+   "SlowCorners": 68.76,
+   "FastCorners": 68.76,
+   "StreetCircuits": 73.15
+  }
+ },
+ {
+  "wikidata": "Q15074165",
+  "name": "Esteban Ocon",
+  "Pace": 78.72,
+  "factors": {
+   "SlowCorners": 79.11,
+   "FastCorners": 79.11,
+   "StreetCircuits": 74.44
+  }
+ },
+ {
+  "wikidata": "Q2239218",
+  "name": "Max Verstappen",
+  "Pace": 99.05,
+  "factors": {
+   "SlowCorners": 99.19,
+   "FastCorners": 99.19,
+   "StreetCircuits": 97.55
+  }
+ },
+ {
+  "wikidata": "Q544856",
+  "name": "Carlos Sainz Jr.",
+  "Pace": 82.42,
+  "factors": {
+   "SlowCorners": 82.98,
+   "FastCorners": 82.98,
+   "StreetCircuits": 76.24
+  }
+ },
+ {
+  "wikidata": "Q17541912",
+  "name": "Charles Leclerc",
+  "Pace": 86.25,
+  "factors": {
+   "SlowCorners": 85.89,
+   "FastCorners": 85.89,
+   "StreetCircuits": 90.26
+  }
+ },
+ {
+  "wikidata": "Q11816647",
+  "name": "Pierre Gasly",
+  "Pace": 79.18,
+  "factors": {
+   "SlowCorners": 79.17,
+   "FastCorners": 79.17,
+   "StreetCircuits": 79.26
+  }
+ },
+ {
+  "wikidata": "Q16238921",
+  "name": "Lance Stroll",
+  "Pace": 71.46,
+  "factors": {
+   "SlowCorners": 71.67,
+   "FastCorners": 71.67,
+   "StreetCircuits": 69.19
+  }
+ },
+ {
+  "wikidata": "Q17319645",
+  "name": "George Russell",
+  "Pace": 86.62,
+  "factors": {
+   "SlowCorners": 86.4,
+   "FastCorners": 86.4,
+   "StreetCircuits": 88.99
+  }
+ },
+ {
+  "wikidata": "Q22007193",
+  "name": "Lando Norris",
+  "Pace": 93.18,
+  "factors": {
+   "SlowCorners": 93.45,
+   "FastCorners": 93.45,
+   "StreetCircuits": 90.21
+  }
+ },
+ {
+  "wikidata": "Q16149172",
+  "name": "Alex Albon",
+  "Pace": 80.98,
+  "factors": {
+   "SlowCorners": 81.4,
+   "FastCorners": 81.4,
+   "StreetCircuits": 76.31
+  }
+ },
+ {
+  "wikidata": "Q59209579",
+  "name": "Yuki Tsunoda",
+  "Pace": 80.84,
+  "factors": {
+   "SlowCorners": 80.47,
+   "FastCorners": 80.47,
+   "StreetCircuits": 84.89
+  }
+ },
+ {
+  "wikidata": "Q17327107",
+  "name": "Zhou Guanyu",
+  "Pace": 66.27,
+  "factors": {
+   "SlowCorners": 66.3,
+   "FastCorners": 66.3,
+   "StreetCircuits": 65.9
+  }
+ },
+ {
+  "wikidata": "Q59180330",
+  "name": "Liam Lawson",
+  "Pace": 78.15,
+  "factors": {
+   "SlowCorners": 78.15,
+   "FastCorners": 78.15,
+   "StreetCircuits": 78.15
+  }
+ },
+ {
+  "wikidata": "Q81453998",
+  "name": "Jack Doohan",
+  "Pace": 72.96,
+  "factors": {
+   "SlowCorners": 72.96,
+   "FastCorners": 72.96,
+   "StreetCircuits": 72.96
+  }
+ },
+ {
+  "wikidata": "Q28037494",
+  "name": "Logan Sargeant",
+  "Pace": 66.42,
+  "factors": {
+   "SlowCorners": 66.46,
+   "FastCorners": 66.46,
+   "StreetCircuits": 65.99
+  }
+ },
+ {
+  "wikidata": "Q28741262",
+  "name": "Oscar Piastri",
+  "Pace": 87.32,
+  "factors": {
+   "SlowCorners": 86.81,
+   "FastCorners": 86.81,
+   "StreetCircuits": 92.98
+  }
+ },
+ {
+  "wikidata": "Q107023292",
+  "name": "Oliver Bearman",
+  "Pace": 73.17,
+  "factors": {
+   "SlowCorners": 73.17,
+   "FastCorners": 73.17,
+   "StreetCircuits": 73.17
+  }
+ },
+ {
+  "wikidata": "Q88463514",
+  "name": "Franco Colapinto",
+  "Pace": 76.61,
+  "factors": {
+   "SlowCorners": 76.31,
+   "FastCorners": 76.31,
+   "StreetCircuits": 79.9
+  }
+ }
+]

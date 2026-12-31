@@ -1,0 +1,232 @@
+[
+ {
+  "wikidata": "Q10510",
+  "name": "Jenson Button",
+  "Pace": 80.54,
+  "factors": {
+   "SlowCorners": 80.85,
+   "FastCorners": 80.85,
+   "StreetCircuits": 77.11
+  }
+ },
+ {
+  "wikidata": "Q11192",
+  "name": "Kimi Räikkönen",
+  "Pace": 84.39,
+  "factors": {
+   "SlowCorners": 84.49,
+   "FastCorners": 84.49,
+   "StreetCircuits": 83.24
+  }
+ },
+ {
+  "wikidata": "Q10514",
+  "name": "Fernando Alonso",
+  "Pace": 90.92,
+  "factors": {
+   "SlowCorners": 90.49,
+   "FastCorners": 90.49,
+   "StreetCircuits": 95.63
+  }
+ },
+ {
+  "wikidata": "Q82652",
+  "name": "Felipe Massa",
+  "Pace": 77.17,
+  "factors": {
+   "SlowCorners": 77.32,
+   "FastCorners": 77.32,
+   "StreetCircuits": 75.48
+  }
+ },
+ {
+  "wikidata": "Q82667",
+  "name": "Mark Webber",
+  "Pace": 75.19,
+  "factors": {
+   "SlowCorners": 75.18,
+   "FastCorners": 75.18,
+   "StreetCircuits": 75.29
+  }
+ },
+ {
+  "wikidata": "Q75820",
+  "name": "Nico Rosberg",
+  "Pace": 87.55,
+  "factors": {
+   "SlowCorners": 87.29,
+   "FastCorners": 87.29,
+   "StreetCircuits": 90.44
+  }
+ },
+ {
+  "wikidata": "Q42311",
+  "name": "Sebastian Vettel",
+  "Pace": 90.04,
+  "factors": {
+   "SlowCorners": 89.78,
+   "FastCorners": 89.78,
+   "StreetCircuits": 92.85
+  }
+ },
+ {
+  "wikidata": "Q49235",
+  "name": "Adrian Sutil",
+  "Pace": 74.52,
+  "factors": {
+   "SlowCorners": 74.72,
+   "FastCorners": 74.72,
+   "StreetCircuits": 72.35
+  }
+ },
+ {
+  "wikidata": "Q9673",
+  "name": "Lewis Hamilton",
+  "Pace": 89.62,
+  "factors": {
+   "SlowCorners": 89.87,
+   "FastCorners": 89.87,
+   "StreetCircuits": 86.92
+  }
+ },
+ {
+  "wikidata": "Q82891",
+  "name": "Heikki Kovalainen",
+  "Pace": 79.55,
+  "factors": {
+   "SlowCorners": 79.44,
+   "FastCorners": 79.44,
+   "StreetCircuits": 80.79
+  }
+ },
+ {
+  "wikidata": "Q82742",
+  "name": "Romain Grosjean",
+  "Pace": 80.95,
+  "factors": {
+   "SlowCorners": 80.66,
+   "FastCorners": 80.66,
+   "StreetCircuits": 84.18
+  }
+ },
+ {
+  "wikidata": "Q76547",
+  "name": "Nico Hülkenberg",
+  "Pace": 83.47,
+  "factors": {
+   "SlowCorners": 83.75,
+   "FastCorners": 83.75,
+   "StreetCircuits": 80.38
+  }
+ },
+ {
+  "wikidata": "Q82768",
+  "name": "Paul di Resta",
+  "Pace": 78.66,
+  "factors": {
+   "SlowCorners": 78.74,
+   "FastCorners": 78.74,
+   "StreetCircuits": 77.82
+  }
+ },
+ {
+  "wikidata": "Q82845",
+  "name": "Pastor Maldonado",
+  "Pace": 76.27,
+  "factors": {
+   "SlowCorners": 76.44,
+   "FastCorners": 76.44,
+   "StreetCircuits": 74.37
+  }
+ },
+ {
+  "wikidata": "Q82805",
+  "name": "Sergio Pérez",
+  "Pace": 80.23,
+  "factors": {
+   "SlowCorners": 80.18,
+   "FastCorners": 80.18,
+   "StreetCircuits": 80.78
+  }
+ },
+ {
+  "wikidata": "Q82816",
+  "name": "Daniel Ricciardo",
+  "Pace": 84.41,
+  "factors": {
+   "SlowCorners": 84.53,
+   "FastCorners": 84.53,
+   "StreetCircuits": 83.05
+  }
+ },
+ {
+  "wikidata": "Q82829",
+  "name": "Jean-Éric Vergne",
+  "Pace": 77.11,
+  "factors": {
+   "SlowCorners": 76.99,
+   "FastCorners": 76.99,
+   "StreetCircuits": 78.47
+  }
+ },
+ {
+  "wikidata": "Q82965",
+  "name": "Charles Pic",
+  "Pace": 77.82,
+  "factors": {
+   "SlowCorners": 77.94,
+   "FastCorners": 77.94,
+   "StreetCircuits": 76.45
+  }
+ },
+ {
+  "wikidata": "Q453177",
+  "name": "Giedo van der Garde",
+  "Pace": 70.53,
+  "factors": {
+   "SlowCorners": 70.52,
+   "FastCorners": 70.52,
+   "StreetCircuits": 70.59
+  }
+ },
+ {
+  "wikidata": "Q281294",
+  "name": "Jules Bianchi",
+  "Pace": 82.13,
+  "factors": {
+   "SlowCorners": 82.23,
+   "FastCorners": 82.23,
+   "StreetCircuits": 81.01
+  }
+ },
+ {
+  "wikidata": "Q613590",
+  "name": "Max Chilton",
+  "Pace": 67.08,
+  "factors": {
+   "SlowCorners": 66.98,
+   "FastCorners": 66.98,
+   "StreetCircuits": 68.2
+  }
+ },
+ {
+  "wikidata": "Q18915",
+  "name": "Esteban Gutiérrez",
+  "Pace": 73.64,
+  "factors": {
+   "SlowCorners": 73.39,
+   "FastCorners": 73.39,
+   "StreetCircuits": 76.44
+  }
+ },
+ {
+  "wikidata": "Q138745",
+  "name": "Valtteri Bottas",
+  "Pace": 77.77,
+  "factors": {
+   "SlowCorners": 77.49,
+   "FastCorners": 77.49,
+   "StreetCircuits": 80.81
+  }
+ }
+]

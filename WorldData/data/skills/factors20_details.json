@@ -1,0 +1,5130 @@
+{
+ "Carl Leclear": {
+  "Pace": 83.26,
+  "status": "estimate, not measured: small and uncertain",
+  "dry_qualifyings_against_team_mates": 187,
+  "measured": {
+   "SlowCorners": 82.83,
+   "FastCorners": 82.83,
+   "StreetCircuits": 87.95
+  },
+  "error_against_Pace": {
+   "SlowCorners": 0.46,
+   "FastCorners": 0.46,
+   "StreetCircuits": 5.09
+  },
+  "game": {
+   "SlowCorners": 79.99,
+   "FastCorners": 84.98,
+   "StreetCircuits": 90.12
+  },
+  "Pace at each circuit, measured": {
+   "Sakhir Sands": 82.8,
+   "Suzumi Circuit": 82.8,
+   "Montevista Harbour": 85.4,
+   "Silverbrook Circuit": 82.8,
+   "Monzano Park": 82.8,
+   "Interlaguna Circuit": 82.8
+  },
+  "Pace at each circuit, game": {
+   "Sakhir Sands": 81.6,
+   "Suzumi Circuit": 83.1,
+   "Montevista Harbour": 85.7,
+   "Silverbrook Circuit": 83.3,
+   "Monzano Park": 83.5,
+   "Interlaguna Circuit": 82.4
+  },
+  "evidence": {
+   "FastCorners less SlowCorners": {
+    "value": 3.31,
+    "by team-mate [weekends, points]": {
+     "Sebastian Vettel": [
+      36,
+      2.31
+     ],
+     "Lewis Hamilton": [
+      46,
+      0.92
+     ],
+     "Marcus Ericsson": [
+      21,
+      0.37
+     ],
+     "Carlos Sainz Jr.": [
+      84,
+      -0.27
+     ]
+    },
+    "by circuit [weekends, mean gain on own season average in %, points]": {
+     "Circuit Gilles Villeneuve": [
+      6,
+      -0.26,
+      1.43
+     ],
+     "Autódromo Hermanos Rodríguez": [
+      8,
+      -0.16,
+      1.01
+     ],
+     "Bahrain International Circuit": [
+      8,
+      0.02,
+      -0.82
+     ],
+     "Lusail International Circuit": [
+      5,
+      0.1,
+      0.55
+     ],
+     "Shanghai International Circuit": [
+      5,
+      -0.13,
+      0.47
+     ],
+     "Silverstone Circuit": [
+      9,
+      0.13,
+      0.46
+     ],
+     "Hungaroring": [
+      9,
+      -0.29,
+      -0.4
+     ],
+     "Circuit de Catalunya": [
+      9,
+      -0.09,
+      -0.4
+     ]
+    },
+    "strongest weekends [season, circuit, team-mate, gain on own season average in %, points]": [
+     [
+      2025,
+      "Bahrain International Circuit",
+      "Lewis Hamilton",
+      0.44,
+      -0.64
+     ],
+     [
+      2021,
+      "Bahrain International Circuit",
+      "Carlos Sainz Jr.",
+      0.57,
+      -0.59
+     ],
+     [
+      2025,
+      "Circuit Gilles Villeneuve",
+      "Lewis Hamilton",
+      -0.44,
+      0.55
+     ],
+     [
+      2019,
+      "Circuit Gilles Villeneuve",
+      "Sebastian Vettel",
+      -0.97,
+      0.52
+     ],
+     [
+      2023,
+      "Circuit Gilles Villeneuve",
+      "Carlos Sainz Jr.",
+      -0.97,
+      0.49
+     ],
+     [
+      2018,
+      "Bahrain International Circuit",
+      "Marcus Ericsson",
+      -1.02,
+      0.42
+     ]
+    ],
+    "from pairs without this driver, points": -0.01
+   },
+   "StreetCircuits less open circuits": {
+    "value": 5.12,
+    "by team-mate [weekends, points]": {
+     "Carlos Sainz Jr.": [
+      84,
+      4.51
+     ],
+     "Lewis Hamilton": [
+      46,
+      1.97
+     ],
+     "Sebastian Vettel": [
+      36,
+      -1.77
+     ],
+     "Marcus Ericsson": [
+      21,
+      1.57
+     ]
+    },
+    "by circuit [weekends, mean gain on own season average in %, points]": {
+     "Baku City Circuit": [
+      8,
+      0.44,
+      4.36
+     ],
+     "Jeddah Corniche Circuit": [
+      3,
+      0.34,
+      1.4
+     ],
+     "Autódromo José Carlos Pace": [
+      7,
+      0.09,
+      -0.8
+     ],
+     "Autódromo Hermanos Rodríguez": [
+      8,
+      -0.16,
+      0.72
+     ],
+     "Hungaroring": [
+      9,
+      -0.29,
+      0.67
+     ],
+     "Circuit Gilles Villeneuve": [
+      6,
+      -0.26,
+      -0.58
+     ],
+     "Bahrain International Circuit": [
+      8,
+      0.02,
+      -0.53
+     ],
+     "Las Vegas Strip Circuit": [
+      3,
+      -0.14,
+      -0.53
+     ]
+    },
+    "strongest weekends [season, circuit, team-mate, gain on own season average in %, points]": [
+     [
+      2019,
+      "Circuit de Monaco",
+      "Sebastian Vettel",
+      -0.97,
+      -1.04
+     ],
+     [
+      2025,
+      "Baku City Circuit",
+      "Lewis Hamilton",
+      0.43,
+      0.96
+     ],
+     [
+      2025,
+      "Jeddah Corniche Circuit",
+      "Lewis Hamilton",
+      0.38,
+      0.88
+     ],
+     [
+      2026,
+      "Baku City Circuit",
+      "Lewis Hamilton",
+      0.4,
+      0.78
+     ],
+     [
+      2018,
+      "Baku City Circuit",
+      "Marcus Ericsson",
+      0.98,
+      0.73
+     ],
+     [
+      2025,
+      "Marina Bay Street Circuit",
+      "Lewis Hamilton",
+      -0.33,
+      -0.72
+     ]
+    ],
+    "from pairs without this driver, points": -1.16
+   }
+  }
+ },
+ "Lewis Hamiltonne": {
+  "Pace": 79.16,
+  "status": "estimate, not measured: small and uncertain",
+  "dry_qualifyings_against_team_mates": 370,
+  "measured": {
+   "SlowCorners": 79.48,
+   "FastCorners": 79.48,
+   "StreetCircuits": 75.63
+  },
+  "error_against_Pace": {
+   "SlowCorners": 0.39,
+   "FastCorners": 0.39,
+   "StreetCircuits": 4.26
+  },
+  "game": {
+   "SlowCorners": 82.53,
+   "FastCorners": 77.06,
+   "StreetCircuits": 74.06
+  },
+  "Pace at each circuit, measured": {
+   "Sakhir Sands": 79.5,
+   "Suzumi Circuit": 79.5,
+   "Montevista Harbour": 77.6,
+   "Silverbrook Circuit": 79.5,
+   "Monzano Park": 79.5,
+   "Interlaguna Circuit": 79.5
+  },
+  "Pace at each circuit, game": {
+   "Sakhir Sands": 80.7,
+   "Suzumi Circuit": 79.1,
+   "Montevista Harbour": 77.6,
+   "Silverbrook Circuit": 78.9,
+   "Monzano Park": 78.7,
+   "Interlaguna Circuit": 79.9
+  },
+  "evidence": {
+   "FastCorners less SlowCorners": {
+    "value": -3.63,
+    "by team-mate [weekends, points]": {
+     "Jenson Button": [
+      51,
+      -2.52
+     ],
+     "Charles Leclerc": [
+      46,
+      -0.85
+     ],
+     "Fernando Alonso": [
+      17,
+      -0.71
+     ],
+     "Valtteri Bottas": [
+      96,
+      0.66
+     ],
+     "Nico Rosberg": [
+      65,
+      -0.35
+     ],
+     "George Russell": [
+      62,
+      0.34
+     ],
+     "Heikki Kovalainen": [
+      33,
+      -0.17
+     ]
+    },
+    "by circuit [weekends, mean gain on own season average in %, points]": {
+     "Circuit Gilles Villeneuve": [
+      15,
+      0.34,
+      -2.55
+     ],
+     "Autodromo Nazionale di Monza": [
+      18,
+      -0.06,
+      -0.69
+     ],
+     "Bahrain International Circuit": [
+      17,
+      -0.01,
+      0.68
+     ],
+     "Lusail International Circuit": [
+      5,
+      -0.06,
+      -0.53
+     ],
+     "Jeddah Corniche Circuit": [
+      5,
+      -0.36,
+      -0.49
+     ],
+     "Circuit de Monaco": [
+      19,
+      -0.16,
+      0.44
+     ],
+     "Silverstone Circuit": [
+      19,
+      -0.06,
+      -0.37
+     ],
+     "Autódromo José Carlos Pace": [
+      14,
+      -0.12,
+      0.36
+     ]
+    },
+    "strongest weekends [season, circuit, team-mate, gain on own season average in %, points]": [
+     [
+      2025,
+      "Bahrain International Circuit",
+      "Charles Leclerc",
+      -0.44,
+      0.54
+     ],
+     [
+      2019,
+      "Circuit de Catalunya",
+      "Valtteri Bottas",
+      -0.99,
+      -0.53
+     ],
+     [
+      2010,
+      "Autodromo Nazionale di Monza",
+      "Jenson Button",
+      -0.85,
+      -0.49
+     ],
+     [
+      2008,
+      "Circuit Gilles Villeneuve",
+      "Heikki Kovalainen",
+      0.77,
+      -0.48
+     ],
+     [
+      2025,
+      "Circuit Gilles Villeneuve",
+      "Charles Leclerc",
+      0.44,
+      -0.44
+     ],
+     [
+      2007,
+      "Autodromo Nazionale di Monza",
+      "Fernando Alonso",
+      -0.48,
+      -0.43
+     ]
+    ],
+    "from pairs without this driver, points": -0.03
+   },
+   "StreetCircuits less open circuits": {
+    "value": -3.85,
+    "by team-mate [weekends, points]": {
+     "George Russell": [
+      62,
+      -1.81
+     ],
+     "Heikki Kovalainen": [
+      33,
+      -1.54
+     ],
+     "Valtteri Bottas": [
+      96,
+      1.5
+     ],
+     "Charles Leclerc": [
+      46,
+      -1.31
+     ],
+     "Jenson Button": [
+      51,
+      0.68
+     ],
+     "Nico Rosberg": [
+      65,
+      -0.55
+     ],
+     "Fernando Alonso": [
+      17,
+      -0.4
+     ]
+    },
+    "by circuit [weekends, mean gain on own season average in %, points]": {
+     "Circuit de Monaco": [
+      19,
+      -0.16,
+      -1.65
+     ],
+     "Jeddah Corniche Circuit": [
+      5,
+      -0.36,
+      -1.45
+     ],
+     "Circuit Gilles Villeneuve": [
+      15,
+      0.34,
+      0.92
+     ],
+     "Baku City Circuit": [
+      9,
+      -0.06,
+      -0.85
+     ],
+     "Autódromo José Carlos Pace": [
+      14,
+      -0.12,
+      0.72
+     ],
+     "Hungaroring": [
+      18,
+      0.1,
+      -0.62
+     ],
+     "Las Vegas Strip Circuit": [
+      2,
+      -0.28,
+      -0.45
+     ],
+     "Nürburgring": [
+      5,
+      0.27,
+      -0.44
+     ]
+    },
+    "strongest weekends [season, circuit, team-mate, gain on own season average in %, points]": [
+     [
+      2008,
+      "Marina Bay Street Circuit",
+      "Heikki Kovalainen",
+      -0.77,
+      -0.86
+     ],
+     [
+      2021,
+      "Circuit de Monaco",
+      "Valtteri Bottas",
+      -0.98,
+      -0.74
+     ],
+     [
+      2021,
+      "Baku City Circuit",
+      "Valtteri Bottas",
+      0.9,
+      0.73
+     ],
+     [
+      2018,
+      "Marina Bay Street Circuit",
+      "Valtteri Bottas",
+      0.53,
+      0.69
+     ],
+     [
+      2016,
+      "Marina Bay Street Circuit",
+      "Nico Rosberg",
+      -0.76,
+      -0.62
+     ],
+     [
+      2025,
+      "Baku City Circuit",
+      "Charles Leclerc",
+      -0.43,
+      -0.61
+     ]
+    ],
+    "from pairs without this driver, points": -0.42
+   }
+  }
+ },
+ "George Russel": {
+  "Pace": 79.83,
+  "status": "estimate, not measured: small and uncertain",
+  "dry_qualifyings_against_team_mates": 163,
+  "measured": {
+   "SlowCorners": 79.7,
+   "FastCorners": 79.7,
+   "StreetCircuits": 81.31
+  },
+  "error_against_Pace": {
+   "SlowCorners": 0.48,
+   "FastCorners": 0.48,
+   "StreetCircuits": 5.31
+  },
+  "game": {
+   "SlowCorners": 81.07,
+   "FastCorners": 78.34,
+   "StreetCircuits": 82.17
+  },
+  "Pace at each circuit, measured": {
+   "Sakhir Sands": 79.7,
+   "Suzumi Circuit": 79.7,
+   "Montevista Harbour": 80.5,
+   "Silverbrook Circuit": 79.7,
+   "Monzano Park": 79.7,
+   "Interlaguna Circuit": 79.7
+  },
+  "Pace at each circuit, game": {
+   "Sakhir Sands": 80.2,
+   "Suzumi Circuit": 79.4,
+   "Montevista Harbour": 81.3,
+   "Silverbrook Circuit": 79.3,
+   "Monzano Park": 79.2,
+   "Interlaguna Circuit": 79.8
+  },
+  "evidence": {
+   "FastCorners less SlowCorners": {
+    "value": -1.81,
+    "by team-mate [weekends, points]": {
+     "Nicholas Latifi": [
+      36,
+      -1.8
+     ],
+     "Lewis Hamilton": [
+      62,
+      -0.7
+     ],
+     "Robert Kubica": [
+      19,
+      0.65
+     ],
+     "Kimi Antonelli": [
+      46,
+      0.27
+     ]
+    },
+    "by circuit [weekends, mean gain on own season average in %, points]": {
+     "Autódromo Hermanos Rodríguez": [
+      7,
+      0.23,
+      -0.85
+     ],
+     "Lusail International Circuit": [
+      5,
+      0.12,
+      0.7
+     ],
+     "Suzuka Circuit": [
+      5,
+      -0.24,
+      -0.65
+     ],
+     "Autodromo Internazionale del Mugello": [
+      1,
+      -0.62,
+      -0.59
+     ],
+     "Autodromo Nazionale di Monza": [
+      8,
+      -0.1,
+      -0.58
+     ],
+     "Circuit de Spa-Francorchamps": [
+      6,
+      -0.33,
+      -0.58
+     ],
+     "Circuit de Catalunya": [
+      8,
+      0.14,
+      0.57
+     ],
+     "Circuit Gilles Villeneuve": [
+      5,
+      0.05,
+      -0.45
+     ]
+    },
+    "strongest weekends [season, circuit, team-mate, gain on own season average in %, points]": [
+     [
+      2020,
+      "Autodromo Internazionale del Mugello",
+      "Nicholas Latifi",
+      -0.62,
+      -0.59
+     ],
+     [
+      2024,
+      "Lusail International Circuit",
+      "Lewis Hamilton",
+      0.37,
+      0.49
+     ],
+     [
+      2021,
+      "Autódromo Hermanos Rodríguez",
+      "Nicholas Latifi",
+      0.6,
+      -0.46
+     ],
+     [
+      2022,
+      "Bahrain International Circuit",
+      "Lewis Hamilton",
+      -0.99,
+      0.46
+     ],
+     [
+      2021,
+      "Circuit de Catalunya",
+      "Nicholas Latifi",
+      0.56,
+      0.41
+     ],
+     [
+      2019,
+      "Circuit de Catalunya",
+      "Robert Kubica",
+      0.75,
+      0.38
+     ]
+    ],
+    "from pairs without this driver, points": -0.23
+   },
+   "StreetCircuits less open circuits": {
+    "value": 1.61,
+    "by team-mate [weekends, points]": {
+     "Lewis Hamilton": [
+      62,
+      3.25
+     ],
+     "Nicholas Latifi": [
+      36,
+      -0.6
+     ],
+     "Kimi Antonelli": [
+      46,
+      -0.4
+     ],
+     "Robert Kubica": [
+      19,
+      -0.29
+     ]
+    },
+    "by circuit [weekends, mean gain on own season average in %, points]": {
+     "Jeddah Corniche Circuit": [
+      5,
+      0.26,
+      1.28
+     ],
+     "Marina Bay Street Circuit": [
+      6,
+      -0.2,
+      -0.87
+     ],
+     "Circuit de Spa-Francorchamps": [
+      6,
+      -0.33,
+      0.86
+     ],
+     "Albert Park Circuit": [
+      6,
+      0.3,
+      0.67
+     ],
+     "Autódromo Hermanos Rodríguez": [
+      7,
+      0.23,
+      -0.61
+     ],
+     "Circuit de Monaco": [
+      7,
+      -0.04,
+      -0.57
+     ],
+     "Suzuka Circuit": [
+      5,
+      -0.24,
+      0.55
+     ],
+     "Baku City Circuit": [
+      7,
+      0.06,
+      0.48
+     ]
+    },
+    "strongest weekends [season, circuit, team-mate, gain on own season average in %, points]": [
+     [
+      2026,
+      "Baku City Circuit",
+      "Kimi Antonelli",
+      0.98,
+      1.19
+     ],
+     [
+      2025,
+      "Baku City Circuit",
+      "Kimi Antonelli",
+      -0.7,
+      -0.98
+     ],
+     [
+      2023,
+      "Las Vegas Strip Circuit",
+      "Lewis Hamilton",
+      0.57,
+      0.81
+     ],
+     [
+      2022,
+      "Marina Bay Street Circuit",
+      "Lewis Hamilton",
+      -0.99,
+      -0.76
+     ],
+     [
+      2023,
+      "Marina Bay Street Circuit",
+      "Lewis Hamilton",
+      0.52,
+      0.73
+     ],
+     [
+      2023,
+      "Jeddah Corniche Circuit",
+      "Lewis Hamilton",
+      0.46,
+      0.67
+     ]
+    ],
+    "from pairs without this driver, points": -0.35
+   }
+  }
+ },
+ "Andrea Antonelle": {
+  "Pace": 80.56,
+  "status": "estimate, not measured: small and uncertain",
+  "dry_qualifyings_against_team_mates": 46,
+  "measured": {
+   "SlowCorners": 80.46,
+   "FastCorners": 80.46,
+   "StreetCircuits": 81.71
+  },
+  "error_against_Pace": {
+   "SlowCorners": 0.57,
+   "FastCorners": 0.57,
+   "StreetCircuits": 6.32
+  },
+  "game": {
+   "SlowCorners": 80.56,
+   "FastCorners": 80.56,
+   "StreetCircuits": 80.56
+  },
+  "Pace at each circuit, measured": {
+   "Sakhir Sands": 80.5,
+   "Suzumi Circuit": 80.5,
+   "Montevista Harbour": 81.1,
+   "Silverbrook Circuit": 80.5,
+   "Monzano Park": 80.5,
+   "Interlaguna Circuit": 80.5
+  },
+  "Pace at each circuit, game": {
+   "Sakhir Sands": 80.6,
+   "Suzumi Circuit": 80.6,
+   "Montevista Harbour": 80.6,
+   "Silverbrook Circuit": 80.6,
+   "Monzano Park": 80.6,
+   "Interlaguna Circuit": 80.6
+  },
+  "evidence": {
+   "FastCorners less SlowCorners": {
+    "value": -0.61,
+    "by team-mate [weekends, points]": {
+     "George Russell": [
+      46,
+      -0.36
+     ]
+    },
+    "by circuit [weekends, mean gain on own season average in %, points]": {
+     "Circuit Gilles Villeneuve": [
+      2,
+      -0.24,
+      0.48
+     ],
+     "Circuit de Catalunya": [
+      2,
+      -0.24,
+      -0.35
+     ],
+     "Miami International Autodrome": [
+      2,
+      0.45,
+      -0.33
+     ],
+     "Circuit of the Americas": [
+      2,
+      0.23,
+      -0.26
+     ],
+     "Silverstone Circuit": [
+      2,
+      0.16,
+      0.23
+     ],
+     "Suzuka Circuit": [
+      2,
+      0.19,
+      0.22
+     ],
+     "Hungaroring": [
+      2,
+      -0.34,
+      -0.22
+     ],
+     "Circuit de Monaco": [
+      2,
+      0.17,
+      -0.21
+     ]
+    },
+    "strongest weekends [season, circuit, team-mate, gain on own season average in %, points]": [
+     [
+      2026,
+      "Circuit de Catalunya",
+      "George Russell",
+      -0.47,
+      -0.34
+     ],
+     [
+      2025,
+      "Circuit Gilles Villeneuve",
+      "George Russell",
+      -0.34,
+      0.34
+     ],
+     [
+      2025,
+      "Autodromo Nazionale di Monza",
+      "George Russell",
+      0.3,
+      0.34
+     ],
+     [
+      2026,
+      "Autodromo Nazionale di Monza",
+      "George Russell",
+      -0.35,
+      -0.33
+     ],
+     [
+      2026,
+      "Circuit de Monaco",
+      "George Russell",
+      0.5,
+      -0.32
+     ],
+     [
+      2025,
+      "Hungaroring",
+      "George Russell",
+      -1.0,
+      -0.28
+     ]
+    ],
+    "from pairs without this driver, points": -0.25
+   },
+   "StreetCircuits less open circuits": {
+    "value": 1.25,
+    "by team-mate [weekends, points]": {
+     "George Russell": [
+      46,
+      0.66
+     ]
+    },
+    "by circuit [weekends, mean gain on own season average in %, points]": {
+     "Red Bull Ring": [
+      2,
+      -0.47,
+      0.63
+     ],
+     "Miami International Autodrome": [
+      2,
+      0.45,
+      0.59
+     ],
+     "Las Vegas Strip Circuit": [
+      1,
+      0.31,
+      0.58
+     ],
+     "Circuit de Monaco": [
+      2,
+      0.17,
+      0.57
+     ],
+     "Albert Park Circuit": [
+      2,
+      -0.39,
+      -0.53
+     ],
+     "Hungaroring": [
+      2,
+      -0.34,
+      0.46
+     ],
+     "Jeddah Corniche Circuit": [
+      1,
+      -0.17,
+      -0.38
+     ],
+     "Circuit of the Americas": [
+      2,
+      0.23,
+      -0.34
+     ]
+    },
+    "strongest weekends [season, circuit, team-mate, gain on own season average in %, points]": [
+     [
+      2026,
+      "Baku City Circuit",
+      "George Russell",
+      -0.98,
+      -1.86
+     ],
+     [
+      2025,
+      "Baku City Circuit",
+      "George Russell",
+      0.7,
+      1.54
+     ],
+     [
+      2026,
+      "Circuit de Monaco",
+      "George Russell",
+      0.5,
+      0.93
+     ],
+     [
+      2025,
+      "Hungaroring",
+      "George Russell",
+      -1.0,
+      0.67
+     ],
+     [
+      2026,
+      "Las Vegas Strip Circuit",
+      "George Russell",
+      0.31,
+      0.58
+     ],
+     [
+      2025,
+      "Autódromo José Carlos Pace",
+      "George Russell",
+      0.72,
+      -0.51
+     ]
+    ],
+    "from pairs without this driver, points": 0.59
+   }
+  }
+ },
+ "Landon Norris": {
+  "Pace": 89.58,
+  "status": "estimate, not measured: small and uncertain",
+  "dry_qualifyings_against_team_mates": 164,
+  "measured": {
+   "SlowCorners": 89.82,
+   "FastCorners": 89.82,
+   "StreetCircuits": 86.95
+  },
+  "error_against_Pace": {
+   "SlowCorners": 0.5,
+   "FastCorners": 0.5,
+   "StreetCircuits": 5.45
+  },
+  "game": {
+   "SlowCorners": 93.15,
+   "FastCorners": 87.06,
+   "StreetCircuits": 85.87
+  },
+  "Pace at each circuit, measured": {
+   "Sakhir Sands": 89.8,
+   "Suzumi Circuit": 89.8,
+   "Montevista Harbour": 88.4,
+   "Silverbrook Circuit": 89.8,
+   "Monzano Park": 89.8,
+   "Interlaguna Circuit": 89.8
+  },
+  "Pace at each circuit, game": {
+   "Sakhir Sands": 91.1,
+   "Suzumi Circuit": 89.3,
+   "Montevista Harbour": 88.8,
+   "Silverbrook Circuit": 89.1,
+   "Monzano Park": 88.9,
+   "Interlaguna Circuit": 90.2
+  },
+  "evidence": {
+   "FastCorners less SlowCorners": {
+    "value": -4.04,
+    "by team-mate [weekends, points]": {
+     "Daniel Ricciardo": [
+      39,
+      -2.48
+     ],
+     "Oscar Piastri": [
+      90,
+      -1.52
+     ],
+     "Carlos Sainz Jr.": [
+      35,
+      -0.11
+     ]
+    },
+    "by circuit [weekends, mean gain on own season average in %, points]": {
+     "Autodromo Nazionale di Monza": [
+      8,
+      -0.31,
+      -1.75
+     ],
+     "Bahrain International Circuit": [
+      7,
+      -0.18,
+      1.33
+     ],
+     "Autódromo Hermanos Rodríguez": [
+      6,
+      0.19,
+      -1.15
+     ],
+     "Circuit de Catalunya": [
+      8,
+      -0.08,
+      -0.67
+     ],
+     "Shanghai International Circuit": [
+      4,
+      -0.24,
+      0.54
+     ],
+     "Lusail International Circuit": [
+      5,
+      -0.09,
+      -0.46
+     ],
+     "Suzuka Circuit": [
+      6,
+      -0.17,
+      -0.45
+     ],
+     "Autódromo José Carlos Pace": [
+      5,
+      0.4,
+      -0.43
+     ]
+    },
+    "strongest weekends [season, circuit, team-mate, gain on own season average in %, points]": [
+     [
+      2020,
+      "Bahrain International Circuit",
+      "Carlos Sainz Jr.",
+      -0.58,
+      0.82
+     ],
+     [
+      2019,
+      "Autodromo Nazionale di Monza",
+      "Carlos Sainz Jr.",
+      -1.0,
+      -0.8
+     ],
+     [
+      2024,
+      "Autódromo Hermanos Rodríguez",
+      "Oscar Piastri",
+      0.99,
+      -0.8
+     ],
+     [
+      2019,
+      "Circuit Gilles Villeneuve",
+      "Carlos Sainz Jr.",
+      1.0,
+      -0.65
+     ],
+     [
+      2026,
+      "Autódromo Hermanos Rodríguez",
+      "Oscar Piastri",
+      0.96,
+      -0.65
+     ],
+     [
+      2025,
+      "Circuit Gilles Villeneuve",
+      "Oscar Piastri",
+      -0.76,
+      0.61
+     ]
+    ],
+    "from pairs without this driver, points": 0.07
+   },
+   "StreetCircuits less open circuits": {
+    "value": -2.86,
+    "by team-mate [weekends, points]": {
+     "Oscar Piastri": [
+      90,
+      -4.06
+     ],
+     "Daniel Ricciardo": [
+      39,
+      1.26
+     ],
+     "Carlos Sainz Jr.": [
+      35,
+      0.39
+     ]
+    },
+    "by circuit [weekends, mean gain on own season average in %, points]": {
+     "Jeddah Corniche Circuit": [
+      5,
+      -0.31,
+      -1.58
+     ],
+     "Autódromo José Carlos Pace": [
+      5,
+      0.4,
+      -1.0
+     ],
+     "Baku City Circuit": [
+      7,
+      -0.1,
+      -0.96
+     ],
+     "Autódromo Hermanos Rodríguez": [
+      6,
+      0.19,
+      -0.73
+     ],
+     "Red Bull Ring": [
+      9,
+      0.26,
+      -0.73
+     ],
+     "Autodromo Nazionale di Monza": [
+      8,
+      -0.31,
+      0.67
+     ],
+     "Marina Bay Street Circuit": [
+      6,
+      -0.04,
+      -0.66
+     ],
+     "Circuit de Monaco": [
+      7,
+      0.02,
+      0.57
+     ]
+    },
+    "strongest weekends [season, circuit, team-mate, gain on own season average in %, points]": [
+     [
+      2022,
+      "Circuit de Monaco",
+      "Daniel Ricciardo",
+      0.52,
+      0.94
+     ],
+     [
+      2024,
+      "Baku City Circuit",
+      "Oscar Piastri",
+      -0.77,
+      -0.94
+     ],
+     [
+      2023,
+      "Jeddah Corniche Circuit",
+      "Oscar Piastri",
+      -1.0,
+      -0.71
+     ],
+     [
+      2019,
+      "Marina Bay Street Circuit",
+      "Carlos Sainz Jr.",
+      -0.48,
+      -0.69
+     ],
+     [
+      2024,
+      "Autódromo Hermanos Rodríguez",
+      "Oscar Piastri",
+      0.99,
+      -0.6
+     ],
+     [
+      2022,
+      "Jeddah Corniche Circuit",
+      "Daniel Ricciardo",
+      -0.3,
+      -0.58
+     ]
+    ],
+    "from pairs without this driver, points": -0.46
+   }
+  }
+ },
+ "Oscar Piaster": {
+  "Pace": 85.26,
+  "status": "estimate, not measured: small and uncertain",
+  "dry_qualifyings_against_team_mates": 90,
+  "measured": {
+   "SlowCorners": 84.77,
+   "FastCorners": 84.77,
+   "StreetCircuits": 90.69
+  },
+  "error_against_Pace": {
+   "SlowCorners": 0.54,
+   "FastCorners": 0.54,
+   "StreetCircuits": 5.95
+  },
+  "game": {
+   "SlowCorners": 83.66,
+   "FastCorners": 85.29,
+   "StreetCircuits": 93.37
+  },
+  "Pace at each circuit, measured": {
+   "Sakhir Sands": 84.8,
+   "Suzumi Circuit": 84.8,
+   "Montevista Harbour": 87.7,
+   "Silverbrook Circuit": 84.8,
+   "Monzano Park": 84.8,
+   "Interlaguna Circuit": 84.8
+  },
+  "Pace at each circuit, game": {
+   "Sakhir Sands": 84.2,
+   "Suzumi Circuit": 84.7,
+   "Montevista Harbour": 88.7,
+   "Silverbrook Circuit": 84.7,
+   "Monzano Park": 84.8,
+   "Interlaguna Circuit": 84.4
+  },
+  "evidence": {
+   "FastCorners less SlowCorners": {
+    "value": 1.08,
+    "by team-mate [weekends, points]": {
+     "Lando Norris": [
+      90,
+      1.49
+     ]
+    },
+    "by circuit [weekends, mean gain on own season average in %, points]": {
+     "Autódromo Hermanos Rodríguez": [
+      4,
+      -0.42,
+      1.62
+     ],
+     "Circuit Gilles Villeneuve": [
+      3,
+      0.31,
+      -0.86
+     ],
+     "Autodromo Nazionale di Monza": [
+      4,
+      0.24,
+      0.63
+     ],
+     "Lusail International Circuit": [
+      4,
+      0.14,
+      0.59
+     ],
+     "Bahrain International Circuit": [
+      3,
+      0.13,
+      -0.5
+     ],
+     "Shanghai International Circuit": [
+      3,
+      0.18,
+      -0.37
+     ],
+     "Circuit of the Americas": [
+      4,
+      -0.18,
+      0.36
+     ],
+     "Autódromo José Carlos Pace": [
+      3,
+      -0.56,
+      0.35
+     ]
+    },
+    "strongest weekends [season, circuit, team-mate, gain on own season average in %, points]": [
+     [
+      2024,
+      "Autódromo Hermanos Rodríguez",
+      "Lando Norris",
+      -0.99,
+      0.86
+     ],
+     [
+      2026,
+      "Autódromo Hermanos Rodríguez",
+      "Lando Norris",
+      -0.96,
+      0.7
+     ],
+     [
+      2025,
+      "Circuit Gilles Villeneuve",
+      "Lando Norris",
+      0.76,
+      -0.69
+     ],
+     [
+      2025,
+      "Autódromo Hermanos Rodríguez",
+      "Lando Norris",
+      -0.73,
+      0.59
+     ],
+     [
+      2025,
+      "Bahrain International Circuit",
+      "Lando Norris",
+      0.52,
+      -0.54
+     ],
+     [
+      2023,
+      "Autódromo Hermanos Rodríguez",
+      "Lando Norris",
+      1.0,
+      -0.53
+     ]
+    ],
+    "from pairs without this driver, points": -0.4
+   },
+   "StreetCircuits less open circuits": {
+    "value": 5.92,
+    "by team-mate [weekends, points]": {
+     "Lando Norris": [
+      90,
+      5.27
+     ]
+    },
+    "by circuit [weekends, mean gain on own season average in %, points]": {
+     "Baku City Circuit": [
+      4,
+      0.29,
+      1.79
+     ],
+     "Jeddah Corniche Circuit": [
+      3,
+      0.41,
+      1.31
+     ],
+     "Autódromo Hermanos Rodríguez": [
+      4,
+      -0.42,
+      1.29
+     ],
+     "Circuit de Monaco": [
+      4,
+      0.18,
+      0.89
+     ],
+     "Autódromo José Carlos Pace": [
+      3,
+      -0.56,
+      0.82
+     ],
+     "Red Bull Ring": [
+      4,
+      -0.42,
+      0.79
+     ],
+     "Circuit Zandvoort": [
+      4,
+      -0.36,
+      0.65
+     ],
+     "Marina Bay Street Circuit": [
+      4,
+      -0.1,
+      -0.45
+     ]
+    },
+    "strongest weekends [season, circuit, team-mate, gain on own season average in %, points]": [
+     [
+      2024,
+      "Baku City Circuit",
+      "Lando Norris",
+      0.77,
+      1.24
+     ],
+     [
+      2023,
+      "Jeddah Corniche Circuit",
+      "Lando Norris",
+      1.0,
+      0.92
+     ],
+     [
+      2024,
+      "Autódromo Hermanos Rodríguez",
+      "Lando Norris",
+      -0.99,
+      0.74
+     ],
+     [
+      2026,
+      "Las Vegas Strip Circuit",
+      "Lando Norris",
+      -0.53,
+      -0.7
+     ],
+     [
+      2026,
+      "Baku City Circuit",
+      "Lando Norris",
+      0.46,
+      0.6
+     ],
+     [
+      2024,
+      "Circuit de Monaco",
+      "Lando Norris",
+      0.38,
+      0.59
+     ]
+    ],
+    "from pairs without this driver, points": 0.65
+   }
+  }
+ },
+ "Max Verstaan": {
+  "Pace": 97.02,
+  "status": "estimate, not measured: small and uncertain",
+  "dry_qualifyings_against_team_mates": 221,
+  "measured": {
+   "SlowCorners": 96.76,
+   "FastCorners": 96.76,
+   "StreetCircuits": 99.84
+  },
+  "error_against_Pace": {
+   "SlowCorners": 0.45,
+   "FastCorners": 0.45,
+   "StreetCircuits": 4.99
+  },
+  "game": {
+   "SlowCorners": 96.5,
+   "FastCorners": 96.76,
+   "StreetCircuits": 101.26
+  },
+  "Pace at each circuit, measured": {
+   "Sakhir Sands": 96.8,
+   "Suzumi Circuit": 96.8,
+   "Montevista Harbour": 98.3,
+   "Silverbrook Circuit": 96.8,
+   "Monzano Park": 96.8,
+   "Interlaguna Circuit": 96.8
+  },
+  "Pace at each circuit, game": {
+   "Sakhir Sands": 96.6,
+   "Suzumi Circuit": 96.7,
+   "Montevista Harbour": 98.9,
+   "Silverbrook Circuit": 96.7,
+   "Monzano Park": 96.7,
+   "Interlaguna Circuit": 96.6
+  },
+  "evidence": {
+   "FastCorners less SlowCorners": {
+    "value": 0.17,
+    "by team-mate [weekends, points]": {
+     "Sergio Pérez": [
+      80,
+      1.86
+     ],
+     "Isack Hadjar": [
+      17,
+      -1.06
+     ],
+     "Alex Albon": [
+      24,
+      -0.71
+     ],
+     "Daniel Ricciardo": [
+      52,
+      0.56
+     ],
+     "Yuki Tsunoda": [
+      20,
+      -0.47
+     ],
+     "Pierre Gasly": [
+      12,
+      0.42
+     ],
+     "Carlos Sainz Jr.": [
+      16,
+      -0.12
+     ]
+    },
+    "by circuit [weekends, mean gain on own season average in %, points]": {
+     "Circuit de Monaco": [
+      9,
+      0.23,
+      -0.74
+     ],
+     "Bahrain International Circuit": [
+      10,
+      -0.18,
+      0.69
+     ],
+     "Circuit of the Americas": [
+      10,
+      -0.21,
+      0.61
+     ],
+     "Circuit de Catalunya": [
+      12,
+      0.08,
+      0.59
+     ],
+     "Istanbul Park": [
+      2,
+      0.51,
+      -0.48
+     ],
+     "Suzuka Circuit": [
+      10,
+      -0.11,
+      -0.44
+     ],
+     "Sepang International Circuit": [
+      4,
+      0.36,
+      -0.31
+     ],
+     "Shanghai International Circuit": [
+      6,
+      -0.14,
+      0.3
+     ]
+    },
+    "strongest weekends [season, circuit, team-mate, gain on own season average in %, points]": [
+     [
+      2018,
+      "Silverstone Circuit",
+      "Daniel Ricciardo",
+      0.4,
+      0.47
+     ],
+     [
+      2020,
+      "Istanbul Park",
+      "Alex Albon",
+      0.97,
+      -0.47
+     ],
+     [
+      2025,
+      "Bahrain International Circuit",
+      "Yuki Tsunoda",
+      0.32,
+      -0.45
+     ],
+     [
+      2024,
+      "Circuit Gilles Villeneuve",
+      "Sergio Pérez",
+      0.71,
+      -0.45
+     ],
+     [
+      2024,
+      "Lusail International Circuit",
+      "Sergio Pérez",
+      0.5,
+      0.45
+     ],
+     [
+      2025,
+      "Lusail International Circuit",
+      "Yuki Tsunoda",
+      -0.29,
+      -0.43
+     ]
+    ],
+    "from pairs without this driver, points": -0.31
+   },
+   "StreetCircuits less open circuits": {
+    "value": 3.08,
+    "by team-mate [weekends, points]": {
+     "Yuki Tsunoda": [
+      20,
+      2.99
+     ],
+     "Sergio Pérez": [
+      80,
+      -2.45
+     ],
+     "Pierre Gasly": [
+      12,
+      -1.77
+     ],
+     "Daniel Ricciardo": [
+      52,
+      0.95
+     ],
+     "Alex Albon": [
+      24,
+      0.85
+     ],
+     "Isack Hadjar": [
+      17,
+      0.52
+     ],
+     "Carlos Sainz Jr.": [
+      16,
+      0.43
+     ]
+    },
+    "by circuit [weekends, mean gain on own season average in %, points]": {
+     "Baku City Circuit": [
+      10,
+      -0.36,
+      -3.98
+     ],
+     "Circuit de Monaco": [
+      9,
+      0.23,
+      2.39
+     ],
+     "Marina Bay Street Circuit": [
+      9,
+      0.01,
+      1.5
+     ],
+     "Yas Marina Circuit": [
+      12,
+      -0.19,
+      0.83
+     ],
+     "Sochi Autodrom": [
+      4,
+      0.29,
+      0.81
+     ],
+     "Circuit of the Americas": [
+      10,
+      -0.21,
+      0.61
+     ],
+     "Red Bull Ring": [
+      13,
+      0.14,
+      -0.54
+     ],
+     "Las Vegas Strip Circuit": [
+      3,
+      0.05,
+      0.53
+     ]
+    },
+    "strongest weekends [season, circuit, team-mate, gain on own season average in %, points]": [
+     [
+      2021,
+      "Circuit de Monaco",
+      "Sergio Pérez",
+      0.85,
+      1.19
+     ],
+     [
+      2018,
+      "Marina Bay Street Circuit",
+      "Daniel Ricciardo",
+      0.52,
+      1.15
+     ],
+     [
+      2016,
+      "Baku City Circuit",
+      "Daniel Ricciardo",
+      -0.95,
+      -1.14
+     ],
+     [
+      2026,
+      "Baku City Circuit",
+      "Isack Hadjar",
+      -0.69,
+      -1.09
+     ],
+     [
+      2015,
+      "Marina Bay Street Circuit",
+      "Carlos Sainz Jr.",
+      0.96,
+      0.89
+     ],
+     [
+      2019,
+      "Baku City Circuit",
+      "Pierre Gasly",
+      -0.88,
+      -0.84
+     ]
+    ],
+    "from pairs without this driver, points": 1.55
+   }
+  }
+ },
+ "Liam Lawsen": {
+  "Pace": 74.31,
+  "status": "estimate, not measured: small and uncertain",
+  "dry_qualifyings_against_team_mates": 40,
+  "measured": {
+   "SlowCorners": 73.9,
+   "FastCorners": 73.9,
+   "StreetCircuits": 78.8
+  },
+  "error_against_Pace": {
+   "SlowCorners": 0.59,
+   "FastCorners": 0.59,
+   "StreetCircuits": 6.45
+  },
+  "game": {
+   "SlowCorners": 74.31,
+   "FastCorners": 74.31,
+   "StreetCircuits": 74.31
+  },
+  "Pace at each circuit, measured": {
+   "Sakhir Sands": 73.9,
+   "Suzumi Circuit": 73.9,
+   "Montevista Harbour": 76.3,
+   "Silverbrook Circuit": 73.9,
+   "Monzano Park": 73.9,
+   "Interlaguna Circuit": 73.9
+  },
+  "Pace at each circuit, game": {
+   "Sakhir Sands": 74.3,
+   "Suzumi Circuit": 74.3,
+   "Montevista Harbour": 74.3,
+   "Silverbrook Circuit": 74.3,
+   "Monzano Park": 74.3,
+   "Interlaguna Circuit": 74.3
+  },
+  "evidence": {
+   "FastCorners less SlowCorners": {
+    "value": 0.23,
+    "by team-mate [weekends, points]": {
+     "Isack Hadjar": [
+      20,
+      1.44
+     ],
+     "Arvid Lindblad": [
+      20,
+      -1.28
+     ]
+    },
+    "by circuit [weekends, mean gain on own season average in %, points]": {
+     "Autódromo Hermanos Rodríguez": [
+      2,
+      -0.5,
+      0.89
+     ],
+     "Circuit Gilles Villeneuve": [
+      2,
+      -0.41,
+      0.59
+     ],
+     "Bahrain International Circuit": [
+      1,
+      -0.42,
+      0.47
+     ],
+     "Silverstone Circuit": [
+      2,
+      -0.34,
+      -0.39
+     ],
+     "Circuit de Monaco": [
+      2,
+      0.43,
+      -0.31
+     ],
+     "Autodromo Nazionale di Monza": [
+      1,
+      -0.24,
+      -0.25
+     ],
+     "Baku City Circuit": [
+      2,
+      0.49,
+      -0.23
+     ],
+     "Suzuka Circuit": [
+      2,
+      -0.24,
+      -0.2
+     ]
+    },
+    "strongest weekends [season, circuit, team-mate, gain on own season average in %, points]": [
+     [
+      2025,
+      "Autódromo Hermanos Rodríguez",
+      "Isack Hadjar",
+      -0.99,
+      0.89
+     ],
+     [
+      2025,
+      "Bahrain International Circuit",
+      "Isack Hadjar",
+      -0.42,
+      0.47
+     ],
+     [
+      2026,
+      "Circuit de Monaco",
+      "Arvid Lindblad",
+      0.93,
+      -0.37
+     ],
+     [
+      2026,
+      "Circuit Gilles Villeneuve",
+      "Arvid Lindblad",
+      -0.59,
+      0.35
+     ],
+     [
+      2026,
+      "Silverstone Circuit",
+      "Arvid Lindblad",
+      -0.58,
+      -0.31
+     ],
+     [
+      2025,
+      "Autodromo Nazionale di Monza",
+      "Isack Hadjar",
+      -0.24,
+      -0.25
+     ]
+    ],
+    "from pairs without this driver, points": 0.07
+   },
+   "StreetCircuits less open circuits": {
+    "value": 4.9,
+    "by team-mate [weekends, points]": {
+     "Isack Hadjar": [
+      20,
+      2.78
+     ],
+     "Arvid Lindblad": [
+      20,
+      2.26
+     ]
+    },
+    "by circuit [weekends, mean gain on own season average in %, points]": {
+     "Baku City Circuit": [
+      2,
+      0.49,
+      2.08
+     ],
+     "Circuit de Monaco": [
+      2,
+      0.43,
+      1.06
+     ],
+     "Jeddah Corniche Circuit": [
+      1,
+      0.47,
+      1.05
+     ],
+     "Autódromo Hermanos Rodríguez": [
+      2,
+      -0.5,
+      0.81
+     ],
+     "Las Vegas Strip Circuit": [
+      1,
+      -0.56,
+      -0.76
+     ],
+     "Autódromo José Carlos Pace": [
+      2,
+      0.58,
+      -0.64
+     ],
+     "Albert Park Circuit": [
+      1,
+      1.0,
+      0.41
+     ],
+     "Circuit Gilles Villeneuve": [
+      2,
+      -0.41,
+      -0.38
+     ]
+    },
+    "strongest weekends [season, circuit, team-mate, gain on own season average in %, points]": [
+     [
+      2025,
+      "Baku City Circuit",
+      "Isack Hadjar",
+      0.86,
+      1.92
+     ],
+     [
+      2026,
+      "Circuit de Monaco",
+      "Arvid Lindblad",
+      0.93,
+      1.23
+     ],
+     [
+      2025,
+      "Jeddah Corniche Circuit",
+      "Isack Hadjar",
+      0.47,
+      1.05
+     ],
+     [
+      2025,
+      "Autódromo Hermanos Rodríguez",
+      "Isack Hadjar",
+      -0.99,
+      0.81
+     ],
+     [
+      2026,
+      "Las Vegas Strip Circuit",
+      "Arvid Lindblad",
+      -0.56,
+      -0.76
+     ],
+     [
+      2026,
+      "Autódromo José Carlos Pace",
+      "Arvid Lindblad",
+      1.0,
+      -0.51
+     ]
+    ],
+    "from pairs without this driver, points": -0.14
+   }
+  }
+ },
+ "Fernando Alonzo": {
+  "Pace": 85.18,
+  "status": "estimate, not measured: small and uncertain",
+  "dry_qualifyings_against_team_mates": 334,
+  "measured": {
+   "SlowCorners": 84.5,
+   "FastCorners": 84.5,
+   "StreetCircuits": 92.67
+  },
+  "error_against_Pace": {
+   "SlowCorners": 0.42,
+   "FastCorners": 0.42,
+   "StreetCircuits": 4.63
+  },
+  "game": {
+   "SlowCorners": 87.03,
+   "FastCorners": 81.57,
+   "StreetCircuits": 96.7
+  },
+  "Pace at each circuit, measured": {
+   "Sakhir Sands": 84.5,
+   "Suzumi Circuit": 84.5,
+   "Montevista Harbour": 88.6,
+   "Silverbrook Circuit": 84.5,
+   "Monzano Park": 84.5,
+   "Interlaguna Circuit": 84.5
+  },
+  "Pace at each circuit, game": {
+   "Sakhir Sands": 85.2,
+   "Suzumi Circuit": 83.6,
+   "Montevista Harbour": 91.2,
+   "Silverbrook Circuit": 83.4,
+   "Monzano Park": 83.2,
+   "Interlaguna Circuit": 84.4
+  },
+  "evidence": {
+   "FastCorners less SlowCorners": {
+    "value": -3.63,
+    "by team-mate [weekends, points]": {
+     "Esteban Ocon": [
+      40,
+      -1.22
+     ],
+     "Giancarlo Fisichella": [
+      17,
+      -1.17
+     ],
+     "Nelson Piquet Jr.": [
+      27,
+      -1.07
+     ],
+     "Lance Stroll": [
+      86,
+      -0.98
+     ],
+     "Lewis Hamilton": [
+      17,
+      0.78
+     ],
+     "Felipe Massa": [
+      65,
+      -0.65
+     ],
+     "Kimi Räikkönen": [
+      13,
+      0.49
+     ],
+     "Stoffel Vandoorne": [
+      39,
+      0.06
+     ],
+     "Jenson Button": [
+      30,
+      0.01
+     ]
+    },
+    "by circuit [weekends, mean gain on own season average in %, points]": {
+     "Circuit Gilles Villeneuve": [
+      15,
+      0.29,
+      -2.15
+     ],
+     "Lusail International Circuit": [
+      5,
+      0.41,
+      1.32
+     ],
+     "Circuit de Catalunya": [
+      19,
+      -0.14,
+      -1.25
+     ],
+     "Circuit de Spa-Francorchamps": [
+      13,
+      -0.22,
+      -0.79
+     ],
+     "Bahrain International Circuit": [
+      14,
+      0.1,
+      -0.7
+     ],
+     "Circuit of the Americas": [
+      11,
+      0.12,
+      -0.58
+     ],
+     "Silverstone Circuit": [
+      16,
+      0.04,
+      0.56
+     ],
+     "Circuit de Monaco": [
+      15,
+      0.11,
+      -0.47
+     ]
+    },
+    "strongest weekends [season, circuit, team-mate, gain on own season average in %, points]": [
+     [
+      2012,
+      "Autodromo Nazionale di Monza",
+      "Felipe Massa",
+      -0.99,
+      -0.66
+     ],
+     [
+      2026,
+      "Circuit Gilles Villeneuve",
+      "Lance Stroll",
+      0.89,
+      -0.63
+     ],
+     [
+      2023,
+      "Circuit Gilles Villeneuve",
+      "Lance Stroll",
+      0.99,
+      -0.53
+     ],
+     [
+      2018,
+      "Silverstone Circuit",
+      "Stoffel Vandoorne",
+      0.58,
+      0.53
+     ],
+     [
+      2023,
+      "Lusail International Circuit",
+      "Lance Stroll",
+      0.8,
+      0.53
+     ],
+     [
+      2017,
+      "Silverstone Circuit",
+      "Stoffel Vandoorne",
+      -0.96,
+      -0.53
+     ]
+    ],
+    "from pairs without this driver, points": 0.12
+   },
+   "StreetCircuits less open circuits": {
+    "value": 8.18,
+    "by team-mate [weekends, points]": {
+     "Lance Stroll": [
+      86,
+      2.53
+     ],
+     "Nelson Piquet Jr.": [
+      27,
+      1.68
+     ],
+     "Jenson Button": [
+      30,
+      1.43
+     ],
+     "Esteban Ocon": [
+      40,
+      0.91
+     ],
+     "Felipe Massa": [
+      65,
+      0.67
+     ],
+     "Stoffel Vandoorne": [
+      39,
+      0.58
+     ],
+     "Kimi Räikkönen": [
+      13,
+      0.53
+     ],
+     "Lewis Hamilton": [
+      17,
+      0.46
+     ],
+     "Giancarlo Fisichella": [
+      17,
+      0.31
+     ]
+    },
+    "by circuit [weekends, mean gain on own season average in %, points]": {
+     "Marina Bay Street Circuit": [
+      14,
+      0.26,
+      3.75
+     ],
+     "Baku City Circuit": [
+      9,
+      0.2,
+      1.55
+     ],
+     "Circuit de Monaco": [
+      15,
+      0.11,
+      1.54
+     ],
+     "Albert Park Circuit": [
+      15,
+      0.16,
+      1.13
+     ],
+     "Valencia Street Circuit": [
+      4,
+      -0.27,
+      -1.03
+     ],
+     "Jeddah Corniche Circuit": [
+      5,
+      -0.18,
+      -0.82
+     ],
+     "Circuit Gilles Villeneuve": [
+      15,
+      0.29,
+      0.74
+     ],
+     "Circuit de Spa-Francorchamps": [
+      13,
+      -0.22,
+      0.5
+     ]
+    },
+    "strongest weekends [season, circuit, team-mate, gain on own season average in %, points]": [
+     [
+      2015,
+      "Marina Bay Street Circuit",
+      "Jenson Button",
+      0.67,
+      0.9
+     ],
+     [
+      2025,
+      "Circuit de Monaco",
+      "Lance Stroll",
+      0.78,
+      0.7
+     ],
+     [
+      2025,
+      "Baku City Circuit",
+      "Lance Stroll",
+      0.72,
+      0.7
+     ],
+     [
+      2022,
+      "Circuit de Monaco",
+      "Esteban Ocon",
+      0.84,
+      0.62
+     ],
+     [
+      2018,
+      "Marina Bay Street Circuit",
+      "Stoffel Vandoorne",
+      0.4,
+      0.61
+     ],
+     [
+      2008,
+      "Marina Bay Street Circuit",
+      "Nelson Piquet Jr.",
+      0.49,
+      0.56
+     ]
+    ],
+    "from pairs without this driver, points": -0.91
+   }
+  }
+ },
+ "Lance Stroller": {
+  "Pace": 68.48,
+  "status": "estimate, not measured: small and uncertain",
+  "dry_qualifyings_against_team_mates": 192,
+  "measured": {
+   "SlowCorners": 68.81,
+   "FastCorners": 68.81,
+   "StreetCircuits": 64.86
+  },
+  "error_against_Pace": {
+   "SlowCorners": 0.48,
+   "FastCorners": 0.48,
+   "StreetCircuits": 5.27
+  },
+  "game": {
+   "SlowCorners": 66.8,
+   "FastCorners": 70.93,
+   "StreetCircuits": 62.85
+  },
+  "Pace at each circuit, measured": {
+   "Sakhir Sands": 68.8,
+   "Suzumi Circuit": 68.8,
+   "Montevista Harbour": 66.8,
+   "Silverbrook Circuit": 68.8,
+   "Monzano Park": 68.8,
+   "Interlaguna Circuit": 68.8
+  },
+  "Pace at each circuit, game": {
+   "Sakhir Sands": 68.2,
+   "Suzumi Circuit": 69.4,
+   "Montevista Harbour": 65.3,
+   "Silverbrook Circuit": 69.5,
+   "Monzano Park": 69.7,
+   "Interlaguna Circuit": 68.8
+  },
+  "evidence": {
+   "FastCorners less SlowCorners": {
+    "value": 2.74,
+    "by team-mate [weekends, points]": {
+     "Sergio Pérez": [
+      34,
+      1.84
+     ],
+     "Fernando Alonso": [
+      86,
+      1.35
+     ],
+     "Felipe Massa": [
+      17,
+      0.38
+     ],
+     "Sergey Sirotkin": [
+      20,
+      0.29
+     ],
+     "Sebastian Vettel": [
+      35,
+      -0.11
+     ]
+    },
+    "by circuit [weekends, mean gain on own season average in %, points]": {
+     "Circuit Gilles Villeneuve": [
+      7,
+      -0.32,
+      1.6
+     ],
+     "Lusail International Circuit": [
+      5,
+      -0.39,
+      -1.58
+     ],
+     "Circuit de Monaco": [
+      9,
+      -0.38,
+      1.27
+     ],
+     "Autodromo Nazionale di Monza": [
+      9,
+      0.09,
+      0.77
+     ],
+     "Autódromo Hermanos Rodríguez": [
+      9,
+      -0.15,
+      0.58
+     ],
+     "Algarve International Circuit": [
+      2,
+      -0.52,
+      0.57
+     ],
+     "Circuit de Catalunya": [
+      10,
+      0.1,
+      0.44
+     ],
+     "Silverstone Circuit": [
+      6,
+      0.12,
+      0.4
+     ]
+    },
+    "strongest weekends [season, circuit, team-mate, gain on own season average in %, points]": [
+     [
+      2026,
+      "Circuit Gilles Villeneuve",
+      "Fernando Alonso",
+      -0.89,
+      0.75
+     ],
+     [
+      2019,
+      "Autodromo Nazionale di Monza",
+      "Sergio Pérez",
+      0.96,
+      0.68
+     ],
+     [
+      2021,
+      "Bahrain International Circuit",
+      "Sebastian Vettel",
+      0.97,
+      -0.68
+     ],
+     [
+      2023,
+      "Circuit Gilles Villeneuve",
+      "Fernando Alonso",
+      -0.99,
+      0.63
+     ],
+     [
+      2023,
+      "Lusail International Circuit",
+      "Fernando Alonso",
+      -0.8,
+      -0.63
+     ],
+     [
+      2021,
+      "Autódromo Hermanos Rodríguez",
+      "Sebastian Vettel",
+      -1.0,
+      0.55
+     ]
+    ],
+    "from pairs without this driver, points": -1.02
+   },
+   "StreetCircuits less open circuits": {
+    "value": -3.95,
+    "by team-mate [weekends, points]": {
+     "Fernando Alonso": [
+      86,
+      -3.74
+     ],
+     "Sebastian Vettel": [
+      35,
+      -1.81
+     ],
+     "Sergio Pérez": [
+      34,
+      -0.87
+     ],
+     "Sergey Sirotkin": [
+      20,
+      -0.62
+     ],
+     "Felipe Massa": [
+      17,
+      0.05
+     ]
+    },
+    "by circuit [weekends, mean gain on own season average in %, points]": {
+     "Circuit de Monaco": [
+      9,
+      -0.38,
+      -4.38
+     ],
+     "Baku City Circuit": [
+      8,
+      -0.16,
+      -1.71
+     ],
+     "Red Bull Ring": [
+      12,
+      0.3,
+      -0.95
+     ],
+     "Miami International Autodrome": [
+      5,
+      0.33,
+      0.54
+     ],
+     "Circuit Gilles Villeneuve": [
+      7,
+      -0.32,
+      -0.53
+     ],
+     "Circuit Zandvoort": [
+      4,
+      0.43,
+      -0.52
+     ],
+     "Lusail International Circuit": [
+      5,
+      -0.39,
+      0.52
+     ],
+     "Autodromo Enzo e Dino Ferrari": [
+      4,
+      0.3,
+      -0.51
+     ]
+    },
+    "strongest weekends [season, circuit, team-mate, gain on own season average in %, points]": [
+     [
+      2022,
+      "Baku City Circuit",
+      "Sebastian Vettel",
+      -1.0,
+      -1.17
+     ],
+     [
+      2025,
+      "Circuit de Monaco",
+      "Fernando Alonso",
+      -0.78,
+      -1.04
+     ],
+     [
+      2025,
+      "Baku City Circuit",
+      "Fernando Alonso",
+      -0.72,
+      -1.0
+     ],
+     [
+      2018,
+      "Circuit de Monaco",
+      "Sergey Sirotkin",
+      -0.77,
+      -0.96
+     ],
+     [
+      2017,
+      "Baku City Circuit",
+      "Felipe Massa",
+      0.95,
+      0.93
+     ],
+     [
+      2019,
+      "Circuit de Monaco",
+      "Sergio Pérez",
+      -0.63,
+      -0.75
+     ]
+    ],
+    "from pairs without this driver, points": 3.03
+   }
+  }
+ },
+ "Pierre Gaslin": {
+  "Pace": 79.49,
+  "status": "estimate, not measured: small and uncertain",
+  "dry_qualifyings_against_team_mates": 170,
+  "measured": {
+   "SlowCorners": 79.59,
+   "FastCorners": 79.59,
+   "StreetCircuits": 78.38
+  },
+  "error_against_Pace": {
+   "SlowCorners": 0.5,
+   "FastCorners": 0.5,
+   "StreetCircuits": 5.46
+  },
+  "game": {
+   "SlowCorners": 79.08,
+   "FastCorners": 80.14,
+   "StreetCircuits": 77.78
+  },
+  "Pace at each circuit, measured": {
+   "Sakhir Sands": 79.6,
+   "Suzumi Circuit": 79.6,
+   "Montevista Harbour": 79.0,
+   "Silverbrook Circuit": 79.6,
+   "Monzano Park": 79.6,
+   "Interlaguna Circuit": 79.6
+  },
+  "Pace at each circuit, game": {
+   "Sakhir Sands": 79.4,
+   "Suzumi Circuit": 79.7,
+   "Montevista Harbour": 78.6,
+   "Silverbrook Circuit": 79.8,
+   "Monzano Park": 79.8,
+   "Interlaguna Circuit": 79.6
+  },
+  "evidence": {
+   "FastCorners less SlowCorners": {
+    "value": 0.7,
+    "by team-mate [weekends, points]": {
+     "Esteban Ocon": [
+      41,
+      2.33
+     ],
+     "Yuki Tsunoda": [
+      38,
+      -1.57
+     ],
+     "Franco Colapinto": [
+      39,
+      0.57
+     ],
+     "Daniil Kvyat": [
+      23,
+      -0.53
+     ],
+     "Max Verstappen": [
+      12,
+      -0.51
+     ],
+     "Brendon Hartley": [
+      17,
+      0.43
+     ]
+    },
+    "by circuit [weekends, mean gain on own season average in %, points]": {
+     "Circuit Gilles Villeneuve": [
+      6,
+      -0.38,
+      1.63
+     ],
+     "Silverstone Circuit": [
+      7,
+      0.29,
+      0.99
+     ],
+     "Lusail International Circuit": [
+      5,
+      0.18,
+      0.84
+     ],
+     "Autodromo Nazionale di Monza": [
+      9,
+      -0.14,
+      -0.82
+     ],
+     "Autodromo Internazionale del Mugello": [
+      1,
+      -0.56,
+      -0.66
+     ],
+     "Circuit of the Americas": [
+      8,
+      0.21,
+      -0.6
+     ],
+     "Shanghai International Circuit": [
+      4,
+      -0.25,
+      0.41
+     ],
+     "Madring": [
+      1,
+      -1.0,
+      -0.4
+     ]
+    },
+    "strongest weekends [season, circuit, team-mate, gain on own season average in %, points]": [
+     [
+      2024,
+      "Lusail International Circuit",
+      "Esteban Ocon",
+      0.94,
+      0.83
+     ],
+     [
+      2020,
+      "Autodromo Internazionale del Mugello",
+      "Daniil Kvyat",
+      -0.56,
+      -0.66
+     ],
+     [
+      2025,
+      "Circuit Gilles Villeneuve",
+      "Franco Colapinto",
+      -0.88,
+      0.62
+     ],
+     [
+      2023,
+      "Circuit Gilles Villeneuve",
+      "Esteban Ocon",
+      -0.86,
+      0.59
+     ],
+     [
+      2019,
+      "Autodromo Nazionale di Monza",
+      "Daniil Kvyat",
+      -0.86,
+      -0.55
+     ],
+     [
+      2023,
+      "Bahrain International Circuit",
+      "Esteban Ocon",
+      -0.66,
+      0.5
+     ]
+    ],
+    "from pairs without this driver, points": -0.02
+   },
+   "StreetCircuits less open circuits": {
+    "value": -1.21,
+    "by team-mate [weekends, points]": {
+     "Max Verstappen": [
+      12,
+      2.17
+     ],
+     "Franco Colapinto": [
+      39,
+      -1.38
+     ],
+     "Yuki Tsunoda": [
+      38,
+      -1.19
+     ],
+     "Daniil Kvyat": [
+      23,
+      0.79
+     ],
+     "Esteban Ocon": [
+      41,
+      -0.68
+     ],
+     "Brendon Hartley": [
+      17,
+      -0.49
+     ]
+    },
+    "by circuit [weekends, mean gain on own season average in %, points]": {
+     "Marina Bay Street Circuit": [
+      7,
+      0.13,
+      1.07
+     ],
+     "Autódromo José Carlos Pace": [
+      6,
+      0.43,
+      -0.86
+     ],
+     "Las Vegas Strip Circuit": [
+      3,
+      0.25,
+      0.85
+     ],
+     "Jeddah Corniche Circuit": [
+      3,
+      -0.22,
+      -0.8
+     ],
+     "Circuit Gilles Villeneuve": [
+      6,
+      -0.38,
+      -0.76
+     ],
+     "Circuit of the Americas": [
+      8,
+      0.21,
+      -0.73
+     ],
+     "Baku City Circuit": [
+      7,
+      0.11,
+      0.72
+     ],
+     "Hungaroring": [
+      8,
+      -0.18,
+      0.69
+     ]
+    },
+    "strongest weekends [season, circuit, team-mate, gain on own season average in %, points]": [
+     [
+      2023,
+      "Baku City Circuit",
+      "Esteban Ocon",
+      -0.97,
+      -1.07
+     ],
+     [
+      2024,
+      "Baku City Circuit",
+      "Esteban Ocon",
+      0.97,
+      1.06
+     ],
+     [
+      2019,
+      "Baku City Circuit",
+      "Max Verstappen",
+      0.88,
+      1.02
+     ],
+     [
+      2022,
+      "Circuit de Monaco",
+      "Yuki Tsunoda",
+      -0.89,
+      -1.01
+     ],
+     [
+      2019,
+      "Marina Bay Street Circuit",
+      "Daniil Kvyat",
+      0.63,
+      0.9
+     ],
+     [
+      2026,
+      "Marina Bay Street Circuit",
+      "Franco Colapinto",
+      0.88,
+      0.83
+     ]
+    ],
+    "from pairs without this driver, points": -0.42
+   }
+  }
+ },
+ "Franco Colante": {
+  "Pace": 71.55,
+  "status": "estimate, not measured: small and uncertain",
+  "dry_qualifyings_against_team_mates": 47,
+  "measured": {
+   "SlowCorners": 71.13,
+   "FastCorners": 71.13,
+   "StreetCircuits": 76.22
+  },
+  "error_against_Pace": {
+   "SlowCorners": 0.58,
+   "FastCorners": 0.58,
+   "StreetCircuits": 6.38
+  },
+  "game": {
+   "SlowCorners": 71.55,
+   "FastCorners": 71.55,
+   "StreetCircuits": 71.55
+  },
+  "Pace at each circuit, measured": {
+   "Sakhir Sands": 71.1,
+   "Suzumi Circuit": 71.1,
+   "Montevista Harbour": 73.7,
+   "Silverbrook Circuit": 71.1,
+   "Monzano Park": 71.1,
+   "Interlaguna Circuit": 71.1
+  },
+  "Pace at each circuit, game": {
+   "Sakhir Sands": 71.5,
+   "Suzumi Circuit": 71.5,
+   "Montevista Harbour": 71.5,
+   "Silverbrook Circuit": 71.5,
+   "Monzano Park": 71.5,
+   "Interlaguna Circuit": 71.5
+  },
+  "evidence": {
+   "FastCorners less SlowCorners": {
+    "value": -1.36,
+    "by team-mate [weekends, points]": {
+     "Pierre Gasly": [
+      39,
+      -0.76
+     ],
+     "Alex Albon": [
+      8,
+      -0.64
+     ]
+    },
+    "by circuit [weekends, mean gain on own season average in %, points]": {
+     "Circuit Gilles Villeneuve": [
+      2,
+      0.86,
+      -1.31
+     ],
+     "Silverstone Circuit": [
+      2,
+      -0.62,
+      -0.69
+     ],
+     "Madring": [
+      1,
+      1.0,
+      0.44
+     ],
+     "Autodromo Nazionale di Monza": [
+      3,
+      -0.1,
+      -0.29
+     ],
+     "Autódromo Hermanos Rodríguez": [
+      3,
+      -0.12,
+      0.29
+     ],
+     "Circuit de Monaco": [
+      2,
+      -0.24,
+      0.27
+     ],
+     "Lusail International Circuit": [
+      3,
+      -0.06,
+      -0.25
+     ],
+     "Circuit de Catalunya": [
+      2,
+      0.21,
+      0.21
+     ]
+    },
+    "strongest weekends [season, circuit, team-mate, gain on own season average in %, points]": [
+     [
+      2025,
+      "Circuit Gilles Villeneuve",
+      "Pierre Gasly",
+      0.88,
+      -0.74
+     ],
+     [
+      2026,
+      "Circuit Gilles Villeneuve",
+      "Pierre Gasly",
+      0.84,
+      -0.58
+     ],
+     [
+      2024,
+      "Autodromo Nazionale di Monza",
+      "Alex Albon",
+      -0.59,
+      -0.53
+     ],
+     [
+      2026,
+      "Madring",
+      "Pierre Gasly",
+      1.0,
+      0.44
+     ],
+     [
+      2026,
+      "Silverstone Circuit",
+      "Pierre Gasly",
+      -0.68,
+      -0.35
+     ],
+     [
+      2025,
+      "Silverstone Circuit",
+      "Pierre Gasly",
+      -0.56,
+      -0.34
+     ]
+    ],
+    "from pairs without this driver, points": 0.04
+   },
+   "StreetCircuits less open circuits": {
+    "value": 5.1,
+    "by team-mate [weekends, points]": {
+     "Alex Albon": [
+      8,
+      3.25
+     ],
+     "Pierre Gasly": [
+      39,
+      2.04
+     ]
+    },
+    "by circuit [weekends, mean gain on own season average in %, points]": {
+     "Las Vegas Strip Circuit": [
+      2,
+      0.48,
+      1.56
+     ],
+     "Baku City Circuit": [
+      3,
+      0.18,
+      1.12
+     ],
+     "Circuit de Monaco": [
+      2,
+      -0.24,
+      -0.88
+     ],
+     "Circuit Gilles Villeneuve": [
+      2,
+      0.86,
+      0.86
+     ],
+     "Red Bull Ring": [
+      2,
+      -0.7,
+      0.71
+     ],
+     "Silverstone Circuit": [
+      2,
+      -0.62,
+      0.57
+     ],
+     "Madring": [
+      1,
+      1.0,
+      0.47
+     ],
+     "Autodromo Nazionale di Monza": [
+      3,
+      -0.1,
+      0.46
+     ]
+    },
+    "strongest weekends [season, circuit, team-mate, gain on own season average in %, points]": [
+     [
+      2024,
+      "Las Vegas Strip Circuit",
+      "Alex Albon",
+      0.78,
+      1.32
+     ],
+     [
+      2026,
+      "Marina Bay Street Circuit",
+      "Pierre Gasly",
+      -0.88,
+      -1.21
+     ],
+     [
+      2025,
+      "Baku City Circuit",
+      "Pierre Gasly",
+      0.63,
+      1.16
+     ],
+     [
+      2025,
+      "Marina Bay Street Circuit",
+      "Pierre Gasly",
+      0.59,
+      1.07
+     ],
+     [
+      2025,
+      "Circuit de Monaco",
+      "Pierre Gasly",
+      -0.55,
+      -0.99
+     ],
+     [
+      2026,
+      "Baku City Circuit",
+      "Pierre Gasly",
+      -0.49,
+      -0.67
+     ]
+    ],
+    "from pairs without this driver, points": -0.19
+   }
+  }
+ },
+ "Alex Albonn": {
+  "Pace": 76.31,
+  "status": "estimate, not measured: small and uncertain",
+  "dry_qualifyings_against_team_mates": 134,
+  "measured": {
+   "SlowCorners": 76.72,
+   "FastCorners": 76.72,
+   "StreetCircuits": 71.77
+  },
+  "error_against_Pace": {
+   "SlowCorners": 0.5,
+   "FastCorners": 0.5,
+   "StreetCircuits": 5.52
+  },
+  "game": {
+   "SlowCorners": 76.4,
+   "FastCorners": 77.41,
+   "StreetCircuits": 69.43
+  },
+  "Pace at each circuit, measured": {
+   "Sakhir Sands": 76.7,
+   "Suzumi Circuit": 76.7,
+   "Montevista Harbour": 74.2,
+   "Silverbrook Circuit": 76.7,
+   "Monzano Park": 76.7,
+   "Interlaguna Circuit": 76.7
+  },
+  "Pace at each circuit, game": {
+   "Sakhir Sands": 76.7,
+   "Suzumi Circuit": 77.0,
+   "Montevista Harbour": 73.0,
+   "Silverbrook Circuit": 77.1,
+   "Monzano Park": 77.1,
+   "Interlaguna Circuit": 76.9
+  },
+  "evidence": {
+   "FastCorners less SlowCorners": {
+    "value": 0.67,
+    "by team-mate [weekends, points]": {
+     "Max Verstappen": [
+      24,
+      0.81
+     ],
+     "Carlos Sainz Jr.": [
+      45,
+      -0.55
+     ],
+     "Logan Sargeant": [
+      28,
+      -0.49
+     ],
+     "Franco Colapinto": [
+      8,
+      0.44
+     ],
+     "Daniil Kvyat": [
+      11,
+      0.35
+     ],
+     "Nicholas Latifi": [
+      18,
+      -0.26
+     ]
+    },
+    "by circuit [weekends, mean gain on own season average in %, points]": {
+     "Lusail International Circuit": [
+      4,
+      -0.15,
+      -0.6
+     ],
+     "Istanbul Park": [
+      1,
+      -0.97,
+      0.52
+     ],
+     "Circuit de Catalunya": [
+      7,
+      -0.1,
+      -0.5
+     ],
+     "Circuit de Monaco": [
+      6,
+      0.2,
+      -0.44
+     ],
+     "Autodromo Nazionale di Monza": [
+      5,
+      0.11,
+      0.43
+     ],
+     "Shanghai International Circuit": [
+      3,
+      0.24,
+      -0.39
+     ],
+     "Autódromo José Carlos Pace": [
+      5,
+      0.43,
+      -0.37
+     ],
+     "Circuit Gilles Villeneuve": [
+      5,
+      0.1,
+      -0.35
+     ]
+    },
+    "strongest weekends [season, circuit, team-mate, gain on own season average in %, points]": [
+     [
+      2023,
+      "Circuit Gilles Villeneuve",
+      "Logan Sargeant",
+      0.97,
+      -0.87
+     ],
+     [
+      2023,
+      "Lusail International Circuit",
+      "Logan Sargeant",
+      -0.5,
+      -0.58
+     ],
+     [
+      2020,
+      "Istanbul Park",
+      "Max Verstappen",
+      -0.97,
+      0.52
+     ],
+     [
+      2026,
+      "Autodromo Nazionale di Monza",
+      "Carlos Sainz Jr.",
+      -0.57,
+      -0.5
+     ],
+     [
+      2024,
+      "Autodromo Nazionale di Monza",
+      "Franco Colapinto",
+      0.59,
+      0.45
+     ],
+     [
+      2026,
+      "Circuit Gilles Villeneuve",
+      "Carlos Sainz Jr.",
+      -0.46,
+      0.42
+     ]
+    ],
+    "from pairs without this driver, points": 0.36
+   },
+   "StreetCircuits less open circuits": {
+    "value": -4.95,
+    "by team-mate [weekends, points]": {
+     "Franco Colapinto": [
+      8,
+      -2.36
+     ],
+     "Daniil Kvyat": [
+      11,
+      -1.93
+     ],
+     "Nicholas Latifi": [
+      18,
+      1.53
+     ],
+     "Max Verstappen": [
+      24,
+      -1.07
+     ],
+     "Logan Sargeant": [
+      28,
+      -0.34
+     ],
+     "Carlos Sainz Jr.": [
+      45,
+      0.13
+     ]
+    },
+    "by circuit [weekends, mean gain on own season average in %, points]": {
+     "Baku City Circuit": [
+      6,
+      -0.3,
+      -2.18
+     ],
+     "Las Vegas Strip Circuit": [
+      3,
+      -0.46,
+      -1.85
+     ],
+     "Circuit de Monaco": [
+      6,
+      0.2,
+      1.28
+     ],
+     "Sochi Autodrom": [
+      2,
+      -0.77,
+      -1.11
+     ],
+     "Autódromo José Carlos Pace": [
+      5,
+      0.43,
+      -1.0
+     ],
+     "Jeddah Corniche Circuit": [
+      3,
+      0.25,
+      0.87
+     ],
+     "Albert Park Circuit": [
+      4,
+      0.41,
+      0.6
+     ],
+     "Circuit Zandvoort": [
+      3,
+      0.37,
+      -0.54
+     ]
+    },
+    "strongest weekends [season, circuit, team-mate, gain on own season average in %, points]": [
+     [
+      2025,
+      "Baku City Circuit",
+      "Carlos Sainz Jr.",
+      -0.98,
+      -1.09
+     ],
+     [
+      2025,
+      "Circuit de Monaco",
+      "Carlos Sainz Jr.",
+      0.95,
+      1.02
+     ],
+     [
+      2024,
+      "Las Vegas Strip Circuit",
+      "Franco Colapinto",
+      -0.78,
+      -0.97
+     ],
+     [
+      2022,
+      "Jeddah Corniche Circuit",
+      "Nicholas Latifi",
+      0.77,
+      0.9
+     ],
+     [
+      2019,
+      "Circuit de Monaco",
+      "Daniil Kvyat",
+      -0.55,
+      -0.8
+     ],
+     [
+      2020,
+      "Sochi Autodrom",
+      "Max Verstappen",
+      -0.52,
+      -0.65
+     ]
+    ],
+    "from pairs without this driver, points": -0.91
+   }
+  }
+ },
+ "Carlos Sainzo": {
+  "Pace": 81.9,
+  "status": "estimate, not measured: small and uncertain",
+  "dry_qualifyings_against_team_mates": 229,
+  "measured": {
+   "SlowCorners": 82.4,
+   "FastCorners": 82.4,
+   "StreetCircuits": 76.41
+  },
+  "error_against_Pace": {
+   "SlowCorners": 0.45,
+   "FastCorners": 0.45,
+   "StreetCircuits": 4.98
+  },
+  "game": {
+   "SlowCorners": 80.42,
+   "FastCorners": 84.65,
+   "StreetCircuits": 73.45
+  },
+  "Pace at each circuit, measured": {
+   "Sakhir Sands": 82.4,
+   "Suzumi Circuit": 82.4,
+   "Montevista Harbour": 79.4,
+   "Silverbrook Circuit": 82.4,
+   "Monzano Park": 82.4,
+   "Interlaguna Circuit": 82.4
+  },
+  "Pace at each circuit, game": {
+   "Sakhir Sands": 81.8,
+   "Suzumi Circuit": 83.1,
+   "Montevista Harbour": 77.4,
+   "Silverbrook Circuit": 83.2,
+   "Monzano Park": 83.4,
+   "Interlaguna Circuit": 82.5
+  },
+  "evidence": {
+   "FastCorners less SlowCorners": {
+    "value": 2.81,
+    "by team-mate [weekends, points]": {
+     "Nico Hülkenberg": [
+      20,
+      1.47
+     ],
+     "Alex Albon": [
+      45,
+      0.48
+     ],
+     "Daniil Kvyat": [
+      29,
+      0.25
+     ],
+     "Charles Leclerc": [
+      84,
+      0.21
+     ],
+     "Max Verstappen": [
+      16,
+      0.11
+     ],
+     "Lando Norris": [
+      35,
+      0.09
+     ]
+    },
+    "by circuit [weekends, mean gain on own season average in %, points]": {
+     "Autodromo Nazionale di Monza": [
+      10,
+      0.18,
+      1.44
+     ],
+     "Circuit de Catalunya": [
+      12,
+      0.18,
+      1.2
+     ],
+     "Autódromo Hermanos Rodríguez": [
+      10,
+      0.21,
+      -1.15
+     ],
+     "Autódromo José Carlos Pace": [
+      8,
+      -0.43,
+      0.56
+     ],
+     "Silverstone Circuit": [
+      12,
+      -0.03,
+      -0.49
+     ],
+     "Circuit de Monaco": [
+      11,
+      -0.13,
+      0.48
+     ],
+     "Circuit of the Americas": [
+      9,
+      0.13,
+      -0.36
+     ],
+     "Hungaroring": [
+      11,
+      0.17,
+      0.32
+     ]
+    },
+    "strongest weekends [season, circuit, team-mate, gain on own season average in %, points]": [
+     [
+      2020,
+      "Bahrain International Circuit",
+      "Lando Norris",
+      0.58,
+      -0.76
+     ],
+     [
+      2019,
+      "Autodromo Nazionale di Monza",
+      "Lando Norris",
+      1.0,
+      0.73
+     ],
+     [
+      2018,
+      "Circuit de Catalunya",
+      "Nico Hülkenberg",
+      0.67,
+      0.67
+     ],
+     [
+      2019,
+      "Circuit Gilles Villeneuve",
+      "Lando Norris",
+      -1.0,
+      0.59
+     ],
+     [
+      2021,
+      "Bahrain International Circuit",
+      "Charles Leclerc",
+      -0.57,
+      0.57
+     ],
+     [
+      2017,
+      "Silverstone Circuit",
+      "Daniil Kvyat",
+      -0.98,
+      -0.5
+     ]
+    ],
+    "from pairs without this driver, points": 0.19
+   },
+   "StreetCircuits less open circuits": {
+    "value": -5.99,
+    "by team-mate [weekends, points]": {
+     "Charles Leclerc": [
+      84,
+      -4.24
+     ],
+     "Max Verstappen": [
+      16,
+      -0.43
+     ],
+     "Daniil Kvyat": [
+      29,
+      -0.35
+     ],
+     "Lando Norris": [
+      35,
+      -0.31
+     ],
+     "Nico Hülkenberg": [
+      20,
+      0.12
+     ],
+     "Alex Albon": [
+      45,
+      -0.08
+     ]
+    },
+    "by circuit [weekends, mean gain on own season average in %, points]": {
+     "Baku City Circuit": [
+      10,
+      -0.23,
+      -2.65
+     ],
+     "Circuit de Monaco": [
+      11,
+      -0.13,
+      -1.28
+     ],
+     "Autódromo José Carlos Pace": [
+      8,
+      -0.43,
+      1.22
+     ],
+     "Sochi Autodrom": [
+      5,
+      0.2,
+      0.86
+     ],
+     "Autódromo Hermanos Rodríguez": [
+      10,
+      0.21,
+      -0.74
+     ],
+     "Las Vegas Strip Circuit": [
+      3,
+      0.19,
+      0.72
+     ],
+     "Circuit de Catalunya": [
+      12,
+      0.18,
+      -0.71
+     ],
+     "Marina Bay Street Circuit": [
+      10,
+      -0.05,
+      -0.63
+     ]
+    },
+    "strongest weekends [season, circuit, team-mate, gain on own season average in %, points]": [
+     [
+      2015,
+      "Marina Bay Street Circuit",
+      "Max Verstappen",
+      -0.96,
+      -0.89
+     ],
+     [
+      2025,
+      "Baku City Circuit",
+      "Alex Albon",
+      0.98,
+      0.85
+     ],
+     [
+      2025,
+      "Circuit de Monaco",
+      "Alex Albon",
+      -0.95,
+      -0.78
+     ],
+     [
+      2016,
+      "Baku City Circuit",
+      "Daniil Kvyat",
+      -0.64,
+      -0.66
+     ],
+     [
+      2019,
+      "Marina Bay Street Circuit",
+      "Lando Norris",
+      0.48,
+      0.56
+     ],
+     [
+      2018,
+      "Circuit de Monaco",
+      "Nico Hülkenberg",
+      0.28,
+      0.53
+     ]
+    ],
+    "from pairs without this driver, points": -0.69
+   }
+  }
+ },
+ "Yuki Tsunodo": {
+  "Pace": 70.53,
+  "status": "estimate, not measured: small and uncertain",
+  "dry_qualifyings_against_team_mates": 85,
+  "measured": {
+   "SlowCorners": 70.57,
+   "FastCorners": 70.57,
+   "StreetCircuits": 70.08
+  },
+  "error_against_Pace": {
+   "SlowCorners": 0.52,
+   "FastCorners": 0.52,
+   "StreetCircuits": 5.76
+  },
+  "game": {
+   "SlowCorners": 69.27,
+   "FastCorners": 71.78,
+   "StreetCircuits": 69.75
+  },
+  "Pace at each circuit, measured": {
+   "Sakhir Sands": 70.6,
+   "Suzumi Circuit": 70.6,
+   "Montevista Harbour": 70.3,
+   "Silverbrook Circuit": 70.6,
+   "Monzano Park": 70.6,
+   "Interlaguna Circuit": 70.6
+  },
+  "Pace at each circuit, game": {
+   "Sakhir Sands": 70.1,
+   "Suzumi Circuit": 70.9,
+   "Montevista Harbour": 69.8,
+   "Silverbrook Circuit": 70.9,
+   "Monzano Park": 71.0,
+   "Interlaguna Circuit": 70.5
+  },
+  "evidence": {
+   "FastCorners less SlowCorners": {
+    "value": 1.66,
+    "by team-mate [weekends, points]": {
+     "Pierre Gasly": [
+      38,
+      1.65
+     ],
+     "Nyck de Vries": [
+      9,
+      -0.96
+     ],
+     "Max Verstappen": [
+      20,
+      0.74
+     ],
+     "Daniel Ricciardo": [
+      18,
+      0.14
+     ]
+    },
+    "by circuit [weekends, mean gain on own season average in %, points]": {
+     "Lusail International Circuit": [
+      2,
+      0.32,
+      0.85
+     ],
+     "Silverstone Circuit": [
+      4,
+      0.27,
+      0.81
+     ],
+     "Circuit de Catalunya": [
+      5,
+      -0.08,
+      -0.56
+     ],
+     "Bahrain International Circuit": [
+      5,
+      -0.1,
+      0.53
+     ],
+     "Autodromo Nazionale di Monza": [
+      4,
+      -0.09,
+      -0.5
+     ],
+     "Autódromo Hermanos Rodríguez": [
+      3,
+      0.12,
+      -0.43
+     ],
+     "Circuit de Monaco": [
+      5,
+      0.21,
+      -0.35
+     ],
+     "Circuit of the Americas": [
+      3,
+      -0.22,
+      0.33
+     ]
+    },
+    "strongest weekends [season, circuit, team-mate, gain on own season average in %, points]": [
+     [
+      2023,
+      "Circuit de Catalunya",
+      "Nyck de Vries",
+      -0.79,
+      -0.7
+     ],
+     [
+      2025,
+      "Lusail International Circuit",
+      "Max Verstappen",
+      0.29,
+      0.52
+     ],
+     [
+      2025,
+      "Bahrain International Circuit",
+      "Max Verstappen",
+      -0.32,
+      0.52
+     ],
+     [
+      2025,
+      "Autódromo Hermanos Rodríguez",
+      "Max Verstappen",
+      0.37,
+      -0.48
+     ],
+     [
+      2023,
+      "Bahrain International Circuit",
+      "Nyck de Vries",
+      0.53,
+      -0.46
+     ],
+     [
+      2024,
+      "Silverstone Circuit",
+      "Daniel Ricciardo",
+      0.61,
+      0.42
+     ]
+    ],
+    "from pairs without this driver, points": 0.09
+   },
+   "StreetCircuits less open circuits": {
+    "value": -0.49,
+    "by team-mate [weekends, points]": {
+     "Max Verstappen": [
+      20,
+      -4.25
+     ],
+     "Daniel Ricciardo": [
+      18,
+      2.61
+     ],
+     "Pierre Gasly": [
+      38,
+      1.31
+     ],
+     "Nyck de Vries": [
+      9,
+      -0.07
+     ]
+    },
+    "by circuit [weekends, mean gain on own season average in %, points]": {
+     "Circuit de Monaco": [
+      5,
+      0.21,
+      1.2
+     ],
+     "Baku City Circuit": [
+      4,
+      -0.09,
+      -1.0
+     ],
+     "Marina Bay Street Circuit": [
+      3,
+      -0.18,
+      -0.95
+     ],
+     "Yas Marina Circuit": [
+      3,
+      0.57,
+      -0.77
+     ],
+     "Silverstone Circuit": [
+      4,
+      0.27,
+      -0.69
+     ],
+     "Circuit de Catalunya": [
+      5,
+      -0.08,
+      0.66
+     ],
+     "Circuit de Spa-Francorchamps": [
+      3,
+      -0.35,
+      0.5
+     ],
+     "Autódromo Hermanos Rodríguez": [
+      3,
+      0.12,
+      -0.38
+     ]
+    },
+    "strongest weekends [season, circuit, team-mate, gain on own season average in %, points]": [
+     [
+      2022,
+      "Circuit de Monaco",
+      "Pierre Gasly",
+      0.89,
+      1.14
+     ],
+     [
+      2025,
+      "Jeddah Corniche Circuit",
+      "Max Verstappen",
+      -0.39,
+      -1.08
+     ],
+     [
+      2025,
+      "Baku City Circuit",
+      "Max Verstappen",
+      -0.36,
+      -0.98
+     ],
+     [
+      2022,
+      "Marina Bay Street Circuit",
+      "Pierre Gasly",
+      -0.55,
+      -0.71
+     ],
+     [
+      2023,
+      "Circuit de Catalunya",
+      "Nyck de Vries",
+      -0.79,
+      0.69
+     ],
+     [
+      2024,
+      "Circuit de Spa-Francorchamps",
+      "Daniel Ricciardo",
+      -0.99,
+      0.62
+     ]
+    ],
+    "from pairs without this driver, points": -0.1
+   }
+  }
+ },
+ "Isack Hadjari": {
+  "Pace": 84.26,
+  "status": "estimate, not measured: small and uncertain",
+  "dry_qualifyings_against_team_mates": 37,
+  "measured": {
+   "SlowCorners": 84.53,
+   "FastCorners": 84.53,
+   "StreetCircuits": 81.33
+  },
+  "error_against_Pace": {
+   "SlowCorners": 0.58,
+   "FastCorners": 0.58,
+   "StreetCircuits": 6.34
+  },
+  "game": {
+   "SlowCorners": 84.26,
+   "FastCorners": 84.26,
+   "StreetCircuits": 84.26
+  },
+  "Pace at each circuit, measured": {
+   "Sakhir Sands": 84.5,
+   "Suzumi Circuit": 84.5,
+   "Montevista Harbour": 82.9,
+   "Silverbrook Circuit": 84.5,
+   "Monzano Park": 84.5,
+   "Interlaguna Circuit": 84.5
+  },
+  "Pace at each circuit, game": {
+   "Sakhir Sands": 84.3,
+   "Suzumi Circuit": 84.3,
+   "Montevista Harbour": 84.3,
+   "Silverbrook Circuit": 84.3,
+   "Monzano Park": 84.3,
+   "Interlaguna Circuit": 84.3
+  },
+  "evidence": {
+   "FastCorners less SlowCorners": {
+    "value": -0.17,
+    "by team-mate [weekends, points]": {
+     "Liam Lawson": [
+      20,
+      -1.44
+     ],
+     "Max Verstappen": [
+      17,
+      1.38
+     ]
+    },
+    "by circuit [weekends, mean gain on own season average in %, points]": {
+     "Autódromo Hermanos Rodríguez": [
+      2,
+      0.43,
+      -0.75
+     ],
+     "Bahrain International Circuit": [
+      1,
+      0.42,
+      -0.47
+     ],
+     "Silverstone Circuit": [
+      2,
+      0.2,
+      0.37
+     ],
+     "Circuit Gilles Villeneuve": [
+      2,
+      0.16,
+      -0.35
+     ],
+     "Autodromo Nazionale di Monza": [
+      1,
+      0.24,
+      0.25
+     ],
+     "Miami International Autodrome": [
+      2,
+      -0.29,
+      0.24
+     ],
+     "Circuit de Catalunya": [
+      2,
+      0.13,
+      0.22
+     ],
+     "Suzuka Circuit": [
+      2,
+      0.13,
+      0.21
+     ]
+    },
+    "strongest weekends [season, circuit, team-mate, gain on own season average in %, points]": [
+     [
+      2025,
+      "Autódromo Hermanos Rodríguez",
+      "Liam Lawson",
+      0.99,
+      -0.88
+     ],
+     [
+      2025,
+      "Bahrain International Circuit",
+      "Liam Lawson",
+      0.42,
+      -0.47
+     ],
+     [
+      2026,
+      "Miami International Autodrome",
+      "Max Verstappen",
+      -0.8,
+      0.34
+     ],
+     [
+      2026,
+      "Silverstone Circuit",
+      "Max Verstappen",
+      0.3,
+      0.3
+     ],
+     [
+      2026,
+      "Lusail International Circuit",
+      "Max Verstappen",
+      0.18,
+      0.28
+     ],
+     [
+      2026,
+      "Circuit de Monaco",
+      "Max Verstappen",
+      -0.34,
+      0.26
+     ]
+    ],
+    "from pairs without this driver, points": -0.11
+   },
+   "StreetCircuits less open circuits": {
+    "value": -3.19,
+    "by team-mate [weekends, points]": {
+     "Liam Lawson": [
+      20,
+      -2.69
+     ],
+     "Max Verstappen": [
+      17,
+      -1.04
+     ]
+    },
+    "by circuit [weekends, mean gain on own season average in %, points]": {
+     "Jeddah Corniche Circuit": [
+      1,
+      -0.47,
+      -1.01
+     ],
+     "Las Vegas Strip Circuit": [
+      1,
+      -0.33,
+      -0.89
+     ],
+     "Circuit de Monaco": [
+      2,
+      -0.13,
+      -0.71
+     ],
+     "Autódromo Hermanos Rodríguez": [
+      2,
+      0.43,
+      -0.67
+     ],
+     "Miami International Autodrome": [
+      2,
+      -0.29,
+      -0.57
+     ],
+     "Red Bull Ring": [
+      2,
+      -0.3,
+      0.44
+     ],
+     "Bahrain International Circuit": [
+      1,
+      0.42,
+      -0.34
+     ],
+     "Silverstone Circuit": [
+      2,
+      0.2,
+      -0.29
+     ]
+    },
+    "strongest weekends [season, circuit, team-mate, gain on own season average in %, points]": [
+     [
+      2026,
+      "Baku City Circuit",
+      "Max Verstappen",
+      0.69,
+      1.86
+     ],
+     [
+      2025,
+      "Baku City Circuit",
+      "Liam Lawson",
+      -0.86,
+      -1.84
+     ],
+     [
+      2025,
+      "Jeddah Corniche Circuit",
+      "Liam Lawson",
+      -0.47,
+      -1.01
+     ],
+     [
+      2026,
+      "Las Vegas Strip Circuit",
+      "Max Verstappen",
+      -0.33,
+      -0.89
+     ],
+     [
+      2026,
+      "Circuit de Monaco",
+      "Max Verstappen",
+      -0.34,
+      -0.89
+     ],
+     [
+      2025,
+      "Autódromo Hermanos Rodríguez",
+      "Liam Lawson",
+      0.99,
+      -0.79
+     ]
+    ],
+    "from pairs without this driver, points": 0.54
+   }
+  }
+ },
+ "Esteban Oconne": {
+  "Pace": 75.79,
+  "status": "estimate, not measured: small and uncertain",
+  "dry_qualifyings_against_team_mates": 182,
+  "measured": {
+   "SlowCorners": 76.19,
+   "FastCorners": 76.19,
+   "StreetCircuits": 71.39
+  },
+  "error_against_Pace": {
+   "SlowCorners": 0.48,
+   "FastCorners": 0.48,
+   "StreetCircuits": 5.26
+  },
+  "game": {
+   "SlowCorners": 79.35,
+   "FastCorners": 73.74,
+   "StreetCircuits": 69.4
+  },
+  "Pace at each circuit, measured": {
+   "Sakhir Sands": 76.2,
+   "Suzumi Circuit": 76.2,
+   "Montevista Harbour": 73.8,
+   "Silverbrook Circuit": 76.2,
+   "Monzano Park": 76.2,
+   "Interlaguna Circuit": 76.2
+  },
+  "Pace at each circuit, game": {
+   "Sakhir Sands": 77.5,
+   "Suzumi Circuit": 75.8,
+   "Montevista Harbour": 73.7,
+   "Silverbrook Circuit": 75.6,
+   "Monzano Park": 75.4,
+   "Interlaguna Circuit": 76.7
+  },
+  "evidence": {
+   "FastCorners less SlowCorners": {
+    "value": -3.72,
+    "by team-mate [weekends, points]": {
+     "Pierre Gasly": [
+      41,
+      -2.26
+     ],
+     "Oliver Bearman": [
+      39,
+      -2.24
+     ],
+     "Fernando Alonso": [
+      40,
+      1.45
+     ],
+     "Pascal Wehrlein": [
+      8,
+      0.41
+     ],
+     "Sergio Pérez": [
+      38,
+      -0.33
+     ],
+     "Daniel Ricciardo": [
+      16,
+      -0.18
+     ]
+    },
+    "by circuit [weekends, mean gain on own season average in %, points]": {
+     "Bahrain International Circuit": [
+      8,
+      0.26,
+      -1.99
+     ],
+     "Lusail International Circuit": [
+      4,
+      -0.47,
+      -1.53
+     ],
+     "Suzuka Circuit": [
+      7,
+      0.22,
+      0.91
+     ],
+     "Istanbul Park": [
+      2,
+      -0.82,
+      0.52
+     ],
+     "Autodromo Nazionale di Monza": [
+      8,
+      -0.07,
+      -0.5
+     ],
+     "Silverstone Circuit": [
+      8,
+      -0.11,
+      -0.5
+     ],
+     "Algarve International Circuit": [
+      2,
+      0.55,
+      -0.47
+     ],
+     "Hungaroring": [
+      9,
+      0.2,
+      0.32
+     ]
+    },
+    "strongest weekends [season, circuit, team-mate, gain on own season average in %, points]": [
+     [
+      2025,
+      "Bahrain International Circuit",
+      "Oliver Bearman",
+      0.97,
+      -0.82
+     ],
+     [
+      2024,
+      "Lusail International Circuit",
+      "Pierre Gasly",
+      -0.94,
+      -0.8
+     ],
+     [
+      2023,
+      "Circuit Gilles Villeneuve",
+      "Pierre Gasly",
+      0.86,
+      -0.57
+     ],
+     [
+      2026,
+      "Autodromo Nazionale di Monza",
+      "Oliver Bearman",
+      -0.58,
+      -0.57
+     ],
+     [
+      2017,
+      "Bahrain International Circuit",
+      "Sergio Pérez",
+      0.68,
+      -0.52
+     ],
+     [
+      2022,
+      "Circuit Gilles Villeneuve",
+      "Fernando Alonso",
+      -0.98,
+      0.51
+     ]
+    ],
+    "from pairs without this driver, points": -0.57
+   },
+   "StreetCircuits less open circuits": {
+    "value": -4.79,
+    "by team-mate [weekends, points]": {
+     "Sergio Pérez": [
+      38,
+      -4.15
+     ],
+     "Fernando Alonso": [
+      40,
+      -1.3
+     ],
+     "Oliver Bearman": [
+      39,
+      -1.0
+     ],
+     "Pascal Wehrlein": [
+      8,
+      -0.74
+     ],
+     "Pierre Gasly": [
+      41,
+      0.59
+     ],
+     "Daniel Ricciardo": [
+      16,
+      -0.04
+     ]
+    },
+    "by circuit [weekends, mean gain on own season average in %, points]": {
+     "Marina Bay Street Circuit": [
+      8,
+      -0.24,
+      -2.86
+     ],
+     "Bahrain International Circuit": [
+      8,
+      0.26,
+      -1.25
+     ],
+     "Las Vegas Strip Circuit": [
+      2,
+      -0.46,
+      -0.93
+     ],
+     "Hungaroring": [
+      9,
+      0.2,
+      -0.73
+     ],
+     "Albert Park Circuit": [
+      6,
+      -0.22,
+      -0.68
+     ],
+     "Lusail International Circuit": [
+      4,
+      -0.47,
+      0.56
+     ],
+     "Jeddah Corniche Circuit": [
+      5,
+      0.14,
+      0.55
+     ],
+     "Suzuka Circuit": [
+      7,
+      0.22,
+      -0.53
+     ]
+    },
+    "strongest weekends [season, circuit, team-mate, gain on own season average in %, points]": [
+     [
+      2023,
+      "Baku City Circuit",
+      "Pierre Gasly",
+      0.97,
+      0.98
+     ],
+     [
+      2024,
+      "Baku City Circuit",
+      "Pierre Gasly",
+      -0.97,
+      -0.97
+     ],
+     [
+      2017,
+      "Circuit de Monaco",
+      "Sergio Pérez",
+      -0.68,
+      -0.95
+     ],
+     [
+      2022,
+      "Circuit de Monaco",
+      "Fernando Alonso",
+      -0.84,
+      -0.84
+     ],
+     [
+      2018,
+      "Marina Bay Street Circuit",
+      "Sergio Pérez",
+      -0.54,
+      -0.76
+     ],
+     [
+      2023,
+      "Las Vegas Strip Circuit",
+      "Pierre Gasly",
+      -0.67,
+      -0.68
+     ]
+    ],
+    "from pairs without this driver, points": 1.84
+   }
+  }
+ },
+ "Oliver Bearmann": {
+  "Pace": 86.94,
+  "status": "estimate, not measured: small and uncertain",
+  "dry_qualifyings_against_team_mates": 39,
+  "measured": {
+   "SlowCorners": 86.89,
+   "FastCorners": 86.89,
+   "StreetCircuits": 87.51
+  },
+  "error_against_Pace": {
+   "SlowCorners": 0.58,
+   "FastCorners": 0.58,
+   "StreetCircuits": 6.39
+  },
+  "game": {
+   "SlowCorners": 86.94,
+   "FastCorners": 86.94,
+   "StreetCircuits": 86.94
+  },
+  "Pace at each circuit, measured": {
+   "Sakhir Sands": 86.9,
+   "Suzumi Circuit": 86.9,
+   "Montevista Harbour": 87.2,
+   "Silverbrook Circuit": 86.9,
+   "Monzano Park": 86.9,
+   "Interlaguna Circuit": 86.9
+  },
+  "Pace at each circuit, game": {
+   "Sakhir Sands": 86.9,
+   "Suzumi Circuit": 86.9,
+   "Montevista Harbour": 86.9,
+   "Silverbrook Circuit": 86.9,
+   "Monzano Park": 86.9,
+   "Interlaguna Circuit": 86.9
+  },
+  "evidence": {
+   "FastCorners less SlowCorners": {
+    "value": 2.64,
+    "by team-mate [weekends, points]": {
+     "Esteban Ocon": [
+      39,
+      2.57
+     ]
+    },
+    "by circuit [weekends, mean gain on own season average in %, points]": {
+     "Bahrain International Circuit": [
+      1,
+      -0.97,
+      0.93
+     ],
+     "Autodromo Nazionale di Monza": [
+      2,
+      0.38,
+      0.88
+     ],
+     "Circuit Gilles Villeneuve": [
+      2,
+      0.27,
+      -0.54
+     ],
+     "Circuit de Monaco": [
+      2,
+      -0.36,
+      0.47
+     ],
+     "Circuit de Catalunya": [
+      2,
+      0.21,
+      0.4
+     ],
+     "Lusail International Circuit": [
+      1,
+      0.25,
+      0.29
+     ],
+     "Miami International Autodrome": [
+      2,
+      -0.4,
+      0.26
+     ],
+     "Marina Bay Street Circuit": [
+      2,
+      0.34,
+      -0.19
+     ]
+    },
+    "strongest weekends [season, circuit, team-mate, gain on own season average in %, points]": [
+     [
+      2025,
+      "Bahrain International Circuit",
+      "Esteban Ocon",
+      -0.97,
+      0.93
+     ],
+     [
+      2026,
+      "Autodromo Nazionale di Monza",
+      "Esteban Ocon",
+      0.58,
+      0.7
+     ],
+     [
+      2026,
+      "Circuit de Catalunya",
+      "Esteban Ocon",
+      0.4,
+      0.37
+     ],
+     [
+      2026,
+      "Suzuka Circuit",
+      "Esteban Ocon",
+      -0.45,
+      -0.34
+     ],
+     [
+      2026,
+      "Circuit Gilles Villeneuve",
+      "Esteban Ocon",
+      0.27,
+      -0.31
+     ],
+     [
+      2025,
+      "Lusail International Circuit",
+      "Esteban Ocon",
+      0.25,
+      0.29
+     ]
+    ],
+    "from pairs without this driver, points": 0.07
+   },
+   "StreetCircuits less open circuits": {
+    "value": 0.62,
+    "by team-mate [weekends, points]": {
+     "Esteban Ocon": [
+      39,
+      1.34
+     ]
+    },
+    "by circuit [weekends, mean gain on own season average in %, points]": {
+     "Circuit de Monaco": [
+      2,
+      -0.36,
+      -1.56
+     ],
+     "Marina Bay Street Circuit": [
+      2,
+      0.34,
+      1.42
+     ],
+     "Jeddah Corniche Circuit": [
+      1,
+      0.48,
+      0.99
+     ],
+     "Circuit Zandvoort": [
+      2,
+      -0.44,
+      0.69
+     ],
+     "Bahrain International Circuit": [
+      1,
+      -0.97,
+      0.66
+     ],
+     "Miami International Autodrome": [
+      2,
+      -0.4,
+      -0.55
+     ],
+     "Autodromo Nazionale di Monza": [
+      2,
+      0.38,
+      -0.54
+     ],
+     "Autódromo José Carlos Pace": [
+      1,
+      0.64,
+      -0.39
+     ]
+    },
+    "strongest weekends [season, circuit, team-mate, gain on own season average in %, points]": [
+     [
+      2025,
+      "Jeddah Corniche Circuit",
+      "Esteban Ocon",
+      0.48,
+      0.99
+     ],
+     [
+      2025,
+      "Marina Bay Street Circuit",
+      "Esteban Ocon",
+      0.48,
+      0.97
+     ],
+     [
+      2026,
+      "Circuit de Monaco",
+      "Esteban Ocon",
+      -0.38,
+      -0.89
+     ],
+     [
+      2025,
+      "Circuit de Monaco",
+      "Esteban Ocon",
+      -0.34,
+      -0.67
+     ],
+     [
+      2025,
+      "Bahrain International Circuit",
+      "Esteban Ocon",
+      -0.97,
+      0.66
+     ],
+     [
+      2026,
+      "Circuit Zandvoort",
+      "Esteban Ocon",
+      -0.64,
+      0.55
+     ]
+    ],
+    "from pairs without this driver, points": -0.72
+   }
+  }
+ },
+ "Nico Hulkenbergg": {
+  "Pace": 75.22,
+  "status": "estimate, not measured: small and uncertain",
+  "dry_qualifyings_against_team_mates": 240,
+  "measured": {
+   "SlowCorners": 75.45,
+   "FastCorners": 75.45,
+   "StreetCircuits": 72.74
+  },
+  "error_against_Pace": {
+   "SlowCorners": 0.44,
+   "FastCorners": 0.44,
+   "StreetCircuits": 4.88
+  },
+  "game": {
+   "SlowCorners": 79.63,
+   "FastCorners": 71.91,
+   "StreetCircuits": 71.8
+  },
+  "Pace at each circuit, measured": {
+   "Sakhir Sands": 75.5,
+   "Suzumi Circuit": 75.5,
+   "Montevista Harbour": 74.1,
+   "Silverbrook Circuit": 75.5,
+   "Monzano Park": 75.5,
+   "Interlaguna Circuit": 75.5
+  },
+  "Pace at each circuit, game": {
+   "Sakhir Sands": 77.1,
+   "Suzumi Circuit": 74.8,
+   "Montevista Harbour": 74.8,
+   "Silverbrook Circuit": 74.5,
+   "Monzano Park": 74.2,
+   "Interlaguna Circuit": 75.9
+  },
+  "evidence": {
+   "FastCorners less SlowCorners": {
+    "value": -5.12,
+    "by team-mate [weekends, points]": {
+     "Gabriel Bortoleto": [
+      44,
+      -2.37
+     ],
+     "Carlos Sainz Jr.": [
+      20,
+      -1.48
+     ],
+     "Sergio Pérez": [
+      53,
+      -1.22
+     ],
+     "Jolyon Palmer": [
+      14,
+      -1.13
+     ],
+     "Rubens Barrichello": [
+      17,
+      0.79
+     ],
+     "Esteban Gutiérrez": [
+      14,
+      -0.55
+     ],
+     "Kevin Magnussen": [
+      41,
+      0.5
+     ],
+     "Daniel Ricciardo": [
+      21,
+      0.42
+     ],
+     "Paul di Resta": [
+      16,
+      0.33
+     ]
+    },
+    "by circuit [weekends, mean gain on own season average in %, points]": {
+     "Autodromo Nazionale di Monza": [
+      11,
+      -0.19,
+      -1.54
+     ],
+     "Silverstone Circuit": [
+      11,
+      0.15,
+      1.01
+     ],
+     "Suzuka Circuit": [
+      13,
+      -0.2,
+      -0.92
+     ],
+     "Bahrain International Circuit": [
+      11,
+      0.14,
+      -0.85
+     ],
+     "Circuit de Spa-Francorchamps": [
+      10,
+      -0.31,
+      -0.76
+     ],
+     "Circuit Gilles Villeneuve": [
+      12,
+      0.13,
+      -0.7
+     ],
+     "Hungaroring": [
+      12,
+      0.32,
+      0.66
+     ],
+     "Circuit de Catalunya": [
+      13,
+      -0.02,
+      -0.66
+     ]
+    },
+    "strongest weekends [season, circuit, team-mate, gain on own season average in %, points]": [
+     [
+      2018,
+      "Circuit de Catalunya",
+      "Carlos Sainz Jr.",
+      -0.67,
+      -0.67
+     ],
+     [
+      2024,
+      "Lusail International Circuit",
+      "Kevin Magnussen",
+      -0.87,
+      -0.61
+     ],
+     [
+      2014,
+      "Silverstone Circuit",
+      "Sergio Pérez",
+      0.97,
+      0.6
+     ],
+     [
+      2016,
+      "Bahrain International Circuit",
+      "Sergio Pérez",
+      0.89,
+      -0.55
+     ],
+     [
+      2015,
+      "Autodromo Nazionale di Monza",
+      "Sergio Pérez",
+      -0.9,
+      -0.55
+     ],
+     [
+      2023,
+      "Lusail International Circuit",
+      "Kevin Magnussen",
+      0.91,
+      0.51
+     ]
+    ],
+    "from pairs without this driver, points": -0.41
+   },
+   "StreetCircuits less open circuits": {
+    "value": -2.71,
+    "by team-mate [weekends, points]": {
+     "Gabriel Bortoleto": [
+      44,
+      2.85
+     ],
+     "Daniel Ricciardo": [
+      21,
+      -1.94
+     ],
+     "Sergio Pérez": [
+      53,
+      -1.9
+     ],
+     "Kevin Magnussen": [
+      41,
+      -1.64
+     ],
+     "Esteban Gutiérrez": [
+      14,
+      -1.56
+     ],
+     "Jolyon Palmer": [
+      14,
+      1.26
+     ],
+     "Rubens Barrichello": [
+      17,
+      -0.39
+     ],
+     "Carlos Sainz Jr.": [
+      20,
+      -0.14
+     ],
+     "Paul di Resta": [
+      16,
+      0.14
+     ]
+    },
+    "by circuit [weekends, mean gain on own season average in %, points]": {
+     "Baku City Circuit": [
+      6,
+      -0.33,
+      -2.55
+     ],
+     "Marina Bay Street Circuit": [
+      13,
+      -0.06,
+      -1.46
+     ],
+     "Hungaroring": [
+      12,
+      0.32,
+      -0.98
+     ],
+     "Autódromo José Carlos Pace": [
+      8,
+      0.31,
+      -0.9
+     ],
+     "Jeddah Corniche Circuit": [
+      3,
+      0.14,
+      0.8
+     ],
+     "Circuit de Spa-Francorchamps": [
+      10,
+      -0.31,
+      0.77
+     ],
+     "Bahrain International Circuit": [
+      11,
+      0.14,
+      -0.63
+     ],
+     "Red Bull Ring": [
+      9,
+      -0.18,
+      0.58
+     ]
+    },
+    "strongest weekends [season, circuit, team-mate, gain on own season average in %, points]": [
+     [
+      2019,
+      "Baku City Circuit",
+      "Daniel Ricciardo",
+      -0.84,
+      -1.46
+     ],
+     [
+      2013,
+      "Marina Bay Street Circuit",
+      "Esteban Gutiérrez",
+      -0.88,
+      -1.37
+     ],
+     [
+      2025,
+      "Jeddah Corniche Circuit",
+      "Gabriel Bortoleto",
+      0.81,
+      1.09
+     ],
+     [
+      2016,
+      "Baku City Circuit",
+      "Sergio Pérez",
+      -0.95,
+      -0.97
+     ],
+     [
+      2012,
+      "Marina Bay Street Circuit",
+      "Paul di Resta",
+      -0.45,
+      -0.55
+     ],
+     [
+      2026,
+      "Circuit de Monaco",
+      "Gabriel Bortoleto",
+      0.92,
+      0.51
+     ]
+    ],
+    "from pairs without this driver, points": 0.62
+   }
+  }
+ },
+ "Gabriel Bortole": {
+  "Pace": 75.35,
+  "status": "estimate, not measured: small and uncertain",
+  "dry_qualifyings_against_team_mates": 44,
+  "measured": {
+   "SlowCorners": 75.94,
+   "FastCorners": 75.94,
+   "StreetCircuits": 68.86
+  },
+  "error_against_Pace": {
+   "SlowCorners": 0.58,
+   "FastCorners": 0.58,
+   "StreetCircuits": 6.41
+  },
+  "game": {
+   "SlowCorners": 75.35,
+   "FastCorners": 75.35,
+   "StreetCircuits": 75.35
+  },
+  "Pace at each circuit, measured": {
+   "Sakhir Sands": 75.9,
+   "Suzumi Circuit": 75.9,
+   "Montevista Harbour": 72.4,
+   "Silverbrook Circuit": 75.9,
+   "Monzano Park": 75.9,
+   "Interlaguna Circuit": 75.9
+  },
+  "Pace at each circuit, game": {
+   "Sakhir Sands": 75.3,
+   "Suzumi Circuit": 75.3,
+   "Montevista Harbour": 75.3,
+   "Silverbrook Circuit": 75.3,
+   "Monzano Park": 75.3,
+   "Interlaguna Circuit": 75.3
+  },
+  "evidence": {
+   "FastCorners less SlowCorners": {
+    "value": 3.58,
+    "by team-mate [weekends, points]": {
+     "Nico Hülkenberg": [
+      44,
+      3.55
+     ]
+    },
+    "by circuit [weekends, mean gain on own season average in %, points]": {
+     "Circuit of the Americas": [
+      2,
+      -0.55,
+      0.54
+     ],
+     "Shanghai International Circuit": [
+      2,
+      -0.42,
+      0.45
+     ],
+     "Autodromo Nazionale di Monza": [
+      2,
+      0.3,
+      0.44
+     ],
+     "Silverstone Circuit": [
+      2,
+      0.45,
+      0.43
+     ],
+     "Circuit de Monaco": [
+      2,
+      -0.5,
+      0.42
+     ],
+     "Autódromo Hermanos Rodríguez": [
+      2,
+      -0.32,
+      0.41
+     ],
+     "Circuit de Spa-Francorchamps": [
+      2,
+      0.49,
+      0.3
+     ],
+     "Circuit Gilles Villeneuve": [
+      2,
+      -0.14,
+      0.23
+     ]
+    },
+    "strongest weekends [season, circuit, team-mate, gain on own season average in %, points]": [
+     [
+      2025,
+      "Lusail International Circuit",
+      "Nico Hülkenberg",
+      -0.27,
+      -0.4
+     ],
+     [
+      2025,
+      "Circuit of the Americas",
+      "Nico Hülkenberg",
+      -0.66,
+      0.39
+     ],
+     [
+      2026,
+      "Circuit de Monaco",
+      "Nico Hülkenberg",
+      -0.92,
+      0.36
+     ],
+     [
+      2026,
+      "Silverstone Circuit",
+      "Nico Hülkenberg",
+      0.79,
+      0.33
+     ],
+     [
+      2026,
+      "Lusail International Circuit",
+      "Nico Hülkenberg",
+      0.4,
+      0.27
+     ],
+     [
+      2025,
+      "Autódromo Hermanos Rodríguez",
+      "Nico Hülkenberg",
+      -0.25,
+      0.23
+     ]
+    ],
+    "from pairs without this driver, points": 0.03
+   },
+   "StreetCircuits less open circuits": {
+    "value": -7.09,
+    "by team-mate [weekends, points]": {
+     "Nico Hülkenberg": [
+      44,
+      -6.1
+     ]
+    },
+    "by circuit [weekends, mean gain on own season average in %, points]": {
+     "Jeddah Corniche Circuit": [
+      1,
+      -0.81,
+      -2.05
+     ],
+     "Marina Bay Street Circuit": [
+      2,
+      -0.5,
+      -1.36
+     ],
+     "Circuit de Monaco": [
+      2,
+      -0.5,
+      -1.26
+     ],
+     "Baku City Circuit": [
+      2,
+      0.28,
+      1.13
+     ],
+     "Red Bull Ring": [
+      2,
+      0.64,
+      -0.83
+     ],
+     "Circuit of the Americas": [
+      2,
+      -0.55,
+      0.79
+     ],
+     "Circuit de Spa-Francorchamps": [
+      2,
+      0.49,
+      -0.54
+     ],
+     "Las Vegas Strip Circuit": [
+      1,
+      -0.45,
+      -0.52
+     ]
+    },
+    "strongest weekends [season, circuit, team-mate, gain on own season average in %, points]": [
+     [
+      2025,
+      "Jeddah Corniche Circuit",
+      "Nico Hülkenberg",
+      -0.81,
+      -2.05
+     ],
+     [
+      2026,
+      "Circuit de Monaco",
+      "Nico Hülkenberg",
+      -0.92,
+      -1.04
+     ],
+     [
+      2026,
+      "Marina Bay Street Circuit",
+      "Nico Hülkenberg",
+      -0.83,
+      -0.95
+     ],
+     [
+      2025,
+      "Baku City Circuit",
+      "Nico Hülkenberg",
+      0.35,
+      0.87
+     ],
+     [
+      2025,
+      "Circuit of the Americas",
+      "Nico Hülkenberg",
+      -0.66,
+      0.58
+     ],
+     [
+      2025,
+      "Red Bull Ring",
+      "Nico Hülkenberg",
+      0.69,
+      -0.58
+     ]
+    ],
+    "from pairs without this driver, points": -0.98
+   }
+  }
+ }
+}
