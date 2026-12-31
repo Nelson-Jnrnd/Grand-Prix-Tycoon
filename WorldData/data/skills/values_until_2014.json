@@ -1,0 +1,1436 @@
+[
+ {
+  "name": "Jenson Button",
+  "wikidata": "Q10510",
+  "page": "Jenson Button",
+  "last_series": "f1",
+  "last_season": 2014,
+  "basis": "Formula One",
+  "value_season": 2015,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 79.87,
+    "se": 5.5,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 247 times, finishes of 268 starts",
+    "season": 2014,
+    "team_mate": {
+     "name": "Kevin Magnussen",
+     "measured_in_season_alone": {
+      "percent": 0.108,
+      "percent_error": 0.1,
+      "points": 4.9,
+      "points_error": 4.6,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -0.4,
+     "chance_faster_next": 0.48
+    }
+   },
+   "Racecraft": {
+    "value": 89.67,
+    "se": 5.7,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 84.77,
+    "se": 4.5,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "20 accidents, spins and collisions in 268 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 79.19,
+    "se": 3.0,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Kimi Räikkönen",
+  "wikidata": "Q11192",
+  "page": "Kimi Räikkönen",
+  "last_series": "f1",
+  "last_season": 2014,
+  "basis": "Formula One",
+  "value_season": 2015,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 79.85,
+    "se": 5.7,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 194 times, finishes of 211 starts",
+    "season": 2014,
+    "team_mate": {
+     "name": "Fernando Alonso",
+     "measured_in_season_alone": {
+      "percent": -0.502,
+      "percent_error": 0.133,
+      "points": -22.8,
+      "points_error": 6.0,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -12.9,
+     "chance_faster_next": 0.03
+    }
+   },
+   "Racecraft": {
+    "value": 85.13,
+    "se": 6.2,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 85.23,
+    "se": 4.6,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "16 accidents, spins and collisions in 211 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 78.07,
+    "se": 3.2,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Fernando Alonso",
+  "wikidata": "Q10514",
+  "page": "Fernando Alonso",
+  "last_series": "f1",
+  "last_season": 2014,
+  "basis": "Formula One",
+  "value_season": 2015,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 92.74,
+    "se": 5.6,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 213 times, finishes of 234 starts",
+    "season": 2014,
+    "team_mate": {
+     "name": "Kimi Räikkönen",
+     "measured_in_season_alone": {
+      "percent": 0.502,
+      "percent_error": 0.133,
+      "points": 22.8,
+      "points_error": 6.0,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 12.9,
+     "chance_faster_next": 0.97
+    }
+   },
+   "Racecraft": {
+    "value": 97.0,
+    "se": 6.0,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 85.05,
+    "se": 4.5,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "16 accidents, spins and collisions in 234 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 82.67,
+    "se": 3.1,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Felipe Massa",
+  "wikidata": "Q82652",
+  "page": "Felipe Massa",
+  "last_series": "f1",
+  "last_season": 2014,
+  "basis": "Formula One",
+  "value_season": 2015,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 76.12,
+    "se": 5.6,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 189 times, finishes of 210 starts",
+    "season": 2014,
+    "team_mate": {
+     "name": "Valtteri Bottas",
+     "measured_in_season_alone": {
+      "percent": -0.193,
+      "percent_error": 0.133,
+      "points": -8.8,
+      "points_error": 6.0,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -5.6,
+     "chance_faster_next": 0.25
+    }
+   },
+   "Racecraft": {
+    "value": 75.48,
+    "se": 5.9,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 82.49,
+    "se": 4.8,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "18 accidents, spins and collisions in 210 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 78.99,
+    "se": 3.1,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Nico Rosberg",
+  "wikidata": "Q75820",
+  "page": "Nico Rosberg",
+  "last_series": "f1",
+  "last_season": 2014,
+  "basis": "Formula One",
+  "value_season": 2015,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 87.88,
+    "se": 5.9,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 147 times, finishes of 166 starts",
+    "season": 2014,
+    "team_mate": {
+     "name": "Lewis Hamilton",
+     "measured_in_season_alone": {
+      "percent": 0.049,
+      "percent_error": 0.13,
+      "points": 2.2,
+      "points_error": 5.9,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -0.4,
+     "chance_faster_next": 0.47
+    }
+   },
+   "Racecraft": {
+    "value": 76.64,
+    "se": 5.8,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 84.33,
+    "se": 4.7,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "13 accidents, spins and collisions in 166 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 75.04,
+    "se": 3.1,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Sebastian Vettel",
+  "wikidata": "Q42311",
+  "page": "Sebastian Vettel",
+  "last_series": "f1",
+  "last_season": 2014,
+  "basis": "Formula One",
+  "value_season": 2015,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 84.21,
+    "se": 6.1,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 123 times, finishes of 139 starts",
+    "season": 2014,
+    "team_mate": {
+     "name": "Daniel Ricciardo",
+     "measured_in_season_alone": {
+      "percent": -0.265,
+      "percent_error": 0.124,
+      "points": -12.1,
+      "points_error": 5.6,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -3.0,
+     "chance_faster_next": 0.33
+    }
+   },
+   "Racecraft": {
+    "value": 80.75,
+    "se": 5.7,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 86.99,
+    "se": 4.6,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "7 accidents, spins and collisions in 139 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 78.3,
+    "se": 3.2,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Adrian Sutil",
+  "wikidata": "Q49235",
+  "page": "Adrian Sutil",
+  "last_series": "f1",
+  "last_season": 2014,
+  "basis": "Formula One",
+  "value_season": 2015,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 73.66,
+    "se": 5.9,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 109 times, finishes of 128 starts",
+    "season": 2014,
+    "team_mate": {
+     "name": "Esteban Gutiérrez",
+     "measured_in_season_alone": {
+      "percent": -0.025,
+      "percent_error": 0.125,
+      "points": -1.1,
+      "points_error": 5.7,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -5.1,
+     "chance_faster_next": 0.27
+    }
+   },
+   "Racecraft": {
+    "value": 75.72,
+    "se": 5.8,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 75.61,
+    "se": 5.7,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "22 accidents, spins and collisions in 128 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 79.32,
+    "se": 3.2,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Lewis Hamilton",
+  "wikidata": "Q9673",
+  "page": "Lewis Hamilton",
+  "last_series": "f1",
+  "last_season": 2014,
+  "basis": "Formula One",
+  "value_season": 2015,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 88.33,
+    "se": 5.7,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 131 times, finishes of 148 starts",
+    "season": 2014,
+    "team_mate": {
+     "name": "Nico Rosberg",
+     "measured_in_season_alone": {
+      "percent": -0.049,
+      "percent_error": 0.13,
+      "points": -2.2,
+      "points_error": 5.9,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 0.4,
+     "chance_faster_next": 0.53
+    }
+   },
+   "Racecraft": {
+    "value": 84.56,
+    "se": 5.6,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 83.63,
+    "se": 4.9,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "11 accidents, spins and collisions in 148 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 79.3,
+    "se": 3.1,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Romain Grosjean",
+  "wikidata": "Q82742",
+  "page": "Romain Grosjean",
+  "last_series": "f1",
+  "last_season": 2014,
+  "basis": "Formula One",
+  "value_season": 2015,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 80.04,
+    "se": 6.0,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 51 times, finishes of 64 starts",
+    "season": 2014,
+    "team_mate": {
+     "name": "Pastor Maldonado",
+     "measured_in_season_alone": {
+      "percent": 0.197,
+      "percent_error": 0.191,
+      "points": 9.0,
+      "points_error": 8.7,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 5.0,
+     "chance_faster_next": 0.74
+    }
+   },
+   "Racecraft": {
+    "value": 74.77,
+    "se": 5.5,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 75.13,
+    "se": 6.5,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "9 accidents, spins and collisions in 64 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 79.2,
+    "se": 3.4,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Kamui Kobayashi",
+  "wikidata": "Q82798",
+  "page": "Kamui Kobayashi",
+  "last_series": "f1",
+  "last_season": 2014,
+  "basis": "Formula One",
+  "value_season": 2015,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 77.83,
+    "se": 6.4,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 59 times, finishes of 75 starts",
+    "season": 2014,
+    "team_mate": {
+     "name": "Marcus Ericsson",
+     "measured_in_season_alone": {
+      "percent": 0.823,
+      "percent_error": 0.199,
+      "points": 37.4,
+      "points_error": 9.0,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 13.9,
+     "chance_faster_next": 0.94
+    }
+   },
+   "Racecraft": {
+    "value": 77.75,
+    "se": 5.6,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 78.46,
+    "se": 6.0,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "9 accidents, spins and collisions in 75 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 79.45,
+    "se": 3.3,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Nico Hülkenberg",
+  "wikidata": "Q76547",
+  "page": "Nico Hülkenberg",
+  "last_series": "f1",
+  "last_season": 2014,
+  "basis": "Formula One",
+  "value_season": 2015,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 83.61,
+    "se": 5.6,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 63 times, finishes of 76 starts",
+    "season": 2014,
+    "team_mate": {
+     "name": "Sergio Pérez",
+     "measured_in_season_alone": {
+      "percent": 0.103,
+      "percent_error": 0.11,
+      "points": 4.7,
+      "points_error": 5.0,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 3.4,
+     "chance_faster_next": 0.7
+    }
+   },
+   "Racecraft": {
+    "value": 77.55,
+    "se": 5.1,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 80.54,
+    "se": 5.7,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "7 accidents, spins and collisions in 76 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 83.03,
+    "se": 3.3,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Pastor Maldonado",
+  "wikidata": "Q82845",
+  "page": "Pastor Maldonado",
+  "last_series": "f1",
+  "last_season": 2014,
+  "basis": "Formula One",
+  "value_season": 2015,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 75.03,
+    "se": 6.3,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 62 times, finishes of 76 starts",
+    "season": 2014,
+    "team_mate": {
+     "name": "Romain Grosjean",
+     "measured_in_season_alone": {
+      "percent": -0.197,
+      "percent_error": 0.191,
+      "points": -9.0,
+      "points_error": 8.7,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -5.0,
+     "chance_faster_next": 0.26
+    }
+   },
+   "Racecraft": {
+    "value": 77.32,
+    "se": 4.9,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 79.72,
+    "se": 5.9,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "7 accidents, spins and collisions in 76 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 76.76,
+    "se": 3.4,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Sergio Pérez",
+  "wikidata": "Q82805",
+  "page": "Sergio Pérez",
+  "last_series": "f1",
+  "last_season": 2014,
+  "basis": "Formula One",
+  "value_season": 2015,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 80.18,
+    "se": 5.5,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 62 times, finishes of 74 starts",
+    "season": 2014,
+    "team_mate": {
+     "name": "Nico Hülkenberg",
+     "measured_in_season_alone": {
+      "percent": -0.103,
+      "percent_error": 0.11,
+      "points": -4.7,
+      "points_error": 5.0,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -3.4,
+     "chance_faster_next": 0.3
+    }
+   },
+   "Racecraft": {
+    "value": 77.78,
+    "se": 4.9,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 77.8,
+    "se": 6.1,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "8 accidents, spins and collisions in 74 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 76.18,
+    "se": 3.4,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Daniel Ricciardo",
+  "wikidata": "Q82816",
+  "page": "Daniel Ricciardo",
+  "last_series": "f1",
+  "last_season": 2014,
+  "basis": "Formula One",
+  "value_season": 2015,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 87.23,
+    "se": 6.1,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 56 times, finishes of 69 starts",
+    "season": 2014,
+    "team_mate": {
+     "name": "Sebastian Vettel",
+     "measured_in_season_alone": {
+      "percent": 0.265,
+      "percent_error": 0.124,
+      "points": 12.1,
+      "points_error": 5.6,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 3.0,
+     "chance_faster_next": 0.67
+    }
+   },
+   "Racecraft": {
+    "value": 78.73,
+    "se": 4.9,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 83.2,
+    "se": 5.6,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "2 accidents, spins and collisions in 69 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 77.23,
+    "se": 3.3,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Jean-Éric Vergne",
+  "wikidata": "Q82829",
+  "page": "Jean-Éric Vergne",
+  "last_series": "f1",
+  "last_season": 2014,
+  "basis": "Formula One",
+  "value_season": 2015,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 75.29,
+    "se": 7.0,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 47 times, finishes of 58 starts",
+    "season": 2014,
+    "team_mate": {
+     "name": "Daniil Kvyat",
+     "measured_in_season_alone": {
+      "percent": -0.127,
+      "percent_error": 0.116,
+      "points": -5.8,
+      "points_error": 5.3,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -4.0,
+     "chance_faster_next": 0.32
+    }
+   },
+   "Racecraft": {
+    "value": 81.77,
+    "se": 4.7,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 78.87,
+    "se": 6.3,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "4 accidents, spins and collisions in 58 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 82.65,
+    "se": 3.4,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Jules Bianchi",
+  "wikidata": "Q281294",
+  "page": "Jules Bianchi",
+  "last_series": "f1",
+  "last_season": 2014,
+  "basis": "Formula One",
+  "value_season": 2015,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 85.92,
+    "se": 8.4,
+    "certainty": "Low",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 24 times, finishes of 34 starts",
+    "season": 2014,
+    "team_mate": {
+     "name": "Max Chilton",
+     "measured_in_season_alone": {
+      "percent": 0.655,
+      "percent_error": 0.125,
+      "points": 29.8,
+      "points_error": 5.7,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 17.7,
+     "chance_faster_next": 0.97
+    }
+   },
+   "Racecraft": {
+    "value": 77.63,
+    "se": 4.4,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 73.2,
+    "se": 7.6,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "3 accidents, spins and collisions in 34 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 77.64,
+    "se": 3.4,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Max Chilton",
+  "wikidata": "Q613590",
+  "page": "Max Chilton",
+  "last_series": "f1",
+  "last_season": 2014,
+  "basis": "Formula One",
+  "value_season": 2015,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 68.18,
+    "se": 8.4,
+    "certainty": "Low",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 24 times, finishes of 35 starts",
+    "season": 2014,
+    "team_mate": {
+     "name": "Jules Bianchi",
+     "measured_in_season_alone": {
+      "percent": -0.655,
+      "percent_error": 0.125,
+      "points": -29.8,
+      "points_error": 5.7,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -17.7,
+     "chance_faster_next": 0.03
+    }
+   },
+   "Racecraft": {
+    "value": 79.49,
+    "se": 4.4,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 74.81,
+    "se": 7.4,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "2 accidents, spins and collisions in 35 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 80.18,
+    "se": 3.4,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Esteban Gutiérrez",
+  "wikidata": "Q18915",
+  "page": "Esteban Gutiérrez",
+  "last_series": "f1",
+  "last_season": 2014,
+  "basis": "Formula One",
+  "value_season": 2015,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 78.76,
+    "se": 7.5,
+    "certainty": "Low",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 26 times, finishes of 38 starts",
+    "season": 2014,
+    "team_mate": {
+     "name": "Adrian Sutil",
+     "measured_in_season_alone": {
+      "percent": 0.025,
+      "percent_error": 0.125,
+      "points": 1.1,
+      "points_error": 5.7,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 5.1,
+     "chance_faster_next": 0.73
+    }
+   },
+   "Racecraft": {
+    "value": 79.59,
+    "se": 4.4,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 72.68,
+    "se": 7.5,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "4 accidents, spins and collisions in 38 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 77.46,
+    "se": 3.4,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Valtteri Bottas",
+  "wikidata": "Q138745",
+  "page": "Valtteri Bottas",
+  "last_series": "f1",
+  "last_season": 2014,
+  "basis": "Formula One",
+  "value_season": 2015,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 81.75,
+    "se": 7.4,
+    "certainty": "Low",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 29 times, finishes of 38 starts",
+    "season": 2014,
+    "team_mate": {
+     "name": "Felipe Massa",
+     "measured_in_season_alone": {
+      "percent": 0.193,
+      "percent_error": 0.133,
+      "points": 8.8,
+      "points_error": 6.0,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 5.6,
+     "chance_faster_next": 0.75
+    }
+   },
+   "Racecraft": {
+    "value": 77.66,
+    "se": 4.3,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 77.3,
+    "se": 7.0,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "1 accidents, spins and collisions in 38 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 79.08,
+    "se": 3.4,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Daniil Kvyat",
+  "wikidata": "Q979668",
+  "page": "Daniil Kvyat",
+  "last_series": "f1",
+  "last_season": 2014,
+  "basis": "Formula One",
+  "value_season": 2015,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 79.31,
+    "se": 7.5,
+    "certainty": "Low",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 14 times, finishes of 19 starts",
+    "season": 2014,
+    "team_mate": {
+     "name": "Jean-Éric Vergne",
+     "measured_in_season_alone": {
+      "percent": 0.127,
+      "percent_error": 0.116,
+      "points": 5.8,
+      "points_error": 5.3,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 4.0,
+     "chance_faster_next": 0.68
+    }
+   },
+   "Racecraft": {
+    "value": 78.01,
+    "se": 4.0,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 73.65,
+    "se": 8.0,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "0 accidents, spins and collisions in 19 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 77.85,
+    "se": 3.5,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Marcus Ericsson",
+  "wikidata": "Q975207",
+  "page": "Marcus Ericsson",
+  "last_series": "f1",
+  "last_season": 2014,
+  "basis": "Formula One",
+  "value_season": 2015,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 63.92,
+    "se": 7.8,
+    "certainty": "Low",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 8 times, finishes of 16 starts",
+    "season": 2014,
+    "team_mate": {
+     "name": "Kamui Kobayashi",
+     "measured_in_season_alone": {
+      "percent": -0.823,
+      "percent_error": 0.199,
+      "points": -37.4,
+      "points_error": 9.0,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -13.9,
+     "chance_faster_next": 0.06
+    }
+   },
+   "Racecraft": {
+    "value": 79.23,
+    "se": 4.0,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 70.89,
+    "se": 8.4,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "1 accidents, spins and collisions in 16 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 80.64,
+    "se": 3.5,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "André Lotterer",
+  "wikidata": "Q61395",
+  "page": "André Lotterer",
+  "last_series": "f1",
+  "last_season": 2014,
+  "basis": "Formula One",
+  "value_season": 2015,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 85.01,
+    "se": 9.8,
+    "certainty": "Low",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 0 times, finishes of 1 starts",
+    "season": 2014,
+    "team_mate": {
+     "name": "Marcus Ericsson",
+     "measured_in_season_alone": null,
+     "ahead_next": 21.1,
+     "chance_faster_next": 0.96
+    }
+   },
+   "Racecraft": {
+    "value": 78.56,
+    "se": 4.0,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 67.56,
+    "se": 9.4,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "0 accidents, spins and collisions in 1 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 78.63,
+    "se": 3.6,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Will Stevens",
+  "wikidata": "Q538467",
+  "page": "Will Stevens",
+  "last_series": "f1",
+  "last_season": 2014,
+  "basis": "Formula One",
+  "value_season": 2015,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 71.46,
+    "se": 9.1,
+    "certainty": "Low",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 1 times, finishes of 1 starts",
+    "season": 2014,
+    "team_mate": {
+     "name": "Kamui Kobayashi",
+     "measured_in_season_alone": {
+      "percent": -0.529,
+      "percent_error": 0.418,
+      "points": -24.1,
+      "points_error": 19.0,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -6.4,
+     "chance_faster_next": 0.28
+    }
+   },
+   "Racecraft": {
+    "value": 78.56,
+    "se": 4.0,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 67.56,
+    "se": 9.4,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "0 accidents, spins and collisions in 1 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 78.91,
+    "se": 3.6,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Kevin Magnussen",
+  "wikidata": "Q1740212",
+  "page": "Kevin Magnussen",
+  "last_series": "f1",
+  "last_season": 2014,
+  "basis": "Formula One",
+  "value_season": 2015,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 80.26,
+    "se": 7.3,
+    "certainty": "Low",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 14 times, finishes of 19 starts",
+    "season": 2014,
+    "team_mate": {
+     "name": "Jenson Button",
+     "measured_in_season_alone": {
+      "percent": -0.108,
+      "percent_error": 0.1,
+      "points": -4.9,
+      "points_error": 4.6,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 0.4,
+     "chance_faster_next": 0.52
+    }
+   },
+   "Racecraft": {
+    "value": 77.77,
+    "se": 3.9,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 73.65,
+    "se": 8.0,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "0 accidents, spins and collisions in 19 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 79.77,
+    "se": 3.5,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ }
+]

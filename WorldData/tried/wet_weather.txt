@@ -1,0 +1,21 @@
+sessions 282 race 5 resid rms 1.0452560506261985 expected 0.9491943715308757
+0.001 -154.52
+0.05 -153.52
+0.1 -151.42
+0.15 -149.61
+0.2 -148.68
+0.3 -149.31
+ahead 0.05 0.65 +- 0.28 252
+ahead 0.1 1.99 +- 0.98 252
+ahead 0.15 3.0 +- 1.89 252
+ahead 0.2 3.23 +- 2.84 252
+[(0.1, 0.09, 'Fernando Alonso'), (0.09, 0.09, 'Nico Hülkenberg'), (0.07, 0.09, 'Kevin Magnussen'), (0.06, 0.1, 'Max Verstappen'), (0.05, 0.09, 'Pierre Gasly'), (0.04, 0.1, 'Lando Norris'), (0.03, 0.1, 'George Russell'), (0.03, 0.1, 'Alex Albon'), (0.02, 0.1, 'Charles Leclerc'), (0.02, 0.09, 'Lewis Hamilton'), (0.01, 0.1, 'Yuki Tsunoda'), (0.01, 0.1, 'Oliver Bearman'), (0.01, 0.09, 'Esteban Ocon'), (-0.0, 0.1, 'Logan Sargeant'), (0.0, 0.1, 'Carlos Sainz Jr.'), (-0.01, 0.1, 'Zhou Guanyu'), (-0.01, 0.09, 'Valtteri Bottas'), (-0.02, 0.1, 'Oscar Piastri'), (-0.02, 0.1, 'Franco Colapinto'), (-0.03, 0.1, 'Liam Lawson'), (-0.05, 0.09, 'Lance Stroll'), (-0.09, 0.09, 'Sergio Pérez'), (-0.09, 0.09, 'Daniel Ricciardo')]
+noise grid
+0.6 -276.5 [(0.05, -268.6, np.float64(3.38), np.float64(1.54)), (0.1, -254.6, np.float64(7.69), np.float64(4.87)), (0.15, -243.6, np.float64(8.04), np.float64(8.46)), (0.2, -236.4, np.float64(4.86), np.float64(11.78))]
+0.8 -175.5 [(0.05, -173.2, np.float64(1.22), np.float64(0.53)), (0.1, -168.6, np.float64(3.4), np.float64(1.8)), (0.15, -164.6, np.float64(4.59), np.float64(3.33)), (0.2, -162.1, np.float64(4.3), np.float64(4.88))]
+0.95 -154.5 [(0.05, -153.5, np.float64(0.65), np.float64(0.28)), (0.1, -151.4, np.float64(1.99), np.float64(0.98)), (0.15, -149.6, np.float64(3.0), np.float64(1.89)), (0.2, -148.7, np.float64(3.23), np.float64(2.84))]
+1.1 -152.3 [(0.05, -151.9, np.float64(0.38), np.float64(0.16)), (0.1, -151.0, np.float64(1.23), np.float64(0.59)), (0.15, -150.3, np.float64(2.01), np.float64(1.16)), (0.2, -150.2, np.float64(2.37), np.float64(1.78))]
+6 1.5 5
+4 1.5 8
+5 1.0 12
+5 0.5 25

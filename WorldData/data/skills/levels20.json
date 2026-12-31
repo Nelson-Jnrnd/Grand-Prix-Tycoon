@@ -1,0 +1,762 @@
+{
+ "Carl Leclear": {
+  "Pace on 1 January 2027": 83.26,
+  "error": 5.2,
+  "team-mate in 2026": {
+   "name": "Lewis Hamilton",
+   "measured_in_season_alone": {
+    "percent": 0.031,
+    "percent_error": 0.079,
+    "points": 1.4,
+    "points_error": 3.6,
+    "from": "qualifying and places"
+   },
+   "ahead_next": 5.0,
+   "chance_faster_next": 0.81
+  },
+  "other skills": {
+   "Racecraft": [
+    79.84,
+    5.5,
+    "measured"
+   ],
+   "Consistency": [
+    79.37,
+    5.6,
+    "not proven"
+   ],
+   "WetWeather": [
+    77.41,
+    3.3,
+    "not proven"
+   ],
+   "TechnicalFeedback": [
+    null,
+    null,
+    "not measurable"
+   ]
+  }
+ },
+ "Lewis Hamiltonne": {
+  "Pace on 1 January 2027": 79.16,
+  "error": 5.3,
+  "team-mate in 2026": {
+   "name": "Charles Leclerc",
+   "measured_in_season_alone": {
+    "percent": -0.031,
+    "percent_error": 0.079,
+    "points": -1.4,
+    "points_error": 3.6,
+    "from": "qualifying and places"
+   },
+   "ahead_next": -5.0,
+   "chance_faster_next": 0.19
+  },
+  "other skills": {
+   "Racecraft": [
+    87.31,
+    5.7,
+    "measured"
+   ],
+   "Consistency": [
+    85.07,
+    4.8,
+    "not proven"
+   ],
+   "WetWeather": [
+    82.01,
+    2.8,
+    "not proven"
+   ],
+   "TechnicalFeedback": [
+    null,
+    null,
+    "not measurable"
+   ]
+  }
+ },
+ "George Russel": {
+  "Pace on 1 January 2027": 79.83,
+  "error": 5.6,
+  "team-mate in 2026": {
+   "name": "Kimi Antonelli",
+   "measured_in_season_alone": {
+    "percent": -0.13,
+    "percent_error": 0.092,
+    "points": -5.9,
+    "points_error": 4.2,
+    "from": "qualifying and places"
+   },
+   "ahead_next": -2.1,
+   "chance_faster_next": 0.39
+  },
+  "other skills": {
+   "Racecraft": [
+    75.85,
+    5.3,
+    "measured"
+   ],
+   "Consistency": [
+    82.94,
+    5.3,
+    "not proven"
+   ],
+   "WetWeather": [
+    78.86,
+    3.2,
+    "not proven"
+   ],
+   "TechnicalFeedback": [
+    null,
+    null,
+    "not measurable"
+   ]
+  }
+ },
+ "Andrea Antonelle": {
+  "Pace on 1 January 2027": 80.56,
+  "error": 7.3,
+  "team-mate in 2026": {
+   "name": "George Russell",
+   "measured_in_season_alone": {
+    "percent": 0.13,
+    "percent_error": 0.092,
+    "points": 5.9,
+    "points_error": 4.2,
+    "from": "qualifying and places"
+   },
+   "ahead_next": 2.1,
+   "chance_faster_next": 0.61
+  },
+  "other skills": {
+   "Racecraft": [
+    77.8,
+    4.3,
+    "measured"
+   ],
+   "Consistency": [
+    75.21,
+    7.2,
+    "not proven"
+   ],
+   "WetWeather": [
+    77.61,
+    3.5,
+    "not proven"
+   ],
+   "TechnicalFeedback": [
+    null,
+    null,
+    "not measurable"
+   ]
+  }
+ },
+ "Landon Norris": {
+  "Pace on 1 January 2027": 89.58,
+  "error": 6.2,
+  "team-mate in 2026": {
+   "name": "Oscar Piastri",
+   "measured_in_season_alone": {
+    "percent": 0.15,
+    "percent_error": 0.09,
+    "points": 6.8,
+    "points_error": 4.1,
+    "from": "qualifying and places"
+   },
+   "ahead_next": 4.3,
+   "chance_faster_next": 0.77
+  },
+  "other skills": {
+   "Racecraft": [
+    78.6,
+    5.4,
+    "measured"
+   ],
+   "Consistency": [
+    85.2,
+    5.1,
+    "not proven"
+   ],
+   "WetWeather": [
+    80.77,
+    3.2,
+    "not proven"
+   ],
+   "TechnicalFeedback": [
+    null,
+    null,
+    "not measurable"
+   ]
+  }
+ },
+ "Oscar Piaster": {
+  "Pace on 1 January 2027": 85.26,
+  "error": 6.3,
+  "team-mate in 2026": {
+   "name": "Lando Norris",
+   "measured_in_season_alone": {
+    "percent": -0.15,
+    "percent_error": 0.09,
+    "points": -6.8,
+    "points_error": 4.1,
+    "from": "qualifying and places"
+   },
+   "ahead_next": -4.3,
+   "chance_faster_next": 0.23
+  },
+  "other skills": {
+   "Racecraft": [
+    77.73,
+    4.9,
+    "measured"
+   ],
+   "Consistency": [
+    82.54,
+    5.5,
+    "not proven"
+   ],
+   "WetWeather": [
+    76.14,
+    3.4,
+    "not proven"
+   ],
+   "TechnicalFeedback": [
+    null,
+    null,
+    "not measurable"
+   ]
+  }
+ },
+ "Max Verstaan": {
+  "Pace on 1 January 2027": 97.02,
+  "error": 5.1,
+  "team-mate in 2026": {
+   "name": "Isack Hadjar",
+   "measured_in_season_alone": {
+    "percent": 0.236,
+    "percent_error": 0.093,
+    "points": 10.7,
+    "points_error": 4.2,
+    "from": "qualifying and places"
+   },
+   "ahead_next": 11.4,
+   "chance_faster_next": 0.93
+  },
+  "other skills": {
+   "Racecraft": [
+    95.55,
+    5.5,
+    "measured"
+   ],
+   "Consistency": [
+    81.45,
+    5.3,
+    "not proven"
+   ],
+   "WetWeather": [
+    85.3,
+    3.1,
+    "not proven"
+   ],
+   "TechnicalFeedback": [
+    null,
+    null,
+    "not measurable"
+   ]
+  }
+ },
+ "Liam Lawsen": {
+  "Pace on 1 January 2027": 74.31,
+  "error": 5.8,
+  "team-mate in 2026": {
+   "name": "Arvid Lindblad",
+   "measured_in_season_alone": {
+    "percent": 0.235,
+    "percent_error": 0.135,
+    "points": 10.7,
+    "points_error": 6.2,
+    "from": "qualifying and places"
+   },
+   "ahead_next": 0.1,
+   "chance_faster_next": 0.51
+  },
+  "other skills": {
+   "Racecraft": [
+    77.85,
+    4.9,
+    "measured"
+   ],
+   "Consistency": [
+    75.01,
+    6.9,
+    "not proven"
+   ],
+   "WetWeather": [
+    77.81,
+    3.5,
+    "not proven"
+   ],
+   "TechnicalFeedback": [
+    null,
+    null,
+    "not measurable"
+   ]
+  }
+ },
+ "Fernando Alonzo": {
+  "Pace on 1 January 2027": 85.18,
+  "error": 5.9,
+  "team-mate in 2026": {
+   "name": "Lance Stroll",
+   "measured_in_season_alone": {
+    "percent": 0.393,
+    "percent_error": 0.096,
+    "points": 17.9,
+    "points_error": 4.4,
+    "from": "qualifying and places"
+   },
+   "ahead_next": 15.8,
+   "chance_faster_next": 1.0
+  },
+  "other skills": {
+   "Racecraft": [
+    83.72,
+    6.3,
+    "measured"
+   ],
+   "Consistency": [
+    84.61,
+    4.9,
+    "not proven"
+   ],
+   "WetWeather": [
+    81.92,
+    2.8,
+    "not proven"
+   ],
+   "TechnicalFeedback": [
+    null,
+    null,
+    "not measurable"
+   ]
+  }
+ },
+ "Lance Stroller": {
+  "Pace on 1 January 2027": 68.48,
+  "error": 5.8,
+  "team-mate in 2026": {
+   "name": "Fernando Alonso",
+   "measured_in_season_alone": {
+    "percent": -0.393,
+    "percent_error": 0.096,
+    "points": -17.9,
+    "points_error": 4.4,
+    "from": "qualifying and places"
+   },
+   "ahead_next": -15.8,
+   "chance_faster_next": 0.0
+  },
+  "other skills": {
+   "Racecraft": [
+    80.31,
+    5.9,
+    "measured"
+   ],
+   "Consistency": [
+    79.14,
+    5.6,
+    "not proven"
+   ],
+   "WetWeather": [
+    78.04,
+    3.2,
+    "not proven"
+   ],
+   "TechnicalFeedback": [
+    null,
+    null,
+    "not measurable"
+   ]
+  }
+ },
+ "Pierre Gaslin": {
+  "Pace on 1 January 2027": 79.49,
+  "error": 5.4,
+  "team-mate in 2026": {
+   "name": "Franco Colapinto",
+   "measured_in_season_alone": {
+    "percent": 0.341,
+    "percent_error": 0.102,
+    "points": 15.5,
+    "points_error": 4.6,
+    "from": "qualifying and places"
+   },
+   "ahead_next": 6.6,
+   "chance_faster_next": 0.86
+  },
+  "other skills": {
+   "Racecraft": [
+    78.24,
+    5.4,
+    "measured"
+   ],
+   "Consistency": [
+    81.87,
+    5.3,
+    "not proven"
+   ],
+   "WetWeather": [
+    78.51,
+    3.1,
+    "not proven"
+   ],
+   "TechnicalFeedback": [
+    null,
+    null,
+    "not measurable"
+   ]
+  }
+ },
+ "Franco Colante": {
+  "Pace on 1 January 2027": 71.55,
+  "error": 6.0,
+  "team-mate in 2026": {
+   "name": "Pierre Gasly",
+   "measured_in_season_alone": {
+    "percent": -0.341,
+    "percent_error": 0.102,
+    "points": -15.5,
+    "points_error": 4.6,
+    "from": "qualifying and places"
+   },
+   "ahead_next": -6.6,
+   "chance_faster_next": 0.14
+  },
+  "other skills": {
+   "Racecraft": [
+    78.09,
+    4.7,
+    "measured"
+   ],
+   "Consistency": [
+    72.78,
+    7.4,
+    "not proven"
+   ],
+   "WetWeather": [
+    76.47,
+    3.5,
+    "not proven"
+   ],
+   "TechnicalFeedback": [
+    null,
+    null,
+    "not measurable"
+   ]
+  }
+ },
+ "Alex Albonn": {
+  "Pace on 1 January 2027": 76.31,
+  "error": 5.4,
+  "team-mate in 2026": {
+   "name": "Carlos Sainz Jr.",
+   "measured_in_season_alone": {
+    "percent": -0.28,
+    "percent_error": 0.102,
+    "points": -12.7,
+    "points_error": 4.6,
+    "from": "qualifying and places"
+   },
+   "ahead_next": -4.6,
+   "chance_faster_next": 0.22
+  },
+  "other skills": {
+   "Racecraft": [
+    85.23,
+    5.5,
+    "measured"
+   ],
+   "Consistency": [
+    75.94,
+    6.1,
+    "not proven"
+   ],
+   "WetWeather": [
+    80.19,
+    3.3,
+    "not proven"
+   ],
+   "TechnicalFeedback": [
+    null,
+    null,
+    "not measurable"
+   ]
+  }
+ },
+ "Carlos Sainzo": {
+  "Pace on 1 January 2027": 81.9,
+  "error": 5.3,
+  "team-mate in 2026": {
+   "name": "Alex Albon",
+   "measured_in_season_alone": {
+    "percent": 0.28,
+    "percent_error": 0.102,
+    "points": 12.7,
+    "points_error": 4.6,
+    "from": "qualifying and places"
+   },
+   "ahead_next": 4.6,
+   "chance_faster_next": 0.78
+  },
+  "other skills": {
+   "Racecraft": [
+    75.53,
+    5.7,
+    "measured"
+   ],
+   "Consistency": [
+    77.12,
+    5.7,
+    "not proven"
+   ],
+   "WetWeather": [
+    79.9,
+    3.2,
+    "not proven"
+   ],
+   "TechnicalFeedback": [
+    null,
+    null,
+    "not measurable"
+   ]
+  }
+ },
+ "Yuki Tsunodo": {
+  "Pace on 1 January 2027": 70.53,
+  "error": 5.4,
+  "team-mate in 2026": {
+   "name": "Arvid Lindblad",
+   "measured_in_season_alone": {
+    "percent": -0.698,
+    "percent_error": 0.246,
+    "points": -31.7,
+    "points_error": 11.2,
+    "from": "qualifying and places"
+   },
+   "ahead_next": -3.9,
+   "chance_faster_next": 0.33
+  },
+  "other skills": {
+   "Racecraft": [
+    73.89,
+    5.3,
+    "measured"
+   ],
+   "Consistency": [
+    78.68,
+    5.9,
+    "not proven"
+   ],
+   "WetWeather": [
+    77.11,
+    3.2,
+    "not proven"
+   ],
+   "TechnicalFeedback": [
+    null,
+    null,
+    "not measurable"
+   ]
+  }
+ },
+ "Isack Hadjari": {
+  "Pace on 1 January 2027": 84.26,
+  "error": 7.0,
+  "team-mate in 2026": {
+   "name": "Max Verstappen",
+   "measured_in_season_alone": {
+    "percent": -0.236,
+    "percent_error": 0.093,
+    "points": -10.7,
+    "points_error": 4.2,
+    "from": "qualifying and places"
+   },
+   "ahead_next": -11.4,
+   "chance_faster_next": 0.07
+  },
+  "other skills": {
+   "Racecraft": [
+    75.38,
+    4.3,
+    "measured"
+   ],
+   "Consistency": [
+    74.06,
+    7.4,
+    "not proven"
+   ],
+   "WetWeather": [
+    76.46,
+    3.5,
+    "not proven"
+   ],
+   "TechnicalFeedback": [
+    null,
+    null,
+    "not measurable"
+   ]
+  }
+ },
+ "Esteban Oconne": {
+  "Pace on 1 January 2027": 75.79,
+  "error": 5.4,
+  "team-mate in 2026": {
+   "name": "Oliver Bearman",
+   "measured_in_season_alone": {
+    "percent": -0.283,
+    "percent_error": 0.097,
+    "points": -12.9,
+    "points_error": 4.4,
+    "from": "qualifying and places"
+   },
+   "ahead_next": -12.5,
+   "chance_faster_next": 0.02
+  },
+  "other skills": {
+   "Racecraft": [
+    83.39,
+    5.6,
+    "measured"
+   ],
+   "Consistency": [
+    83.57,
+    5.2,
+    "not proven"
+   ],
+   "WetWeather": [
+    79.23,
+    3.1,
+    "not proven"
+   ],
+   "TechnicalFeedback": [
+    null,
+    null,
+    "not measurable"
+   ]
+  }
+ },
+ "Oliver Bearmann": {
+  "Pace on 1 January 2027": 86.94,
+  "error": 5.8,
+  "team-mate in 2026": {
+   "name": "Esteban Ocon",
+   "measured_in_season_alone": {
+    "percent": 0.283,
+    "percent_error": 0.097,
+    "points": 12.9,
+    "points_error": 4.4,
+    "from": "qualifying and places"
+   },
+   "ahead_next": 12.5,
+   "chance_faster_next": 0.98
+  },
+  "other skills": {
+   "Racecraft": [
+    77.87,
+    4.7,
+    "measured"
+   ],
+   "Consistency": [
+    74.18,
+    7.2,
+    "not proven"
+   ],
+   "WetWeather": [
+    77.72,
+    3.5,
+    "not proven"
+   ],
+   "TechnicalFeedback": [
+    null,
+    null,
+    "not measurable"
+   ]
+  }
+ },
+ "Nico Hulkenbergg": {
+  "Pace on 1 January 2027": 75.22,
+  "error": 5.9,
+  "team-mate in 2026": {
+   "name": "Gabriel Bortoleto",
+   "measured_in_season_alone": {
+    "percent": 0.144,
+    "percent_error": 0.126,
+    "points": 6.5,
+    "points_error": 5.7,
+    "from": "qualifying and places"
+   },
+   "ahead_next": -2.3,
+   "chance_faster_next": 0.38
+  },
+  "other skills": {
+   "Racecraft": [
+    82.63,
+    5.9,
+    "measured"
+   ],
+   "Consistency": [
+    79.12,
+    5.6,
+    "not proven"
+   ],
+   "WetWeather": [
+    82.69,
+    3.0,
+    "not proven"
+   ],
+   "TechnicalFeedback": [
+    null,
+    null,
+    "not measurable"
+   ]
+  }
+ },
+ "Gabriel Bortole": {
+  "Pace on 1 January 2027": 75.35,
+  "error": 7.5,
+  "team-mate in 2026": {
+   "name": "Nico Hülkenberg",
+   "measured_in_season_alone": {
+    "percent": -0.144,
+    "percent_error": 0.126,
+    "points": -6.5,
+    "points_error": 5.7,
+    "from": "qualifying and places"
+   },
+   "ahead_next": 2.3,
+   "chance_faster_next": 0.62
+  },
+  "other skills": {
+   "Racecraft": [
+    75.2,
+    4.4,
+    "measured"
+   ],
+   "Consistency": [
+    72.13,
+    7.5,
+    "not proven"
+   ],
+   "WetWeather": [
+    75.85,
+    3.6,
+    "not proven"
+   ],
+   "TechnicalFeedback": [
+    null,
+    null,
+    "not measurable"
+   ]
+  }
+ }
+}

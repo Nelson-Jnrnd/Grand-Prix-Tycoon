@@ -12,7 +12,7 @@ STEP, KEEP, PAIR = .06, .9, .1      # yearly step, share of the distance to the 
 NEWCOMER = .25                      # spread of a newcomer around the forecast from other championships
 SECOND_SEASON, AGEING = .15, -.02   # change after the first season; a year from age 33
 # --- pace, all seasons at once (joint). `growth` multiplies the four changes below; `rookie` = % of lap time per unit of strength.
-# One set for all years: the forecasts hardly depend on it (METHOD.md, tune.py). step to unknown are variances.
+# One set for all years: the forecasts hardly depend on it (tune_first.py). step to unknown are variances.
 JOINT = dict(growth=1., rookie=.6, step=.004, newcomer=.04, unknown=.15, pair=.03, noise=.5, race=1.3)
 # Variance of the yearly step, in both, times `early` for drivers who are `who`: up to their 3rd or 4th season, or under 25.
 EARLY = dict(early=1., who='season 3')
@@ -76,8 +76,9 @@ class Joint:
                     w = wins.setdefault(k, [0, 0])
                     w[0] += a['place'] < b['place']
                     w[1] += 1
-        for d in f1.field[target] if target else ():
-            seasons[d].add(target)
+        for y in (last, target) if target else (last,):     # also a driver without a team-mate in the data
+            for d in f1.field[y]:
+                seasons[d].add(y)
         self.first = {d: min(ys) for d, ys in seasons.items()}
         self.index = {(d, y): i for i, (y, d) in enumerate(sorted((y, d) for d, ys in seasons.items() for y in ys))}
         base = Normal(len(self.index))
@@ -161,7 +162,8 @@ class FormulaOne:
         for a, b, gap, wet in self.f1.duels[year]:
             if gap is not None:
                 (rain if wet else dry)[a['driver'], b['driver']].append(-gap)
-        noise = 1.4826 * st.median(abs(g - st.median(l)) for l in dry.values() if len(l) >= 8 for g in l)
+        enough = min(8, max(map(len, dry.values())))
+        noise = 1.4826 * st.median(abs(g - st.median(l)) for l in dry.values() if len(l) >= enough for g in l)
         seen = [(a, b, robust_mean(l, noise), PAIR ** 2 + 1.2 * noise ** 2 / len(l)) for (a, b), l in sorted(dry.items())]
         for a, b, gap, v in seen:
             for d, other, sign in ((a, b, 1), (b, a, -1)):
@@ -264,15 +266,13 @@ class FormulaOne:
         g = self.joint.settings['growth'] * growth(self.joint.first[d], self.born.get(d), year + 1)
         return KEEP * self.after[year].filter[d] + self.change(d, year + 1), self.joint.value(d, year) + g
 
-    def pace_to_field(self, year, d, field):
-        """forecast for the season after `year`: pace of d less the mean of the field, in % (mean of filter and joint), and the
-        model's own standard error"""
-        s, n = self.after[year], len(field)
-        mine, theirs = self.next_pace(year, d), [self.next_pace(year, k) for k in field]
-        by_filter, by_joint = (mine[i] - st.mean(t[i] for t in theirs) for i in (0, 1))
-        w = collections.Counter({k: -1 / n for k in field})
-        w[d] += 1
-        step = sum(x * x * early(self.settings, self.f1.first[k], self.born.get(k), year + 1) for k, x in w.items())
-        v = KEEP ** 2 * sum(x * y * s.filter_cov[a][b] for a, x in w.items() for b, y in w.items()) + STEP ** 2 * step
-        u = self.joint.variance({(k, year): x for k, x in w.items()}) + self.joint.settings['step'] * step
-        return (by_filter + by_joint) / 2, (math.sqrt(max(v, 0)) + math.sqrt(u)) / 2
+    def contrast(self, year, weights, ahead=True):
+        """sum of weight x pace over drivers of season `year` (weights add up to 0), in % (mean of filter and joint), and the model's
+        own standard error: forecast for the season after, or with ahead=False as seen in that season"""
+        s, w = self.after[year], sorted(weights.items())
+        values = [self.next_pace(year, k) if ahead else (s.filter[k], self.joint.value(k, year)) for k, _ in w]
+        gap = sum(x * (v[0] + v[1]) / 2 for (_, x), v in zip(w, values))
+        step = sum(x * x * early(self.settings, self.f1.first[k], self.born.get(k), year + 1) for k, x in w) if ahead else 0.
+        v = (KEEP ** 2 if ahead else 1.) * sum(x * y * s.filter_cov[a][b] for a, x in w for b, y in w) + STEP ** 2 * step
+        u = self.joint.variance({(k, year): x for k, x in w}) + self.joint.settings['step'] * step
+        return gap, (math.sqrt(max(v, 0)) + math.sqrt(u)) / 2

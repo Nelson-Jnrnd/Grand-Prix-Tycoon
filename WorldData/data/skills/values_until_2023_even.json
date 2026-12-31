@@ -1,0 +1,1322 @@
+[
+ {
+  "name": "Fernando Alonso",
+  "wikidata": "Q10514",
+  "page": "Fernando Alonso",
+  "last_series": "f1",
+  "last_season": 2023,
+  "basis": "Formula One",
+  "value_season": 2024,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 85.09,
+    "se": 5.8,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 172 times, finishes of 188 starts",
+    "season": 2023,
+    "team_mate": {
+     "name": "Lance Stroll",
+     "measured_in_season_alone": {
+      "percent": 0.605,
+      "percent_error": 0.136,
+      "points": 27.5,
+      "points_error": 6.2,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 15.3,
+     "chance_faster_next": 0.98
+    }
+   },
+   "Racecraft": {
+    "value": 85.52,
+    "se": 6.9,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 83.74,
+    "se": 5.2,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "13 accidents, spins and collisions in 188 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 79.36,
+    "se": 3.1,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Lewis Hamilton",
+  "wikidata": "Q9673",
+  "page": "Lewis Hamilton",
+  "last_series": "f1",
+  "last_season": 2023,
+  "basis": "Formula One",
+  "value_season": 2024,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 85.86,
+    "se": 6.0,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 150 times, finishes of 167 starts",
+    "season": 2023,
+    "team_mate": {
+     "name": "George Russell",
+     "measured_in_season_alone": {
+      "percent": 0.086,
+      "percent_error": 0.124,
+      "points": 3.9,
+      "points_error": 5.6,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -1.4,
+     "chance_faster_next": 0.42
+    }
+   },
+   "Racecraft": {
+    "value": 84.54,
+    "se": 6.5,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 85.13,
+    "se": 5.0,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "7 accidents, spins and collisions in 167 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 81.55,
+    "se": 3.1,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Nico Hülkenberg",
+  "wikidata": "Q76547",
+  "page": "Nico Hülkenberg",
+  "last_series": "f1",
+  "last_season": 2023,
+  "basis": "Formula One",
+  "value_season": 2024,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 76.77,
+    "se": 6.1,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 92 times, finishes of 102 starts",
+    "season": 2023,
+    "team_mate": {
+     "name": "Kevin Magnussen",
+     "measured_in_season_alone": {
+      "percent": 0.358,
+      "percent_error": 0.171,
+      "points": 16.3,
+      "points_error": 7.8,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 5.3,
+     "chance_faster_next": 0.76
+    }
+   },
+   "Racecraft": {
+    "value": 77.44,
+    "se": 6.8,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 81.33,
+    "se": 5.7,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "9 accidents, spins and collisions in 102 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 80.23,
+    "se": 3.3,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Sergio Pérez",
+  "wikidata": "Q82805",
+  "page": "Sergio Pérez",
+  "last_series": "f1",
+  "last_season": 2023,
+  "basis": "Formula One",
+  "value_season": 2024,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 74.35,
+    "se": 5.8,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 114 times, finishes of 128 starts",
+    "season": 2023,
+    "team_mate": {
+     "name": "Max Verstappen",
+     "measured_in_season_alone": {
+      "percent": -0.864,
+      "percent_error": 0.182,
+      "points": -39.3,
+      "points_error": 8.3,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -22.6,
+     "chance_faster_next": 0.0
+    }
+   },
+   "Racecraft": {
+    "value": 77.9,
+    "se": 6.2,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 85.02,
+    "se": 5.1,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "5 accidents, spins and collisions in 128 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 75.11,
+    "se": 3.2,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Daniel Ricciardo",
+  "wikidata": "Q82816",
+  "page": "Daniel Ricciardo",
+  "last_series": "f1",
+  "last_season": 2023,
+  "basis": "Formula One",
+  "value_season": 2024,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 76.66,
+    "se": 5.9,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 102 times, finishes of 120 starts",
+    "season": 2023,
+    "team_mate": {
+     "name": "Yuki Tsunoda",
+     "measured_in_season_alone": {
+      "percent": -0.336,
+      "percent_error": 0.206,
+      "points": -15.3,
+      "points_error": 9.4,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -6.6,
+     "chance_faster_next": 0.2
+    }
+   },
+   "Racecraft": {
+    "value": 73.31,
+    "se": 6.4,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 84.97,
+    "se": 5.2,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "4 accidents, spins and collisions in 120 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 73.68,
+    "se": 3.2,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Valtteri Bottas",
+  "wikidata": "Q138745",
+  "page": "Valtteri Bottas",
+  "last_series": "f1",
+  "last_season": 2023,
+  "basis": "Formula One",
+  "value_season": 2024,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 77.94,
+    "se": 6.1,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 100 times, finishes of 111 starts",
+    "season": 2023,
+    "team_mate": {
+     "name": "Zhou Guanyu",
+     "measured_in_season_alone": {
+      "percent": 0.328,
+      "percent_error": 0.128,
+      "points": 14.9,
+      "points_error": 5.8,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 5.7,
+     "chance_faster_next": 0.76
+    }
+   },
+   "Racecraft": {
+    "value": 71.42,
+    "se": 6.3,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 85.36,
+    "se": 5.1,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "3 accidents, spins and collisions in 111 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 76.8,
+    "se": 3.2,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Kevin Magnussen",
+  "wikidata": "Q1740212",
+  "page": "Kevin Magnussen",
+  "last_series": "f1",
+  "last_season": 2023,
+  "basis": "Formula One",
+  "value_season": 2024,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 71.51,
+    "se": 6.1,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 74 times, finishes of 81 starts",
+    "season": 2023,
+    "team_mate": {
+     "name": "Nico Hülkenberg",
+     "measured_in_season_alone": {
+      "percent": -0.358,
+      "percent_error": 0.171,
+      "points": -16.3,
+      "points_error": 7.8,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -5.3,
+     "chance_faster_next": 0.24
+    }
+   },
+   "Racecraft": {
+    "value": 76.54,
+    "se": 6.3,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 78.43,
+    "se": 6.1,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "8 accidents, spins and collisions in 81 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 81.08,
+    "se": 3.4,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Esteban Ocon",
+  "wikidata": "Q15074165",
+  "page": "Esteban Ocon",
+  "last_series": "f1",
+  "last_season": 2023,
+  "basis": "Formula One",
+  "value_season": 2024,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 80.21,
+    "se": 5.5,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 60 times, finishes of 67 starts",
+    "season": 2023,
+    "team_mate": {
+     "name": "Pierre Gasly",
+     "measured_in_season_alone": {
+      "percent": 0.251,
+      "percent_error": 0.151,
+      "points": 11.4,
+      "points_error": 6.9,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 5.0,
+     "chance_faster_next": 0.76
+    }
+   },
+   "Racecraft": {
+    "value": 82.56,
+    "se": 6.0,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 80.98,
+    "se": 6.0,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "3 accidents, spins and collisions in 67 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 78.22,
+    "se": 3.4,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Max Verstappen",
+  "wikidata": "Q2239218",
+  "page": "Max Verstappen",
+  "last_series": "f1",
+  "last_season": 2023,
+  "basis": "Formula One",
+  "value_season": 2024,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 96.92,
+    "se": 5.8,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 84 times, finishes of 93 starts",
+    "season": 2023,
+    "team_mate": {
+     "name": "Sergio Pérez",
+     "measured_in_season_alone": {
+      "percent": 0.864,
+      "percent_error": 0.182,
+      "points": 39.3,
+      "points_error": 8.3,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 22.6,
+     "chance_faster_next": 1.0
+    }
+   },
+   "Racecraft": {
+    "value": 82.93,
+    "se": 6.0,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 81.43,
+    "se": 5.6,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "8 accidents, spins and collisions in 93 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 81.27,
+    "se": 3.4,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Carlos Sainz Jr.",
+  "wikidata": "Q544856",
+  "page": "Carlos Sainz Jr.",
+  "last_series": "f1",
+  "last_season": 2023,
+  "basis": "Formula One",
+  "value_season": 2024,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 78.93,
+    "se": 5.9,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 88 times, finishes of 92 starts",
+    "season": 2023,
+    "team_mate": {
+     "name": "Charles Leclerc",
+     "measured_in_season_alone": {
+      "percent": -0.32,
+      "percent_error": 0.134,
+      "points": -14.5,
+      "points_error": 6.1,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -8.7,
+     "chance_faster_next": 0.09
+    }
+   },
+   "Racecraft": {
+    "value": 80.28,
+    "se": 6.0,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 81.37,
+    "se": 5.6,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "7 accidents, spins and collisions in 92 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 78.81,
+    "se": 3.4,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Charles Leclerc",
+  "wikidata": "Q17541912",
+  "page": "Charles Leclerc",
+  "last_series": "f1",
+  "last_season": 2023,
+  "basis": "Formula One",
+  "value_season": 2024,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 87.61,
+    "se": 5.9,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 61 times, finishes of 62 starts",
+    "season": 2023,
+    "team_mate": {
+     "name": "Carlos Sainz Jr.",
+     "measured_in_season_alone": {
+      "percent": 0.32,
+      "percent_error": 0.134,
+      "points": 14.5,
+      "points_error": 6.1,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 8.7,
+     "chance_faster_next": 0.91
+    }
+   },
+   "Racecraft": {
+    "value": 80.71,
+    "se": 5.6,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 79.98,
+    "se": 6.3,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "3 accidents, spins and collisions in 62 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 77.21,
+    "se": 3.5,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Pierre Gasly",
+  "wikidata": "Q11816647",
+  "page": "Pierre Gasly",
+  "last_series": "f1",
+  "last_season": 2023,
+  "basis": "Formula One",
+  "value_season": 2024,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 75.23,
+    "se": 5.6,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 58 times, finishes of 65 starts",
+    "season": 2023,
+    "team_mate": {
+     "name": "Esteban Ocon",
+     "measured_in_season_alone": {
+      "percent": -0.251,
+      "percent_error": 0.151,
+      "points": -11.4,
+      "points_error": 6.9,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -5.0,
+     "chance_faster_next": 0.24
+    }
+   },
+   "Racecraft": {
+    "value": 82.21,
+    "se": 5.7,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 79.3,
+    "se": 6.3,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "4 accidents, spins and collisions in 65 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 79.21,
+    "se": 3.4,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Lance Stroll",
+  "wikidata": "Q16238921",
+  "page": "Lance Stroll",
+  "last_series": "f1",
+  "last_season": 2023,
+  "basis": "Formula One",
+  "value_season": 2024,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 69.74,
+    "se": 5.5,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 67 times, finishes of 72 starts",
+    "season": 2023,
+    "team_mate": {
+     "name": "Fernando Alonso",
+     "measured_in_season_alone": {
+      "percent": -0.605,
+      "percent_error": 0.136,
+      "points": -27.5,
+      "points_error": 6.2,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -15.3,
+     "chance_faster_next": 0.02
+    }
+   },
+   "Racecraft": {
+    "value": 78.3,
+    "se": 5.7,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 79.91,
+    "se": 6.1,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "5 accidents, spins and collisions in 72 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 79.14,
+    "se": 3.4,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "George Russell",
+  "wikidata": "Q17319645",
+  "page": "George Russell (racing driver)",
+  "last_series": "f1",
+  "last_season": 2023,
+  "basis": "Formula One",
+  "value_season": 2024,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 87.26,
+    "se": 6.0,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 49 times, finishes of 52 starts",
+    "season": 2023,
+    "team_mate": {
+     "name": "Lewis Hamilton",
+     "measured_in_season_alone": {
+      "percent": -0.086,
+      "percent_error": 0.124,
+      "points": -3.9,
+      "points_error": 5.6,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 1.4,
+     "chance_faster_next": 0.58
+    }
+   },
+   "Racecraft": {
+    "value": 79.65,
+    "se": 5.3,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 74.66,
+    "se": 7.0,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "6 accidents, spins and collisions in 52 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 79.01,
+    "se": 3.4,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Lando Norris",
+  "wikidata": "Q22007193",
+  "page": "Lando Norris",
+  "last_series": "f1",
+  "last_season": 2023,
+  "basis": "Formula One",
+  "value_season": 2024,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 88.6,
+    "se": 5.9,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 46 times, finishes of 52 starts",
+    "season": 2023,
+    "team_mate": {
+     "name": "Oscar Piastri",
+     "measured_in_season_alone": {
+      "percent": 0.12,
+      "percent_error": 0.127,
+      "points": 5.4,
+      "points_error": 5.8,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 7.7,
+     "chance_faster_next": 0.81
+    }
+   },
+   "Racecraft": {
+    "value": 82.75,
+    "se": 5.3,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 81.38,
+    "se": 6.3,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "0 accidents, spins and collisions in 52 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 80.94,
+    "se": 3.4,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Alex Albon",
+  "wikidata": "Q16149172",
+  "page": "Alex Albon",
+  "last_series": "f1",
+  "last_season": 2023,
+  "basis": "Formula One",
+  "value_season": 2024,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 81.72,
+    "se": 6.5,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 33 times, finishes of 40 starts",
+    "season": 2023,
+    "team_mate": {
+     "name": "Logan Sargeant",
+     "measured_in_season_alone": {
+      "percent": 0.848,
+      "percent_error": 0.152,
+      "points": 38.5,
+      "points_error": 6.9,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 15.9,
+     "chance_faster_next": 0.96
+    }
+   },
+   "Racecraft": {
+    "value": 80.04,
+    "se": 5.4,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 74.89,
+    "se": 7.2,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "3 accidents, spins and collisions in 40 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 78.71,
+    "se": 3.5,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Yuki Tsunoda",
+  "wikidata": "Q59209579",
+  "page": "Yuki Tsunoda",
+  "last_series": "f1",
+  "last_season": 2023,
+  "basis": "Formula One",
+  "value_season": 2024,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 83.28,
+    "se": 6.1,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 27 times, finishes of 30 starts",
+    "season": 2023,
+    "team_mate": {
+     "name": "Nyck de Vries",
+     "measured_in_season_alone": {
+      "percent": 0.414,
+      "percent_error": 0.178,
+      "points": 18.8,
+      "points_error": 8.1,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 8.6,
+     "chance_faster_next": 0.81
+    }
+   },
+   "Racecraft": {
+    "value": 80.93,
+    "se": 4.7,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 74.12,
+    "se": 7.6,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "2 accidents, spins and collisions in 30 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 79.32,
+    "se": 3.4,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Zhou Guanyu",
+  "wikidata": "Q17327107",
+  "page": "Zhou Guanyu",
+  "last_series": "f1",
+  "last_season": 2023,
+  "basis": "Formula One",
+  "value_season": 2024,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 72.24,
+    "se": 7.8,
+    "certainty": "Low",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 20 times, finishes of 22 starts",
+    "season": 2023,
+    "team_mate": {
+     "name": "Valtteri Bottas",
+     "measured_in_season_alone": {
+      "percent": -0.328,
+      "percent_error": 0.128,
+      "points": -14.9,
+      "points_error": 5.8,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -5.7,
+     "chance_faster_next": 0.24
+    }
+   },
+   "Racecraft": {
+    "value": 79.09,
+    "se": 4.4,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 73.73,
+    "se": 7.8,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "1 accidents, spins and collisions in 22 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 79.0,
+    "se": 3.5,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Nyck de Vries",
+  "wikidata": "Q771382",
+  "page": "Nyck de Vries",
+  "last_series": "f1",
+  "last_season": 2023,
+  "basis": "Formula One",
+  "value_season": 2024,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 74.73,
+    "se": 9.1,
+    "certainty": "Low",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 4 times, finishes of 6 starts",
+    "season": 2023,
+    "team_mate": {
+     "name": "Yuki Tsunoda",
+     "measured_in_season_alone": {
+      "percent": -0.414,
+      "percent_error": 0.178,
+      "points": -18.8,
+      "points_error": 8.1,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -8.6,
+     "chance_faster_next": 0.19
+    }
+   },
+   "Racecraft": {
+    "value": 78.65,
+    "se": 4.5,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 68.82,
+    "se": 8.9,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "1 accidents, spins and collisions in 6 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 78.96,
+    "se": 3.6,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Liam Lawson",
+  "wikidata": "Q59180330",
+  "page": "Liam Lawson",
+  "last_series": "f1",
+  "last_season": 2023,
+  "basis": "Formula One",
+  "value_season": 2024,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 78.9,
+    "se": 8.8,
+    "certainty": "Low",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 2 times, finishes of 2 starts",
+    "season": 2023,
+    "team_mate": {
+     "name": "Yuki Tsunoda",
+     "measured_in_season_alone": {
+      "percent": -0.17,
+      "percent_error": 0.273,
+      "points": -7.7,
+      "points_error": 12.4,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -4.4,
+     "chance_faster_next": 0.33
+    }
+   },
+   "Racecraft": {
+    "value": 79.14,
+    "se": 4.0,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 69.58,
+    "se": 8.9,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "0 accidents, spins and collisions in 2 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 78.62,
+    "se": 3.6,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Logan Sargeant",
+  "wikidata": "Q28037494",
+  "page": "Logan Sargeant",
+  "last_series": "f1",
+  "last_season": 2023,
+  "basis": "Formula One",
+  "value_season": 2024,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 65.81,
+    "se": 7.7,
+    "certainty": "Low",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 7 times, finishes of 11 starts",
+    "season": 2023,
+    "team_mate": {
+     "name": "Alex Albon",
+     "measured_in_season_alone": {
+      "percent": -0.848,
+      "percent_error": 0.152,
+      "points": -38.5,
+      "points_error": 6.9,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -15.9,
+     "chance_faster_next": 0.04
+    }
+   },
+   "Racecraft": {
+    "value": 79.23,
+    "se": 4.0,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 72.0,
+    "se": 8.4,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "0 accidents, spins and collisions in 11 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 78.49,
+    "se": 3.6,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Oscar Piastri",
+  "wikidata": "Q28741262",
+  "page": "Oscar Piastri",
+  "last_series": "f1",
+  "last_season": 2023,
+  "basis": "Formula One",
+  "value_season": 2024,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 80.94,
+    "se": 7.5,
+    "certainty": "Low",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 10 times, finishes of 11 starts",
+    "season": 2023,
+    "team_mate": {
+     "name": "Lando Norris",
+     "measured_in_season_alone": {
+      "percent": -0.12,
+      "percent_error": 0.127,
+      "points": -5.4,
+      "points_error": 5.8,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -7.7,
+     "chance_faster_next": 0.19
+    }
+   },
+   "Racecraft": {
+    "value": 77.95,
+    "se": 4.0,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 68.25,
+    "se": 8.8,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "2 accidents, spins and collisions in 11 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 77.55,
+    "se": 3.6,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ }
+]

@@ -1,0 +1,1442 @@
+[
+ {
+  "name": "Fernando Alonso",
+  "wikidata": "Q10514",
+  "page": "Fernando Alonso",
+  "last_series": "f1",
+  "last_season": 2026,
+  "basis": "Formula One",
+  "value_season": 2027,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 82.83,
+    "se": 6.3,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 204 times, finishes of 223 starts",
+    "season": 2026,
+    "team_mate": {
+     "name": "Lance Stroll",
+     "measured_in_season_alone": {
+      "percent": 0.467,
+      "percent_error": 0.13,
+      "points": 21.2,
+      "points_error": 5.9,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 16.0,
+     "chance_faster_next": 0.99
+    }
+   },
+   "Racecraft": {
+    "value": 85.24,
+    "se": 7.0,
+    "certainty": "Low",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 84.87,
+    "se": 5.1,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "13 accidents, spins and collisions in 223 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 79.48,
+    "se": 3.1,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Lewis Hamilton",
+  "wikidata": "Q9673",
+  "page": "Lewis Hamilton",
+  "last_series": "f1",
+  "last_season": 2026,
+  "basis": "Formula One",
+  "value_season": 2027,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 80.82,
+    "se": 5.7,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 183 times, finishes of 202 starts",
+    "season": 2026,
+    "team_mate": {
+     "name": "Charles Leclerc",
+     "measured_in_season_alone": {
+      "percent": -0.009,
+      "percent_error": 0.122,
+      "points": -0.4,
+      "points_error": 5.5,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -3.8,
+     "chance_faster_next": 0.28
+    }
+   },
+   "Racecraft": {
+    "value": 84.6,
+    "se": 6.4,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 85.93,
+    "se": 4.9,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "7 accidents, spins and collisions in 202 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 81.64,
+    "se": 3.1,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Nico Hülkenberg",
+  "wikidata": "Q76547",
+  "page": "Nico Hülkenberg",
+  "last_series": "f1",
+  "last_season": 2026,
+  "basis": "Formula One",
+  "value_season": 2027,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 74.87,
+    "se": 6.3,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 124 times, finishes of 136 starts",
+    "season": 2026,
+    "team_mate": {
+     "name": "Gabriel Bortoleto",
+     "measured_in_season_alone": {
+      "percent": 0.097,
+      "percent_error": 0.198,
+      "points": 4.4,
+      "points_error": 9.0,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -5.6,
+     "chance_faster_next": 0.26
+    }
+   },
+   "Racecraft": {
+    "value": 79.32,
+    "se": 6.6,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 82.16,
+    "se": 5.5,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "10 accidents, spins and collisions in 136 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 81.82,
+    "se": 3.2,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Sergio Pérez",
+  "wikidata": "Q82805",
+  "page": "Sergio Pérez",
+  "last_series": "f1",
+  "last_season": 2026,
+  "basis": "Formula One",
+  "value_season": 2027,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 72.72,
+    "se": 6.0,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 135 times, finishes of 151 starts",
+    "season": 2026,
+    "team_mate": {
+     "name": "Valtteri Bottas",
+     "measured_in_season_alone": {
+      "percent": -0.046,
+      "percent_error": 0.181,
+      "points": -2.1,
+      "points_error": 8.2,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -2.9,
+     "chance_faster_next": 0.35
+    }
+   },
+   "Racecraft": {
+    "value": 79.27,
+    "se": 6.8,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 83.59,
+    "se": 5.3,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "7 accidents, spins and collisions in 151 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 75.08,
+    "se": 3.1,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Valtteri Bottas",
+  "wikidata": "Q138745",
+  "page": "Valtteri Bottas",
+  "last_series": "f1",
+  "last_season": 2026,
+  "basis": "Formula One",
+  "value_season": 2027,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 75.64,
+    "se": 6.3,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 120 times, finishes of 133 starts",
+    "season": 2026,
+    "team_mate": {
+     "name": "Sergio Pérez",
+     "measured_in_season_alone": {
+      "percent": 0.046,
+      "percent_error": 0.181,
+      "points": 2.1,
+      "points_error": 8.2,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 2.9,
+     "chance_faster_next": 0.65
+    }
+   },
+   "Racecraft": {
+    "value": 69.15,
+    "se": 6.7,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 83.63,
+    "se": 5.3,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "5 accidents, spins and collisions in 133 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 76.83,
+    "se": 3.2,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Esteban Ocon",
+  "wikidata": "Q15074165",
+  "page": "Esteban Ocon",
+  "last_series": "f1",
+  "last_season": 2026,
+  "basis": "Formula One",
+  "value_season": 2027,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 75.7,
+    "se": 5.8,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 89 times, finishes of 99 starts",
+    "season": 2026,
+    "team_mate": {
+     "name": "Oliver Bearman",
+     "measured_in_season_alone": {
+      "percent": -0.282,
+      "percent_error": 0.136,
+      "points": -12.8,
+      "points_error": 6.2,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -10.2,
+     "chance_faster_next": 0.07
+    }
+   },
+   "Racecraft": {
+    "value": 81.02,
+    "se": 6.2,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 84.35,
+    "se": 5.3,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "4 accidents, spins and collisions in 99 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 79.21,
+    "se": 3.3,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Max Verstappen",
+  "wikidata": "Q2239218",
+  "page": "Max Verstappen",
+  "last_series": "f1",
+  "last_season": 2026,
+  "basis": "Formula One",
+  "value_season": 2027,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 97.3,
+    "se": 5.4,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 116 times, finishes of 128 starts",
+    "season": 2026,
+    "team_mate": {
+     "name": "Isack Hadjar",
+     "measured_in_season_alone": {
+      "percent": 0.37,
+      "percent_error": 0.133,
+      "points": 16.8,
+      "points_error": 6.1,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 10.2,
+     "chance_faster_next": 0.89
+    }
+   },
+   "Racecraft": {
+    "value": 91.24,
+    "se": 6.1,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 82.24,
+    "se": 5.4,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "9 accidents, spins and collisions in 128 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 83.32,
+    "se": 3.3,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Carlos Sainz Jr.",
+  "wikidata": "Q544856",
+  "page": "Carlos Sainz Jr.",
+  "last_series": "f1",
+  "last_season": 2026,
+  "basis": "Formula One",
+  "value_season": 2027,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 80.17,
+    "se": 5.7,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 121 times, finishes of 126 starts",
+    "season": 2026,
+    "team_mate": {
+     "name": "Alex Albon",
+     "measured_in_season_alone": {
+      "percent": 0.128,
+      "percent_error": 0.153,
+      "points": 5.8,
+      "points_error": 6.9,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 2.1,
+     "chance_faster_next": 0.63
+    }
+   },
+   "Racecraft": {
+    "value": 74.87,
+    "se": 6.2,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 81.25,
+    "se": 5.5,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "9 accidents, spins and collisions in 126 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 79.27,
+    "se": 3.3,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Charles Leclerc",
+  "wikidata": "Q17541912",
+  "page": "Charles Leclerc",
+  "last_series": "f1",
+  "last_season": 2026,
+  "basis": "Formula One",
+  "value_season": 2027,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 84.58,
+    "se": 5.5,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 95 times, finishes of 97 starts",
+    "season": 2026,
+    "team_mate": {
+     "name": "Lewis Hamilton",
+     "measured_in_season_alone": {
+      "percent": 0.009,
+      "percent_error": 0.122,
+      "points": 0.4,
+      "points_error": 5.5,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 3.8,
+     "chance_faster_next": 0.72
+    }
+   },
+   "Racecraft": {
+    "value": 79.33,
+    "se": 5.9,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 84.08,
+    "se": 5.3,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "4 accidents, spins and collisions in 97 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 77.0,
+    "se": 3.4,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Pierre Gasly",
+  "wikidata": "Q11816647",
+  "page": "Pierre Gasly",
+  "last_series": "f1",
+  "last_season": 2026,
+  "basis": "Formula One",
+  "value_season": 2027,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 76.38,
+    "se": 5.7,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 90 times, finishes of 99 starts",
+    "season": 2026,
+    "team_mate": {
+     "name": "Franco Colapinto",
+     "measured_in_season_alone": {
+      "percent": 0.16,
+      "percent_error": 0.135,
+      "points": 7.3,
+      "points_error": 6.1,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 0.6,
+     "chance_faster_next": 0.53
+    }
+   },
+   "Racecraft": {
+    "value": 81.01,
+    "se": 6.0,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 82.3,
+    "se": 5.5,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "6 accidents, spins and collisions in 99 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 78.34,
+    "se": 3.3,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Lance Stroll",
+  "wikidata": "Q16238921",
+  "page": "Lance Stroll",
+  "last_series": "f1",
+  "last_season": 2026,
+  "basis": "Formula One",
+  "value_season": 2027,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 66.8,
+    "se": 6.1,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 99 times, finishes of 107 starts",
+    "season": 2026,
+    "team_mate": {
+     "name": "Fernando Alonso",
+     "measured_in_season_alone": {
+      "percent": -0.467,
+      "percent_error": 0.13,
+      "points": -21.2,
+      "points_error": 5.9,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -16.0,
+     "chance_faster_next": 0.01
+    }
+   },
+   "Racecraft": {
+    "value": 78.51,
+    "se": 6.4,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 81.19,
+    "se": 5.6,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "8 accidents, spins and collisions in 107 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 79.41,
+    "se": 3.3,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "George Russell",
+  "wikidata": "Q17319645",
+  "page": "George Russell (racing driver)",
+  "last_series": "f1",
+  "last_season": 2026,
+  "basis": "Formula One",
+  "value_season": 2027,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 81.61,
+    "se": 5.9,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 82 times, finishes of 87 starts",
+    "season": 2026,
+    "team_mate": {
+     "name": "Kimi Antonelli",
+     "measured_in_season_alone": {
+      "percent": -0.226,
+      "percent_error": 0.12,
+      "points": -10.3,
+      "points_error": 5.5,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -3.5,
+     "chance_faster_next": 0.33
+    }
+   },
+   "Racecraft": {
+    "value": 76.08,
+    "se": 5.7,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 80.62,
+    "se": 5.8,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "7 accidents, spins and collisions in 87 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 79.14,
+    "se": 3.4,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Lando Norris",
+  "wikidata": "Q22007193",
+  "page": "Lando Norris",
+  "last_series": "f1",
+  "last_season": 2026,
+  "basis": "Formula One",
+  "value_season": 2027,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 85.27,
+    "se": 6.5,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 80 times, finishes of 86 starts",
+    "season": 2026,
+    "team_mate": {
+     "name": "Oscar Piastri",
+     "measured_in_season_alone": {
+      "percent": 0.137,
+      "percent_error": 0.118,
+      "points": 6.2,
+      "points_error": 5.4,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 2.8,
+     "chance_faster_next": 0.67
+    }
+   },
+   "Racecraft": {
+    "value": 82.25,
+    "se": 5.7,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 85.95,
+    "se": 5.3,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "0 accidents, spins and collisions in 86 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 81.38,
+    "se": 3.3,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Alex Albon",
+  "wikidata": "Q16149172",
+  "page": "Alex Albon",
+  "last_series": "f1",
+  "last_season": 2026,
+  "basis": "Formula One",
+  "value_season": 2027,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 78.03,
+    "se": 5.8,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 67 times, finishes of 74 starts",
+    "season": 2026,
+    "team_mate": {
+     "name": "Carlos Sainz Jr.",
+     "measured_in_season_alone": {
+      "percent": -0.128,
+      "percent_error": 0.153,
+      "points": -5.8,
+      "points_error": 6.9,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -2.1,
+     "chance_faster_next": 0.37
+    }
+   },
+   "Racecraft": {
+    "value": 84.78,
+    "se": 5.9,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 78.15,
+    "se": 6.3,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "6 accidents, spins and collisions in 74 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 79.0,
+    "se": 3.4,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Yuki Tsunoda",
+  "wikidata": "Q59209579",
+  "page": "Yuki Tsunoda",
+  "last_series": "f1",
+  "last_season": 2026,
+  "basis": "Formula One",
+  "value_season": 2027,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 74.79,
+    "se": 5.9,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 52 times, finishes of 56 starts",
+    "season": 2026,
+    "team_mate": {
+     "name": "Arvid Lindblad",
+     "measured_in_season_alone": {
+      "percent": -0.447,
+      "percent_error": 0.287,
+      "points": -20.3,
+      "points_error": 13.0,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 1.9,
+     "chance_faster_next": 0.58
+    }
+   },
+   "Racecraft": {
+    "value": 77.18,
+    "se": 5.6,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 77.96,
+    "se": 6.7,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "3 accidents, spins and collisions in 56 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 78.32,
+    "se": 3.4,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Liam Lawson",
+  "wikidata": "Q59180330",
+  "page": "Liam Lawson",
+  "last_series": "f1",
+  "last_season": 2026,
+  "basis": "Formula One",
+  "value_season": 2027,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 77.63,
+    "se": 6.3,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 27 times, finishes of 28 starts",
+    "season": 2026,
+    "team_mate": {
+     "name": "Arvid Lindblad",
+     "measured_in_season_alone": {
+      "percent": 0.459,
+      "percent_error": 0.211,
+      "points": 20.9,
+      "points_error": 9.6,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 4.7,
+     "chance_faster_next": 0.7
+    }
+   },
+   "Racecraft": {
+    "value": 77.77,
+    "se": 5.1,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 70.99,
+    "se": 8.1,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "3 accidents, spins and collisions in 28 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 79.03,
+    "se": 3.6,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Oscar Piastri",
+  "wikidata": "Q28741262",
+  "page": "Oscar Piastri",
+  "last_series": "f1",
+  "last_season": 2026,
+  "basis": "Formula One",
+  "value_season": 2027,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 82.51,
+    "se": 6.7,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 44 times, finishes of 45 starts",
+    "season": 2026,
+    "team_mate": {
+     "name": "Lando Norris",
+     "measured_in_season_alone": {
+      "percent": -0.137,
+      "percent_error": 0.118,
+      "points": -6.2,
+      "points_error": 5.4,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -2.8,
+     "chance_faster_next": 0.33
+    }
+   },
+   "Racecraft": {
+    "value": 78.28,
+    "se": 5.1,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 76.73,
+    "se": 7.1,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "2 accidents, spins and collisions in 45 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 77.43,
+    "se": 3.5,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Isack Hadjar",
+  "wikidata": "Q105071364",
+  "page": "Isack Hadjar",
+  "last_series": "f1",
+  "last_season": 2026,
+  "basis": "Formula One",
+  "value_season": 2027,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 87.12,
+    "se": 7.4,
+    "certainty": "Low",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 19 times, finishes of 21 starts",
+    "season": 2026,
+    "team_mate": {
+     "name": "Max Verstappen",
+     "measured_in_season_alone": {
+      "percent": -0.37,
+      "percent_error": 0.133,
+      "points": -16.8,
+      "points_error": 6.1,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -10.2,
+     "chance_faster_next": 0.11
+    }
+   },
+   "Racecraft": {
+    "value": 79.04,
+    "se": 4.4,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 70.61,
+    "se": 8.3,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "2 accidents, spins and collisions in 21 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 77.67,
+    "se": 3.5,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Oliver Bearman",
+  "wikidata": "Q107023292",
+  "page": "Oliver Bearman",
+  "last_series": "f1",
+  "last_season": 2026,
+  "basis": "Formula One",
+  "value_season": 2027,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 85.87,
+    "se": 6.5,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 22 times, finishes of 24 starts",
+    "season": 2026,
+    "team_mate": {
+     "name": "Esteban Ocon",
+     "measured_in_season_alone": {
+      "percent": 0.282,
+      "percent_error": 0.136,
+      "points": 12.8,
+      "points_error": 6.2,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 10.2,
+     "chance_faster_next": 0.93
+    }
+   },
+   "Racecraft": {
+    "value": 80.48,
+    "se": 4.8,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 73.01,
+    "se": 8.0,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "1 accidents, spins and collisions in 24 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 79.03,
+    "se": 3.5,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Franco Colapinto",
+  "wikidata": "Q88463514",
+  "page": "Franco Colapinto",
+  "last_series": "f1",
+  "last_season": 2026,
+  "basis": "Formula One",
+  "value_season": 2027,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 75.79,
+    "se": 6.5,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 23 times, finishes of 24 starts",
+    "season": 2026,
+    "team_mate": {
+     "name": "Pierre Gasly",
+     "measured_in_season_alone": {
+      "percent": -0.16,
+      "percent_error": 0.135,
+      "points": -7.3,
+      "points_error": 6.1,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -0.6,
+     "chance_faster_next": 0.47
+    }
+   },
+   "Racecraft": {
+    "value": 79.25,
+    "se": 4.8,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 73.02,
+    "se": 8.0,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "1 accidents, spins and collisions in 24 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 78.7,
+    "se": 3.6,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Kimi Antonelli",
+  "wikidata": "Q112073790",
+  "page": "Kimi Antonelli",
+  "last_series": "f1",
+  "last_season": 2026,
+  "basis": "Formula One",
+  "value_season": 2027,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 85.06,
+    "se": 7.6,
+    "certainty": "Low",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 22 times, finishes of 23 starts",
+    "season": 2026,
+    "team_mate": {
+     "name": "George Russell",
+     "measured_in_season_alone": {
+      "percent": 0.226,
+      "percent_error": 0.12,
+      "points": 10.3,
+      "points_error": 5.5,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 3.5,
+     "chance_faster_next": 0.67
+    }
+   },
+   "Racecraft": {
+    "value": 80.78,
+    "se": 4.4,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 72.91,
+    "se": 8.0,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "1 accidents, spins and collisions in 23 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 78.83,
+    "se": 3.6,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Gabriel Bortoleto",
+  "wikidata": "Q106641273",
+  "page": "Gabriel Bortoleto",
+  "last_series": "f1",
+  "last_season": 2026,
+  "basis": "Formula One",
+  "value_season": 2027,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 80.42,
+    "se": 8.0,
+    "certainty": "Low",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 21 times, finishes of 22 starts",
+    "season": 2026,
+    "team_mate": {
+     "name": "Nico Hülkenberg",
+     "measured_in_season_alone": {
+      "percent": -0.097,
+      "percent_error": 0.198,
+      "points": -4.4,
+      "points_error": 9.0,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 5.6,
+     "chance_faster_next": 0.74
+    }
+   },
+   "Racecraft": {
+    "value": 78.68,
+    "se": 4.4,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 71.02,
+    "se": 8.2,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "2 accidents, spins and collisions in 22 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 77.34,
+    "se": 3.6,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Arvid Lindblad",
+  "wikidata": "Q117035650",
+  "page": "Arvid Lindblad",
+  "last_series": "f1",
+  "last_season": 2026,
+  "basis": "Formula One",
+  "value_season": 2027,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 72.9,
+    "se": 7.3,
+    "certainty": "Low",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 11 times, finishes of 11 starts",
+    "season": 2026,
+    "team_mate": {
+     "name": "Liam Lawson",
+     "measured_in_season_alone": {
+      "percent": -0.459,
+      "percent_error": 0.211,
+      "points": -20.9,
+      "points_error": 9.6,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -4.7,
+     "chance_faster_next": 0.3
+    }
+   },
+   "Racecraft": {
+    "value": 79.07,
+    "se": 4.0,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 69.39,
+    "se": 8.8,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "1 accidents, spins and collisions in 11 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 79.07,
+    "se": 3.6,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Rafael Câmara",
+  "wikidata": "Q114284706",
+  "page": "Rafael Câmara",
+  "last_series": "f1",
+  "last_season": 2026,
+  "basis": "Formula One",
+  "value_season": 2027,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 64.98,
+    "se": 8.9,
+    "certainty": "Low",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 2 times, finishes of 2 starts",
+    "season": 2026,
+    "team_mate": {
+     "name": "Oliver Bearman",
+     "measured_in_season_alone": {
+      "percent": -1.636,
+      "percent_error": 0.405,
+      "points": -74.4,
+      "points_error": 18.4,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -20.9,
+     "chance_faster_next": 0.02
+    }
+   },
+   "Racecraft": {
+    "value": 79.02,
+    "se": 4.0,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 68.51,
+    "se": 9.2,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "0 accidents, spins and collisions in 2 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 78.72,
+    "se": 3.6,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ }
+]

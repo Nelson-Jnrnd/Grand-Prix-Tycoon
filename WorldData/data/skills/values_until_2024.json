@@ -10,33 +10,51 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 85,
-    "se": 5.2,
+    "value": 86.55,
+    "se": 5.5,
     "certainty": "Medium",
-    "evidence": "qualifying and races against team-mates, 401 starts"
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 366 times, finishes of 401 starts",
+    "season": 2024,
+    "team_mate": {
+     "name": "Lance Stroll",
+     "measured_in_season_alone": {
+      "percent": 0.369,
+      "percent_error": 0.098,
+      "points": 16.8,
+      "points_error": 4.4,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 15.1,
+     "chance_faster_next": 0.99
+    }
    },
    "Racecraft": {
-    "value": 85,
+    "value": 84.98,
     "se": 6.0,
     "certainty": "Medium",
+    "status": "measured",
     "evidence": "finish against the team-mate, less what start and pace explain"
    },
    "Consistency": {
-    "value": 82,
+    "value": 81.95,
     "se": 5.1,
     "certainty": "Low",
+    "status": "not proven",
     "evidence": "24 accidents, spins and collisions in 401 starts, and experience"
    },
    "WetWeather": {
-    "value": 81,
+    "value": 81.3,
     "se": 2.8,
     "certainty": "Low",
+    "status": "not proven",
     "evidence": "wet qualifying and races against the team-mate, beyond pace"
    },
    "TechnicalFeedback": {
     "value": null,
     "se": null,
     "certainty": "none",
+    "status": "not measurable",
     "evidence": "results do not show it"
    }
   }
@@ -52,33 +70,51 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 83,
-    "se": 5.5,
+    "value": 83.06,
+    "se": 5.9,
     "certainty": "Medium",
-    "evidence": "qualifying and races against team-mates, 356 starts"
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 325 times, finishes of 356 starts",
+    "season": 2024,
+    "team_mate": {
+     "name": "George Russell",
+     "measured_in_season_alone": {
+      "percent": -0.205,
+      "percent_error": 0.084,
+      "points": -9.3,
+      "points_error": 3.8,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -3.6,
+     "chance_faster_next": 0.27
+    }
    },
    "Racecraft": {
-    "value": 88,
+    "value": 87.55,
     "se": 5.8,
     "certainty": "Medium",
+    "status": "measured",
     "evidence": "finish against the team-mate, less what start and pace explain"
    },
    "Consistency": {
-    "value": 84,
+    "value": 83.55,
     "se": 4.9,
     "certainty": "Low",
+    "status": "not proven",
     "evidence": "16 accidents, spins and collisions in 356 starts, and experience"
    },
    "WetWeather": {
-    "value": 82,
+    "value": 81.54,
     "se": 2.8,
     "certainty": "Low",
+    "status": "not proven",
     "evidence": "wet qualifying and races against the team-mate, beyond pace"
    },
    "TechnicalFeedback": {
     "value": null,
     "se": null,
     "certainty": "none",
+    "status": "not measurable",
     "evidence": "results do not show it"
    }
   }
@@ -94,33 +130,51 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 78,
-    "se": 5.4,
+    "value": 77.55,
+    "se": 5.6,
     "certainty": "Medium",
-    "evidence": "qualifying and races against team-mates, 227 starts"
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 207 times, finishes of 227 starts",
+    "season": 2024,
+    "team_mate": {
+     "name": "Kevin Magnussen",
+     "measured_in_season_alone": {
+      "percent": 0.289,
+      "percent_error": 0.1,
+      "points": 13.1,
+      "points_error": 4.6,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 8.4,
+     "chance_faster_next": 0.92
+    }
    },
    "Racecraft": {
-    "value": 78,
+    "value": 78.2,
     "se": 6.1,
     "certainty": "Medium",
+    "status": "measured",
     "evidence": "finish against the team-mate, less what start and pace explain"
    },
    "Consistency": {
-    "value": 76,
+    "value": 75.59,
     "se": 6.1,
     "certainty": "Low",
+    "status": "not proven",
     "evidence": "22 accidents, spins and collisions in 227 starts, and experience"
    },
    "WetWeather": {
-    "value": 81,
+    "value": 81.17,
     "se": 3.0,
     "certainty": "Low",
+    "status": "not proven",
     "evidence": "wet qualifying and races against the team-mate, beyond pace"
    },
    "TechnicalFeedback": {
     "value": null,
     "se": null,
     "certainty": "none",
+    "status": "not measurable",
     "evidence": "results do not show it"
    }
   }
@@ -136,33 +190,51 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 73,
-    "se": 5.4,
+    "value": 72.74,
+    "se": 5.7,
     "certainty": "Medium",
-    "evidence": "qualifying and races against team-mates, 281 starts"
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 254 times, finishes of 281 starts",
+    "season": 2024,
+    "team_mate": {
+     "name": "Max Verstappen",
+     "measured_in_season_alone": {
+      "percent": -0.7,
+      "percent_error": 0.095,
+      "points": -31.8,
+      "points_error": 4.3,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -26.3,
+     "chance_faster_next": 0.0
+    }
    },
    "Racecraft": {
-    "value": 75,
+    "value": 74.8,
     "se": 5.9,
     "certainty": "Medium",
+    "status": "measured",
     "evidence": "finish against the team-mate, less what start and pace explain"
    },
    "Consistency": {
-    "value": 78,
+    "value": 78.08,
     "se": 5.6,
     "certainty": "Low",
+    "status": "not proven",
     "evidence": "18 accidents, spins and collisions in 281 starts, and experience"
    },
    "WetWeather": {
-    "value": 75,
+    "value": 75.16,
     "se": 3.0,
     "certainty": "Low",
+    "status": "not proven",
     "evidence": "wet qualifying and races against the team-mate, beyond pace"
    },
    "TechnicalFeedback": {
     "value": null,
     "se": null,
     "certainty": "none",
+    "status": "not measurable",
     "evidence": "results do not show it"
    }
   }
@@ -178,33 +250,51 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 74,
-    "se": 5.1,
+    "value": 75.54,
+    "se": 5.3,
     "certainty": "Medium",
-    "evidence": "qualifying and races against team-mates, 257 starts"
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 230 times, finishes of 257 starts",
+    "season": 2024,
+    "team_mate": {
+     "name": "Yuki Tsunoda",
+     "measured_in_season_alone": {
+      "percent": -0.177,
+      "percent_error": 0.101,
+      "points": -8.0,
+      "points_error": 4.6,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -5.3,
+     "chance_faster_next": 0.2
+    }
    },
    "Racecraft": {
-    "value": 77,
+    "value": 76.7,
     "se": 5.7,
     "certainty": "Medium",
+    "status": "measured",
     "evidence": "finish against the team-mate, less what start and pace explain"
    },
    "Consistency": {
-    "value": 82,
+    "value": 82.01,
     "se": 5.3,
     "certainty": "Low",
+    "status": "not proven",
     "evidence": "10 accidents, spins and collisions in 257 starts, and experience"
    },
    "WetWeather": {
-    "value": 75,
+    "value": 74.55,
     "se": 3.0,
     "certainty": "Low",
+    "status": "not proven",
     "evidence": "wet qualifying and races against the team-mate, beyond pace"
    },
    "TechnicalFeedback": {
     "value": null,
     "se": null,
     "certainty": "none",
+    "status": "not measurable",
     "evidence": "results do not show it"
    }
   }
@@ -220,33 +310,51 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 77,
-    "se": 5.8,
+    "value": 76.71,
+    "se": 6.1,
     "certainty": "Medium",
-    "evidence": "qualifying and races against team-mates, 246 starts"
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 225 times, finishes of 246 starts",
+    "season": 2024,
+    "team_mate": {
+     "name": "Zhou Guanyu",
+     "measured_in_season_alone": {
+      "percent": 0.465,
+      "percent_error": 0.101,
+      "points": 21.1,
+      "points_error": 4.6,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 10.4,
+     "chance_faster_next": 0.96
+    }
    },
    "Racecraft": {
-    "value": 70,
+    "value": 69.96,
     "se": 5.7,
     "certainty": "Medium",
+    "status": "measured",
     "evidence": "finish against the team-mate, less what start and pace explain"
    },
    "Consistency": {
-    "value": 84,
+    "value": 83.74,
     "se": 5.1,
     "certainty": "Low",
+    "status": "not proven",
     "evidence": "7 accidents, spins and collisions in 246 starts, and experience"
    },
    "WetWeather": {
-    "value": 75,
+    "value": 75.07,
     "se": 3.0,
     "certainty": "Low",
+    "status": "not proven",
     "evidence": "wet qualifying and races against the team-mate, beyond pace"
    },
    "TechnicalFeedback": {
     "value": null,
     "se": null,
     "certainty": "none",
+    "status": "not measurable",
     "evidence": "results do not show it"
    }
   }
@@ -262,33 +370,51 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 71,
-    "se": 5.4,
+    "value": 69.13,
+    "se": 5.7,
     "certainty": "Medium",
-    "evidence": "qualifying and races against team-mates, 185 starts"
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 165 times, finishes of 185 starts",
+    "season": 2024,
+    "team_mate": {
+     "name": "Nico Hülkenberg",
+     "measured_in_season_alone": {
+      "percent": -0.289,
+      "percent_error": 0.1,
+      "points": -13.1,
+      "points_error": 4.6,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -8.4,
+     "chance_faster_next": 0.08
+    }
    },
    "Racecraft": {
-    "value": 77,
+    "value": 77.17,
     "se": 5.8,
     "certainty": "Medium",
+    "status": "measured",
     "evidence": "finish against the team-mate, less what start and pace explain"
    },
    "Consistency": {
-    "value": 78,
+    "value": 77.79,
     "se": 5.8,
     "certainty": "Low",
+    "status": "not proven",
     "evidence": "13 accidents, spins and collisions in 185 starts, and experience"
    },
    "WetWeather": {
-    "value": 81,
+    "value": 81.41,
     "se": 3.1,
     "certainty": "Low",
+    "status": "not proven",
     "evidence": "wet qualifying and races against the team-mate, beyond pace"
    },
    "TechnicalFeedback": {
     "value": null,
     "se": null,
     "certainty": "none",
+    "status": "not measurable",
     "evidence": "results do not show it"
    }
   }
@@ -304,33 +430,51 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 80,
-    "se": 5.1,
+    "value": 78.72,
+    "se": 5.3,
     "certainty": "Medium",
-    "evidence": "qualifying and races against team-mates, 156 starts"
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 144 times, finishes of 156 starts",
+    "season": 2024,
+    "team_mate": {
+     "name": "Pierre Gasly",
+     "measured_in_season_alone": {
+      "percent": -0.063,
+      "percent_error": 0.099,
+      "points": -2.9,
+      "points_error": 4.5,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -0.5,
+     "chance_faster_next": 0.47
+    }
    },
    "Racecraft": {
-    "value": 86,
+    "value": 85.9,
     "se": 5.6,
     "certainty": "Medium",
+    "status": "measured",
     "evidence": "finish against the team-mate, less what start and pace explain"
    },
    "Consistency": {
-    "value": 80,
+    "value": 80.29,
     "se": 5.6,
     "certainty": "Low",
+    "status": "not proven",
     "evidence": "9 accidents, spins and collisions in 156 starts, and experience"
    },
    "WetWeather": {
-    "value": 79,
+    "value": 79.3,
     "se": 3.2,
     "certainty": "Low",
+    "status": "not proven",
     "evidence": "wet qualifying and races against the team-mate, beyond pace"
    },
    "TechnicalFeedback": {
     "value": null,
     "se": null,
     "certainty": "none",
+    "status": "not measurable",
     "evidence": "results do not show it"
    }
   }
@@ -346,33 +490,51 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 96,
-    "se": 5.4,
+    "value": 99.05,
+    "se": 5.7,
     "certainty": "Medium",
-    "evidence": "qualifying and races against team-mates, 209 starts"
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 189 times, finishes of 209 starts",
+    "season": 2024,
+    "team_mate": {
+     "name": "Sergio Pérez",
+     "measured_in_season_alone": {
+      "percent": 0.7,
+      "percent_error": 0.095,
+      "points": 31.8,
+      "points_error": 4.3,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 26.3,
+     "chance_faster_next": 1.0
+    }
    },
    "Racecraft": {
-    "value": 87,
+    "value": 86.73,
     "se": 5.8,
     "certainty": "Medium",
+    "status": "measured",
     "evidence": "finish against the team-mate, less what start and pace explain"
    },
    "Consistency": {
-    "value": 80,
+    "value": 79.82,
     "se": 5.5,
     "certainty": "Low",
+    "status": "not proven",
     "evidence": "14 accidents, spins and collisions in 209 starts, and experience"
    },
    "WetWeather": {
-    "value": 84,
+    "value": 84.32,
     "se": 3.2,
     "certainty": "Low",
+    "status": "not proven",
     "evidence": "wet qualifying and races against the team-mate, beyond pace"
    },
    "TechnicalFeedback": {
     "value": null,
     "se": null,
     "certainty": "none",
+    "status": "not measurable",
     "evidence": "results do not show it"
    }
   }
@@ -388,33 +550,51 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 83,
-    "se": 5.4,
-    "certainty": "Medium",
-    "evidence": "qualifying and races against team-mates, 206 starts"
-   },
-   "Racecraft": {
-    "value": 79,
+    "value": 82.42,
     "se": 5.7,
     "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 195 times, finishes of 206 starts",
+    "season": 2024,
+    "team_mate": {
+     "name": "Charles Leclerc",
+     "measured_in_season_alone": {
+      "percent": -0.044,
+      "percent_error": 0.086,
+      "points": -2.0,
+      "points_error": 3.9,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -3.8,
+     "chance_faster_next": 0.25
+    }
+   },
+   "Racecraft": {
+    "value": 78.94,
+    "se": 5.7,
+    "certainty": "Medium",
+    "status": "measured",
     "evidence": "finish against the team-mate, less what start and pace explain"
    },
    "Consistency": {
-    "value": 77,
+    "value": 76.69,
     "se": 5.8,
     "certainty": "Low",
+    "status": "not proven",
     "evidence": "16 accidents, spins and collisions in 206 starts, and experience"
    },
    "WetWeather": {
-    "value": 80,
+    "value": 80.05,
     "se": 3.3,
     "certainty": "Low",
+    "status": "not proven",
     "evidence": "wet qualifying and races against the team-mate, beyond pace"
    },
    "TechnicalFeedback": {
     "value": null,
     "se": null,
     "certainty": "none",
+    "status": "not measurable",
     "evidence": "results do not show it"
    }
   }
@@ -430,33 +610,51 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 87,
-    "se": 5.4,
+    "value": 86.25,
+    "se": 5.7,
     "certainty": "Medium",
-    "evidence": "qualifying and races against team-mates, 147 starts"
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 143 times, finishes of 147 starts",
+    "season": 2024,
+    "team_mate": {
+     "name": "Carlos Sainz Jr.",
+     "measured_in_season_alone": {
+      "percent": 0.044,
+      "percent_error": 0.086,
+      "points": 2.0,
+      "points_error": 3.9,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 3.8,
+     "chance_faster_next": 0.75
+    }
    },
    "Racecraft": {
-    "value": 82,
+    "value": 81.79,
     "se": 5.5,
     "certainty": "Medium",
+    "status": "measured",
     "evidence": "finish against the team-mate, less what start and pace explain"
    },
    "Consistency": {
-    "value": 80,
+    "value": 79.65,
     "se": 5.7,
     "certainty": "Low",
+    "status": "not proven",
     "evidence": "10 accidents, spins and collisions in 147 starts, and experience"
    },
    "WetWeather": {
-    "value": 77,
+    "value": 77.33,
     "se": 3.4,
     "certainty": "Low",
+    "status": "not proven",
     "evidence": "wet qualifying and races against the team-mate, beyond pace"
    },
    "TechnicalFeedback": {
     "value": null,
     "se": null,
     "certainty": "none",
+    "status": "not measurable",
     "evidence": "results do not show it"
    }
   }
@@ -472,33 +670,51 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 80,
-    "se": 5.1,
+    "value": 79.18,
+    "se": 5.3,
     "certainty": "Medium",
-    "evidence": "qualifying and races against team-mates, 153 starts"
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 137 times, finishes of 153 starts",
+    "season": 2024,
+    "team_mate": {
+     "name": "Esteban Ocon",
+     "measured_in_season_alone": {
+      "percent": 0.063,
+      "percent_error": 0.099,
+      "points": 2.9,
+      "points_error": 4.5,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 0.5,
+     "chance_faster_next": 0.53
+    }
    },
    "Racecraft": {
-    "value": 81,
+    "value": 81.15,
     "se": 5.4,
     "certainty": "Medium",
+    "status": "measured",
     "evidence": "finish against the team-mate, less what start and pace explain"
    },
    "Consistency": {
-    "value": 83,
+    "value": 82.83,
     "se": 5.4,
     "certainty": "Low",
+    "status": "not proven",
     "evidence": "6 accidents, spins and collisions in 153 starts, and experience"
    },
    "WetWeather": {
-    "value": 79,
+    "value": 78.9,
     "se": 3.2,
     "certainty": "Low",
+    "status": "not proven",
     "evidence": "wet qualifying and races against the team-mate, beyond pace"
    },
    "TechnicalFeedback": {
     "value": null,
     "se": null,
     "certainty": "none",
+    "status": "not measurable",
     "evidence": "results do not show it"
    }
   }
@@ -514,33 +730,51 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 73,
-    "se": 5.1,
+    "value": 71.46,
+    "se": 5.3,
     "certainty": "Medium",
-    "evidence": "qualifying and races against team-mates, 166 starts"
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 156 times, finishes of 166 starts",
+    "season": 2024,
+    "team_mate": {
+     "name": "Fernando Alonso",
+     "measured_in_season_alone": {
+      "percent": -0.369,
+      "percent_error": 0.098,
+      "points": -16.8,
+      "points_error": 4.4,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -15.1,
+     "chance_faster_next": 0.01
+    }
    },
    "Racecraft": {
-    "value": 80,
+    "value": 79.82,
     "se": 5.5,
     "certainty": "Medium",
+    "status": "measured",
     "evidence": "finish against the team-mate, less what start and pace explain"
    },
    "Consistency": {
-    "value": 77,
+    "value": 76.93,
     "se": 5.9,
     "certainty": "Low",
+    "status": "not proven",
     "evidence": "14 accidents, spins and collisions in 166 starts, and experience"
    },
    "WetWeather": {
-    "value": 78,
+    "value": 78.15,
     "se": 3.2,
     "certainty": "Low",
+    "status": "not proven",
     "evidence": "wet qualifying and races against the team-mate, beyond pace"
    },
    "TechnicalFeedback": {
     "value": null,
     "se": null,
     "certainty": "none",
+    "status": "not measurable",
     "evidence": "results do not show it"
    }
   }
@@ -556,33 +790,51 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 87,
-    "se": 5.5,
+    "value": 86.62,
+    "se": 5.8,
     "certainty": "Medium",
-    "evidence": "qualifying and races against team-mates, 128 starts"
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 118 times, finishes of 128 starts",
+    "season": 2024,
+    "team_mate": {
+     "name": "Lewis Hamilton",
+     "measured_in_season_alone": {
+      "percent": 0.205,
+      "percent_error": 0.084,
+      "points": 9.3,
+      "points_error": 3.8,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 3.6,
+     "chance_faster_next": 0.73
+    }
    },
    "Racecraft": {
-    "value": 78,
+    "value": 78.29,
     "se": 5.3,
     "certainty": "Medium",
+    "status": "measured",
     "evidence": "finish against the team-mate, less what start and pace explain"
    },
    "Consistency": {
-    "value": 80,
+    "value": 80.46,
     "se": 5.7,
     "certainty": "Low",
+    "status": "not proven",
     "evidence": "8 accidents, spins and collisions in 128 starts, and experience"
    },
    "WetWeather": {
-    "value": 79,
+    "value": 79.27,
     "se": 3.3,
     "certainty": "Low",
+    "status": "not proven",
     "evidence": "wet qualifying and races against the team-mate, beyond pace"
    },
    "TechnicalFeedback": {
     "value": null,
     "se": null,
     "certainty": "none",
+    "status": "not measurable",
     "evidence": "results do not show it"
    }
   }
@@ -598,33 +850,51 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 91,
-    "se": 5.4,
+    "value": 93.18,
+    "se": 5.6,
     "certainty": "Medium",
-    "evidence": "qualifying and races against team-mates, 128 starts"
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 119 times, finishes of 128 starts",
+    "season": 2024,
+    "team_mate": {
+     "name": "Oscar Piastri",
+     "measured_in_season_alone": {
+      "percent": 0.219,
+      "percent_error": 0.081,
+      "points": 10.0,
+      "points_error": 3.7,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 5.9,
+     "chance_faster_next": 0.79
+    }
    },
    "Racecraft": {
-    "value": 80,
+    "value": 80.43,
     "se": 5.1,
     "certainty": "Medium",
+    "status": "measured",
     "evidence": "finish against the team-mate, less what start and pace explain"
    },
    "Consistency": {
-    "value": 83,
+    "value": 83.42,
     "se": 5.4,
     "certainty": "Low",
+    "status": "not proven",
     "evidence": "4 accidents, spins and collisions in 128 starts, and experience"
    },
    "WetWeather": {
-    "value": 80,
+    "value": 79.97,
     "se": 3.3,
     "certainty": "Low",
+    "status": "not proven",
     "evidence": "wet qualifying and races against the team-mate, beyond pace"
    },
    "TechnicalFeedback": {
     "value": null,
     "se": null,
     "certainty": "none",
+    "status": "not measurable",
     "evidence": "results do not show it"
    }
   }
@@ -640,33 +910,51 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 80,
-    "se": 5.4,
+    "value": 80.98,
+    "se": 5.8,
     "certainty": "Medium",
-    "evidence": "qualifying and races against team-mates, 104 starts"
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 90 times, finishes of 104 starts",
+    "season": 2024,
+    "team_mate": {
+     "name": "Logan Sargeant",
+     "measured_in_season_alone": {
+      "percent": 0.507,
+      "percent_error": 0.111,
+      "points": 23.1,
+      "points_error": 5.1,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 14.6,
+     "chance_faster_next": 0.97
+    }
    },
    "Racecraft": {
-    "value": 83,
+    "value": 83.29,
     "se": 5.3,
     "certainty": "Medium",
+    "status": "measured",
     "evidence": "finish against the team-mate, less what start and pace explain"
    },
    "Consistency": {
-    "value": 77,
+    "value": 76.84,
     "se": 6.2,
     "certainty": "Low",
+    "status": "not proven",
     "evidence": "9 accidents, spins and collisions in 104 starts, and experience"
    },
    "WetWeather": {
-    "value": 80,
+    "value": 80.1,
     "se": 3.4,
     "certainty": "Low",
+    "status": "not proven",
     "evidence": "wet qualifying and races against the team-mate, beyond pace"
    },
    "TechnicalFeedback": {
     "value": null,
     "se": null,
     "certainty": "none",
+    "status": "not measurable",
     "evidence": "results do not show it"
    }
   }
@@ -682,33 +970,51 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 80,
-    "se": 5.0,
+    "value": 80.84,
+    "se": 5.3,
     "certainty": "Medium",
-    "evidence": "qualifying and races against team-mates, 87 starts"
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 80 times, finishes of 87 starts",
+    "season": 2024,
+    "team_mate": {
+     "name": "Daniel Ricciardo",
+     "measured_in_season_alone": {
+      "percent": 0.177,
+      "percent_error": 0.101,
+      "points": 8.0,
+      "points_error": 4.6,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 5.3,
+     "chance_faster_next": 0.8
+    }
    },
    "Racecraft": {
-    "value": 79,
+    "value": 79.27,
     "se": 4.8,
     "certainty": "Medium",
+    "status": "measured",
     "evidence": "finish against the team-mate, less what start and pace explain"
    },
    "Consistency": {
-    "value": 77,
+    "value": 76.92,
     "se": 6.2,
     "certainty": "Low",
+    "status": "not proven",
     "evidence": "8 accidents, spins and collisions in 87 starts, and experience"
    },
    "WetWeather": {
-    "value": 78,
+    "value": 78.06,
     "se": 3.3,
     "certainty": "Low",
+    "status": "not proven",
     "evidence": "wet qualifying and races against the team-mate, beyond pace"
    },
    "TechnicalFeedback": {
     "value": null,
     "se": null,
     "certainty": "none",
+    "status": "not measurable",
     "evidence": "results do not show it"
    }
   }
@@ -724,33 +1030,51 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 70,
-    "se": 6.0,
+    "value": 66.27,
+    "se": 6.6,
     "certainty": "Medium",
-    "evidence": "qualifying and races against team-mates, 68 starts"
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 62 times, finishes of 68 starts",
+    "season": 2024,
+    "team_mate": {
+     "name": "Valtteri Bottas",
+     "measured_in_season_alone": {
+      "percent": -0.465,
+      "percent_error": 0.101,
+      "points": -21.1,
+      "points_error": 4.6,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -10.4,
+     "chance_faster_next": 0.04
+    }
    },
    "Racecraft": {
-    "value": 80,
+    "value": 79.64,
     "se": 4.7,
     "certainty": "Medium",
+    "status": "measured",
     "evidence": "finish against the team-mate, less what start and pace explain"
    },
    "Consistency": {
-    "value": 79,
+    "value": 78.94,
     "se": 6.4,
     "certainty": "Low",
+    "status": "not proven",
     "evidence": "3 accidents, spins and collisions in 68 starts, and experience"
    },
    "WetWeather": {
-    "value": 79,
+    "value": 78.63,
     "se": 3.4,
     "certainty": "Low",
+    "status": "not proven",
     "evidence": "wet qualifying and races against the team-mate, beyond pace"
    },
    "TechnicalFeedback": {
     "value": null,
     "se": null,
     "certainty": "none",
+    "status": "not measurable",
     "evidence": "results do not show it"
    }
   }
@@ -766,33 +1090,51 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 77,
-    "se": 7.1,
+    "value": 78.15,
+    "se": 8.4,
     "certainty": "Low",
-    "evidence": "qualifying and races against team-mates, 11 starts"
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 9 times, finishes of 11 starts",
+    "season": 2024,
+    "team_mate": {
+     "name": "Yuki Tsunoda",
+     "measured_in_season_alone": {
+      "percent": -0.181,
+      "percent_error": 0.191,
+      "points": -8.2,
+      "points_error": 8.7,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -2.7,
+     "chance_faster_next": 0.38
+    }
    },
    "Racecraft": {
-    "value": 78,
+    "value": 78.48,
     "se": 4.5,
-    "certainty": "Low",
+    "certainty": "Medium",
+    "status": "measured",
     "evidence": "finish against the team-mate, less what start and pace explain"
    },
    "Consistency": {
-    "value": 68,
+    "value": 67.72,
     "se": 9.3,
     "certainty": "Low",
+    "status": "not proven",
     "evidence": "0 accidents, spins and collisions in 11 starts, and experience"
    },
    "WetWeather": {
-    "value": 78,
+    "value": 77.92,
     "se": 3.5,
     "certainty": "Low",
+    "status": "not proven",
     "evidence": "wet qualifying and races against the team-mate, beyond pace"
    },
    "TechnicalFeedback": {
     "value": null,
     "se": null,
     "certainty": "none",
+    "status": "not measurable",
     "evidence": "results do not show it"
    }
   }
@@ -808,33 +1150,51 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 73,
-    "se": 9.2,
+    "value": 72.96,
+    "se": 9.0,
     "certainty": "Low",
-    "evidence": "qualifying and races against team-mates, 1 starts"
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 1 times, finishes of 1 starts",
+    "season": 2024,
+    "team_mate": {
+     "name": "Pierre Gasly",
+     "measured_in_season_alone": {
+      "percent": -0.734,
+      "percent_error": 0.393,
+      "points": -33.4,
+      "points_error": 17.9,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -6.2,
+     "chance_faster_next": 0.27
+    }
    },
    "Racecraft": {
-    "value": 78,
+    "value": 78.48,
     "se": 4.0,
-    "certainty": "Low",
+    "certainty": "Medium",
+    "status": "measured",
     "evidence": "finish against the team-mate, less what start and pace explain"
    },
    "Consistency": {
-    "value": 64,
+    "value": 64.15,
     "se": 10.1,
     "certainty": "Low",
+    "status": "not proven",
     "evidence": "0 accidents, spins and collisions in 1 starts, and experience"
    },
    "WetWeather": {
-    "value": 79,
+    "value": 78.61,
     "se": 3.6,
     "certainty": "Low",
+    "status": "not proven",
     "evidence": "wet qualifying and races against the team-mate, beyond pace"
    },
    "TechnicalFeedback": {
     "value": null,
     "se": null,
     "certainty": "none",
+    "status": "not measurable",
     "evidence": "results do not show it"
    }
   }
@@ -850,33 +1210,51 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 67,
-    "se": 6.3,
-    "certainty": "Medium",
-    "evidence": "qualifying and races against team-mates, 36 starts"
+    "value": 66.42,
+    "se": 7.6,
+    "certainty": "Low",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 28 times, finishes of 36 starts",
+    "season": 2024,
+    "team_mate": {
+     "name": "Alex Albon",
+     "measured_in_season_alone": {
+      "percent": -0.507,
+      "percent_error": 0.111,
+      "points": -23.1,
+      "points_error": 5.1,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -14.6,
+     "chance_faster_next": 0.03
+    }
    },
    "Racecraft": {
-    "value": 77,
+    "value": 76.98,
     "se": 4.4,
-    "certainty": "Low",
+    "certainty": "Medium",
+    "status": "measured",
     "evidence": "finish against the team-mate, less what start and pace explain"
    },
    "Consistency": {
-    "value": 70,
+    "value": 69.9,
     "se": 8.3,
     "certainty": "Low",
+    "status": "not proven",
     "evidence": "3 accidents, spins and collisions in 36 starts, and experience"
    },
    "WetWeather": {
-    "value": 78,
+    "value": 78.48,
     "se": 3.6,
     "certainty": "Low",
+    "status": "not proven",
     "evidence": "wet qualifying and races against the team-mate, beyond pace"
    },
    "TechnicalFeedback": {
     "value": null,
     "se": null,
     "certainty": "none",
+    "status": "not measurable",
     "evidence": "results do not show it"
    }
   }
@@ -892,33 +1270,51 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 85,
-    "se": 6.0,
-    "certainty": "Medium",
-    "evidence": "qualifying and races against team-mates, 46 starts"
+    "value": 87.32,
+    "se": 7.3,
+    "certainty": "Low",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 44 times, finishes of 46 starts",
+    "season": 2024,
+    "team_mate": {
+     "name": "Lando Norris",
+     "measured_in_season_alone": {
+      "percent": -0.219,
+      "percent_error": 0.081,
+      "points": -10.0,
+      "points_error": 3.7,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -5.9,
+     "chance_faster_next": 0.21
+    }
    },
    "Racecraft": {
-    "value": 78,
+    "value": 78.41,
     "se": 4.3,
     "certainty": "Medium",
+    "status": "measured",
     "evidence": "finish against the team-mate, less what start and pace explain"
    },
    "Consistency": {
-    "value": 75,
+    "value": 74.6,
     "se": 7.5,
     "certainty": "Low",
+    "status": "not proven",
     "evidence": "2 accidents, spins and collisions in 46 starts, and experience"
    },
    "WetWeather": {
-    "value": 77,
+    "value": 77.23,
     "se": 3.5,
     "certainty": "Low",
+    "status": "not proven",
     "evidence": "wet qualifying and races against the team-mate, beyond pace"
    },
    "TechnicalFeedback": {
     "value": null,
     "se": null,
     "certainty": "none",
+    "status": "not measurable",
     "evidence": "results do not show it"
    }
   }
@@ -934,33 +1330,51 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 75,
+    "value": 73.17,
     "se": 8.5,
     "certainty": "Low",
-    "evidence": "qualifying and races against team-mates, 3 starts"
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 2 times, finishes of 3 starts",
+    "season": 2024,
+    "team_mate": {
+     "name": "Nico Hülkenberg",
+     "measured_in_season_alone": {
+      "percent": 0.339,
+      "percent_error": 0.386,
+      "points": 15.4,
+      "points_error": 17.5,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -4.4,
+     "chance_faster_next": 0.33
+    }
    },
    "Racecraft": {
-    "value": 79,
+    "value": 78.73,
     "se": 4.0,
-    "certainty": "Low",
+    "certainty": "Medium",
+    "status": "measured",
     "evidence": "finish against the team-mate, less what start and pace explain"
    },
    "Consistency": {
-    "value": 65,
+    "value": 64.95,
     "se": 10.0,
     "certainty": "Low",
+    "status": "not proven",
     "evidence": "0 accidents, spins and collisions in 3 starts, and experience"
    },
    "WetWeather": {
-    "value": 79,
+    "value": 79.04,
     "se": 3.6,
     "certainty": "Low",
+    "status": "not proven",
     "evidence": "wet qualifying and races against the team-mate, beyond pace"
    },
    "TechnicalFeedback": {
     "value": null,
     "se": null,
     "certainty": "none",
+    "status": "not measurable",
     "evidence": "results do not show it"
    }
   }
@@ -976,33 +1390,51 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 78,
-    "se": 7.5,
+    "value": 76.61,
+    "se": 7.9,
     "certainty": "Low",
-    "evidence": "qualifying and races against team-mates, 9 starts"
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 8 times, finishes of 9 starts",
+    "season": 2024,
+    "team_mate": {
+     "name": "Alex Albon",
+     "measured_in_season_alone": {
+      "percent": -0.1,
+      "percent_error": 0.151,
+      "points": -4.5,
+      "points_error": 6.9,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -4.4,
+     "chance_faster_next": 0.31
+    }
    },
    "Racecraft": {
-    "value": 79,
+    "value": 79.04,
     "se": 4.0,
-    "certainty": "Low",
+    "certainty": "Medium",
+    "status": "measured",
     "evidence": "finish against the team-mate, less what start and pace explain"
    },
    "Consistency": {
-    "value": 63,
+    "value": 62.99,
     "se": 9.9,
     "certainty": "Low",
+    "status": "not proven",
     "evidence": "2 accidents, spins and collisions in 9 starts, and experience"
    },
    "WetWeather": {
-    "value": 78,
+    "value": 77.56,
     "se": 3.6,
     "certainty": "Low",
+    "status": "not proven",
     "evidence": "wet qualifying and races against the team-mate, beyond pace"
    },
    "TechnicalFeedback": {
     "value": null,
     "se": null,
     "certainty": "none",
+    "status": "not measurable",
     "evidence": "results do not show it"
    }
   }

@@ -1,0 +1,1262 @@
+[
+ {
+  "name": "Kimi Räikkönen",
+  "wikidata": "Q11192",
+  "page": "Kimi Räikkönen",
+  "last_series": "f1",
+  "last_season": 2021,
+  "basis": "Formula One",
+  "value_season": 2022,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 70.52,
+    "se": 6.1,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 324 times, finishes of 349 starts",
+    "season": 2021,
+    "team_mate": {
+     "name": "Antonio Giovinazzi",
+     "measured_in_season_alone": {
+      "percent": -0.184,
+      "percent_error": 0.113,
+      "points": -8.4,
+      "points_error": 5.1,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -3.7,
+     "chance_faster_next": 0.27
+    }
+   },
+   "Racecraft": {
+    "value": 84.06,
+    "se": 5.9,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 82.01,
+    "se": 5.0,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "25 accidents, spins and collisions in 349 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 76.46,
+    "se": 3.0,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Fernando Alonso",
+  "wikidata": "Q10514",
+  "page": "Fernando Alonso",
+  "last_series": "f1",
+  "last_season": 2021,
+  "basis": "Formula One",
+  "value_season": 2022,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 83.72,
+    "se": 6.0,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 302 times, finishes of 333 starts",
+    "season": 2021,
+    "team_mate": {
+     "name": "Esteban Ocon",
+     "measured_in_season_alone": {
+      "percent": 0.037,
+      "percent_error": 0.117,
+      "points": 1.7,
+      "points_error": 5.3,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 3.3,
+     "chance_faster_next": 0.68
+    }
+   },
+   "Racecraft": {
+    "value": 88.02,
+    "se": 6.4,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 82.38,
+    "se": 5.0,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "22 accidents, spins and collisions in 333 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 80.58,
+    "se": 2.9,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Robert Kubica",
+  "wikidata": "Q160359",
+  "page": "Robert Kubica",
+  "last_series": "f1",
+  "last_season": 2021,
+  "basis": "Formula One",
+  "value_season": 2022,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 53.36,
+    "se": 7.8,
+    "certainty": "Low",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 92 times, finishes of 99 starts",
+    "season": 2021,
+    "team_mate": {
+     "name": "Antonio Giovinazzi",
+     "measured_in_season_alone": {
+      "percent": -1.706,
+      "percent_error": 0.281,
+      "points": -77.6,
+      "points_error": 12.8,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -20.9,
+     "chance_faster_next": 0.01
+    }
+   },
+   "Racecraft": {
+    "value": 78.92,
+    "se": 6.6,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 84.22,
+    "se": 5.5,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "4 accidents, spins and collisions in 99 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 81.09,
+    "se": 3.4,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Sebastian Vettel",
+  "wikidata": "Q42311",
+  "page": "Sebastian Vettel",
+  "last_series": "f1",
+  "last_season": 2021,
+  "basis": "Formula One",
+  "value_season": 2022,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 78.01,
+    "se": 5.1,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 254 times, finishes of 279 starts",
+    "season": 2021,
+    "team_mate": {
+     "name": "Lance Stroll",
+     "measured_in_season_alone": {
+      "percent": 0.03,
+      "percent_error": 0.119,
+      "points": 1.4,
+      "points_error": 5.4,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 0.7,
+     "chance_faster_next": 0.54
+    }
+   },
+   "Racecraft": {
+    "value": 78.7,
+    "se": 5.7,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 83.51,
+    "se": 4.9,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "15 accidents, spins and collisions in 279 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 80.46,
+    "se": 3.0,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Lewis Hamilton",
+  "wikidata": "Q9673",
+  "page": "Lewis Hamilton",
+  "last_series": "f1",
+  "last_season": 2021,
+  "basis": "Formula One",
+  "value_season": 2022,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 87.34,
+    "se": 6.2,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 263 times, finishes of 288 starts",
+    "season": 2021,
+    "team_mate": {
+     "name": "Valtteri Bottas",
+     "measured_in_season_alone": {
+      "percent": 0.34,
+      "percent_error": 0.093,
+      "points": 15.5,
+      "points_error": 4.2,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 11.3,
+     "chance_faster_next": 0.97
+    }
+   },
+   "Racecraft": {
+    "value": 89.84,
+    "se": 6.1,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 85.59,
+    "se": 4.7,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "13 accidents, spins and collisions in 288 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 82.31,
+    "se": 2.9,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Sergio Pérez",
+  "wikidata": "Q82805",
+  "page": "Sergio Pérez",
+  "last_series": "f1",
+  "last_season": 2021,
+  "basis": "Formula One",
+  "value_season": 2022,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 77.52,
+    "se": 5.1,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 194 times, finishes of 213 starts",
+    "season": 2021,
+    "team_mate": {
+     "name": "Max Verstappen",
+     "measured_in_season_alone": {
+      "percent": -0.595,
+      "percent_error": 0.091,
+      "points": -27.0,
+      "points_error": 4.1,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -22.1,
+     "chance_faster_next": 0.0
+    }
+   },
+   "Racecraft": {
+    "value": 76.58,
+    "se": 5.6,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 82.36,
+    "se": 5.2,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "12 accidents, spins and collisions in 213 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 75.74,
+    "se": 3.1,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Daniel Ricciardo",
+  "wikidata": "Q82816",
+  "page": "Daniel Ricciardo",
+  "last_series": "f1",
+  "last_season": 2021,
+  "basis": "Formula One",
+  "value_season": 2022,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 82.25,
+    "se": 5.1,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 187 times, finishes of 210 starts",
+    "season": 2021,
+    "team_mate": {
+     "name": "Lando Norris",
+     "measured_in_season_alone": {
+      "percent": -0.369,
+      "percent_error": 0.109,
+      "points": -16.8,
+      "points_error": 5.0,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -11.5,
+     "chance_faster_next": 0.04
+    }
+   },
+   "Racecraft": {
+    "value": 78.78,
+    "se": 5.6,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 84.78,
+    "se": 4.9,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "7 accidents, spins and collisions in 210 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 76.25,
+    "se": 3.1,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Valtteri Bottas",
+  "wikidata": "Q138745",
+  "page": "Valtteri Bottas",
+  "last_series": "f1",
+  "last_season": 2021,
+  "basis": "Formula One",
+  "value_season": 2022,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 76.09,
+    "se": 6.2,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 163 times, finishes of 178 starts",
+    "season": 2021,
+    "team_mate": {
+     "name": "Lewis Hamilton",
+     "measured_in_season_alone": {
+      "percent": -0.34,
+      "percent_error": 0.093,
+      "points": -15.5,
+      "points_error": 4.2,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -11.3,
+     "chance_faster_next": 0.03
+    }
+   },
+   "Racecraft": {
+    "value": 72.43,
+    "se": 5.9,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 85.79,
+    "se": 4.9,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "4 accidents, spins and collisions in 178 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 75.51,
+    "se": 3.2,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Esteban Ocon",
+  "wikidata": "Q15074165",
+  "page": "Esteban Ocon",
+  "last_series": "f1",
+  "last_season": 2021,
+  "basis": "Formula One",
+  "value_season": 2022,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 80.45,
+    "se": 5.3,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 83 times, finishes of 89 starts",
+    "season": 2021,
+    "team_mate": {
+     "name": "Fernando Alonso",
+     "measured_in_season_alone": {
+      "percent": -0.037,
+      "percent_error": 0.117,
+      "points": -1.7,
+      "points_error": 5.3,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -3.3,
+     "chance_faster_next": 0.32
+    }
+   },
+   "Racecraft": {
+    "value": 83.0,
+    "se": 5.4,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 82.98,
+    "se": 5.4,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "5 accidents, spins and collisions in 89 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 79.95,
+    "se": 3.4,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Max Verstappen",
+  "wikidata": "Q2239218",
+  "page": "Max Verstappen",
+  "last_series": "f1",
+  "last_season": 2021,
+  "basis": "Formula One",
+  "value_season": 2022,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 99.64,
+    "se": 5.2,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 129 times, finishes of 141 starts",
+    "season": 2021,
+    "team_mate": {
+     "name": "Sergio Pérez",
+     "measured_in_season_alone": {
+      "percent": 0.595,
+      "percent_error": 0.091,
+      "points": 27.0,
+      "points_error": 4.1,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 22.1,
+     "chance_faster_next": 1.0
+    }
+   },
+   "Racecraft": {
+    "value": 84.25,
+    "se": 5.3,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 77.1,
+    "se": 5.8,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "14 accidents, spins and collisions in 141 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 84.69,
+    "se": 3.3,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Carlos Sainz Jr.",
+  "wikidata": "Q544856",
+  "page": "Carlos Sainz Jr.",
+  "last_series": "f1",
+  "last_season": 2021,
+  "basis": "Formula One",
+  "value_season": 2022,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 83.49,
+    "se": 5.2,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 131 times, finishes of 140 starts",
+    "season": 2021,
+    "team_mate": {
+     "name": "Charles Leclerc",
+     "measured_in_season_alone": {
+      "percent": -0.09,
+      "percent_error": 0.087,
+      "points": -4.1,
+      "points_error": 4.0,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -7.3,
+     "chance_faster_next": 0.12
+    }
+   },
+   "Racecraft": {
+    "value": 81.31,
+    "se": 5.3,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 81.64,
+    "se": 5.4,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "9 accidents, spins and collisions in 140 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 80.58,
+    "se": 3.4,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Charles Leclerc",
+  "wikidata": "Q17541912",
+  "page": "Charles Leclerc",
+  "last_series": "f1",
+  "last_season": 2021,
+  "basis": "Formula One",
+  "value_season": 2022,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 90.76,
+    "se": 5.3,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 78 times, finishes of 80 starts",
+    "season": 2021,
+    "team_mate": {
+     "name": "Carlos Sainz Jr.",
+     "measured_in_season_alone": {
+      "percent": 0.09,
+      "percent_error": 0.087,
+      "points": 4.1,
+      "points_error": 4.0,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 7.3,
+     "chance_faster_next": 0.88
+    }
+   },
+   "Racecraft": {
+    "value": 79.24,
+    "se": 4.9,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 77.72,
+    "se": 6.1,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "8 accidents, spins and collisions in 80 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 77.54,
+    "se": 3.5,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Antonio Giovinazzi",
+  "wikidata": "Q7084843",
+  "page": "Antonio Giovinazzi",
+  "last_series": "f1",
+  "last_season": 2021,
+  "basis": "Formula One",
+  "value_season": 2022,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 74.26,
+    "se": 6.1,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 59 times, finishes of 62 starts",
+    "season": 2021,
+    "team_mate": {
+     "name": "Kimi Räikkönen",
+     "measured_in_season_alone": {
+      "percent": 0.184,
+      "percent_error": 0.113,
+      "points": 8.4,
+      "points_error": 5.1,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 3.7,
+     "chance_faster_next": 0.73
+    }
+   },
+   "Racecraft": {
+    "value": 74.58,
+    "se": 5.2,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 78.39,
+    "se": 6.4,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "4 accidents, spins and collisions in 62 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 78.83,
+    "se": 3.5,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Pierre Gasly",
+  "wikidata": "Q11816647",
+  "page": "Pierre Gasly",
+  "last_series": "f1",
+  "last_season": 2021,
+  "basis": "Formula One",
+  "value_season": 2022,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 79.55,
+    "se": 5.7,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 76 times, finishes of 86 starts",
+    "season": 2021,
+    "team_mate": {
+     "name": "Yuki Tsunoda",
+     "measured_in_season_alone": {
+      "percent": 0.646,
+      "percent_error": 0.109,
+      "points": 29.4,
+      "points_error": 4.9,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 14.9,
+     "chance_faster_next": 0.97
+    }
+   },
+   "Racecraft": {
+    "value": 79.43,
+    "se": 5.1,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 82.97,
+    "se": 5.5,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "4 accidents, spins and collisions in 86 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 78.87,
+    "se": 3.4,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Lance Stroll",
+  "wikidata": "Q16238921",
+  "page": "Lance Stroll",
+  "last_series": "f1",
+  "last_season": 2021,
+  "basis": "Formula One",
+  "value_season": 2022,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 77.3,
+    "se": 5.3,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 94 times, finishes of 100 starts",
+    "season": 2021,
+    "team_mate": {
+     "name": "Sebastian Vettel",
+     "measured_in_season_alone": {
+      "percent": -0.03,
+      "percent_error": 0.119,
+      "points": -1.4,
+      "points_error": 5.4,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -0.7,
+     "chance_faster_next": 0.46
+    }
+   },
+   "Racecraft": {
+    "value": 79.66,
+    "se": 5.1,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 77.24,
+    "se": 5.9,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "11 accidents, spins and collisions in 100 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 79.78,
+    "se": 3.4,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "George Russell",
+  "wikidata": "Q17319645",
+  "page": "George Russell (racing driver)",
+  "last_series": "f1",
+  "last_season": 2021,
+  "basis": "Formula One",
+  "value_season": 2022,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 89.2,
+    "se": 6.7,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 56 times, finishes of 60 starts",
+    "season": 2021,
+    "team_mate": {
+     "name": "Nicholas Latifi",
+     "measured_in_season_alone": {
+      "percent": 0.442,
+      "percent_error": 0.091,
+      "points": 20.1,
+      "points_error": 4.2,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 20.4,
+     "chance_faster_next": 1.0
+    }
+   },
+   "Racecraft": {
+    "value": 77.38,
+    "se": 4.6,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 73.83,
+    "se": 6.9,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "7 accidents, spins and collisions in 60 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 79.15,
+    "se": 3.5,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Nicholas Latifi",
+  "wikidata": "Q8898994",
+  "page": "Nicholas Latifi",
+  "last_series": "f1",
+  "last_season": 2021,
+  "basis": "Formula One",
+  "value_season": 2022,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 68.76,
+    "se": 7.9,
+    "certainty": "Low",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 37 times, finishes of 39 starts",
+    "season": 2021,
+    "team_mate": {
+     "name": "George Russell",
+     "measured_in_season_alone": {
+      "percent": -0.442,
+      "percent_error": 0.091,
+      "points": -20.1,
+      "points_error": 4.2,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -20.4,
+     "chance_faster_next": 0.0
+    }
+   },
+   "Racecraft": {
+    "value": 79.52,
+    "se": 4.3,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 72.53,
+    "se": 7.6,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "4 accidents, spins and collisions in 39 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 78.61,
+    "se": 3.5,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Lando Norris",
+  "wikidata": "Q22007193",
+  "page": "Lando Norris",
+  "last_series": "f1",
+  "last_season": 2021,
+  "basis": "Formula One",
+  "value_season": 2022,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 93.79,
+    "se": 5.8,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 56 times, finishes of 60 starts",
+    "season": 2021,
+    "team_mate": {
+     "name": "Daniel Ricciardo",
+     "measured_in_season_alone": {
+      "percent": 0.369,
+      "percent_error": 0.109,
+      "points": 16.8,
+      "points_error": 5.0,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 11.5,
+     "chance_faster_next": 0.96
+    }
+   },
+   "Racecraft": {
+    "value": 77.59,
+    "se": 4.6,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 80.02,
+    "se": 6.3,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "2 accidents, spins and collisions in 60 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 78.08,
+    "se": 3.5,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Mick Schumacher",
+  "wikidata": "Q18119599",
+  "page": "Mick Schumacher",
+  "last_series": "f1",
+  "last_season": 2021,
+  "basis": "Formula One",
+  "value_season": 2022,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 79.83,
+    "se": 7.9,
+    "certainty": "Low",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 19 times, finishes of 22 starts",
+    "season": 2021,
+    "team_mate": {
+     "name": "Nikita Mazepin",
+     "measured_in_season_alone": {
+      "percent": 0.735,
+      "percent_error": 0.135,
+      "points": 33.4,
+      "points_error": 6.1,
+      "from": "qualifying and places"
+     },
+     "ahead_next": 16.9,
+     "chance_faster_next": 0.97
+    }
+   },
+   "Racecraft": {
+    "value": 77.81,
+    "se": 3.9,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 69.94,
+    "se": 8.4,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "2 accidents, spins and collisions in 22 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 78.76,
+    "se": 3.6,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Yuki Tsunoda",
+  "wikidata": "Q59209579",
+  "page": "Yuki Tsunoda",
+  "last_series": "f1",
+  "last_season": 2021,
+  "basis": "Formula One",
+  "value_season": 2022,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 64.65,
+    "se": 7.3,
+    "certainty": "Low",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 19 times, finishes of 21 starts",
+    "season": 2021,
+    "team_mate": {
+     "name": "Pierre Gasly",
+     "measured_in_season_alone": {
+      "percent": -0.646,
+      "percent_error": 0.109,
+      "points": -29.4,
+      "points_error": 4.9,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -14.9,
+     "chance_faster_next": 0.03
+    }
+   },
+   "Racecraft": {
+    "value": 78.7,
+    "se": 3.9,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 71.43,
+    "se": 8.3,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "1 accidents, spins and collisions in 21 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 78.58,
+    "se": 3.5,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ },
+ {
+  "name": "Nikita Mazepin",
+  "wikidata": "Q22008968",
+  "page": "Nikita Mazepin",
+  "last_series": "f1",
+  "last_season": 2021,
+  "basis": "Formula One",
+  "value_season": 2022,
+  "value_is": "average of the season",
+  "skills": {
+   "Pace": {
+    "value": 62.88,
+    "se": 7.9,
+    "certainty": "Low",
+    "status": "measured",
+    "evidence": "against team-mates: dry qualifying 19 times, finishes of 21 starts",
+    "season": 2021,
+    "team_mate": {
+     "name": "Mick Schumacher",
+     "measured_in_season_alone": {
+      "percent": -0.735,
+      "percent_error": 0.135,
+      "points": -33.4,
+      "points_error": 6.1,
+      "from": "qualifying and places"
+     },
+     "ahead_next": -16.9,
+     "chance_faster_next": 0.03
+    }
+   },
+   "Racecraft": {
+    "value": 79.14,
+    "se": 3.9,
+    "certainty": "Medium",
+    "status": "measured",
+    "evidence": "finish against the team-mate, less what start and pace explain"
+   },
+   "Consistency": {
+    "value": 67.8,
+    "se": 8.7,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "3 accidents, spins and collisions in 21 starts, and experience"
+   },
+   "WetWeather": {
+    "value": 79.28,
+    "se": 3.6,
+    "certainty": "Low",
+    "status": "not proven",
+    "evidence": "wet qualifying and races against the team-mate, beyond pace"
+   },
+   "TechnicalFeedback": {
+    "value": null,
+    "se": null,
+    "certainty": "none",
+    "status": "not measurable",
+    "evidence": "results do not show it"
+   }
+  }
+ }
+]
