@@ -71,7 +71,7 @@ def squeeze(value):
 class Data:
     """everything read once: results, and with lap times the race gaps of team-mates and the mistakes"""
     def __init__(self, f1, people, races, circuit, laps=None):
-        self.f1, self.people, self.races, self.laps, self.gaps, self.errors = f1, people, races, laps is not None, {}, {}
+        self.f1, self.people, self.races, self.circuit, self.laps, self.gaps, self.errors = f1, people, races, circuit, laps is not None, {}, {}
         if self.laps:
             from . import mistakes, race_pace
             self.gaps, table = race_pace.all_gaps(laps, f1, circuit)

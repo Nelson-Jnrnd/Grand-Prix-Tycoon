@@ -1,0 +1,272 @@
+{
+ "Albert Park Circuit": {
+  "SlowCorners": 0.4,
+  "FastCorners": 0.35,
+  "StreetCircuits": 0.25
+ },
+ "Autódromo José Carlos Pace": {
+  "SlowCorners": 0.52,
+  "FastCorners": 0.48,
+  "StreetCircuits": 0.0
+ },
+ "Autodromo Enzo e Dino Ferrari": {
+  "SlowCorners": 0.52,
+  "FastCorners": 0.48,
+  "StreetCircuits": 0.0
+ },
+ "Silverstone Circuit": {
+  "SlowCorners": 0.34,
+  "FastCorners": 0.66,
+  "StreetCircuits": 0.0
+ },
+ "Circuit de Catalunya": {
+  "SlowCorners": 0.34,
+  "FastCorners": 0.66,
+  "StreetCircuits": 0.0
+ },
+ "Nürburgring": {
+  "SlowCorners": 0.56,
+  "FastCorners": 0.44,
+  "StreetCircuits": 0.0
+ },
+ "Circuit de Monaco": {
+  "SlowCorners": 0.38,
+  "FastCorners": 0.12,
+  "StreetCircuits": 0.5
+ },
+ "Circuit Gilles Villeneuve": {
+  "SlowCorners": 0.55,
+  "FastCorners": 0.2,
+  "StreetCircuits": 0.25
+ },
+ "Circuit de Nevers Magny-Cours": {
+  "SlowCorners": 0.53,
+  "FastCorners": 0.47,
+  "StreetCircuits": 0.0
+ },
+ "Hockenheimring": {
+  "SlowCorners": 0.52,
+  "FastCorners": 0.48,
+  "StreetCircuits": 0.0
+ },
+ "Hungaroring": {
+  "SlowCorners": 0.44,
+  "FastCorners": 0.56,
+  "StreetCircuits": 0.0
+ },
+ "Circuit de Spa-Francorchamps": {
+  "SlowCorners": 0.41,
+  "FastCorners": 0.59,
+  "StreetCircuits": 0.0
+ },
+ "Autodromo Nazionale di Monza": {
+  "SlowCorners": 0.3,
+  "FastCorners": 0.7,
+  "StreetCircuits": 0.0
+ },
+ "Indianapolis Motor Speedway": {
+  "SlowCorners": 0.4,
+  "FastCorners": 0.6,
+  "StreetCircuits": 0.0
+ },
+ "Suzuka Circuit": {
+  "SlowCorners": 0.37,
+  "FastCorners": 0.63,
+  "StreetCircuits": 0.0
+ },
+ "Sepang International Circuit": {
+  "SlowCorners": 0.55,
+  "FastCorners": 0.45,
+  "StreetCircuits": 0.0
+ },
+ "Bahrain International Circuit": {
+  "SlowCorners": 0.67,
+  "FastCorners": 0.33,
+  "StreetCircuits": 0.0
+ },
+ "Shanghai International Circuit": {
+  "SlowCorners": 0.61,
+  "FastCorners": 0.39,
+  "StreetCircuits": 0.0
+ },
+ "Istanbul Park": {
+  "SlowCorners": 0.54,
+  "FastCorners": 0.46,
+  "StreetCircuits": 0.0
+ },
+ "Fuji Speedway": {
+  "SlowCorners": 0.51,
+  "FastCorners": 0.49,
+  "StreetCircuits": 0.0
+ },
+ "Valencia Street Circuit": {
+  "SlowCorners": 0.26,
+  "FastCorners": 0.24,
+  "StreetCircuits": 0.5
+ },
+ "Marina Bay Street Circuit": {
+  "SlowCorners": 0.32,
+  "FastCorners": 0.18,
+  "StreetCircuits": 0.5
+ },
+ "Yas Marina Circuit": {
+  "SlowCorners": 0.47,
+  "FastCorners": 0.53,
+  "StreetCircuits": 0.0
+ },
+ "Korea International Circuit": {
+  "SlowCorners": 0.51,
+  "FastCorners": 0.49,
+  "StreetCircuits": 0.0
+ },
+ "Buddh International Circuit": {
+  "SlowCorners": 0.51,
+  "FastCorners": 0.49,
+  "StreetCircuits": 0.0
+ },
+ "Circuit of the Americas": {
+  "SlowCorners": 0.58,
+  "FastCorners": 0.42,
+  "StreetCircuits": 0.0
+ },
+ "Red Bull Ring": {
+  "SlowCorners": 0.47,
+  "FastCorners": 0.53,
+  "StreetCircuits": 0.0
+ },
+ "Sochi Autodrom": {
+  "SlowCorners": 0.37,
+  "FastCorners": 0.38,
+  "StreetCircuits": 0.25
+ },
+ "Autódromo Hermanos Rodríguez": {
+  "SlowCorners": 0.63,
+  "FastCorners": 0.37,
+  "StreetCircuits": 0.0
+ },
+ "Baku City Circuit": {
+  "SlowCorners": 0.3,
+  "FastCorners": 0.2,
+  "StreetCircuits": 0.5
+ },
+ "Circuit Paul Ricard": {
+  "SlowCorners": 0.48,
+  "FastCorners": 0.52,
+  "StreetCircuits": 0.0
+ },
+ "Autodromo Internazionale del Mugello": {
+  "SlowCorners": 0.2,
+  "FastCorners": 0.8,
+  "StreetCircuits": 0.0
+ },
+ "Algarve International Circuit": {
+  "SlowCorners": 0.62,
+  "FastCorners": 0.38,
+  "StreetCircuits": 0.0
+ },
+ "Circuit Zandvoort": {
+  "SlowCorners": 0.47,
+  "FastCorners": 0.53,
+  "StreetCircuits": 0.0
+ },
+ "Lusail International Circuit": {
+  "SlowCorners": 0.26,
+  "FastCorners": 0.74,
+  "StreetCircuits": 0.0
+ },
+ "Jeddah Corniche Circuit": {
+  "SlowCorners": 0.23,
+  "FastCorners": 0.27,
+  "StreetCircuits": 0.5
+ },
+ "Miami International Autodrome": {
+  "SlowCorners": 0.44,
+  "FastCorners": 0.31,
+  "StreetCircuits": 0.25
+ },
+ "Las Vegas Strip Circuit": {
+  "SlowCorners": 0.27,
+  "FastCorners": 0.23,
+  "StreetCircuits": 0.5
+ },
+ "Madring": {
+  "SlowCorners": 0.25,
+  "FastCorners": 0.5,
+  "StreetCircuits": 0.25
+ },
+ "Autodromo Nazionale Monza": {
+  "SlowCorners": 0.3,
+  "FastCorners": 0.7,
+  "StreetCircuits": 0.0
+ },
+ "Circuit de Barcelona-Catalunya": {
+  "SlowCorners": 0.34,
+  "FastCorners": 0.66,
+  "StreetCircuits": 0.0
+ },
+ "Suzuka International Racing Course": {
+  "SlowCorners": 0.37,
+  "FastCorners": 0.63,
+  "StreetCircuits": 0.0
+ },
+ "Autodromo Internazionale Enzo e Dino Ferrari": {
+  "SlowCorners": 0.52,
+  "FastCorners": 0.48,
+  "StreetCircuits": 0.0
+ },
+ "Imola Circuit": {
+  "SlowCorners": 0.52,
+  "FastCorners": 0.48,
+  "StreetCircuits": 0.0
+ },
+ "Monza Circuit": {
+  "SlowCorners": 0.3,
+  "FastCorners": 0.7,
+  "StreetCircuits": 0.0
+ },
+ "Interlagos Circuit": {
+  "SlowCorners": 0.52,
+  "FastCorners": 0.48,
+  "StreetCircuits": 0.0
+ },
+ "Suzuka": {
+  "SlowCorners": 0.37,
+  "FastCorners": 0.63,
+  "StreetCircuits": 0.0
+ },
+ "Interlagos": {
+  "SlowCorners": 0.52,
+  "FastCorners": 0.48,
+  "StreetCircuits": 0.0
+ },
+ "Monza": {
+  "SlowCorners": 0.3,
+  "FastCorners": 0.7,
+  "StreetCircuits": 0.0
+ },
+ "Barcelona": {
+  "SlowCorners": 0.34,
+  "FastCorners": 0.66,
+  "StreetCircuits": 0.0
+ },
+ "Imola": {
+  "SlowCorners": 0.52,
+  "FastCorners": 0.48,
+  "StreetCircuits": 0.0
+ },
+ "Sakhir": {
+  "SlowCorners": 0.67,
+  "FastCorners": 0.33,
+  "StreetCircuits": 0.0
+ },
+ "Monaco": {
+  "SlowCorners": 0.38,
+  "FastCorners": 0.12,
+  "StreetCircuits": 0.5
+ },
+ "Silverstone": {
+  "SlowCorners": 0.34,
+  "FastCorners": 0.66,
+  "StreetCircuits": 0.0
+ }
+}

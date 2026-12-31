@@ -1,0 +1,670 @@
+{
+ "rule": {
+  "corners": "Grip is raised by 1 % in one corner at a time (from the speed peak before it to the peak after it) in a simulated lap on the centre line; the time saved is the corner weight. A corner counts as slow below a simulated apex speed of 60 km/h, as fast above 160 km/h, in proportion between. The limits were set so that the average calendar is split about half and half.",
+  "sum": "the three weights of a circuit sum to 1",
+  "licence": "centre lines MIT, copyright Tomislav Bacinger; weights are our own calculation",
+  "street": "0.5 for streets lined with barriers, 0.25 where walls stand in parts, else 0: a judgement from the kind of circuit, not a measurement. The rest of the weight is shared by slow and fast corners."
+ },
+ "calendar_mean_2006_2026": {
+  "SlowCorners": 0.447,
+  "FastCorners": 0.451,
+  "StreetCircuits": 0.102
+ },
+ "game_mean_six": {
+  "SlowCorners": 0.43,
+  "FastCorners": 0.487,
+  "StreetCircuits": 0.083
+ },
+ "game_circuits": {
+  "Sakhir Sands": {
+   "real": "Bahrain International Circuit",
+   "weights": {
+    "SlowCorners": 0.67,
+    "FastCorners": 0.33,
+    "StreetCircuits": 0.0
+   }
+  },
+  "Suzumi Circuit": {
+   "real": "Suzuka Circuit",
+   "weights": {
+    "SlowCorners": 0.37,
+    "FastCorners": 0.63,
+    "StreetCircuits": 0.0
+   }
+  },
+  "Montevista Harbour": {
+   "real": "Circuit de Monaco",
+   "weights": {
+    "SlowCorners": 0.38,
+    "FastCorners": 0.12,
+    "StreetCircuits": 0.5
+   }
+  },
+  "Silverbrook Circuit": {
+   "real": "Silverstone Circuit",
+   "weights": {
+    "SlowCorners": 0.34,
+    "FastCorners": 0.66,
+    "StreetCircuits": 0.0
+   }
+  },
+  "Monzano Park": {
+   "real": "Autodromo Nazionale di Monza",
+   "weights": {
+    "SlowCorners": 0.3,
+    "FastCorners": 0.7,
+    "StreetCircuits": 0.0
+   }
+  },
+  "Interlaguna Circuit": {
+   "real": "Autódromo José Carlos Pace",
+   "weights": {
+    "SlowCorners": 0.52,
+    "FastCorners": 0.48,
+    "StreetCircuits": 0.0
+   }
+  }
+ },
+ "circuits": [
+  {
+   "circuit_ids": [
+    1
+   ],
+   "circuit": "Albert Park Circuit",
+   "races_2006_2026": 19,
+   "weights": {
+    "SlowCorners": 0.4,
+    "FastCorners": 0.35,
+    "StreetCircuits": 0.25
+   },
+   "fast_share_of_corners": 0.469,
+   "source": "geometry au-1953 of github.com/bacinger/f1-circuits (MIT), simulated lap",
+   "walls": "park roads, walls in parts",
+   "note": "layout since 2022; earlier races had slower turns"
+  },
+  {
+   "circuit_ids": [
+    2,
+    42
+   ],
+   "circuit": "Autódromo José Carlos Pace",
+   "races_2006_2026": 20,
+   "weights": {
+    "SlowCorners": 0.52,
+    "FastCorners": 0.48,
+    "StreetCircuits": 0.0
+   },
+   "fast_share_of_corners": 0.479,
+   "source": "geometry br-1940 of github.com/bacinger/f1-circuits (MIT), simulated lap",
+   "walls": "permanent circuit"
+  },
+  {
+   "circuit_ids": [
+    3,
+    38,
+    39
+   ],
+   "circuit": "Autodromo Enzo e Dino Ferrari",
+   "races_2006_2026": 6,
+   "weights": {
+    "SlowCorners": 0.52,
+    "FastCorners": 0.48,
+    "StreetCircuits": 0.0
+   },
+   "fast_share_of_corners": 0.482,
+   "source": "geometry it-1953 of github.com/bacinger/f1-circuits (MIT), simulated lap",
+   "walls": "permanent circuit",
+   "note": "present layout; 2006 had a chicane at the end"
+  },
+  {
+   "circuit_ids": [
+    4
+   ],
+   "circuit": "Silverstone Circuit",
+   "races_2006_2026": 22,
+   "weights": {
+    "SlowCorners": 0.34,
+    "FastCorners": 0.66,
+    "StreetCircuits": 0.0
+   },
+   "fast_share_of_corners": 0.659,
+   "source": "geometry gb-1948 of github.com/bacinger/f1-circuits (MIT), simulated lap",
+   "walls": "permanent circuit",
+   "note": "layout since 2010/11"
+  },
+  {
+   "circuit_ids": [
+    5,
+    29
+   ],
+   "circuit": "Circuit de Catalunya",
+   "races_2006_2026": 21,
+   "weights": {
+    "SlowCorners": 0.34,
+    "FastCorners": 0.66,
+    "StreetCircuits": 0.0
+   },
+   "fast_share_of_corners": 0.658,
+   "source": "geometry es-1991 of github.com/bacinger/f1-circuits (MIT), simulated lap",
+   "walls": "permanent circuit",
+   "note": "layout with fast last corners (2006, 2023 on); 2007-2022 had a slow chicane there"
+  },
+  {
+   "circuit_ids": [
+    6
+   ],
+   "circuit": "Nürburgring",
+   "races_2006_2026": 6,
+   "weights": {
+    "SlowCorners": 0.56,
+    "FastCorners": 0.44,
+    "StreetCircuits": 0.0
+   },
+   "fast_share_of_corners": 0.442,
+   "source": "geometry de-1927 of github.com/bacinger/f1-circuits (MIT), simulated lap",
+   "walls": "permanent circuit"
+  },
+  {
+   "circuit_ids": [
+    7
+   ],
+   "circuit": "Circuit de Monaco",
+   "races_2006_2026": 20,
+   "weights": {
+    "SlowCorners": 0.38,
+    "FastCorners": 0.12,
+    "StreetCircuits": 0.5
+   },
+   "fast_share_of_corners": 0.234,
+   "source": "geometry mc-1929 of github.com/bacinger/f1-circuits (MIT), simulated lap",
+   "walls": "streets, barriers most of the lap"
+  },
+  {
+   "circuit_ids": [
+    8
+   ],
+   "circuit": "Circuit Gilles Villeneuve",
+   "races_2006_2026": 18,
+   "weights": {
+    "SlowCorners": 0.55,
+    "FastCorners": 0.2,
+    "StreetCircuits": 0.25
+   },
+   "fast_share_of_corners": 0.26,
+   "source": "geometry ca-1978 of github.com/bacinger/f1-circuits (MIT), simulated lap",
+   "walls": "island park roads, walls at corner exits"
+  },
+  {
+   "circuit_ids": [
+    9
+   ],
+   "circuit": "Circuit de Nevers Magny-Cours",
+   "races_2006_2026": 3,
+   "weights": {
+    "SlowCorners": 0.53,
+    "FastCorners": 0.47,
+    "StreetCircuits": 0.0
+   },
+   "fast_share_of_corners": 0.47,
+   "source": "geometry fr-1960 of github.com/bacinger/f1-circuits (MIT), simulated lap",
+   "walls": "permanent circuit"
+  },
+  {
+   "circuit_ids": [
+    11
+   ],
+   "circuit": "Hockenheimring",
+   "races_2006_2026": 8,
+   "weights": {
+    "SlowCorners": 0.52,
+    "FastCorners": 0.48,
+    "StreetCircuits": 0.0
+   },
+   "fast_share_of_corners": 0.483,
+   "source": "geometry de-1932 of github.com/bacinger/f1-circuits (MIT), simulated lap",
+   "walls": "permanent circuit"
+  },
+  {
+   "circuit_ids": [
+    12
+   ],
+   "circuit": "Hungaroring",
+   "races_2006_2026": 21,
+   "weights": {
+    "SlowCorners": 0.44,
+    "FastCorners": 0.56,
+    "StreetCircuits": 0.0
+   },
+   "fast_share_of_corners": 0.56,
+   "source": "geometry hu-1986 of github.com/bacinger/f1-circuits (MIT), simulated lap",
+   "walls": "permanent circuit"
+  },
+  {
+   "circuit_ids": [
+    13
+   ],
+   "circuit": "Circuit de Spa-Francorchamps",
+   "races_2006_2026": 20,
+   "weights": {
+    "SlowCorners": 0.41,
+    "FastCorners": 0.59,
+    "StreetCircuits": 0.0
+   },
+   "fast_share_of_corners": 0.588,
+   "source": "geometry be-1925 of github.com/bacinger/f1-circuits (MIT), simulated lap",
+   "walls": "permanent circuit"
+  },
+  {
+   "circuit_ids": [
+    14,
+    26,
+    41
+   ],
+   "circuit": "Autodromo Nazionale di Monza",
+   "races_2006_2026": 21,
+   "weights": {
+    "SlowCorners": 0.3,
+    "FastCorners": 0.7,
+    "StreetCircuits": 0.0
+   },
+   "fast_share_of_corners": 0.702,
+   "source": "geometry it-1922 of github.com/bacinger/f1-circuits (MIT), simulated lap",
+   "walls": "permanent circuit"
+  },
+  {
+   "circuit_ids": [
+    15
+   ],
+   "circuit": "Indianapolis Motor Speedway",
+   "races_2006_2026": 2,
+   "weights": {
+    "SlowCorners": 0.4,
+    "FastCorners": 0.6,
+    "StreetCircuits": 0.0
+   },
+   "fast_share_of_corners": 0.605,
+   "source": "geometry us-1909 of github.com/bacinger/f1-circuits (MIT), simulated lap",
+   "walls": "permanent circuit"
+  },
+  {
+   "circuit_ids": [
+    16,
+    34
+   ],
+   "circuit": "Suzuka Circuit",
+   "races_2006_2026": 17,
+   "weights": {
+    "SlowCorners": 0.37,
+    "FastCorners": 0.63,
+    "StreetCircuits": 0.0
+   },
+   "fast_share_of_corners": 0.627,
+   "source": "geometry jp-1962 of github.com/bacinger/f1-circuits (MIT), simulated lap",
+   "walls": "permanent circuit"
+  },
+  {
+   "circuit_ids": [
+    17
+   ],
+   "circuit": "Sepang International Circuit",
+   "races_2006_2026": 13,
+   "weights": {
+    "SlowCorners": 0.55,
+    "FastCorners": 0.45,
+    "StreetCircuits": 0.0
+   },
+   "fast_share_of_corners": 0.448,
+   "source": "geometry my-1999 of github.com/bacinger/f1-circuits (MIT), simulated lap",
+   "walls": "permanent circuit"
+  },
+  {
+   "circuit_ids": [
+    18
+   ],
+   "circuit": "Bahrain International Circuit",
+   "races_2006_2026": 20,
+   "weights": {
+    "SlowCorners": 0.67,
+    "FastCorners": 0.33,
+    "StreetCircuits": 0.0
+   },
+   "fast_share_of_corners": 0.329,
+   "source": "geometry bh-2002 of github.com/bacinger/f1-circuits (MIT), simulated lap",
+   "walls": "permanent circuit",
+   "note": "Grand Prix layout; not the outer layout of Sakhir 2020 (exclude) nor the long lap of 2010"
+  },
+  {
+   "circuit_ids": [
+    19
+   ],
+   "circuit": "Shanghai International Circuit",
+   "races_2006_2026": 17,
+   "weights": {
+    "SlowCorners": 0.61,
+    "FastCorners": 0.39,
+    "StreetCircuits": 0.0
+   },
+   "fast_share_of_corners": 0.392,
+   "source": "geometry cn-2004 of github.com/bacinger/f1-circuits (MIT), simulated lap",
+   "walls": "permanent circuit"
+  },
+  {
+   "circuit_ids": [
+    20
+   ],
+   "circuit": "Istanbul Park",
+   "races_2006_2026": 8,
+   "weights": {
+    "SlowCorners": 0.54,
+    "FastCorners": 0.46,
+    "StreetCircuits": 0.0
+   },
+   "fast_share_of_corners": 0.455,
+   "source": "geometry tr-2005 of github.com/bacinger/f1-circuits (MIT), simulated lap",
+   "walls": "permanent circuit"
+  },
+  {
+   "circuit_ids": [
+    21
+   ],
+   "circuit": "Fuji Speedway",
+   "races_2006_2026": 2,
+   "weights": {
+    "SlowCorners": 0.51,
+    "FastCorners": 0.49,
+    "StreetCircuits": 0.0
+   },
+   "fast_share_of_corners": 0.489,
+   "source": "no public centre line found: calendar average for slow/fast, not measured",
+   "walls": "permanent circuit"
+  },
+  {
+   "circuit_ids": [
+    22
+   ],
+   "circuit": "Valencia Street Circuit",
+   "races_2006_2026": 5,
+   "weights": {
+    "SlowCorners": 0.26,
+    "FastCorners": 0.24,
+    "StreetCircuits": 0.5
+   },
+   "fast_share_of_corners": 0.489,
+   "source": "no public centre line found: calendar average for slow/fast, not measured",
+   "walls": "harbour street circuit"
+  },
+  {
+   "circuit_ids": [
+    23
+   ],
+   "circuit": "Marina Bay Street Circuit",
+   "races_2006_2026": 17,
+   "weights": {
+    "SlowCorners": 0.32,
+    "FastCorners": 0.18,
+    "StreetCircuits": 0.5
+   },
+   "fast_share_of_corners": 0.358,
+   "source": "geometry sg-2008 of github.com/bacinger/f1-circuits (MIT), simulated lap",
+   "walls": "streets, barriers most of the lap",
+   "note": "layout since 2023; earlier laps had more slow corners"
+  },
+  {
+   "circuit_ids": [
+    24
+   ],
+   "circuit": "Yas Marina Circuit",
+   "races_2006_2026": 18,
+   "weights": {
+    "SlowCorners": 0.47,
+    "FastCorners": 0.53,
+    "StreetCircuits": 0.0
+   },
+   "fast_share_of_corners": 0.531,
+   "source": "geometry ae-2009 of github.com/bacinger/f1-circuits (MIT), simulated lap",
+   "walls": "permanent circuit",
+   "note": "layout since 2021"
+  },
+  {
+   "circuit_ids": [
+    25
+   ],
+   "circuit": "Korea International Circuit",
+   "races_2006_2026": 4,
+   "weights": {
+    "SlowCorners": 0.51,
+    "FastCorners": 0.49,
+    "StreetCircuits": 0.0
+   },
+   "fast_share_of_corners": 0.489,
+   "source": "no public centre line found: calendar average for slow/fast, not measured",
+   "walls": "permanent circuit"
+  },
+  {
+   "circuit_ids": [
+    27
+   ],
+   "circuit": "Buddh International Circuit",
+   "races_2006_2026": 3,
+   "weights": {
+    "SlowCorners": 0.51,
+    "FastCorners": 0.49,
+    "StreetCircuits": 0.0
+   },
+   "fast_share_of_corners": 0.489,
+   "source": "no public centre line found: calendar average for slow/fast, not measured",
+   "walls": "permanent circuit"
+  },
+  {
+   "circuit_ids": [
+    28
+   ],
+   "circuit": "Circuit of the Americas",
+   "races_2006_2026": 14,
+   "weights": {
+    "SlowCorners": 0.58,
+    "FastCorners": 0.42,
+    "StreetCircuits": 0.0
+   },
+   "fast_share_of_corners": 0.419,
+   "source": "geometry us-2012 of github.com/bacinger/f1-circuits (MIT), simulated lap",
+   "walls": "permanent circuit"
+  },
+  {
+   "circuit_ids": [
+    30
+   ],
+   "circuit": "Red Bull Ring",
+   "races_2006_2026": 15,
+   "weights": {
+    "SlowCorners": 0.47,
+    "FastCorners": 0.53,
+    "StreetCircuits": 0.0
+   },
+   "fast_share_of_corners": 0.533,
+   "source": "geometry at-1969 of github.com/bacinger/f1-circuits (MIT), simulated lap",
+   "walls": "permanent circuit"
+  },
+  {
+   "circuit_ids": [
+    31
+   ],
+   "circuit": "Sochi Autodrom",
+   "races_2006_2026": 8,
+   "weights": {
+    "SlowCorners": 0.37,
+    "FastCorners": 0.38,
+    "StreetCircuits": 0.25
+   },
+   "fast_share_of_corners": 0.501,
+   "source": "geometry ru-2014 of github.com/bacinger/f1-circuits (MIT), simulated lap",
+   "walls": "Olympic park roads, walls in parts"
+  },
+  {
+   "circuit_ids": [
+    32
+   ],
+   "circuit": "Autódromo Hermanos Rodríguez",
+   "races_2006_2026": 11,
+   "weights": {
+    "SlowCorners": 0.63,
+    "FastCorners": 0.37,
+    "StreetCircuits": 0.0
+   },
+   "fast_share_of_corners": 0.374,
+   "source": "geometry mx-1962 of github.com/bacinger/f1-circuits (MIT), simulated lap",
+   "walls": "permanent circuit"
+  },
+  {
+   "circuit_ids": [
+    33
+   ],
+   "circuit": "Baku City Circuit",
+   "races_2006_2026": 10,
+   "weights": {
+    "SlowCorners": 0.3,
+    "FastCorners": 0.2,
+    "StreetCircuits": 0.5
+   },
+   "fast_share_of_corners": 0.407,
+   "source": "geometry az-2016 of github.com/bacinger/f1-circuits (MIT), simulated lap",
+   "walls": "city streets"
+  },
+  {
+   "circuit_ids": [
+    35
+   ],
+   "circuit": "Circuit Paul Ricard",
+   "races_2006_2026": 4,
+   "weights": {
+    "SlowCorners": 0.48,
+    "FastCorners": 0.52,
+    "StreetCircuits": 0.0
+   },
+   "fast_share_of_corners": 0.517,
+   "source": "geometry fr-1969 of github.com/bacinger/f1-circuits (MIT), simulated lap",
+   "walls": "permanent circuit"
+  },
+  {
+   "circuit_ids": [
+    36
+   ],
+   "circuit": "Autodromo Internazionale del Mugello",
+   "races_2006_2026": 1,
+   "weights": {
+    "SlowCorners": 0.2,
+    "FastCorners": 0.8,
+    "StreetCircuits": 0.0
+   },
+   "fast_share_of_corners": 0.804,
+   "source": "geometry it-1914 of github.com/bacinger/f1-circuits (MIT), simulated lap",
+   "walls": "permanent circuit"
+  },
+  {
+   "circuit_ids": [
+    37
+   ],
+   "circuit": "Algarve International Circuit",
+   "races_2006_2026": 2,
+   "weights": {
+    "SlowCorners": 0.62,
+    "FastCorners": 0.38,
+    "StreetCircuits": 0.0
+   },
+   "fast_share_of_corners": 0.378,
+   "source": "geometry pt-2008 of github.com/bacinger/f1-circuits (MIT), simulated lap",
+   "walls": "permanent circuit"
+  },
+  {
+   "circuit_ids": [
+    40
+   ],
+   "circuit": "Circuit Zandvoort",
+   "races_2006_2026": 6,
+   "weights": {
+    "SlowCorners": 0.47,
+    "FastCorners": 0.53,
+    "StreetCircuits": 0.0
+   },
+   "fast_share_of_corners": 0.528,
+   "source": "geometry nl-1948 of github.com/bacinger/f1-circuits (MIT), simulated lap",
+   "walls": "permanent circuit"
+  },
+  {
+   "circuit_ids": [
+    43
+   ],
+   "circuit": "Lusail International Circuit",
+   "races_2006_2026": 5,
+   "weights": {
+    "SlowCorners": 0.26,
+    "FastCorners": 0.74,
+    "StreetCircuits": 0.0
+   },
+   "fast_share_of_corners": 0.739,
+   "source": "geometry qa-2004 of github.com/bacinger/f1-circuits (MIT), simulated lap",
+   "walls": "permanent circuit"
+  },
+  {
+   "circuit_ids": [
+    44
+   ],
+   "circuit": "Jeddah Corniche Circuit",
+   "races_2006_2026": 5,
+   "weights": {
+    "SlowCorners": 0.23,
+    "FastCorners": 0.27,
+    "StreetCircuits": 0.5
+   },
+   "fast_share_of_corners": 0.541,
+   "source": "geometry sa-2021 of github.com/bacinger/f1-circuits (MIT), simulated lap",
+   "walls": "corniche street circuit, walls most of the lap"
+  },
+  {
+   "circuit_ids": [
+    45
+   ],
+   "circuit": "Miami International Autodrome",
+   "races_2006_2026": 5,
+   "weights": {
+    "SlowCorners": 0.44,
+    "FastCorners": 0.31,
+    "StreetCircuits": 0.25
+   },
+   "fast_share_of_corners": 0.416,
+   "source": "geometry us-2022 of github.com/bacinger/f1-circuits (MIT), simulated lap",
+   "walls": "car-park circuit, walls in parts"
+  },
+  {
+   "circuit_ids": [
+    46
+   ],
+   "circuit": "Las Vegas Strip Circuit",
+   "races_2006_2026": 4,
+   "weights": {
+    "SlowCorners": 0.27,
+    "FastCorners": 0.23,
+    "StreetCircuits": 0.5
+   },
+   "fast_share_of_corners": 0.467,
+   "source": "geometry us-2023 of github.com/bacinger/f1-circuits (MIT), simulated lap",
+   "walls": "city streets"
+  },
+  {
+   "circuit_ids": [
+    47
+   ],
+   "circuit": "Madring",
+   "races_2006_2026": 1,
+   "weights": {
+    "SlowCorners": 0.25,
+    "FastCorners": 0.5,
+    "StreetCircuits": 0.25
+   },
+   "fast_share_of_corners": 0.669,
+   "source": "geometry es-2026 of github.com/bacinger/f1-circuits (MIT), simulated lap",
+   "walls": "part streets, part new track",
+   "note": "one race only"
+  }
+ ]
+}
