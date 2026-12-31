@@ -4,9 +4,9 @@
   "name": "Jenson Button",
   "Pace": 80.54,
   "factors": {
-   "SlowCorners": 77.84,
-   "FastCorners": 83.85,
-   "StreetCircuits": 75.13
+   "SlowCorners": 77.88,
+   "FastCorners": 83.8,
+   "StreetCircuits": 75.21
   }
  },
  {
@@ -16,7 +16,7 @@
   "factors": {
    "SlowCorners": 84.76,
    "FastCorners": 84.36,
-   "StreetCircuits": 82.68
+   "StreetCircuits": 82.7
   }
  },
  {
@@ -24,9 +24,9 @@
   "name": "Fernando Alonso",
   "Pace": 90.92,
   "factors": {
-   "SlowCorners": 92.65,
-   "FastCorners": 88.15,
-   "StreetCircuits": 98.2
+   "SlowCorners": 92.62,
+   "FastCorners": 88.19,
+   "StreetCircuits": 98.09
   }
  },
  {
@@ -35,8 +35,8 @@
   "Pace": 77.17,
   "factors": {
    "SlowCorners": 77.06,
-   "FastCorners": 77.71,
-   "StreetCircuits": 74.6
+   "FastCorners": 77.7,
+   "StreetCircuits": 74.64
   }
  },
  {
@@ -44,7 +44,7 @@
   "name": "Mark Webber",
   "Pace": 75.19,
   "factors": {
-   "SlowCorners": 74.84,
+   "SlowCorners": 74.85,
    "FastCorners": 75.47,
    "StreetCircuits": 75.32
   }
@@ -54,9 +54,9 @@
   "name": "Nico Rosberg",
   "Pace": 87.55,
   "factors": {
-   "SlowCorners": 89.63,
-   "FastCorners": 84.93,
-   "StreetCircuits": 92.1
+   "SlowCorners": 89.6,
+   "FastCorners": 84.97,
+   "StreetCircuits": 92.04
   }
  },
  {
@@ -64,9 +64,9 @@
   "name": "Sebastian Vettel",
   "Pace": 90.04,
   "factors": {
-   "SlowCorners": 91.73,
-   "FastCorners": 87.8,
-   "StreetCircuits": 94.44
+   "SlowCorners": 91.7,
+   "FastCorners": 87.83,
+   "StreetCircuits": 94.37
   }
  },
  {
@@ -74,9 +74,9 @@
   "name": "Adrian Sutil",
   "Pace": 74.52,
   "factors": {
-   "SlowCorners": 74.1,
-   "FastCorners": 75.46,
-   "StreetCircuits": 71.2
+   "SlowCorners": 74.11,
+   "FastCorners": 75.44,
+   "StreetCircuits": 71.25
   }
  },
  {
@@ -84,9 +84,9 @@
   "name": "Lewis Hamilton",
   "Pace": 89.62,
   "factors": {
-   "SlowCorners": 93.8,
-   "FastCorners": 86.57,
-   "StreetCircuits": 85.86
+   "SlowCorners": 93.74,
+   "FastCorners": 86.62,
+   "StreetCircuits": 85.91
   }
  },
  {
@@ -94,9 +94,9 @@
   "name": "Heikki Kovalainen",
   "Pace": 79.55,
   "factors": {
-   "SlowCorners": 78.7,
-   "FastCorners": 79.99,
-   "StreetCircuits": 81.36
+   "SlowCorners": 78.71,
+   "FastCorners": 79.98,
+   "StreetCircuits": 81.34
   }
  },
  {

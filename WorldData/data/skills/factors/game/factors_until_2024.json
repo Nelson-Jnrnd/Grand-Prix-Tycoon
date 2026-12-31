@@ -4,9 +4,9 @@
   "name": "Fernando Alonso",
   "Pace": 86.55,
   "factors": {
-   "SlowCorners": 87.29,
-   "FastCorners": 84.19,
-   "StreetCircuits": 96.53
+   "SlowCorners": 87.28,
+   "FastCorners": 84.22,
+   "StreetCircuits": 96.38
   }
  },
  {
@@ -14,9 +14,9 @@
   "name": "Lewis Hamilton",
   "Pace": 83.06,
   "factors": {
-   "SlowCorners": 85.95,
-   "FastCorners": 81.15,
-   "StreetCircuits": 79.3
+   "SlowCorners": 85.9,
+   "FastCorners": 81.18,
+   "StreetCircuits": 79.36
   }
  },
  {
@@ -24,9 +24,9 @@
   "name": "Nico Hülkenberg",
   "Pace": 77.55,
   "factors": {
-   "SlowCorners": 80.49,
-   "FastCorners": 76.48,
-   "StreetCircuits": 68.68
+   "SlowCorners": 80.44,
+   "FastCorners": 76.49,
+   "StreetCircuits": 68.81
   }
  },
  {
@@ -34,9 +34,9 @@
   "name": "Sergio Pérez",
   "Pace": 72.74,
   "factors": {
-   "SlowCorners": 73.2,
-   "FastCorners": 70.31,
-   "StreetCircuits": 84.53
+   "SlowCorners": 73.19,
+   "FastCorners": 70.35,
+   "StreetCircuits": 84.36
   }
  },
  {
@@ -44,9 +44,9 @@
   "name": "Daniel Ricciardo",
   "Pace": 75.54,
   "factors": {
-   "SlowCorners": 77.41,
-   "FastCorners": 74.67,
-   "StreetCircuits": 70.98
+   "SlowCorners": 77.38,
+   "FastCorners": 74.68,
+   "StreetCircuits": 71.05
   }
  },
  {
@@ -54,9 +54,9 @@
   "name": "Valtteri Bottas",
   "Pace": 76.71,
   "factors": {
-   "SlowCorners": 77.8,
+   "SlowCorners": 77.78,
    "FastCorners": 76.99,
-   "StreetCircuits": 69.45
+   "StreetCircuits": 69.55
   }
  },
  {
@@ -64,9 +64,9 @@
   "name": "Kevin Magnussen",
   "Pace": 69.13,
   "factors": {
-   "SlowCorners": 69.98,
-   "FastCorners": 67.32,
-   "StreetCircuits": 75.29
+   "SlowCorners": 69.97,
+   "FastCorners": 67.35,
+   "StreetCircuits": 75.2
   }
  },
  {
@@ -74,9 +74,9 @@
   "name": "Esteban Ocon",
   "Pace": 78.72,
   "factors": {
-   "SlowCorners": 80.36,
-   "FastCorners": 78.36,
-   "StreetCircuits": 72.35
+   "SlowCorners": 80.34,
+   "FastCorners": 78.37,
+   "StreetCircuits": 72.44
   }
  },
  {
@@ -84,9 +84,9 @@
   "name": "Max Verstappen",
   "Pace": 99.05,
   "factors": {
-   "SlowCorners": 97.59,
-   "FastCorners": 100.75,
-   "StreetCircuits": 96.67
+   "SlowCorners": 97.61,
+   "FastCorners": 100.72,
+   "StreetCircuits": 96.7
   }
  },
  {
@@ -94,9 +94,9 @@
   "name": "Carlos Sainz Jr.",
   "Pace": 82.42,
   "factors": {
-   "SlowCorners": 81.22,
-   "FastCorners": 85.1,
-   "StreetCircuits": 72.95
+   "SlowCorners": 81.24,
+   "FastCorners": 85.06,
+   "StreetCircuits": 73.09
   }
  },
  {
@@ -104,9 +104,9 @@
   "name": "Charles Leclerc",
   "Pace": 86.25,
   "factors": {
-   "SlowCorners": 83.6,
-   "FastCorners": 87.58,
-   "StreetCircuits": 92.13
+   "SlowCorners": 83.64,
+   "FastCorners": 87.56,
+   "StreetCircuits": 92.05
   }
  },
  {
@@ -114,9 +114,9 @@
   "name": "Pierre Gasly",
   "Pace": 79.18,
   "factors": {
-   "SlowCorners": 78.91,
+   "SlowCorners": 78.92,
    "FastCorners": 79.4,
-   "StreetCircuits": 79.28
+   "StreetCircuits": 79.27
   }
  },
  {
@@ -124,9 +124,9 @@
   "name": "Lance Stroll",
   "Pace": 71.46,
   "factors": {
-   "SlowCorners": 71.01,
-   "FastCorners": 72.45,
-   "StreetCircuits": 67.98
+   "SlowCorners": 71.02,
+   "FastCorners": 72.44,
+   "StreetCircuits": 68.03
   }
  },
  {
@@ -134,9 +134,9 @@
   "name": "George Russell",
   "Pace": 86.62,
   "factors": {
-   "SlowCorners": 88.09,
-   "FastCorners": 84.69,
-   "StreetCircuits": 90.33
+   "SlowCorners": 88.07,
+   "FastCorners": 84.71,
+   "StreetCircuits": 90.27
   }
  },
  {
@@ -144,9 +144,9 @@
   "name": "Lando Norris",
   "Pace": 93.18,
   "factors": {
-   "SlowCorners": 96.43,
-   "FastCorners": 91.03,
-   "StreetCircuits": 88.93
+   "SlowCorners": 96.38,
+   "FastCorners": 91.07,
+   "StreetCircuits": 88.99
   }
  },
  {
@@ -154,9 +154,9 @@
   "name": "Alex Albon",
   "Pace": 80.98,
   "factors": {
-   "SlowCorners": 80.65,
-   "FastCorners": 82.49,
-   "StreetCircuits": 73.87
+   "SlowCorners": 80.66,
+   "FastCorners": 82.46,
+   "StreetCircuits": 73.97
   }
  },
  {
@@ -164,9 +164,9 @@
   "name": "Yuki Tsunoda",
   "Pace": 80.84,
   "factors": {
-   "SlowCorners": 79.65,
+   "SlowCorners": 79.67,
    "FastCorners": 80.85,
-   "StreetCircuits": 86.9
+   "StreetCircuits": 86.81
   }
  },
  {
@@ -174,9 +174,9 @@
   "name": "Zhou Guanyu",
   "Pace": 66.27,
   "factors": {
-   "SlowCorners": 65.62,
-   "FastCorners": 66.95,
-   "StreetCircuits": 65.65
+   "SlowCorners": 65.63,
+   "FastCorners": 66.94,
+   "StreetCircuits": 65.66
   }
  },
  {

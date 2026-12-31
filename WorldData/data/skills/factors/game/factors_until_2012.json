@@ -4,9 +4,9 @@
   "name": "Michael Schumacher",
   "Pace": 83.98,
   "factors": {
-   "SlowCorners": 82.74,
+   "SlowCorners": 82.75,
    "FastCorners": 83.69,
-   "StreetCircuits": 92.1
+   "StreetCircuits": 91.99
   }
  },
  {
@@ -14,9 +14,9 @@
   "name": "Jenson Button",
   "Pace": 80.83,
   "factors": {
-   "SlowCorners": 77.7,
-   "FastCorners": 84.27,
-   "StreetCircuits": 76.9
+   "SlowCorners": 77.74,
+   "FastCorners": 84.22,
+   "StreetCircuits": 76.96
   }
  },
  {
@@ -34,9 +34,9 @@
   "name": "Kimi Räikkönen",
   "Pace": 84.15,
   "factors": {
-   "SlowCorners": 83.69,
-   "FastCorners": 84.94,
-   "StreetCircuits": 81.89
+   "SlowCorners": 83.7,
+   "FastCorners": 84.93,
+   "StreetCircuits": 81.93
   }
  },
  {
@@ -44,9 +44,9 @@
   "name": "Fernando Alonso",
   "Pace": 94.36,
   "factors": {
-   "SlowCorners": 95.37,
-   "FastCorners": 92.06,
-   "StreetCircuits": 102.56
+   "SlowCorners": 95.36,
+   "FastCorners": 92.1,
+   "StreetCircuits": 102.44
   }
  },
  {
@@ -54,9 +54,9 @@
   "name": "Felipe Massa",
   "Pace": 78.11,
   "factors": {
-   "SlowCorners": 78.66,
+   "SlowCorners": 78.65,
    "FastCorners": 78.23,
-   "StreetCircuits": 74.54
+   "StreetCircuits": 74.59
   }
  },
  {
@@ -64,9 +64,9 @@
   "name": "Mark Webber",
   "Pace": 79.87,
   "factors": {
-   "SlowCorners": 80.29,
-   "FastCorners": 79.59,
-   "StreetCircuits": 79.35
+   "SlowCorners": 80.28,
+   "FastCorners": 79.6,
+   "StreetCircuits": 79.36
   }
  },
  {
@@ -74,9 +74,9 @@
   "name": "Timo Glock",
   "Pace": 77.72,
   "factors": {
-   "SlowCorners": 78.14,
-   "FastCorners": 75.77,
-   "StreetCircuits": 86.96
+   "SlowCorners": 78.13,
+   "FastCorners": 75.8,
+   "StreetCircuits": 86.83
   }
  },
  {
@@ -94,9 +94,9 @@
   "name": "Nico Rosberg",
   "Pace": 90.75,
   "factors": {
-   "SlowCorners": 93.13,
-   "FastCorners": 88.06,
-   "StreetCircuits": 94.22
+   "SlowCorners": 93.09,
+   "FastCorners": 88.09,
+   "StreetCircuits": 94.17
   }
  },
  {
@@ -104,9 +104,9 @@
   "name": "Sebastian Vettel",
   "Pace": 91.24,
   "factors": {
-   "SlowCorners": 92.14,
-   "FastCorners": 89.58,
-   "StreetCircuits": 96.28
+   "SlowCorners": 92.13,
+   "FastCorners": 89.6,
+   "StreetCircuits": 96.21
   }
  },
  {
@@ -114,9 +114,9 @@
   "name": "Lewis Hamilton",
   "Pace": 90.88,
   "factors": {
-   "SlowCorners": 94.75,
-   "FastCorners": 87.88,
-   "StreetCircuits": 88.42
+   "SlowCorners": 94.69,
+   "FastCorners": 87.93,
+   "StreetCircuits": 88.45
   }
  },
  {
@@ -124,9 +124,9 @@
   "name": "Heikki Kovalainen",
   "Pace": 83.37,
   "factors": {
-   "SlowCorners": 82.51,
-   "FastCorners": 83.79,
-   "StreetCircuits": 85.36
+   "SlowCorners": 82.52,
+   "FastCorners": 83.78,
+   "StreetCircuits": 85.33
   }
  },
  {

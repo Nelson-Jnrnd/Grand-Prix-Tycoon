@@ -4,9 +4,9 @@
   "name": "Kimi Räikkönen",
   "Pace": 70.94,
   "factors": {
-   "SlowCorners": 69.5,
-   "FastCorners": 72.87,
-   "StreetCircuits": 67.09
+   "SlowCorners": 69.52,
+   "FastCorners": 72.84,
+   "StreetCircuits": 67.15
   }
  },
  {
@@ -14,9 +14,9 @@
   "name": "Sebastian Vettel",
   "Pace": 81.17,
   "factors": {
-   "SlowCorners": 85.78,
-   "FastCorners": 76.05,
-   "StreetCircuits": 87.29
+   "SlowCorners": 85.71,
+   "FastCorners": 76.13,
+   "StreetCircuits": 87.2
   }
  },
  {
@@ -24,9 +24,9 @@
   "name": "Lewis Hamilton",
   "Pace": 87.39,
   "factors": {
-   "SlowCorners": 90.93,
-   "FastCorners": 84.37,
-   "StreetCircuits": 86.75
+   "SlowCorners": 90.88,
+   "FastCorners": 84.41,
+   "StreetCircuits": 86.76
   }
  },
  {
@@ -34,9 +34,9 @@
   "name": "Romain Grosjean",
   "Pace": 74.16,
   "factors": {
-   "SlowCorners": 72.7,
-   "FastCorners": 74.96,
-   "StreetCircuits": 77.0
+   "SlowCorners": 72.73,
+   "FastCorners": 74.95,
+   "StreetCircuits": 76.96
   }
  },
  {
@@ -44,9 +44,9 @@
   "name": "Nico Hülkenberg",
   "Pace": 79.7,
   "factors": {
-   "SlowCorners": 82.89,
-   "FastCorners": 77.99,
-   "StreetCircuits": 73.2
+   "SlowCorners": 82.85,
+   "FastCorners": 78.01,
+   "StreetCircuits": 73.29
   }
  },
  {
@@ -54,9 +54,9 @@
   "name": "Sergio Pérez",
   "Pace": 78.52,
   "factors": {
-   "SlowCorners": 77.71,
-   "FastCorners": 77.48,
-   "StreetCircuits": 88.77
+   "SlowCorners": 77.72,
+   "FastCorners": 77.49,
+   "StreetCircuits": 88.62
   }
  },
  {
@@ -64,9 +64,9 @@
   "name": "Daniel Ricciardo",
   "Pace": 85.71,
   "factors": {
-   "SlowCorners": 89.05,
-   "FastCorners": 82.57,
-   "StreetCircuits": 86.77
+   "SlowCorners": 89.0,
+   "FastCorners": 82.62,
+   "StreetCircuits": 86.76
   }
  },
  {
@@ -75,8 +75,8 @@
   "Pace": 78.57,
   "factors": {
    "SlowCorners": 78.53,
-   "FastCorners": 79.81,
-   "StreetCircuits": 71.51
+   "FastCorners": 79.8,
+   "StreetCircuits": 71.61
   }
  },
  {
@@ -84,9 +84,9 @@
   "name": "Daniil Kvyat",
   "Pace": 71.93,
   "factors": {
-   "SlowCorners": 70.49,
-   "FastCorners": 73.39,
-   "StreetCircuits": 70.81
+   "SlowCorners": 70.51,
+   "FastCorners": 73.37,
+   "StreetCircuits": 70.83
   }
  },
  {
@@ -94,9 +94,9 @@
   "name": "Kevin Magnussen",
   "Pace": 74.54,
   "factors": {
-   "SlowCorners": 74.92,
-   "FastCorners": 73.46,
-   "StreetCircuits": 78.88
+   "SlowCorners": 74.91,
+   "FastCorners": 73.48,
+   "StreetCircuits": 78.82
   }
  },
  {
@@ -104,9 +104,9 @@
   "name": "Esteban Ocon",
   "Pace": 81.69,
   "factors": {
-   "SlowCorners": 82.53,
-   "FastCorners": 82.46,
-   "StreetCircuits": 72.84
+   "SlowCorners": 82.52,
+   "FastCorners": 82.45,
+   "StreetCircuits": 72.96
   }
  },
  {
@@ -116,7 +116,7 @@
   "factors": {
    "SlowCorners": 99.92,
    "FastCorners": 99.76,
-   "StreetCircuits": 101.32
+   "StreetCircuits": 101.3
   }
  },
  {
@@ -124,9 +124,9 @@
   "name": "Carlos Sainz Jr.",
   "Pace": 79.58,
   "factors": {
-   "SlowCorners": 77.96,
-   "FastCorners": 81.55,
-   "StreetCircuits": 76.43
+   "SlowCorners": 77.99,
+   "FastCorners": 81.52,
+   "StreetCircuits": 76.48
   }
  },
  {
@@ -164,9 +164,9 @@
   "name": "Lance Stroll",
   "Pace": 74.57,
   "factors": {
-   "SlowCorners": 72.44,
-   "FastCorners": 76.89,
-   "StreetCircuits": 72.0
+   "SlowCorners": 72.47,
+   "FastCorners": 76.86,
+   "StreetCircuits": 72.03
   }
  },
  {
