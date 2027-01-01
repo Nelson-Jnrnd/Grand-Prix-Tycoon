@@ -10,167 +10,167 @@
  },
  "measured": {
   "Carl Leclear": {
-   "Pace": 84,
-   "SlowCorners": 83,
-   "FastCorners": 83,
-   "StreetCircuits": 88
-  },
-  "Lewis Hamiltonne": {
-   "Pace": 80,
-   "SlowCorners": 80,
-   "FastCorners": 80,
-   "StreetCircuits": 76
-  },
-  "George Russel": {
-   "Pace": 80,
-   "SlowCorners": 80,
-   "FastCorners": 80,
-   "StreetCircuits": 82
-  },
-  "Andrea Antonelle": {
-   "Pace": 81,
-   "SlowCorners": 81,
-   "FastCorners": 81,
-   "StreetCircuits": 82
-  },
-  "Landon Norris": {
-   "Pace": 90,
-   "SlowCorners": 90,
-   "FastCorners": 90,
-   "StreetCircuits": 87
-  },
-  "Oscar Piaster": {
    "Pace": 86,
-   "SlowCorners": 85,
-   "FastCorners": 85,
+   "SlowCorners": 86,
+   "FastCorners": 86,
    "StreetCircuits": 91
   },
+  "Lewis Hamiltonne": {
+   "Pace": 82,
+   "SlowCorners": 83,
+   "FastCorners": 83,
+   "StreetCircuits": 79
+  },
+  "George Russel": {
+   "Pace": 83,
+   "SlowCorners": 83,
+   "FastCorners": 83,
+   "StreetCircuits": 85
+  },
+  "Andrea Antonelle": {
+   "Pace": 85,
+   "SlowCorners": 85,
+   "FastCorners": 85,
+   "StreetCircuits": 86
+  },
+  "Landon Norris": {
+   "Pace": 93,
+   "SlowCorners": 94,
+   "FastCorners": 94,
+   "StreetCircuits": 91
+  },
+  "Oscar Piaster": {
+   "Pace": 89,
+   "SlowCorners": 88,
+   "FastCorners": 88,
+   "StreetCircuits": 94
+  },
   "Max Verstaan": {
-   "Pace": 97,
-   "SlowCorners": 97,
-   "FastCorners": 97,
+   "Pace": 100,
+   "SlowCorners": 100,
+   "FastCorners": 100,
    "StreetCircuits": 100
   },
   "Liam Lawsen": {
    "Pace": 75,
-   "SlowCorners": 74,
-   "FastCorners": 74,
-   "StreetCircuits": 79
+   "SlowCorners": 75,
+   "FastCorners": 75,
+   "StreetCircuits": 80
   },
   "Fernando Alonzo": {
-   "Pace": 86,
-   "SlowCorners": 85,
-   "FastCorners": 85,
-   "StreetCircuits": 93
+   "Pace": 81,
+   "SlowCorners": 80,
+   "FastCorners": 80,
+   "StreetCircuits": 88
   },
   "Lance Stroller": {
-   "Pace": 69,
-   "SlowCorners": 69,
-   "FastCorners": 69,
-   "StreetCircuits": 65
+   "Pace": 66,
+   "SlowCorners": 66,
+   "FastCorners": 66,
+   "StreetCircuits": 62
   },
   "Pierre Gaslin": {
+   "Pace": 79,
+   "SlowCorners": 79,
+   "FastCorners": 79,
+   "StreetCircuits": 78
+  },
+  "Franco Colante": {
+   "Pace": 71,
+   "SlowCorners": 71,
+   "FastCorners": 71,
+   "StreetCircuits": 76
+  },
+  "Alex Albonn": {
+   "Pace": 74,
+   "SlowCorners": 75,
+   "FastCorners": 75,
+   "StreetCircuits": 70
+  },
+  "Carlos Sainzo": {
    "Pace": 80,
    "SlowCorners": 80,
    "FastCorners": 80,
-   "StreetCircuits": 79
-  },
-  "Franco Colante": {
-   "Pace": 72,
-   "SlowCorners": 72,
-   "FastCorners": 72,
-   "StreetCircuits": 77
-  },
-  "Alex Albonn": {
-   "Pace": 77,
-   "SlowCorners": 77,
-   "FastCorners": 77,
-   "StreetCircuits": 72
-  },
-  "Carlos Sainzo": {
-   "Pace": 82,
-   "SlowCorners": 83,
-   "FastCorners": 83,
-   "StreetCircuits": 77
+   "StreetCircuits": 74
   },
   "Arvid Lindbladd": {
-   "Pace": 74,
-   "SlowCorners": 74,
-   "FastCorners": 74,
+   "Pace": 73,
+   "SlowCorners": 73,
+   "FastCorners": 73,
    "StreetCircuits": 71
   },
   "Isack Hadjari": {
-   "Pace": 85,
-   "SlowCorners": 85,
-   "FastCorners": 85,
-   "StreetCircuits": 82
+   "Pace": 86,
+   "SlowCorners": 86,
+   "FastCorners": 86,
+   "StreetCircuits": 83
   },
   "Rafael Camarra": {
-   "Pace": 64,
-   "SlowCorners": 64,
-   "FastCorners": 64,
-   "StreetCircuits": 64
+   "Pace": 63,
+   "SlowCorners": 63,
+   "FastCorners": 63,
+   "StreetCircuits": 63
   },
   "Oliver Bearmann": {
-   "Pace": 87,
-   "SlowCorners": 87,
-   "FastCorners": 87,
-   "StreetCircuits": 88
+   "Pace": 84,
+   "SlowCorners": 84,
+   "FastCorners": 84,
+   "StreetCircuits": 85
   },
   "Nico Hulkenbergg": {
-   "Pace": 76,
-   "SlowCorners": 76,
-   "FastCorners": 76,
-   "StreetCircuits": 73
+   "Pace": 74,
+   "SlowCorners": 75,
+   "FastCorners": 75,
+   "StreetCircuits": 72
   },
   "Gabriel Bortole": {
-   "Pace": 76,
-   "SlowCorners": 76,
-   "FastCorners": 76,
-   "StreetCircuits": 69
+   "Pace": 74,
+   "SlowCorners": 75,
+   "FastCorners": 75,
+   "StreetCircuits": 68
   }
  },
  "game": {
   "Carl Leclear": {
-   "Pace": 84,
-   "SlowCorners": 80,
-   "FastCorners": 85,
-   "StreetCircuits": 90
+   "Pace": 86,
+   "SlowCorners": 83,
+   "FastCorners": 88,
+   "StreetCircuits": 93
   },
   "Lewis Hamiltonne": {
-   "Pace": 80,
-   "SlowCorners": 83,
-   "FastCorners": 78,
-   "StreetCircuits": 75
+   "Pace": 82,
+   "SlowCorners": 86,
+   "FastCorners": 80,
+   "StreetCircuits": 77
   },
   "George Russel": {
-   "Pace": 80,
-   "SlowCorners": 82,
-   "FastCorners": 79,
-   "StreetCircuits": 83
-  },
-  "Andrea Antonelle": {
-   "Pace": 81,
-   "SlowCorners": 81,
-   "FastCorners": 81,
-   "StreetCircuits": 81
-  },
-  "Landon Norris": {
-   "Pace": 90,
-   "SlowCorners": 94,
-   "FastCorners": 88,
+   "Pace": 83,
+   "SlowCorners": 85,
+   "FastCorners": 82,
    "StreetCircuits": 86
   },
+  "Andrea Antonelle": {
+   "Pace": 85,
+   "SlowCorners": 85,
+   "FastCorners": 85,
+   "StreetCircuits": 85
+  },
+  "Landon Norris": {
+   "Pace": 93,
+   "SlowCorners": 97,
+   "FastCorners": 91,
+   "StreetCircuits": 90
+  },
   "Oscar Piaster": {
-   "Pace": 86,
-   "SlowCorners": 84,
-   "FastCorners": 86,
-   "StreetCircuits": 94
+   "Pace": 89,
+   "SlowCorners": 87,
+   "FastCorners": 89,
+   "StreetCircuits": 97
   },
   "Max Verstaan": {
-   "Pace": 97,
-   "SlowCorners": 97,
-   "FastCorners": 97,
+   "Pace": 100,
+   "SlowCorners": 99,
+   "FastCorners": 100,
    "StreetCircuits": 100
   },
   "Liam Lawsen": {
@@ -180,76 +180,76 @@
    "StreetCircuits": 75
   },
   "Fernando Alonzo": {
-   "Pace": 86,
-   "SlowCorners": 87,
-   "FastCorners": 82,
-   "StreetCircuits": 97
+   "Pace": 81,
+   "SlowCorners": 83,
+   "FastCorners": 77,
+   "StreetCircuits": 92
   },
   "Lance Stroller": {
-   "Pace": 69,
-   "SlowCorners": 67,
-   "FastCorners": 71,
-   "StreetCircuits": 63
+   "Pace": 66,
+   "SlowCorners": 64,
+   "FastCorners": 68,
+   "StreetCircuits": 60
   },
   "Pierre Gaslin": {
-   "Pace": 80,
-   "SlowCorners": 80,
-   "FastCorners": 81,
-   "StreetCircuits": 78
+   "Pace": 79,
+   "SlowCorners": 79,
+   "FastCorners": 80,
+   "StreetCircuits": 77
   },
   "Franco Colante": {
-   "Pace": 72,
-   "SlowCorners": 72,
-   "FastCorners": 72,
-   "StreetCircuits": 72
+   "Pace": 71,
+   "SlowCorners": 71,
+   "FastCorners": 71,
+   "StreetCircuits": 71
   },
   "Alex Albonn": {
-   "Pace": 77,
-   "SlowCorners": 77,
-   "FastCorners": 78,
-   "StreetCircuits": 70
+   "Pace": 74,
+   "SlowCorners": 74,
+   "FastCorners": 75,
+   "StreetCircuits": 67
   },
   "Carlos Sainzo": {
-   "Pace": 82,
-   "SlowCorners": 81,
-   "FastCorners": 85,
-   "StreetCircuits": 74
+   "Pace": 80,
+   "SlowCorners": 78,
+   "FastCorners": 83,
+   "StreetCircuits": 71
   },
   "Arvid Lindbladd": {
+   "Pace": 73,
+   "SlowCorners": 73,
+   "FastCorners": 73,
+   "StreetCircuits": 73
+  },
+  "Isack Hadjari": {
+   "Pace": 86,
+   "SlowCorners": 86,
+   "FastCorners": 86,
+   "StreetCircuits": 86
+  },
+  "Rafael Camarra": {
+   "Pace": 63,
+   "SlowCorners": 63,
+   "FastCorners": 63,
+   "StreetCircuits": 63
+  },
+  "Oliver Bearmann": {
+   "Pace": 84,
+   "SlowCorners": 84,
+   "FastCorners": 84,
+   "StreetCircuits": 84
+  },
+  "Nico Hulkenbergg": {
+   "Pace": 74,
+   "SlowCorners": 79,
+   "FastCorners": 71,
+   "StreetCircuits": 71
+  },
+  "Gabriel Bortole": {
    "Pace": 74,
    "SlowCorners": 74,
    "FastCorners": 74,
    "StreetCircuits": 74
-  },
-  "Isack Hadjari": {
-   "Pace": 85,
-   "SlowCorners": 85,
-   "FastCorners": 85,
-   "StreetCircuits": 85
-  },
-  "Rafael Camarra": {
-   "Pace": 64,
-   "SlowCorners": 64,
-   "FastCorners": 64,
-   "StreetCircuits": 64
-  },
-  "Oliver Bearmann": {
-   "Pace": 87,
-   "SlowCorners": 87,
-   "FastCorners": 87,
-   "StreetCircuits": 87
-  },
-  "Nico Hulkenbergg": {
-   "Pace": 76,
-   "SlowCorners": 80,
-   "FastCorners": 72,
-   "StreetCircuits": 72
-  },
-  "Gabriel Bortole": {
-   "Pace": 76,
-   "SlowCorners": 76,
-   "FastCorners": 76,
-   "StreetCircuits": 76
   }
  }
 }

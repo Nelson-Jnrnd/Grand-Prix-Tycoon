@@ -2,12 +2,14 @@
 
 **For the owner.** Each driver is compared with the team-mate, who has the same car. How often and by how much one beats the other, over many seasons and chains of team-mates, gives the skills. Pace is well supported: it forecasts the next season better than the values now in the game. Racecraft is supported but less exact. Consistency is proven only with lap data. Wet weather is not proven. Technical feedback cannot be seen in results, so the game's value stays. The main product uses no lap data and can be sold (check the share-alike terms of Wikipedia). The second one uses lap data that is for non-commercial use only. **A world title also rewards the car, and this method removes the car:** a champion need not have the highest Pace. Errors of Pace are 5 to 7 points, so two drivers three points apart are not clearly different.
 
+**All races of all championships (1 January 2027).** Pace now also uses every race of the 137 championships, by the strength of the opponents: wholly for drivers outside Formula One, a quarter in Formula One. It also gives a level per championship and per circuit. Read `METHOD_WORLD.md`; where the text below speaks of `strength.py`, `world.py` has taken its place. The tests below were made before this change.
+
 **Pace by circuit.** Slow corners, Fast corners and Street circuits split Pace: see `METHOD_FACTORS.md` (theory: `THEORY_FACTORS.md`; verdict: `EVALUATION_FACTORS.md`).
 
 ## Use
 From `WorldData`, Python 3.11 or later and numpy (`pip install numpy`), with `data/worlddata.sqlite` and `data/f1extra.sqlite` in place:
 ```
-python3 -m skills --game PATH/content/people-starting-data-276                                     # main product, data/skills, 1 min
+python3 -m skills --game PATH/content/people-starting-data-276                                     # main product, data/skills, 3 min
 python3 -m skills --game ... --laps FOLDER --laps-old FOLDER --out OTHER_FOLDER                    # with laps, non-commercial
 python3 -m skills.test_pace        python3 -m skills.tune        python3 -m skills.test_forecast   # tests and settings
 ```

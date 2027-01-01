@@ -149,7 +149,7 @@ def main():
         game = {d: (people[k]['name'], authored[k]['dimensions']) for d, k in ids.items()}
         with open(os.path.join(args.game, '..', '..', 'balance', 'i2-people', 'people-balance.v1.json'), encoding='utf-8') as f:
             growth = GameGrowth(json.load(f)['capability'], {d: authored[k]['age_curve'] for d, k in ids.items()})
-    now = Estimate(data, last, game, growth)
+    now = Estimate(data, last, game, growth, draws=24)
     skills = now.all(f1_since=2015, active_since=last - 2)
     write(os.path.join(args.out, 'skills.json'), skills)
     print(len(skills), 'drivers,', sum(s['basis'] == 'Formula One' for s in skills), 'of them from Formula One')

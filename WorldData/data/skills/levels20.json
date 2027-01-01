@@ -1,6 +1,6 @@
 {
  "Carl Leclear": {
-  "Pace on 1 January 2027": 83.72,
+  "Pace on 1 January 2027": 86.01,
   "error": 5.2,
   "team-mate in 2026": {
    "name": "Lewis Hamilton",
@@ -11,12 +11,12 @@
     "points_error": 3.6,
     "from": "qualifying and places"
    },
-   "ahead_next": 5.0,
-   "chance_faster_next": 0.81
+   "ahead_next": 4.7,
+   "chance_faster_next": 0.79
   },
   "other skills": {
    "Racecraft": [
-    80.07,
+    80.02,
     5.5,
     "measured"
    ],
@@ -26,7 +26,7 @@
     "not proven"
    ],
    "WetWeather": [
-    77.5,
+    77.48,
     3.3,
     "not proven"
    ],
@@ -38,7 +38,7 @@
   }
  },
  "Lewis Hamiltonne": {
-  "Pace on 1 January 2027": 79.62,
+  "Pace on 1 January 2027": 82.23,
   "error": 5.3,
   "team-mate in 2026": {
    "name": "Charles Leclerc",
@@ -49,12 +49,12 @@
     "points_error": 3.6,
     "from": "qualifying and places"
    },
-   "ahead_next": -5.0,
-   "chance_faster_next": 0.19
+   "ahead_next": -4.7,
+   "chance_faster_next": 0.21
   },
   "other skills": {
    "Racecraft": [
-    87.54,
+    87.55,
     5.7,
     "measured"
    ],
@@ -64,7 +64,7 @@
     "not proven"
    ],
    "WetWeather": [
-    82.1,
+    82.11,
     2.8,
     "not proven"
    ],
@@ -76,7 +76,7 @@
   }
  },
  "George Russel": {
-  "Pace on 1 January 2027": 80.29,
+  "Pace on 1 January 2027": 83.33,
   "error": 5.6,
   "team-mate in 2026": {
    "name": "Kimi Antonelli",
@@ -87,12 +87,12 @@
     "points_error": 4.2,
     "from": "qualifying and places"
    },
-   "ahead_next": -2.1,
-   "chance_faster_next": 0.39
+   "ahead_next": -3.0,
+   "chance_faster_next": 0.34
   },
   "other skills": {
    "Racecraft": [
-    76.08,
+    75.94,
     5.3,
     "measured"
    ],
@@ -102,7 +102,7 @@
     "not proven"
    ],
    "WetWeather": [
-    78.95,
+    78.92,
     3.2,
     "not proven"
    ],
@@ -114,7 +114,7 @@
   }
  },
  "Andrea Antonelle": {
-  "Pace on 1 January 2027": 81.03,
+  "Pace on 1 January 2027": 84.97,
   "error": 7.3,
   "team-mate in 2026": {
    "name": "George Russell",
@@ -125,12 +125,12 @@
     "points_error": 4.2,
     "from": "qualifying and places"
    },
-   "ahead_next": 2.1,
-   "chance_faster_next": 0.61
+   "ahead_next": 3.0,
+   "chance_faster_next": 0.66
   },
   "other skills": {
    "Racecraft": [
-    78.03,
+    78.11,
     4.3,
     "measured"
    ],
@@ -140,7 +140,7 @@
     "not proven"
    ],
    "WetWeather": [
-    77.7,
+    77.71,
     3.5,
     "not proven"
    ],
@@ -152,7 +152,7 @@
   }
  },
  "Landon Norris": {
-  "Pace on 1 January 2027": 90.05,
+  "Pace on 1 January 2027": 93.42,
   "error": 6.2,
   "team-mate in 2026": {
    "name": "Oscar Piastri",
@@ -163,12 +163,12 @@
     "points_error": 4.1,
     "from": "qualifying and places"
    },
-   "ahead_next": 4.3,
-   "chance_faster_next": 0.77
+   "ahead_next": 4.7,
+   "chance_faster_next": 0.79
   },
   "other skills": {
    "Racecraft": [
-    78.83,
+    78.81,
     5.4,
     "measured"
    ],
@@ -178,7 +178,7 @@
     "not proven"
    ],
    "WetWeather": [
-    80.86,
+    80.84,
     3.2,
     "not proven"
    ],
@@ -190,7 +190,7 @@
   }
  },
  "Oscar Piaster": {
-  "Pace on 1 January 2027": 85.72,
+  "Pace on 1 January 2027": 88.73,
   "error": 6.4,
   "team-mate in 2026": {
    "name": "Lando Norris",
@@ -201,12 +201,12 @@
     "points_error": 4.1,
     "from": "qualifying and places"
    },
-   "ahead_next": -4.3,
-   "chance_faster_next": 0.23
+   "ahead_next": -4.7,
+   "chance_faster_next": 0.21
   },
   "other skills": {
    "Racecraft": [
-    77.96,
+    77.97,
     4.9,
     "measured"
    ],
@@ -216,7 +216,7 @@
     "not proven"
    ],
    "WetWeather": [
-    76.23,
+    76.22,
     3.4,
     "not proven"
    ],
@@ -228,7 +228,7 @@
   }
  },
  "Max Verstaan": {
-  "Pace on 1 January 2027": 97.48,
+  "Pace on 1 January 2027": 99.93,
   "error": 5.1,
   "team-mate in 2026": {
    "name": "Isack Hadjar",
@@ -239,12 +239,12 @@
     "points_error": 4.2,
     "from": "qualifying and places"
    },
-   "ahead_next": 11.4,
-   "chance_faster_next": 0.93
+   "ahead_next": 12.9,
+   "chance_faster_next": 0.95
   },
   "other skills": {
    "Racecraft": [
-    95.78,
+    95.68,
     5.5,
     "measured"
    ],
@@ -254,7 +254,7 @@
     "not proven"
    ],
    "WetWeather": [
-    85.39,
+    85.35,
     3.1,
     "not proven"
    ],
@@ -266,7 +266,7 @@
   }
  },
  "Liam Lawsen": {
-  "Pace on 1 January 2027": 74.77,
+  "Pace on 1 January 2027": 75.34,
   "error": 5.8,
   "team-mate in 2026": {
    "name": "Arvid Lindblad",
@@ -277,12 +277,12 @@
     "points_error": 6.2,
     "from": "qualifying and places"
    },
-   "ahead_next": 0.1,
-   "chance_faster_next": 0.51
+   "ahead_next": 1.0,
+   "chance_faster_next": 0.55
   },
   "other skills": {
    "Racecraft": [
-    78.08,
+    78.16,
     4.9,
     "measured"
    ],
@@ -292,7 +292,7 @@
     "not proven"
    ],
    "WetWeather": [
-    77.91,
+    77.95,
     3.5,
     "not proven"
    ],
@@ -304,7 +304,7 @@
   }
  },
  "Fernando Alonzo": {
-  "Pace on 1 January 2027": 85.64,
+  "Pace on 1 January 2027": 80.85,
   "error": 6.0,
   "team-mate in 2026": {
    "name": "Lance Stroll",
@@ -315,12 +315,12 @@
     "points_error": 4.4,
     "from": "qualifying and places"
    },
-   "ahead_next": 15.8,
-   "chance_faster_next": 1.0
+   "ahead_next": 14.0,
+   "chance_faster_next": 0.99
   },
   "other skills": {
    "Racecraft": [
-    83.95,
+    83.93,
     6.3,
     "measured"
    ],
@@ -330,7 +330,7 @@
     "not proven"
    ],
    "WetWeather": [
-    82.01,
+    82.0,
     2.8,
     "not proven"
    ],
@@ -342,7 +342,7 @@
   }
  },
  "Lance Stroller": {
-  "Pace on 1 January 2027": 68.94,
+  "Pace on 1 January 2027": 65.94,
   "error": 5.8,
   "team-mate in 2026": {
    "name": "Fernando Alonso",
@@ -353,12 +353,12 @@
     "points_error": 4.4,
     "from": "qualifying and places"
    },
-   "ahead_next": -15.8,
-   "chance_faster_next": 0.0
+   "ahead_next": -14.0,
+   "chance_faster_next": 0.01
   },
   "other skills": {
    "Racecraft": [
-    80.54,
+    80.78,
     5.9,
     "measured"
    ],
@@ -368,7 +368,7 @@
     "not proven"
    ],
    "WetWeather": [
-    78.13,
+    78.25,
     3.2,
     "not proven"
    ],
@@ -380,7 +380,7 @@
   }
  },
  "Pierre Gaslin": {
-  "Pace on 1 January 2027": 79.95,
+  "Pace on 1 January 2027": 79.03,
   "error": 5.4,
   "team-mate in 2026": {
    "name": "Franco Colapinto",
@@ -391,12 +391,12 @@
     "points_error": 4.6,
     "from": "qualifying and places"
    },
-   "ahead_next": 6.6,
-   "chance_faster_next": 0.86
+   "ahead_next": 6.3,
+   "chance_faster_next": 0.84
   },
   "other skills": {
    "Racecraft": [
-    78.47,
+    78.37,
     5.4,
     "measured"
    ],
@@ -406,7 +406,7 @@
     "not proven"
    ],
    "WetWeather": [
-    78.61,
+    78.59,
     3.1,
     "not proven"
    ],
@@ -418,7 +418,7 @@
   }
  },
  "Franco Colante": {
-  "Pace on 1 January 2027": 72.02,
+  "Pace on 1 January 2027": 71.45,
   "error": 6.1,
   "team-mate in 2026": {
    "name": "Pierre Gasly",
@@ -429,12 +429,12 @@
     "points_error": 4.6,
     "from": "qualifying and places"
    },
-   "ahead_next": -6.6,
-   "chance_faster_next": 0.14
+   "ahead_next": -6.3,
+   "chance_faster_next": 0.16
   },
   "other skills": {
    "Racecraft": [
-    78.32,
+    78.38,
     4.7,
     "measured"
    ],
@@ -444,7 +444,7 @@
     "not proven"
    ],
    "WetWeather": [
-    76.56,
+    76.58,
     3.5,
     "not proven"
    ],
@@ -456,7 +456,7 @@
   }
  },
  "Alex Albonn": {
-  "Pace on 1 January 2027": 76.78,
+  "Pace on 1 January 2027": 74.27,
   "error": 5.4,
   "team-mate in 2026": {
    "name": "Carlos Sainz Jr.",
@@ -467,12 +467,12 @@
     "points_error": 4.6,
     "from": "qualifying and places"
    },
-   "ahead_next": -4.6,
-   "chance_faster_next": 0.22
+   "ahead_next": -4.5,
+   "chance_faster_next": 0.23
   },
   "other skills": {
    "Racecraft": [
-    85.46,
+    85.44,
     5.5,
     "measured"
    ],
@@ -482,7 +482,7 @@
     "not proven"
    ],
    "WetWeather": [
-    80.28,
+    80.27,
     3.3,
     "not proven"
    ],
@@ -494,7 +494,7 @@
   }
  },
  "Carlos Sainzo": {
-  "Pace on 1 January 2027": 82.36,
+  "Pace on 1 January 2027": 79.81,
   "error": 5.3,
   "team-mate in 2026": {
    "name": "Alex Albon",
@@ -505,12 +505,12 @@
     "points_error": 4.6,
     "from": "qualifying and places"
    },
-   "ahead_next": 4.6,
-   "chance_faster_next": 0.78
+   "ahead_next": 4.5,
+   "chance_faster_next": 0.77
   },
   "other skills": {
    "Racecraft": [
-    75.76,
+    75.69,
     5.7,
     "measured"
    ],
@@ -520,7 +520,7 @@
     "not proven"
    ],
    "WetWeather": [
-    80.0,
+    79.98,
     3.2,
     "not proven"
    ],
@@ -532,7 +532,7 @@
   }
  },
  "Arvid Lindbladd": {
-  "Pace on 1 January 2027": 73.54,
+  "Pace on 1 January 2027": 73.24,
   "error": 7.0,
   "team-mate in 2026": {
    "name": "Liam Lawson",
@@ -543,12 +543,12 @@
     "points_error": 6.2,
     "from": "qualifying and places"
    },
-   "ahead_next": -0.1,
-   "chance_faster_next": 0.49
+   "ahead_next": -1.0,
+   "chance_faster_next": 0.45
   },
   "other skills": {
    "Racecraft": [
-    76.45,
+    76.46,
     3.9,
     "measured"
    ],
@@ -558,7 +558,7 @@
     "not proven"
    ],
    "WetWeather": [
-    77.47,
+    77.46,
     3.6,
     "not proven"
    ],
@@ -570,7 +570,7 @@
   }
  },
  "Isack Hadjari": {
-  "Pace on 1 January 2027": 84.72,
+  "Pace on 1 January 2027": 85.71,
   "error": 7.0,
   "team-mate in 2026": {
    "name": "Max Verstappen",
@@ -581,12 +581,12 @@
     "points_error": 4.2,
     "from": "qualifying and places"
    },
-   "ahead_next": -11.4,
-   "chance_faster_next": 0.07
+   "ahead_next": -12.9,
+   "chance_faster_next": 0.05
   },
   "other skills": {
    "Racecraft": [
-    75.61,
+    75.58,
     4.3,
     "measured"
    ],
@@ -596,7 +596,7 @@
     "not proven"
    ],
    "WetWeather": [
-    76.56,
+    76.54,
     3.5,
     "not proven"
    ],
@@ -608,7 +608,7 @@
   }
  },
  "Rafael Camarra": {
-  "Pace on 1 January 2027": 64.48,
+  "Pace on 1 January 2027": 63.05,
   "error": 8.2,
   "team-mate in 2026": {
    "name": "Oliver Bearman",
@@ -619,12 +619,12 @@
     "points_error": 13.3,
     "from": "qualifying and places"
    },
-   "ahead_next": -22.9,
-   "chance_faster_next": 0.01
+   "ahead_next": -21.1,
+   "chance_faster_next": 0.02
   },
   "other skills": {
    "Racecraft": [
-    76.68,
+    76.7,
     4.0,
     "measured"
    ],
@@ -646,7 +646,7 @@
   }
  },
  "Oliver Bearmann": {
-  "Pace on 1 January 2027": 87.4,
+  "Pace on 1 January 2027": 84.11,
   "error": 5.9,
   "team-mate in 2026": {
    "name": "Esteban Ocon",
@@ -657,12 +657,12 @@
     "points_error": 4.4,
     "from": "qualifying and places"
    },
-   "ahead_next": 12.5,
-   "chance_faster_next": 0.98
+   "ahead_next": 11.8,
+   "chance_faster_next": 0.97
   },
   "other skills": {
    "Racecraft": [
-    78.1,
+    78.09,
     4.7,
     "measured"
    ],
@@ -684,7 +684,7 @@
   }
  },
  "Nico Hulkenbergg": {
-  "Pace on 1 January 2027": 75.69,
+  "Pace on 1 January 2027": 74.34,
   "error": 5.9,
   "team-mate in 2026": {
    "name": "Gabriel Bortoleto",
@@ -695,12 +695,12 @@
     "points_error": 5.7,
     "from": "qualifying and places"
    },
-   "ahead_next": -2.3,
-   "chance_faster_next": 0.38
+   "ahead_next": -2.1,
+   "chance_faster_next": 0.39
   },
   "other skills": {
    "Racecraft": [
-    82.86,
+    82.87,
     5.9,
     "measured"
    ],
@@ -710,7 +710,7 @@
     "not proven"
    ],
    "WetWeather": [
-    82.78,
+    82.8,
     3.0,
     "not proven"
    ],
@@ -722,7 +722,7 @@
   }
  },
  "Gabriel Bortole": {
-  "Pace on 1 January 2027": 75.81,
+  "Pace on 1 January 2027": 74.24,
   "error": 7.5,
   "team-mate in 2026": {
    "name": "Nico Hülkenberg",
@@ -733,12 +733,12 @@
     "points_error": 5.7,
     "from": "qualifying and places"
    },
-   "ahead_next": 2.3,
-   "chance_faster_next": 0.62
+   "ahead_next": 2.1,
+   "chance_faster_next": 0.61
   },
   "other skills": {
    "Racecraft": [
-    75.43,
+    75.49,
     4.4,
     "measured"
    ],
