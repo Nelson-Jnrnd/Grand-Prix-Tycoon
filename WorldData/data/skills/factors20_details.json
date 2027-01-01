@@ -1,12 +1,12 @@
 {
  "Carl Leclear": {
-  "Pace": 83.72,
+  "Pace": 86.01,
   "status": "estimate, not measured: small and uncertain",
   "dry_qualifyings_against_team_mates": 187,
   "measured": {
-   "SlowCorners": 83.29,
-   "FastCorners": 83.29,
-   "StreetCircuits": 88.41
+   "SlowCorners": 85.58,
+   "FastCorners": 85.58,
+   "StreetCircuits": 90.7
   },
   "error_against_Pace": {
    "SlowCorners": 0.46,
@@ -14,25 +14,25 @@
    "StreetCircuits": 5.09
   },
   "game": {
-   "SlowCorners": 80.49,
-   "FastCorners": 85.41,
-   "StreetCircuits": 90.48
+   "SlowCorners": 82.78,
+   "FastCorners": 87.7,
+   "StreetCircuits": 92.77
   },
   "Pace at each circuit, measured": {
-   "Sakhir Sands": 83.3,
-   "Suzumi Circuit": 83.3,
-   "Montevista Harbour": 85.8,
-   "Silverbrook Circuit": 83.3,
-   "Monzano Park": 83.3,
-   "Interlaguna Circuit": 83.3
+   "Sakhir Sands": 85.6,
+   "Suzumi Circuit": 85.6,
+   "Montevista Harbour": 88.1,
+   "Silverbrook Circuit": 85.6,
+   "Monzano Park": 85.6,
+   "Interlaguna Circuit": 85.6
   },
   "Pace at each circuit, game": {
-   "Sakhir Sands": 82.1,
-   "Suzumi Circuit": 83.6,
-   "Montevista Harbour": 86.1,
-   "Silverbrook Circuit": 83.7,
-   "Monzano Park": 83.9,
-   "Interlaguna Circuit": 82.9
+   "Sakhir Sands": 84.4,
+   "Suzumi Circuit": 85.9,
+   "Montevista Harbour": 88.4,
+   "Silverbrook Circuit": 86.0,
+   "Monzano Park": 86.2,
+   "Interlaguna Circuit": 85.1
   },
   "evidence": {
    "FastCorners less SlowCorners": {
@@ -254,13 +254,13 @@
   }
  },
  "Lewis Hamiltonne": {
-  "Pace": 79.62,
+  "Pace": 82.23,
   "status": "estimate, not measured: small and uncertain",
   "dry_qualifyings_against_team_mates": 370,
   "measured": {
-   "SlowCorners": 79.94,
-   "FastCorners": 79.94,
-   "StreetCircuits": 76.09
+   "SlowCorners": 82.55,
+   "FastCorners": 82.55,
+   "StreetCircuits": 78.7
   },
   "error_against_Pace": {
    "SlowCorners": 0.39,
@@ -268,25 +268,25 @@
    "StreetCircuits": 4.26
   },
   "game": {
-   "SlowCorners": 82.94,
-   "FastCorners": 77.55,
-   "StreetCircuits": 74.6
+   "SlowCorners": 85.55,
+   "FastCorners": 80.16,
+   "StreetCircuits": 77.21
   },
   "Pace at each circuit, measured": {
-   "Sakhir Sands": 79.9,
-   "Suzumi Circuit": 79.9,
-   "Montevista Harbour": 78.0,
-   "Silverbrook Circuit": 79.9,
-   "Monzano Park": 79.9,
-   "Interlaguna Circuit": 79.9
+   "Sakhir Sands": 82.6,
+   "Suzumi Circuit": 82.5,
+   "Montevista Harbour": 80.6,
+   "Silverbrook Circuit": 82.6,
+   "Monzano Park": 82.5,
+   "Interlaguna Circuit": 82.5
   },
   "Pace at each circuit, game": {
-   "Sakhir Sands": 81.2,
-   "Suzumi Circuit": 79.5,
-   "Montevista Harbour": 78.1,
-   "Silverbrook Circuit": 79.4,
-   "Monzano Park": 79.2,
-   "Interlaguna Circuit": 80.4
+   "Sakhir Sands": 83.8,
+   "Suzumi Circuit": 82.2,
+   "Montevista Harbour": 80.7,
+   "Silverbrook Circuit": 82.0,
+   "Monzano Park": 81.8,
+   "Interlaguna Circuit": 83.0
   },
   "evidence": {
    "FastCorners less SlowCorners": {
@@ -532,13 +532,13 @@
   }
  },
  "George Russel": {
-  "Pace": 80.29,
+  "Pace": 83.33,
   "status": "estimate, not measured: small and uncertain",
   "dry_qualifyings_against_team_mates": 163,
   "measured": {
-   "SlowCorners": 80.16,
-   "FastCorners": 80.16,
-   "StreetCircuits": 81.77
+   "SlowCorners": 83.2,
+   "FastCorners": 83.2,
+   "StreetCircuits": 84.81
   },
   "error_against_Pace": {
    "SlowCorners": 0.48,
@@ -546,25 +546,25 @@
    "StreetCircuits": 5.31
   },
   "game": {
-   "SlowCorners": 81.51,
-   "FastCorners": 78.82,
-   "StreetCircuits": 82.6
+   "SlowCorners": 84.55,
+   "FastCorners": 81.86,
+   "StreetCircuits": 85.64
   },
   "Pace at each circuit, measured": {
-   "Sakhir Sands": 80.2,
-   "Suzumi Circuit": 80.2,
-   "Montevista Harbour": 81.0,
-   "Silverbrook Circuit": 80.2,
-   "Monzano Park": 80.2,
-   "Interlaguna Circuit": 80.2
+   "Sakhir Sands": 83.2,
+   "Suzumi Circuit": 83.2,
+   "Montevista Harbour": 84.0,
+   "Silverbrook Circuit": 83.2,
+   "Monzano Park": 83.2,
+   "Interlaguna Circuit": 83.2
   },
   "Pace at each circuit, game": {
-   "Sakhir Sands": 80.6,
-   "Suzumi Circuit": 79.8,
-   "Montevista Harbour": 81.7,
-   "Silverbrook Circuit": 79.7,
-   "Monzano Park": 79.6,
-   "Interlaguna Circuit": 80.2
+   "Sakhir Sands": 83.7,
+   "Suzumi Circuit": 82.9,
+   "Montevista Harbour": 84.8,
+   "Silverbrook Circuit": 82.8,
+   "Monzano Park": 82.7,
+   "Interlaguna Circuit": 83.3
   },
   "evidence": {
    "FastCorners less SlowCorners": {
@@ -786,13 +786,13 @@
   }
  },
  "Andrea Antonelle": {
-  "Pace": 81.03,
+  "Pace": 84.97,
   "status": "estimate, not measured: small and uncertain",
   "dry_qualifyings_against_team_mates": 46,
   "measured": {
-   "SlowCorners": 80.93,
-   "FastCorners": 80.93,
-   "StreetCircuits": 82.18
+   "SlowCorners": 84.87,
+   "FastCorners": 84.87,
+   "StreetCircuits": 86.12
   },
   "error_against_Pace": {
    "SlowCorners": 0.57,
@@ -800,25 +800,25 @@
    "StreetCircuits": 6.32
   },
   "game": {
-   "SlowCorners": 81.03,
-   "FastCorners": 81.03,
-   "StreetCircuits": 81.03
+   "SlowCorners": 84.97,
+   "FastCorners": 84.97,
+   "StreetCircuits": 84.97
   },
   "Pace at each circuit, measured": {
-   "Sakhir Sands": 80.9,
-   "Suzumi Circuit": 80.9,
-   "Montevista Harbour": 81.6,
-   "Silverbrook Circuit": 80.9,
-   "Monzano Park": 80.9,
-   "Interlaguna Circuit": 80.9
+   "Sakhir Sands": 84.9,
+   "Suzumi Circuit": 84.9,
+   "Montevista Harbour": 85.5,
+   "Silverbrook Circuit": 84.9,
+   "Monzano Park": 84.9,
+   "Interlaguna Circuit": 84.9
   },
   "Pace at each circuit, game": {
-   "Sakhir Sands": 81.0,
-   "Suzumi Circuit": 81.0,
-   "Montevista Harbour": 81.0,
-   "Silverbrook Circuit": 81.0,
-   "Monzano Park": 81.0,
-   "Interlaguna Circuit": 81.0
+   "Sakhir Sands": 85.0,
+   "Suzumi Circuit": 85.0,
+   "Montevista Harbour": 85.0,
+   "Silverbrook Circuit": 85.0,
+   "Monzano Park": 85.0,
+   "Interlaguna Circuit": 85.0
   },
   "evidence": {
    "FastCorners less SlowCorners": {
@@ -1016,13 +1016,13 @@
   }
  },
  "Landon Norris": {
-  "Pace": 90.05,
+  "Pace": 93.42,
   "status": "estimate, not measured: small and uncertain",
   "dry_qualifyings_against_team_mates": 164,
   "measured": {
-   "SlowCorners": 90.29,
-   "FastCorners": 90.29,
-   "StreetCircuits": 87.42
+   "SlowCorners": 93.66,
+   "FastCorners": 93.66,
+   "StreetCircuits": 90.79
   },
   "error_against_Pace": {
    "SlowCorners": 0.5,
@@ -1030,25 +1030,25 @@
    "StreetCircuits": 5.45
   },
   "game": {
-   "SlowCorners": 93.57,
-   "FastCorners": 87.57,
-   "StreetCircuits": 86.4
+   "SlowCorners": 96.94,
+   "FastCorners": 90.94,
+   "StreetCircuits": 89.77
   },
   "Pace at each circuit, measured": {
-   "Sakhir Sands": 90.3,
-   "Suzumi Circuit": 90.3,
-   "Montevista Harbour": 88.9,
-   "Silverbrook Circuit": 90.3,
-   "Monzano Park": 90.3,
-   "Interlaguna Circuit": 90.3
+   "Sakhir Sands": 93.7,
+   "Suzumi Circuit": 93.7,
+   "Montevista Harbour": 92.2,
+   "Silverbrook Circuit": 93.7,
+   "Monzano Park": 93.7,
+   "Interlaguna Circuit": 93.7
   },
   "Pace at each circuit, game": {
-   "Sakhir Sands": 91.6,
-   "Suzumi Circuit": 89.8,
-   "Montevista Harbour": 89.3,
-   "Silverbrook Circuit": 89.6,
-   "Monzano Park": 89.4,
-   "Interlaguna Circuit": 90.7
+   "Sakhir Sands": 95.0,
+   "Suzumi Circuit": 93.2,
+   "Montevista Harbour": 92.6,
+   "Silverbrook Circuit": 93.0,
+   "Monzano Park": 92.7,
+   "Interlaguna Circuit": 94.1
   },
   "evidence": {
    "FastCorners less SlowCorners": {
@@ -1262,13 +1262,13 @@
   }
  },
  "Oscar Piaster": {
-  "Pace": 85.72,
+  "Pace": 88.73,
   "status": "estimate, not measured: small and uncertain",
   "dry_qualifyings_against_team_mates": 90,
   "measured": {
-   "SlowCorners": 85.23,
-   "FastCorners": 85.23,
-   "StreetCircuits": 91.15
+   "SlowCorners": 88.24,
+   "FastCorners": 88.24,
+   "StreetCircuits": 94.16
   },
   "error_against_Pace": {
    "SlowCorners": 0.54,
@@ -1276,25 +1276,25 @@
    "StreetCircuits": 5.95
   },
   "game": {
-   "SlowCorners": 84.14,
-   "FastCorners": 85.75,
-   "StreetCircuits": 93.72
+   "SlowCorners": 87.15,
+   "FastCorners": 88.76,
+   "StreetCircuits": 96.73
   },
   "Pace at each circuit, measured": {
-   "Sakhir Sands": 85.2,
-   "Suzumi Circuit": 85.2,
-   "Montevista Harbour": 88.2,
-   "Silverbrook Circuit": 85.2,
-   "Monzano Park": 85.2,
-   "Interlaguna Circuit": 85.2
+   "Sakhir Sands": 88.2,
+   "Suzumi Circuit": 88.2,
+   "Montevista Harbour": 91.2,
+   "Silverbrook Circuit": 88.2,
+   "Monzano Park": 88.2,
+   "Interlaguna Circuit": 88.2
   },
   "Pace at each circuit, game": {
-   "Sakhir Sands": 84.7,
-   "Suzumi Circuit": 85.2,
-   "Montevista Harbour": 89.1,
-   "Silverbrook Circuit": 85.2,
-   "Monzano Park": 85.3,
-   "Interlaguna Circuit": 84.9
+   "Sakhir Sands": 87.7,
+   "Suzumi Circuit": 88.2,
+   "Montevista Harbour": 92.1,
+   "Silverbrook Circuit": 88.2,
+   "Monzano Park": 88.3,
+   "Interlaguna Circuit": 87.9
   },
   "evidence": {
    "FastCorners less SlowCorners": {
@@ -1492,13 +1492,13 @@
   }
  },
  "Max Verstaan": {
-  "Pace": 97.48,
+  "Pace": 99.93,
   "status": "estimate, not measured: small and uncertain",
   "dry_qualifyings_against_team_mates": 221,
   "measured": {
-   "SlowCorners": 97.22,
-   "FastCorners": 97.22,
-   "StreetCircuits": 100.3
+   "SlowCorners": 99.67,
+   "FastCorners": 99.67,
+   "StreetCircuits": 102.75
   },
   "error_against_Pace": {
    "SlowCorners": 0.45,
@@ -1506,25 +1506,25 @@
    "StreetCircuits": 4.99
   },
   "game": {
-   "SlowCorners": 96.96,
-   "FastCorners": 97.22,
-   "StreetCircuits": 101.65
+   "SlowCorners": 99.41,
+   "FastCorners": 99.67,
+   "StreetCircuits": 104.1
   },
   "Pace at each circuit, measured": {
-   "Sakhir Sands": 97.2,
-   "Suzumi Circuit": 97.2,
-   "Montevista Harbour": 98.8,
-   "Silverbrook Circuit": 97.2,
-   "Monzano Park": 97.2,
-   "Interlaguna Circuit": 97.2
+   "Sakhir Sands": 99.7,
+   "Suzumi Circuit": 99.7,
+   "Montevista Harbour": 101.2,
+   "Silverbrook Circuit": 99.7,
+   "Monzano Park": 99.7,
+   "Interlaguna Circuit": 99.7
   },
   "Pace at each circuit, game": {
-   "Sakhir Sands": 97.0,
-   "Suzumi Circuit": 97.1,
-   "Montevista Harbour": 99.3,
-   "Silverbrook Circuit": 97.1,
-   "Monzano Park": 97.1,
-   "Interlaguna Circuit": 97.1
+   "Sakhir Sands": 99.5,
+   "Suzumi Circuit": 99.6,
+   "Montevista Harbour": 101.8,
+   "Silverbrook Circuit": 99.6,
+   "Monzano Park": 99.6,
+   "Interlaguna Circuit": 99.5
   },
   "evidence": {
    "FastCorners less SlowCorners": {
@@ -1770,13 +1770,13 @@
   }
  },
  "Liam Lawsen": {
-  "Pace": 74.77,
+  "Pace": 75.34,
   "status": "estimate, not measured: small and uncertain",
   "dry_qualifyings_against_team_mates": 40,
   "measured": {
-   "SlowCorners": 74.36,
-   "FastCorners": 74.36,
-   "StreetCircuits": 79.26
+   "SlowCorners": 74.93,
+   "FastCorners": 74.93,
+   "StreetCircuits": 79.83
   },
   "error_against_Pace": {
    "SlowCorners": 0.59,
@@ -1784,25 +1784,25 @@
    "StreetCircuits": 6.45
   },
   "game": {
-   "SlowCorners": 74.77,
-   "FastCorners": 74.77,
-   "StreetCircuits": 74.77
+   "SlowCorners": 75.34,
+   "FastCorners": 75.34,
+   "StreetCircuits": 75.34
   },
   "Pace at each circuit, measured": {
-   "Sakhir Sands": 74.4,
-   "Suzumi Circuit": 74.4,
-   "Montevista Harbour": 76.8,
-   "Silverbrook Circuit": 74.4,
-   "Monzano Park": 74.4,
-   "Interlaguna Circuit": 74.4
+   "Sakhir Sands": 74.9,
+   "Suzumi Circuit": 74.9,
+   "Montevista Harbour": 77.4,
+   "Silverbrook Circuit": 74.9,
+   "Monzano Park": 74.9,
+   "Interlaguna Circuit": 74.9
   },
   "Pace at each circuit, game": {
-   "Sakhir Sands": 74.8,
-   "Suzumi Circuit": 74.8,
-   "Montevista Harbour": 74.8,
-   "Silverbrook Circuit": 74.8,
-   "Monzano Park": 74.8,
-   "Interlaguna Circuit": 74.8
+   "Sakhir Sands": 75.3,
+   "Suzumi Circuit": 75.3,
+   "Montevista Harbour": 75.3,
+   "Silverbrook Circuit": 75.3,
+   "Monzano Park": 75.3,
+   "Interlaguna Circuit": 75.3
   },
   "evidence": {
    "FastCorners less SlowCorners": {
@@ -2008,13 +2008,13 @@
   }
  },
  "Fernando Alonzo": {
-  "Pace": 85.64,
+  "Pace": 80.85,
   "status": "estimate, not measured: small and uncertain",
   "dry_qualifyings_against_team_mates": 334,
   "measured": {
-   "SlowCorners": 84.96,
-   "FastCorners": 84.96,
-   "StreetCircuits": 93.13
+   "SlowCorners": 80.17,
+   "FastCorners": 80.17,
+   "StreetCircuits": 88.34
   },
   "error_against_Pace": {
    "SlowCorners": 0.42,
@@ -2022,25 +2022,25 @@
    "StreetCircuits": 4.63
   },
   "game": {
-   "SlowCorners": 87.47,
-   "FastCorners": 82.08,
-   "StreetCircuits": 96.99
+   "SlowCorners": 82.68,
+   "FastCorners": 77.29,
+   "StreetCircuits": 92.2
   },
   "Pace at each circuit, measured": {
-   "Sakhir Sands": 85.0,
-   "Suzumi Circuit": 85.0,
-   "Montevista Harbour": 89.0,
-   "Silverbrook Circuit": 85.0,
-   "Monzano Park": 85.0,
-   "Interlaguna Circuit": 85.0
+   "Sakhir Sands": 80.2,
+   "Suzumi Circuit": 80.2,
+   "Montevista Harbour": 84.3,
+   "Silverbrook Circuit": 80.2,
+   "Monzano Park": 80.2,
+   "Interlaguna Circuit": 80.2
   },
   "Pace at each circuit, game": {
-   "Sakhir Sands": 85.7,
-   "Suzumi Circuit": 84.1,
-   "Montevista Harbour": 91.6,
-   "Silverbrook Circuit": 83.9,
-   "Monzano Park": 83.7,
-   "Interlaguna Circuit": 84.9
+   "Sakhir Sands": 80.9,
+   "Suzumi Circuit": 79.3,
+   "Montevista Harbour": 86.8,
+   "Silverbrook Circuit": 79.1,
+   "Monzano Park": 78.9,
+   "Interlaguna Circuit": 80.1
   },
   "evidence": {
    "FastCorners less SlowCorners": {
@@ -2302,13 +2302,13 @@
   }
  },
  "Lance Stroller": {
-  "Pace": 68.94,
+  "Pace": 65.94,
   "status": "estimate, not measured: small and uncertain",
   "dry_qualifyings_against_team_mates": 192,
   "measured": {
-   "SlowCorners": 69.27,
-   "FastCorners": 69.27,
-   "StreetCircuits": 65.32
+   "SlowCorners": 66.27,
+   "FastCorners": 66.27,
+   "StreetCircuits": 62.32
   },
   "error_against_Pace": {
    "SlowCorners": 0.48,
@@ -2316,25 +2316,25 @@
    "StreetCircuits": 5.27
   },
   "game": {
-   "SlowCorners": 67.29,
-   "FastCorners": 71.35,
-   "StreetCircuits": 63.39
+   "SlowCorners": 64.29,
+   "FastCorners": 68.35,
+   "StreetCircuits": 60.39
   },
   "Pace at each circuit, measured": {
-   "Sakhir Sands": 69.3,
-   "Suzumi Circuit": 69.3,
-   "Montevista Harbour": 67.3,
-   "Silverbrook Circuit": 69.3,
-   "Monzano Park": 69.3,
-   "Interlaguna Circuit": 69.3
+   "Sakhir Sands": 66.3,
+   "Suzumi Circuit": 66.3,
+   "Montevista Harbour": 64.3,
+   "Silverbrook Circuit": 66.3,
+   "Monzano Park": 66.3,
+   "Interlaguna Circuit": 66.3
   },
   "Pace at each circuit, game": {
-   "Sakhir Sands": 68.6,
-   "Suzumi Circuit": 69.8,
-   "Montevista Harbour": 65.8,
-   "Silverbrook Circuit": 70.0,
-   "Monzano Park": 70.1,
-   "Interlaguna Circuit": 69.2
+   "Sakhir Sands": 65.6,
+   "Suzumi Circuit": 66.8,
+   "Montevista Harbour": 62.8,
+   "Silverbrook Circuit": 67.0,
+   "Monzano Park": 67.1,
+   "Interlaguna Circuit": 66.2
   },
   "evidence": {
    "FastCorners less SlowCorners": {
@@ -2564,13 +2564,13 @@
   }
  },
  "Pierre Gaslin": {
-  "Pace": 79.95,
+  "Pace": 79.03,
   "status": "estimate, not measured: small and uncertain",
   "dry_qualifyings_against_team_mates": 170,
   "measured": {
-   "SlowCorners": 80.05,
-   "FastCorners": 80.05,
-   "StreetCircuits": 78.84
+   "SlowCorners": 79.13,
+   "FastCorners": 79.13,
+   "StreetCircuits": 77.92
   },
   "error_against_Pace": {
    "SlowCorners": 0.5,
@@ -2578,25 +2578,25 @@
    "StreetCircuits": 5.46
   },
   "game": {
-   "SlowCorners": 79.55,
-   "FastCorners": 80.59,
-   "StreetCircuits": 78.27
+   "SlowCorners": 78.63,
+   "FastCorners": 79.67,
+   "StreetCircuits": 77.35
   },
   "Pace at each circuit, measured": {
-   "Sakhir Sands": 80.0,
-   "Suzumi Circuit": 80.0,
-   "Montevista Harbour": 79.4,
-   "Silverbrook Circuit": 80.0,
-   "Monzano Park": 80.0,
-   "Interlaguna Circuit": 80.0
+   "Sakhir Sands": 79.1,
+   "Suzumi Circuit": 79.1,
+   "Montevista Harbour": 78.5,
+   "Silverbrook Circuit": 79.1,
+   "Monzano Park": 79.1,
+   "Interlaguna Circuit": 79.1
   },
   "Pace at each circuit, game": {
-   "Sakhir Sands": 79.9,
-   "Suzumi Circuit": 80.2,
-   "Montevista Harbour": 79.0,
-   "Silverbrook Circuit": 80.2,
-   "Monzano Park": 80.3,
-   "Interlaguna Circuit": 80.0
+   "Sakhir Sands": 79.0,
+   "Suzumi Circuit": 79.3,
+   "Montevista Harbour": 78.1,
+   "Silverbrook Circuit": 79.3,
+   "Monzano Park": 79.4,
+   "Interlaguna Circuit": 79.1
   },
   "evidence": {
    "FastCorners less SlowCorners": {
@@ -2834,13 +2834,13 @@
   }
  },
  "Franco Colante": {
-  "Pace": 72.02,
+  "Pace": 71.45,
   "status": "estimate, not measured: small and uncertain",
   "dry_qualifyings_against_team_mates": 47,
   "measured": {
-   "SlowCorners": 71.6,
-   "FastCorners": 71.6,
-   "StreetCircuits": 76.69
+   "SlowCorners": 71.03,
+   "FastCorners": 71.03,
+   "StreetCircuits": 76.12
   },
   "error_against_Pace": {
    "SlowCorners": 0.58,
@@ -2848,25 +2848,25 @@
    "StreetCircuits": 6.38
   },
   "game": {
-   "SlowCorners": 72.02,
-   "FastCorners": 72.02,
-   "StreetCircuits": 72.02
+   "SlowCorners": 71.45,
+   "FastCorners": 71.45,
+   "StreetCircuits": 71.45
   },
   "Pace at each circuit, measured": {
-   "Sakhir Sands": 71.6,
-   "Suzumi Circuit": 71.6,
-   "Montevista Harbour": 74.1,
-   "Silverbrook Circuit": 71.6,
-   "Monzano Park": 71.6,
-   "Interlaguna Circuit": 71.6
+   "Sakhir Sands": 71.0,
+   "Suzumi Circuit": 71.0,
+   "Montevista Harbour": 73.6,
+   "Silverbrook Circuit": 71.0,
+   "Monzano Park": 71.0,
+   "Interlaguna Circuit": 71.0
   },
   "Pace at each circuit, game": {
-   "Sakhir Sands": 72.0,
-   "Suzumi Circuit": 72.0,
-   "Montevista Harbour": 72.0,
-   "Silverbrook Circuit": 72.0,
-   "Monzano Park": 72.0,
-   "Interlaguna Circuit": 72.0
+   "Sakhir Sands": 71.5,
+   "Suzumi Circuit": 71.5,
+   "Montevista Harbour": 71.5,
+   "Silverbrook Circuit": 71.5,
+   "Monzano Park": 71.5,
+   "Interlaguna Circuit": 71.5
   },
   "evidence": {
    "FastCorners less SlowCorners": {
@@ -3072,13 +3072,13 @@
   }
  },
  "Alex Albonn": {
-  "Pace": 76.78,
+  "Pace": 74.27,
   "status": "estimate, not measured: small and uncertain",
   "dry_qualifyings_against_team_mates": 134,
   "measured": {
-   "SlowCorners": 77.19,
-   "FastCorners": 77.19,
-   "StreetCircuits": 72.24
+   "SlowCorners": 74.68,
+   "FastCorners": 74.68,
+   "StreetCircuits": 69.73
   },
   "error_against_Pace": {
    "SlowCorners": 0.5,
@@ -3086,25 +3086,25 @@
    "StreetCircuits": 5.52
   },
   "game": {
-   "SlowCorners": 76.87,
-   "FastCorners": 77.86,
-   "StreetCircuits": 70.0
+   "SlowCorners": 74.36,
+   "FastCorners": 75.35,
+   "StreetCircuits": 67.49
   },
   "Pace at each circuit, measured": {
-   "Sakhir Sands": 77.2,
-   "Suzumi Circuit": 77.2,
-   "Montevista Harbour": 74.7,
-   "Silverbrook Circuit": 77.2,
-   "Monzano Park": 77.2,
-   "Interlaguna Circuit": 77.2
+   "Sakhir Sands": 74.7,
+   "Suzumi Circuit": 74.7,
+   "Montevista Harbour": 72.2,
+   "Silverbrook Circuit": 74.7,
+   "Monzano Park": 74.7,
+   "Interlaguna Circuit": 74.7
   },
   "Pace at each circuit, game": {
-   "Sakhir Sands": 77.2,
-   "Suzumi Circuit": 77.5,
-   "Montevista Harbour": 73.6,
-   "Silverbrook Circuit": 77.5,
-   "Monzano Park": 77.6,
-   "Interlaguna Circuit": 77.3
+   "Sakhir Sands": 74.7,
+   "Suzumi Circuit": 75.0,
+   "Montevista Harbour": 71.0,
+   "Silverbrook Circuit": 75.0,
+   "Monzano Park": 75.1,
+   "Interlaguna Circuit": 74.8
   },
   "evidence": {
    "FastCorners less SlowCorners": {
@@ -3342,13 +3342,13 @@
   }
  },
  "Carlos Sainzo": {
-  "Pace": 82.36,
+  "Pace": 79.81,
   "status": "estimate, not measured: small and uncertain",
   "dry_qualifyings_against_team_mates": 229,
   "measured": {
-   "SlowCorners": 82.86,
-   "FastCorners": 82.86,
-   "StreetCircuits": 76.87
+   "SlowCorners": 80.31,
+   "FastCorners": 80.31,
+   "StreetCircuits": 74.32
   },
   "error_against_Pace": {
    "SlowCorners": 0.45,
@@ -3356,25 +3356,25 @@
    "StreetCircuits": 4.98
   },
   "game": {
-   "SlowCorners": 80.9,
-   "FastCorners": 85.07,
-   "StreetCircuits": 74.04
+   "SlowCorners": 78.35,
+   "FastCorners": 82.52,
+   "StreetCircuits": 71.49
   },
   "Pace at each circuit, measured": {
-   "Sakhir Sands": 82.9,
-   "Suzumi Circuit": 82.9,
-   "Montevista Harbour": 79.9,
-   "Silverbrook Circuit": 82.9,
-   "Monzano Park": 82.9,
-   "Interlaguna Circuit": 82.9
+   "Sakhir Sands": 80.3,
+   "Suzumi Circuit": 80.3,
+   "Montevista Harbour": 77.3,
+   "Silverbrook Circuit": 80.3,
+   "Monzano Park": 80.3,
+   "Interlaguna Circuit": 80.3
   },
   "Pace at each circuit, game": {
-   "Sakhir Sands": 82.3,
-   "Suzumi Circuit": 83.5,
-   "Montevista Harbour": 78.0,
-   "Silverbrook Circuit": 83.7,
-   "Monzano Park": 83.8,
-   "Interlaguna Circuit": 82.9
+   "Sakhir Sands": 79.7,
+   "Suzumi Circuit": 81.0,
+   "Montevista Harbour": 75.4,
+   "Silverbrook Circuit": 81.1,
+   "Monzano Park": 81.3,
+   "Interlaguna Circuit": 80.4
   },
   "evidence": {
    "FastCorners less SlowCorners": {
@@ -3612,13 +3612,13 @@
   }
  },
  "Arvid Lindbladd": {
-  "Pace": 73.54,
+  "Pace": 73.24,
   "status": "estimate, not measured: small and uncertain",
   "dry_qualifyings_against_team_mates": 20,
   "measured": {
-   "SlowCorners": 73.74,
-   "FastCorners": 73.74,
-   "StreetCircuits": 71.33
+   "SlowCorners": 73.44,
+   "FastCorners": 73.44,
+   "StreetCircuits": 71.03
   },
   "error_against_Pace": {
    "SlowCorners": 0.62,
@@ -3626,25 +3626,25 @@
    "StreetCircuits": 6.82
   },
   "game": {
-   "SlowCorners": 73.54,
-   "FastCorners": 73.54,
-   "StreetCircuits": 73.54
+   "SlowCorners": 73.24,
+   "FastCorners": 73.24,
+   "StreetCircuits": 73.24
   },
   "Pace at each circuit, measured": {
-   "Sakhir Sands": 73.7,
-   "Suzumi Circuit": 73.7,
-   "Montevista Harbour": 72.5,
-   "Silverbrook Circuit": 73.7,
-   "Monzano Park": 73.7,
-   "Interlaguna Circuit": 73.7
+   "Sakhir Sands": 73.4,
+   "Suzumi Circuit": 73.4,
+   "Montevista Harbour": 72.2,
+   "Silverbrook Circuit": 73.4,
+   "Monzano Park": 73.4,
+   "Interlaguna Circuit": 73.4
   },
   "Pace at each circuit, game": {
-   "Sakhir Sands": 73.5,
-   "Suzumi Circuit": 73.5,
-   "Montevista Harbour": 73.5,
-   "Silverbrook Circuit": 73.5,
-   "Monzano Park": 73.5,
-   "Interlaguna Circuit": 73.5
+   "Sakhir Sands": 73.2,
+   "Suzumi Circuit": 73.2,
+   "Montevista Harbour": 73.2,
+   "Silverbrook Circuit": 73.2,
+   "Monzano Park": 73.2,
+   "Interlaguna Circuit": 73.2
   },
   "evidence": {
    "FastCorners less SlowCorners": {
@@ -3842,13 +3842,13 @@
   }
  },
  "Isack Hadjari": {
-  "Pace": 84.72,
+  "Pace": 85.71,
   "status": "estimate, not measured: small and uncertain",
   "dry_qualifyings_against_team_mates": 37,
   "measured": {
-   "SlowCorners": 84.99,
-   "FastCorners": 84.99,
-   "StreetCircuits": 81.79
+   "SlowCorners": 85.98,
+   "FastCorners": 85.98,
+   "StreetCircuits": 82.78
   },
   "error_against_Pace": {
    "SlowCorners": 0.58,
@@ -3856,25 +3856,25 @@
    "StreetCircuits": 6.34
   },
   "game": {
-   "SlowCorners": 84.72,
-   "FastCorners": 84.72,
-   "StreetCircuits": 84.72
+   "SlowCorners": 85.71,
+   "FastCorners": 85.71,
+   "StreetCircuits": 85.71
   },
   "Pace at each circuit, measured": {
-   "Sakhir Sands": 85.0,
-   "Suzumi Circuit": 85.0,
-   "Montevista Harbour": 83.4,
-   "Silverbrook Circuit": 85.0,
-   "Monzano Park": 85.0,
-   "Interlaguna Circuit": 85.0
+   "Sakhir Sands": 86.0,
+   "Suzumi Circuit": 86.0,
+   "Montevista Harbour": 84.4,
+   "Silverbrook Circuit": 86.0,
+   "Monzano Park": 86.0,
+   "Interlaguna Circuit": 86.0
   },
   "Pace at each circuit, game": {
-   "Sakhir Sands": 84.7,
-   "Suzumi Circuit": 84.7,
-   "Montevista Harbour": 84.7,
-   "Silverbrook Circuit": 84.7,
-   "Monzano Park": 84.7,
-   "Interlaguna Circuit": 84.7
+   "Sakhir Sands": 85.7,
+   "Suzumi Circuit": 85.7,
+   "Montevista Harbour": 85.7,
+   "Silverbrook Circuit": 85.7,
+   "Monzano Park": 85.7,
+   "Interlaguna Circuit": 85.7
   },
   "evidence": {
    "FastCorners less SlowCorners": {
@@ -4080,46 +4080,46 @@
   }
  },
  "Rafael Camarra": {
-  "Pace": 64.48,
+  "Pace": 63.05,
   "status": "not measured",
   "dry_qualifyings_against_team_mates": 0,
   "measured": {
-   "SlowCorners": 64.48,
-   "FastCorners": 64.48,
-   "StreetCircuits": 64.48
+   "SlowCorners": 63.05,
+   "FastCorners": 63.05,
+   "StreetCircuits": 63.05
   },
   "error_against_Pace": null,
   "game": {
-   "SlowCorners": 64.48,
-   "FastCorners": 64.48,
-   "StreetCircuits": 64.48
+   "SlowCorners": 63.05,
+   "FastCorners": 63.05,
+   "StreetCircuits": 63.05
   },
   "Pace at each circuit, measured": {
-   "Sakhir Sands": 64.5,
-   "Suzumi Circuit": 64.5,
-   "Montevista Harbour": 64.5,
-   "Silverbrook Circuit": 64.5,
-   "Monzano Park": 64.5,
-   "Interlaguna Circuit": 64.5
+   "Sakhir Sands": 63.0,
+   "Suzumi Circuit": 63.0,
+   "Montevista Harbour": 63.0,
+   "Silverbrook Circuit": 63.0,
+   "Monzano Park": 63.0,
+   "Interlaguna Circuit": 63.0
   },
   "Pace at each circuit, game": {
-   "Sakhir Sands": 64.5,
-   "Suzumi Circuit": 64.5,
-   "Montevista Harbour": 64.5,
-   "Silverbrook Circuit": 64.5,
-   "Monzano Park": 64.5,
-   "Interlaguna Circuit": 64.5
+   "Sakhir Sands": 63.0,
+   "Suzumi Circuit": 63.0,
+   "Montevista Harbour": 63.0,
+   "Silverbrook Circuit": 63.0,
+   "Monzano Park": 63.0,
+   "Interlaguna Circuit": 63.0
   },
   "evidence": null
  },
  "Oliver Bearmann": {
-  "Pace": 87.4,
+  "Pace": 84.11,
   "status": "estimate, not measured: small and uncertain",
   "dry_qualifyings_against_team_mates": 39,
   "measured": {
-   "SlowCorners": 87.35,
-   "FastCorners": 87.35,
-   "StreetCircuits": 87.97
+   "SlowCorners": 84.06,
+   "FastCorners": 84.06,
+   "StreetCircuits": 84.68
   },
   "error_against_Pace": {
    "SlowCorners": 0.58,
@@ -4127,25 +4127,25 @@
    "StreetCircuits": 6.39
   },
   "game": {
-   "SlowCorners": 87.4,
-   "FastCorners": 87.4,
-   "StreetCircuits": 87.4
+   "SlowCorners": 84.11,
+   "FastCorners": 84.11,
+   "StreetCircuits": 84.11
   },
   "Pace at each circuit, measured": {
-   "Sakhir Sands": 87.3,
-   "Suzumi Circuit": 87.3,
-   "Montevista Harbour": 87.7,
-   "Silverbrook Circuit": 87.3,
-   "Monzano Park": 87.3,
-   "Interlaguna Circuit": 87.3
+   "Sakhir Sands": 84.1,
+   "Suzumi Circuit": 84.1,
+   "Montevista Harbour": 84.4,
+   "Silverbrook Circuit": 84.1,
+   "Monzano Park": 84.1,
+   "Interlaguna Circuit": 84.1
   },
   "Pace at each circuit, game": {
-   "Sakhir Sands": 87.4,
-   "Suzumi Circuit": 87.4,
-   "Montevista Harbour": 87.4,
-   "Silverbrook Circuit": 87.4,
-   "Monzano Park": 87.4,
-   "Interlaguna Circuit": 87.4
+   "Sakhir Sands": 84.1,
+   "Suzumi Circuit": 84.1,
+   "Montevista Harbour": 84.1,
+   "Silverbrook Circuit": 84.1,
+   "Monzano Park": 84.1,
+   "Interlaguna Circuit": 84.1
   },
   "evidence": {
    "FastCorners less SlowCorners": {
@@ -4343,13 +4343,13 @@
   }
  },
  "Nico Hulkenbergg": {
-  "Pace": 75.69,
+  "Pace": 74.34,
   "status": "estimate, not measured: small and uncertain",
   "dry_qualifyings_against_team_mates": 240,
   "measured": {
-   "SlowCorners": 75.92,
-   "FastCorners": 75.92,
-   "StreetCircuits": 73.21
+   "SlowCorners": 74.57,
+   "FastCorners": 74.57,
+   "StreetCircuits": 71.86
   },
   "error_against_Pace": {
    "SlowCorners": 0.44,
@@ -4357,25 +4357,25 @@
    "StreetCircuits": 4.88
   },
   "game": {
-   "SlowCorners": 80.03,
-   "FastCorners": 72.43,
-   "StreetCircuits": 72.32
+   "SlowCorners": 78.68,
+   "FastCorners": 71.08,
+   "StreetCircuits": 70.97
   },
   "Pace at each circuit, measured": {
-   "Sakhir Sands": 75.9,
-   "Suzumi Circuit": 75.9,
-   "Montevista Harbour": 74.6,
-   "Silverbrook Circuit": 75.9,
-   "Monzano Park": 75.9,
-   "Interlaguna Circuit": 75.9
+   "Sakhir Sands": 74.6,
+   "Suzumi Circuit": 74.6,
+   "Montevista Harbour": 73.2,
+   "Silverbrook Circuit": 74.6,
+   "Monzano Park": 74.6,
+   "Interlaguna Circuit": 74.6
   },
   "Pace at each circuit, game": {
-   "Sakhir Sands": 77.5,
-   "Suzumi Circuit": 75.2,
-   "Montevista Harbour": 75.3,
-   "Silverbrook Circuit": 75.0,
-   "Monzano Park": 74.7,
-   "Interlaguna Circuit": 76.4
+   "Sakhir Sands": 76.2,
+   "Suzumi Circuit": 73.9,
+   "Montevista Harbour": 73.9,
+   "Silverbrook Circuit": 73.7,
+   "Monzano Park": 73.4,
+   "Interlaguna Circuit": 75.0
   },
   "evidence": {
    "FastCorners less SlowCorners": {
@@ -4637,13 +4637,13 @@
   }
  },
  "Gabriel Bortole": {
-  "Pace": 75.81,
+  "Pace": 74.24,
   "status": "estimate, not measured: small and uncertain",
   "dry_qualifyings_against_team_mates": 44,
   "measured": {
-   "SlowCorners": 76.4,
-   "FastCorners": 76.4,
-   "StreetCircuits": 69.32
+   "SlowCorners": 74.83,
+   "FastCorners": 74.83,
+   "StreetCircuits": 67.75
   },
   "error_against_Pace": {
    "SlowCorners": 0.58,
@@ -4651,25 +4651,25 @@
    "StreetCircuits": 6.41
   },
   "game": {
-   "SlowCorners": 75.81,
-   "FastCorners": 75.81,
-   "StreetCircuits": 75.81
+   "SlowCorners": 74.24,
+   "FastCorners": 74.24,
+   "StreetCircuits": 74.24
   },
   "Pace at each circuit, measured": {
-   "Sakhir Sands": 76.4,
-   "Suzumi Circuit": 76.4,
-   "Montevista Harbour": 72.9,
-   "Silverbrook Circuit": 76.4,
-   "Monzano Park": 76.4,
-   "Interlaguna Circuit": 76.4
+   "Sakhir Sands": 74.8,
+   "Suzumi Circuit": 74.8,
+   "Montevista Harbour": 71.3,
+   "Silverbrook Circuit": 74.8,
+   "Monzano Park": 74.8,
+   "Interlaguna Circuit": 74.8
   },
   "Pace at each circuit, game": {
-   "Sakhir Sands": 75.8,
-   "Suzumi Circuit": 75.8,
-   "Montevista Harbour": 75.8,
-   "Silverbrook Circuit": 75.8,
-   "Monzano Park": 75.8,
-   "Interlaguna Circuit": 75.8
+   "Sakhir Sands": 74.2,
+   "Suzumi Circuit": 74.2,
+   "Montevista Harbour": 74.2,
+   "Silverbrook Circuit": 74.2,
+   "Monzano Park": 74.2,
+   "Interlaguna Circuit": 74.2
   },
   "evidence": {
    "FastCorners less SlowCorners": {

@@ -2,221 +2,221 @@
  {
   "wikidata": "Q10514",
   "name": "Fernando Alonso",
-  "Pace": 87.1,
+  "Pace": 86.97,
   "factors": {
-   "SlowCorners": 88.63,
-   "FastCorners": 83.92,
-   "StreetCircuits": 97.79
+   "SlowCorners": 88.5,
+   "FastCorners": 83.79,
+   "StreetCircuits": 97.66
   }
  },
  {
   "wikidata": "Q9673",
   "name": "Lewis Hamilton",
-  "Pace": 85.61,
+  "Pace": 85.17,
   "factors": {
-   "SlowCorners": 89.49,
-   "FastCorners": 82.92,
-   "StreetCircuits": 81.34
+   "SlowCorners": 89.05,
+   "FastCorners": 82.48,
+   "StreetCircuits": 80.9
   }
  },
  {
   "wikidata": "Q76547",
   "name": "Nico Hülkenberg",
-  "Pace": 78.28,
+  "Pace": 75.6,
   "factors": {
-   "SlowCorners": 81.09,
-   "FastCorners": 77.24,
-   "StreetCircuits": 69.85
+   "SlowCorners": 78.41,
+   "FastCorners": 74.56,
+   "StreetCircuits": 67.17
   }
  },
  {
   "wikidata": "Q82805",
   "name": "Sergio Pérez",
-  "Pace": 73.6,
+  "Pace": 77.73,
   "factors": {
-   "SlowCorners": 74.34,
-   "FastCorners": 70.91,
-   "StreetCircuits": 85.46
+   "SlowCorners": 78.47,
+   "FastCorners": 75.04,
+   "StreetCircuits": 89.59
   }
  },
  {
   "wikidata": "Q82816",
   "name": "Daniel Ricciardo",
-  "Pace": 77.78,
+  "Pace": 75.76,
   "factors": {
-   "SlowCorners": 79.17,
-   "FastCorners": 76.8,
-   "StreetCircuits": 76.31
+   "SlowCorners": 77.15,
+   "FastCorners": 74.78,
+   "StreetCircuits": 74.29
   }
  },
  {
   "wikidata": "Q138745",
   "name": "Valtteri Bottas",
-  "Pace": 75.07,
+  "Pace": 73.68,
   "factors": {
-   "SlowCorners": 75.96,
-   "FastCorners": 75.47,
-   "StreetCircuits": 68.13
+   "SlowCorners": 74.57,
+   "FastCorners": 74.08,
+   "StreetCircuits": 66.74
   }
  },
  {
   "wikidata": "Q1740212",
   "name": "Kevin Magnussen",
-  "Pace": 70.62,
+  "Pace": 68.54,
   "factors": {
-   "SlowCorners": 71.56,
-   "FastCorners": 68.73,
-   "StreetCircuits": 76.83
+   "SlowCorners": 69.48,
+   "FastCorners": 66.65,
+   "StreetCircuits": 74.75
   }
  },
  {
   "wikidata": "Q15074165",
   "name": "Esteban Ocon",
-  "Pace": 79.13,
+  "Pace": 78.84,
   "factors": {
-   "SlowCorners": 80.26,
-   "FastCorners": 78.95,
-   "StreetCircuits": 74.39
+   "SlowCorners": 79.97,
+   "FastCorners": 78.66,
+   "StreetCircuits": 74.1
   }
  },
  {
   "wikidata": "Q2239218",
   "name": "Max Verstappen",
-  "Pace": 98.2,
+  "Pace": 102.33,
   "factors": {
-   "SlowCorners": 96.39,
-   "FastCorners": 100.1,
-   "StreetCircuits": 96.42
+   "SlowCorners": 100.52,
+   "FastCorners": 104.23,
+   "StreetCircuits": 100.55
   }
  },
  {
   "wikidata": "Q544856",
   "name": "Carlos Sainz Jr.",
-  "Pace": 81.36,
+  "Pace": 83.01,
   "factors": {
-   "SlowCorners": 79.98,
-   "FastCorners": 83.96,
-   "StreetCircuits": 73.25
+   "SlowCorners": 81.63,
+   "FastCorners": 85.61,
+   "StreetCircuits": 74.9
   }
  },
  {
   "wikidata": "Q17541912",
   "name": "Charles Leclerc",
-  "Pace": 86.53,
+  "Pace": 88.21,
   "factors": {
-   "SlowCorners": 84.08,
-   "FastCorners": 87.87,
-   "StreetCircuits": 91.32
+   "SlowCorners": 85.76,
+   "FastCorners": 89.55,
+   "StreetCircuits": 93.0
   }
  },
  {
   "wikidata": "Q11816647",
   "name": "Pierre Gasly",
-  "Pace": 76.87,
+  "Pace": 76.7,
   "factors": {
-   "SlowCorners": 77.14,
-   "FastCorners": 76.94,
-   "StreetCircuits": 75.03
+   "SlowCorners": 76.97,
+   "FastCorners": 76.77,
+   "StreetCircuits": 74.86
   }
  },
  {
   "wikidata": "Q16238921",
   "name": "Lance Stroll",
-  "Pace": 71.29,
+  "Pace": 72.32,
   "factors": {
-   "SlowCorners": 69.93,
-   "FastCorners": 73.28,
-   "StreetCircuits": 66.69
+   "SlowCorners": 70.96,
+   "FastCorners": 74.31,
+   "StreetCircuits": 67.72
   }
  },
  {
   "wikidata": "Q17319645",
   "name": "George Russell",
-  "Pace": 83.74,
+  "Pace": 84.06,
   "factors": {
-   "SlowCorners": 83.91,
-   "FastCorners": 82.79,
-   "StreetCircuits": 88.38
+   "SlowCorners": 84.23,
+   "FastCorners": 83.11,
+   "StreetCircuits": 88.7
   }
  },
  {
   "wikidata": "Q22007193",
   "name": "Lando Norris",
-  "Pace": 94.59,
+  "Pace": 93.37,
   "factors": {
-   "SlowCorners": 96.8,
-   "FastCorners": 92.57,
-   "StreetCircuits": 94.99
+   "SlowCorners": 95.58,
+   "FastCorners": 91.35,
+   "StreetCircuits": 93.77
   }
  },
  {
   "wikidata": "Q16149172",
   "name": "Alex Albon",
-  "Pace": 81.1,
+  "Pace": 80.13,
   "factors": {
-   "SlowCorners": 80.6,
-   "FastCorners": 82.08,
-   "StreetCircuits": 77.93
+   "SlowCorners": 79.63,
+   "FastCorners": 81.11,
+   "StreetCircuits": 76.96
   }
  },
  {
   "wikidata": "Q59209579",
   "name": "Yuki Tsunoda",
-  "Pace": 77.98,
+  "Pace": 76.53,
   "factors": {
-   "SlowCorners": 77.98,
-   "FastCorners": 77.98,
-   "StreetCircuits": 77.98
+   "SlowCorners": 76.53,
+   "FastCorners": 76.53,
+   "StreetCircuits": 76.53
   }
  },
  {
   "wikidata": "Q17327107",
   "name": "Zhou Guanyu",
-  "Pace": 70.8,
+  "Pace": 70.2,
   "factors": {
-   "SlowCorners": 70.8,
-   "FastCorners": 70.8,
-   "StreetCircuits": 70.8
+   "SlowCorners": 70.2,
+   "FastCorners": 70.2,
+   "StreetCircuits": 70.2
   }
  },
  {
   "wikidata": "Q771382",
   "name": "Nyck de Vries",
-  "Pace": 69.98,
+  "Pace": 68.3,
   "factors": {
-   "SlowCorners": 69.98,
-   "FastCorners": 69.98,
-   "StreetCircuits": 69.98
+   "SlowCorners": 68.3,
+   "FastCorners": 68.3,
+   "StreetCircuits": 68.3
   }
  },
  {
   "wikidata": "Q59180330",
   "name": "Liam Lawson",
-  "Pace": 73.45,
+  "Pace": 72.17,
   "factors": {
-   "SlowCorners": 73.45,
-   "FastCorners": 73.45,
-   "StreetCircuits": 73.45
+   "SlowCorners": 72.17,
+   "FastCorners": 72.17,
+   "StreetCircuits": 72.17
   }
  },
  {
   "wikidata": "Q28037494",
   "name": "Logan Sargeant",
-  "Pace": 66.79,
+  "Pace": 65.22,
   "factors": {
-   "SlowCorners": 66.79,
-   "FastCorners": 66.79,
-   "StreetCircuits": 66.79
+   "SlowCorners": 65.22,
+   "FastCorners": 65.22,
+   "StreetCircuits": 65.22
   }
  },
  {
   "wikidata": "Q28741262",
   "name": "Oscar Piastri",
-  "Pace": 81.33,
+  "Pace": 81.39,
   "factors": {
-   "SlowCorners": 81.33,
-   "FastCorners": 81.33,
-   "StreetCircuits": 81.33
+   "SlowCorners": 81.39,
+   "FastCorners": 81.39,
+   "StreetCircuits": 81.39
   }
  }
 ]

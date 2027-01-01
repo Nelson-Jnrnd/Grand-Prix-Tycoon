@@ -8,7 +8,7 @@ import statistics as st
 
 from .formula_one import CRAFT_STEP, JOINT, TYPICAL, FormulaOne
 from .pace import FREE, LAPS, LASTING, Evidence, Pace, measured
-from .strength import Strength
+from .world import Start, World, settings
 
 SKILLS = ('Pace', 'Racecraft', 'Consistency', 'WetWeather', 'TechnicalFeedback')
 MEAN = dict(Pace=80, Racecraft=80, Consistency=79, WetWeather=79)       # of the field: what the 20 drivers of the game had before
@@ -19,6 +19,8 @@ MISTAKE_POINT = .305 / .5 * 100 * .5    # engine: odds of a mistake 0.7 - 0.5 c.
 ERROR_FACTOR = 1.25     # real errors of forecasts over the first model's own (test_forecast.py); the second needs none (test_pace.py)
 NEWCOMER_ERROR = .30    # % of lap time: error of the pace of an F1 newcomer known only from other championships (same test)
 PROMOTED = .10          # %: teams promote drivers they judge better than their record. Assumed, taken off all who never raced in F1
+ALL_RACES = .25        # share of the model of all races in the Pace of a Formula One driver (test_mix.py: 0 to .3 are equal, more is worse)
+WORLD_POINT = 12.0      # points of Pace for one unit of that model, from the gaps of team-mates in Formula One (everywhere.py)
 SPREAD = 4.5            # points of Consistency with laps that stand for one true spread between drivers
 RACES = [datetime.date(2027, *d) for d in ((3, 21), (4, 18), (5, 30), (7, 18), (9, 12), (11, 21))]     # of the game's first season
 
@@ -82,9 +84,12 @@ class Data:
 class Estimate:
     """skills expected in the season after `last`, from the results up to `last`. With `growth`: the level at the start of that
     season in the game; without: the average of the season"""
-    def __init__(self, data, last, game=(), growth=None):
+    def __init__(self, data, last, game=(), growth=None, draws=0):
         self.data, self.f1, self.people, self.last = data, data.f1, data.people, last
-        self.strength = Strength(data.races, self.people.born, last)
+        h, scale = settings()
+        others = World([r for r in data.races if r[1] != 'f1'], self.people.born, last, h, scale=scale).fit()
+        self.strength = Start(others, self.f1.first, last, draws)
+        self.world = World(data.races, self.people.born, last, h, self.f1, scale=scale).fit()       # every race of every championship
         self.model = FormulaOne(self.f1, self.strength, self.people.born, last)
         self.second = Pace(self.f1, data.evidence, self.strength, self.people.born, last, LAPS if data.laps else FREE)
         self.lasting = LASTING['laps' if data.laps else 'free']
@@ -104,12 +109,17 @@ class Estimate:
         g = lambda k: self.growth.by_average_race(k, self.people.born.get(k), skill)
         return g(d) - st.mean(g(k) for k in self.field(self.last))
 
-    def pace(self, year, weights):
+    def pace(self, year, weights, share=ALL_RACES):
         """sum of weight x Pace the season after `year`, in points (weights add up to 0), and its standard error: equal weights of the two
-        models. Both use nearly the same evidence, so their errors are averaged and not divided"""
+        models of team-mates, and a share for the model of all races. They use nearly the same evidence, so errors are averaged and not divided"""
         a, u = self.model.contrast(year, weights)
         b, v = self.second.combination({(k, year + 1): x for k, x in weights.items()})
-        return (a * RACE_FACTOR + b * self.lasting) / 2 / PACE_POINT, (u * ERROR_FACTOR * RACE_FACTOR + math.sqrt(v)) / 2 / PACE_POINT
+        value, error = (a * RACE_FACTOR + b * self.lasting) / 2 / PACE_POINT, (u * ERROR_FACTOR * RACE_FACTOR + math.sqrt(v)) / 2 / PACE_POINT
+        return (1 - share) * value + (share and share * self.all_races(year, weights)), error
+
+    def all_races(self, year, weights):
+        w = self.world
+        return WORLD_POINT * sum(x * (w.level(k, year + 1) + w.value('series', k, 'f1')) for k, x in weights.items())
 
     def mate(self, d, year):
         met = collections.Counter()
@@ -139,7 +149,8 @@ class Estimate:
         against = collections.Counter({k: -1 / len(field) for k in field})
         against[d] += 1
         value, error = self.pace(year, against)
-        out = {'Pace': cell(base['Pace'] + value, error, 'measured', self.evidence(d, year, n), season=year)}
+        out = {'Pace': cell(base['Pace'] + value, error, 'measured', self.evidence(d, year, n), season=year,
+                            from_team_mates_alone=round(base['Pace'] + self.pace(year, against, 0)[0], 2), from_all_races_alone=round(base['Pace'] + self.pace(year, against, 1)[0], 2))}
         mate = self.mate(d, year)
         if mate:
             gap, gap_error = self.pace(year, {d: 1., mate: -1.})
@@ -187,7 +198,7 @@ class Estimate:
         second_error = doubt(v + p.h['newcomer'] ** 2, self.lasting * p.x[p.index['junior']])
         value = MEAN['Pace'] + (first + self.lasting * second) / 2 / PACE_POINT - self.grown(d, 'Pace')
         error, fair = (first_error + second_error) / 2 / PACE_POINT, value - (PROMOTED / PACE_POINT if d not in self.f1.first else 0.)
-        out = {'Pace': cell(squeeze(fair), error, 'measured', 'one overall strength: places in %d seasons of other championships' % len(self.strength.years[d]),
+        out = {'Pace': cell(squeeze(fair), error, 'measured', 'the opponents beaten in every race of %d seasons of other championships' % len(self.strength.years[d]),
                             range=[round(squeeze(fair - error)), round(squeeze(fair + error))], if_promoted_drivers_were_not_special=round(squeeze(value), 1))}
         out['Pace']['certainty'] = 'Low'
         for k in ('Racecraft', 'Consistency', 'WetWeather'):

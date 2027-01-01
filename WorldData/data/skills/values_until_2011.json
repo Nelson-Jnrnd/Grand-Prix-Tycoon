@@ -10,12 +10,14 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 80.14,
+    "value": 82.4,
     "se": 6.8,
     "certainty": "Medium",
     "status": "measured",
     "evidence": "against team-mates: dry qualifying 149 times, finishes of 160 starts",
     "season": 2011,
+    "from_team_mates_alone": 80.16,
+    "from_all_races_alone": 89.11,
     "team_mate": {
      "name": "Nico Rosberg",
      "measured_in_season_alone": {
@@ -25,12 +27,12 @@
       "points_error": 6.1,
       "from": "qualifying and places"
      },
-     "ahead_next": -12.5,
-     "chance_faster_next": 0.03
+     "ahead_next": -10.7,
+     "chance_faster_next": 0.05
     }
    },
    "Racecraft": {
-    "value": 86.5,
+    "value": 86.46,
     "se": 6.3,
     "certainty": "Medium",
     "status": "measured",
@@ -44,7 +46,7 @@
     "evidence": "13 accidents, spins and collisions in 160 starts, and experience"
    },
    "WetWeather": {
-    "value": 79.5,
+    "value": 79.49,
     "se": 3.3,
     "certainty": "Low",
     "status": "not proven",
@@ -70,12 +72,14 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 75.45,
+    "value": 75.36,
     "se": 6.0,
     "certainty": "Medium",
     "status": "measured",
     "evidence": "against team-mates: dry qualifying 201 times, finishes of 210 starts",
     "season": 2011,
+    "from_team_mates_alone": 75.72,
+    "from_all_races_alone": 74.25,
     "team_mate": {
      "name": "Pastor Maldonado",
      "measured_in_season_alone": {
@@ -85,12 +89,12 @@
       "points_error": 6.2,
       "from": "qualifying and places"
      },
-     "ahead_next": -2.4,
-     "chance_faster_next": 0.39
+     "ahead_next": -1.8,
+     "chance_faster_next": 0.42
     }
    },
    "Racecraft": {
-    "value": 79.39,
+    "value": 79.29,
     "se": 5.9,
     "certainty": "Medium",
     "status": "measured",
@@ -104,7 +108,7 @@
     "evidence": "14 accidents, spins and collisions in 210 starts, and experience"
    },
    "WetWeather": {
-    "value": 78.71,
+    "value": 78.69,
     "se": 3.2,
     "certainty": "Low",
     "status": "not proven",
@@ -130,12 +134,14 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 76.26,
+    "value": 70.55,
     "se": 5.7,
     "certainty": "Medium",
     "status": "measured",
     "evidence": "against team-mates: dry qualifying 198 times, finishes of 208 starts",
     "season": 2011,
+    "from_team_mates_alone": 76.3,
+    "from_all_races_alone": 53.3,
     "team_mate": {
      "name": "Heikki Kovalainen",
      "measured_in_season_alone": {
@@ -145,12 +151,12 @@
       "points_error": 5.0,
       "from": "qualifying and places"
      },
-     "ahead_next": -8.4,
-     "chance_faster_next": 0.09
+     "ahead_next": -8.9,
+     "chance_faster_next": 0.08
     }
    },
    "Racecraft": {
-    "value": 67.2,
+    "value": 67.13,
     "se": 6.1,
     "certainty": "Medium",
     "status": "measured",
@@ -190,12 +196,14 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 82.16,
+    "value": 87.18,
     "se": 5.7,
     "certainty": "Medium",
     "status": "measured",
     "evidence": "against team-mates: dry qualifying 201 times, finishes of 210 starts",
     "season": 2011,
+    "from_team_mates_alone": 82.22,
+    "from_all_races_alone": 102.06,
     "team_mate": {
      "name": "Lewis Hamilton",
      "measured_in_season_alone": {
@@ -205,12 +213,12 @@
       "points_error": 4.3,
       "from": "qualifying and places"
      },
-     "ahead_next": -7.8,
-     "chance_faster_next": 0.1
+     "ahead_next": -6.2,
+     "chance_faster_next": 0.15
     }
    },
    "Racecraft": {
-    "value": 89.19,
+    "value": 89.14,
     "se": 6.0,
     "certainty": "Medium",
     "status": "measured",
@@ -224,7 +232,7 @@
     "evidence": "19 accidents, spins and collisions in 210 starts, and experience"
    },
    "WetWeather": {
-    "value": 79.58,
+    "value": 79.55,
     "se": 3.2,
     "certainty": "Low",
     "status": "not proven",
@@ -250,12 +258,14 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 71.22,
+    "value": 72.96,
     "se": 6.0,
     "certainty": "Medium",
     "status": "measured",
     "evidence": "against team-mates: dry qualifying 177 times, finishes of 184 starts",
     "season": 2011,
+    "from_team_mates_alone": 71.89,
+    "from_all_races_alone": 76.17,
     "team_mate": {
      "name": "Vitaly Petrov",
      "measured_in_season_alone": {
@@ -265,12 +275,12 @@
       "points_error": 7.6,
       "from": "qualifying and places"
      },
-     "ahead_next": -0.6,
-     "chance_faster_next": 0.47
+     "ahead_next": -0.8,
+     "chance_faster_next": 0.46
     }
    },
    "Racecraft": {
-    "value": 80.89,
+    "value": 80.92,
     "se": 6.2,
     "certainty": "Medium",
     "status": "measured",
@@ -284,7 +294,7 @@
     "evidence": "16 accidents, spins and collisions in 184 starts, and experience"
    },
    "WetWeather": {
-    "value": 76.92,
+    "value": 76.93,
     "se": 3.3,
     "certainty": "Low",
     "status": "not proven",
@@ -310,12 +320,14 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 64.59,
+    "value": 65.01,
     "se": 7.6,
     "certainty": "Low",
     "status": "measured",
     "evidence": "against team-mates: dry qualifying 68 times, finishes of 69 starts",
     "season": 2011,
+    "from_team_mates_alone": 65.05,
+    "from_all_races_alone": 64.87,
     "team_mate": {
      "name": "Kamui Kobayashi",
      "measured_in_season_alone": {
@@ -325,12 +337,12 @@
       "points_error": 17.6,
       "from": "qualifying and places"
      },
-     "ahead_next": -11.3,
-     "chance_faster_next": 0.1
+     "ahead_next": -12.4,
+     "chance_faster_next": 0.08
     }
    },
    "Racecraft": {
-    "value": 75.66,
+    "value": 75.7,
     "se": 7.4,
     "certainty": "Low",
     "status": "measured",
@@ -370,12 +382,14 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 93.65,
+    "value": 97.33,
     "se": 5.6,
     "certainty": "Medium",
     "status": "measured",
     "evidence": "against team-mates: dry qualifying 169 times, finishes of 176 starts",
     "season": 2011,
+    "from_team_mates_alone": 93.79,
+    "from_all_races_alone": 107.96,
     "team_mate": {
      "name": "Felipe Massa",
      "measured_in_season_alone": {
@@ -385,12 +399,12 @@
       "points_error": 4.6,
       "from": "qualifying and places"
      },
-     "ahead_next": 15.4,
+     "ahead_next": 14.8,
      "chance_faster_next": 0.99
     }
    },
    "Racecraft": {
-    "value": 89.24,
+    "value": 89.12,
     "se": 5.8,
     "certainty": "Medium",
     "status": "measured",
@@ -404,7 +418,7 @@
     "evidence": "13 accidents, spins and collisions in 176 starts, and experience"
    },
    "WetWeather": {
-    "value": 80.2,
+    "value": 80.22,
     "se": 3.3,
     "certainty": "Low",
     "status": "not proven",
@@ -430,12 +444,14 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 78.23,
+    "value": 82.54,
     "se": 5.6,
     "certainty": "Medium",
     "status": "measured",
     "evidence": "against team-mates: dry qualifying 144 times, finishes of 152 starts",
     "season": 2011,
+    "from_team_mates_alone": 78.62,
+    "from_all_races_alone": 94.3,
     "team_mate": {
      "name": "Fernando Alonso",
      "measured_in_season_alone": {
@@ -445,12 +461,12 @@
       "points_error": 4.6,
       "from": "qualifying and places"
      },
-     "ahead_next": -15.4,
+     "ahead_next": -14.8,
      "chance_faster_next": 0.01
     }
    },
    "Racecraft": {
-    "value": 78.71,
+    "value": 78.62,
     "se": 5.8,
     "certainty": "Medium",
     "status": "measured",
@@ -464,7 +480,7 @@
     "evidence": "12 accidents, spins and collisions in 152 starts, and experience"
    },
    "WetWeather": {
-    "value": 79.6,
+    "value": 79.59,
     "se": 3.2,
     "certainty": "Low",
     "status": "not proven",
@@ -490,12 +506,14 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 77.76,
+    "value": 84.48,
     "se": 6.1,
     "certainty": "Medium",
     "status": "measured",
     "evidence": "against team-mates: dry qualifying 171 times, finishes of 176 starts",
     "season": 2011,
+    "from_team_mates_alone": 77.49,
+    "from_all_races_alone": 105.46,
     "team_mate": {
      "name": "Sebastian Vettel",
      "measured_in_season_alone": {
@@ -505,12 +523,12 @@
       "points_error": 4.3,
       "from": "qualifying and places"
      },
-     "ahead_next": -15.7,
+     "ahead_next": -16.2,
      "chance_faster_next": 0.0
     }
    },
    "Racecraft": {
-    "value": 78.1,
+    "value": 77.96,
     "se": 5.9,
     "certainty": "Medium",
     "status": "measured",
@@ -524,7 +542,7 @@
     "evidence": "18 accidents, spins and collisions in 176 starts, and experience"
    },
    "WetWeather": {
-    "value": 81.43,
+    "value": 81.4,
     "se": 3.3,
     "certainty": "Low",
     "status": "not proven",
@@ -550,12 +568,14 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 78.01,
+    "value": 72.7,
     "se": 6.1,
     "certainty": "Medium",
     "status": "measured",
     "evidence": "against team-mates: dry qualifying 69 times, finishes of 72 starts",
     "season": 2011,
+    "from_team_mates_alone": 77.56,
+    "from_all_races_alone": 58.13,
     "team_mate": {
      "name": "Jérôme d'Ambrosio",
      "measured_in_season_alone": {
@@ -565,12 +585,12 @@
       "points_error": 7.0,
       "from": "qualifying and places"
      },
-     "ahead_next": 7.3,
-     "chance_faster_next": 0.8
+     "ahead_next": 7.7,
+     "chance_faster_next": 0.82
     }
    },
    "Racecraft": {
-    "value": 80.63,
+    "value": 80.55,
     "se": 5.9,
     "certainty": "Medium",
     "status": "measured",
@@ -584,7 +604,7 @@
     "evidence": "8 accidents, spins and collisions in 72 starts, and experience"
    },
    "WetWeather": {
-    "value": 80.19,
+    "value": 80.16,
     "se": 3.4,
     "certainty": "Low",
     "status": "not proven",
@@ -610,12 +630,14 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 66.59,
+    "value": 63.28,
     "se": 5.9,
     "certainty": "Medium",
     "status": "measured",
     "evidence": "against team-mates: dry qualifying 71 times, finishes of 80 starts",
     "season": 2011,
+    "from_team_mates_alone": 67.13,
+    "from_all_races_alone": 51.74,
     "team_mate": {
      "name": "Daniel Ricciardo",
      "measured_in_season_alone": {
@@ -625,8 +647,8 @@
       "points_error": 7.0,
       "from": "qualifying and places"
      },
-     "ahead_next": -9.3,
-     "chance_faster_next": 0.15
+     "ahead_next": -8.2,
+     "chance_faster_next": 0.18
     }
    },
    "Racecraft": {
@@ -644,7 +666,7 @@
     "evidence": "15 accidents, spins and collisions in 80 starts, and experience"
    },
    "WetWeather": {
-    "value": 79.18,
+    "value": 79.17,
     "se": 3.4,
     "certainty": "Low",
     "status": "not proven",
@@ -670,12 +692,14 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 52.7,
+    "value": 50.62,
     "se": 7.8,
     "certainty": "Low",
     "status": "measured",
     "evidence": "against team-mates: dry qualifying 21 times, finishes of 27 starts",
     "season": 2011,
+    "from_team_mates_alone": 53.46,
+    "from_all_races_alone": 42.1,
     "team_mate": {
      "name": "Vitantonio Liuzzi",
      "measured_in_season_alone": {
@@ -685,12 +709,12 @@
       "points_error": 7.6,
       "from": "qualifying and places"
      },
-     "ahead_next": -13.9,
-     "chance_faster_next": 0.04
+     "ahead_next": -12.7,
+     "chance_faster_next": 0.06
     }
    },
    "Racecraft": {
-    "value": 79.0,
+    "value": 79.01,
     "se": 5.6,
     "certainty": "Medium",
     "status": "measured",
@@ -730,12 +754,14 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 92.63,
+    "value": 93.06,
     "se": 6.4,
     "certainty": "Medium",
     "status": "measured",
     "evidence": "against team-mates: dry qualifying 101 times, finishes of 108 starts",
     "season": 2011,
+    "from_team_mates_alone": 92.43,
+    "from_all_races_alone": 94.96,
     "team_mate": {
      "name": "Michael Schumacher",
      "measured_in_season_alone": {
@@ -745,12 +771,12 @@
       "points_error": 6.1,
       "from": "qualifying and places"
      },
-     "ahead_next": 12.5,
-     "chance_faster_next": 0.97
+     "ahead_next": 10.7,
+     "chance_faster_next": 0.95
     }
    },
    "Racecraft": {
-    "value": 80.64,
+    "value": 80.72,
     "se": 5.4,
     "certainty": "Medium",
     "status": "measured",
@@ -764,7 +790,7 @@
     "evidence": "10 accidents, spins and collisions in 108 starts, and experience"
    },
    "WetWeather": {
-    "value": 77.8,
+    "value": 77.85,
     "se": 3.3,
     "certainty": "Low",
     "status": "not proven",
@@ -790,12 +816,14 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 93.46,
+    "value": 100.66,
     "se": 6.2,
     "certainty": "Medium",
     "status": "measured",
     "evidence": "against team-mates: dry qualifying 76 times, finishes of 81 starts",
     "season": 2011,
+    "from_team_mates_alone": 93.06,
+    "from_all_races_alone": 123.47,
     "team_mate": {
      "name": "Mark Webber",
      "measured_in_season_alone": {
@@ -805,12 +833,12 @@
       "points_error": 4.3,
       "from": "qualifying and places"
      },
-     "ahead_next": 15.7,
+     "ahead_next": 16.2,
      "chance_faster_next": 1.0
     }
    },
    "Racecraft": {
-    "value": 82.38,
+    "value": 82.47,
     "se": 5.2,
     "certainty": "Medium",
     "status": "measured",
@@ -824,7 +852,7 @@
     "evidence": "7 accidents, spins and collisions in 81 starts, and experience"
    },
    "WetWeather": {
-    "value": 78.87,
+    "value": 78.91,
     "se": 3.4,
     "certainty": "Low",
     "status": "not proven",
@@ -850,12 +878,14 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 77.95,
+    "value": 77.65,
     "se": 5.8,
     "certainty": "Medium",
     "status": "measured",
     "evidence": "against team-mates: dry qualifying 83 times, finishes of 90 starts",
     "season": 2011,
+    "from_team_mates_alone": 78.81,
+    "from_all_races_alone": 74.14,
     "team_mate": {
      "name": "Paul di Resta",
      "measured_in_season_alone": {
@@ -870,7 +900,7 @@
     }
    },
    "Racecraft": {
-    "value": 76.71,
+    "value": 76.66,
     "se": 5.2,
     "certainty": "Medium",
     "status": "measured",
@@ -884,7 +914,7 @@
     "evidence": "16 accidents, spins and collisions in 90 starts, and experience"
    },
    "WetWeather": {
-    "value": 79.14,
+    "value": 79.11,
     "se": 3.4,
     "certainty": "Low",
     "status": "not proven",
@@ -910,12 +940,14 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 89.92,
+    "value": 93.38,
     "se": 5.7,
     "certainty": "Medium",
     "status": "measured",
     "evidence": "against team-mates: dry qualifying 85 times, finishes of 90 starts",
     "season": 2011,
+    "from_team_mates_alone": 89.74,
+    "from_all_races_alone": 104.29,
     "team_mate": {
      "name": "Jenson Button",
      "measured_in_season_alone": {
@@ -925,12 +957,12 @@
       "points_error": 4.3,
       "from": "qualifying and places"
      },
-     "ahead_next": 7.8,
-     "chance_faster_next": 0.9
+     "ahead_next": 6.2,
+     "chance_faster_next": 0.85
     }
    },
    "Racecraft": {
-    "value": 79.47,
+    "value": 79.65,
     "se": 5.2,
     "certainty": "Medium",
     "status": "measured",
@@ -944,7 +976,7 @@
     "evidence": "7 accidents, spins and collisions in 90 starts, and experience"
    },
    "WetWeather": {
-    "value": 77.91,
+    "value": 77.97,
     "se": 3.3,
     "certainty": "Low",
     "status": "not proven",
@@ -970,12 +1002,14 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 84.71,
+    "value": 79.48,
     "se": 5.6,
     "certainty": "Medium",
     "status": "measured",
     "evidence": "against team-mates: dry qualifying 84 times, finishes of 89 starts",
     "season": 2011,
+    "from_team_mates_alone": 84.64,
+    "from_all_races_alone": 64.02,
     "team_mate": {
      "name": "Jarno Trulli",
      "measured_in_season_alone": {
@@ -985,12 +1019,12 @@
       "points_error": 5.0,
       "from": "qualifying and places"
      },
-     "ahead_next": 8.4,
-     "chance_faster_next": 0.91
+     "ahead_next": 8.9,
+     "chance_faster_next": 0.92
     }
    },
    "Racecraft": {
-    "value": 78.68,
+    "value": 78.76,
     "se": 5.3,
     "certainty": "Medium",
     "status": "measured",
@@ -1004,7 +1038,7 @@
     "evidence": "9 accidents, spins and collisions in 89 starts, and experience"
    },
    "WetWeather": {
-    "value": 80.39,
+    "value": 80.43,
     "se": 3.3,
     "certainty": "Low",
     "status": "not proven",
@@ -1030,12 +1064,14 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 75.89,
+    "value": 77.43,
     "se": 6.8,
     "certainty": "Medium",
     "status": "measured",
     "evidence": "against team-mates: dry qualifying 34 times, finishes of 40 starts",
     "season": 2011,
+    "from_team_mates_alone": 76.58,
+    "from_all_races_alone": 79.99,
     "team_mate": {
      "name": "Sergio Pérez",
      "measured_in_season_alone": {
@@ -1045,12 +1081,12 @@
       "points_error": 6.0,
       "from": "qualifying and places"
      },
-     "ahead_next": -5.2,
-     "chance_faster_next": 0.28
+     "ahead_next": -3.2,
+     "chance_faster_next": 0.36
     }
    },
    "Racecraft": {
-    "value": 81.13,
+    "value": 81.11,
     "se": 4.7,
     "certainty": "Medium",
     "status": "measured",
@@ -1064,7 +1100,7 @@
     "evidence": "5 accidents, spins and collisions in 40 starts, and experience"
    },
    "WetWeather": {
-    "value": 80.4,
+    "value": 80.34,
     "se": 3.4,
     "certainty": "Low",
     "status": "not proven",
@@ -1090,12 +1126,14 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 82.24,
+    "value": 80.0,
     "se": 7.7,
     "certainty": "Low",
     "status": "measured",
     "evidence": "against team-mates: dry qualifying 42 times, finishes of 46 starts",
     "season": 2011,
+    "from_team_mates_alone": 80.59,
+    "from_all_races_alone": 78.22,
     "team_mate": {
      "name": "Sébastien Buemi",
      "measured_in_season_alone": {
@@ -1105,12 +1143,12 @@
       "points_error": 5.0,
       "from": "qualifying and places"
      },
-     "ahead_next": -7.5,
-     "chance_faster_next": 0.13
+     "ahead_next": -5.3,
+     "chance_faster_next": 0.21
     }
    },
    "Racecraft": {
-    "value": 80.57,
+    "value": 80.63,
     "se": 4.7,
     "certainty": "Medium",
     "status": "measured",
@@ -1150,12 +1188,14 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 89.73,
+    "value": 85.3,
     "se": 7.6,
     "certainty": "Low",
     "status": "measured",
     "evidence": "against team-mates: dry qualifying 51 times, finishes of 55 starts",
     "season": 2011,
+    "from_team_mates_alone": 88.17,
+    "from_all_races_alone": 76.68,
     "team_mate": {
      "name": "Jaime Alguersuari",
      "measured_in_season_alone": {
@@ -1165,12 +1205,12 @@
       "points_error": 5.0,
       "from": "qualifying and places"
      },
-     "ahead_next": 7.5,
-     "chance_faster_next": 0.87
+     "ahead_next": 5.3,
+     "chance_faster_next": 0.79
     }
    },
    "Racecraft": {
-    "value": 77.58,
+    "value": 77.59,
     "se": 4.7,
     "certainty": "Medium",
     "status": "measured",
@@ -1210,12 +1250,14 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 71.84,
+    "value": 73.77,
     "se": 7.5,
     "certainty": "Low",
     "status": "measured",
     "evidence": "against team-mates: dry qualifying 35 times, finishes of 38 starts",
     "season": 2011,
+    "from_team_mates_alone": 72.96,
+    "from_all_races_alone": 76.21,
     "team_mate": {
      "name": "Nick Heidfeld",
      "measured_in_season_alone": {
@@ -1225,12 +1267,12 @@
       "points_error": 7.6,
       "from": "qualifying and places"
      },
-     "ahead_next": 0.6,
-     "chance_faster_next": 0.53
+     "ahead_next": 0.8,
+     "chance_faster_next": 0.54
     }
    },
    "Racecraft": {
-    "value": 78.85,
+    "value": 78.88,
     "se": 4.4,
     "certainty": "Medium",
     "status": "measured",
@@ -1244,7 +1286,7 @@
     "evidence": "6 accidents, spins and collisions in 38 starts, and experience"
    },
    "WetWeather": {
-    "value": 78.75,
+    "value": 78.73,
     "se": 3.5,
     "certainty": "Low",
     "status": "not proven",
@@ -1270,12 +1312,14 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 63.26,
+    "value": 61.15,
     "se": 9.1,
     "certainty": "Low",
     "status": "measured",
     "evidence": "against team-mates: dry qualifying 9 times, finishes of 11 starts",
     "season": 2011,
+    "from_team_mates_alone": 64.84,
+    "from_all_races_alone": 50.08,
     "team_mate": {
      "name": "Heikki Kovalainen",
      "measured_in_season_alone": {
@@ -1285,12 +1329,12 @@
       "points_error": 18.0,
       "from": "qualifying and places"
      },
-     "ahead_next": -21.4,
-     "chance_faster_next": 0.02
+     "ahead_next": -18.3,
+     "chance_faster_next": 0.04
     }
    },
    "Racecraft": {
-    "value": 79.19,
+    "value": 79.2,
     "se": 4.5,
     "certainty": "Medium",
     "status": "measured",
@@ -1304,7 +1348,7 @@
     "evidence": "2 accidents, spins and collisions in 11 starts, and experience"
    },
    "WetWeather": {
-    "value": 78.98,
+    "value": 78.96,
     "se": 3.6,
     "certainty": "Low",
     "status": "not proven",
@@ -1330,12 +1374,14 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 69.69,
+    "value": 68.88,
     "se": 8.2,
     "certainty": "Low",
     "status": "measured",
     "evidence": "against team-mates: dry qualifying 22 times, finishes of 26 starts",
     "season": 2011,
+    "from_team_mates_alone": 71.35,
+    "from_all_races_alone": 61.49,
     "team_mate": {
      "name": "Vitaly Petrov",
      "measured_in_season_alone": {
@@ -1345,12 +1391,12 @@
       "points_error": 8.4,
       "from": "qualifying and places"
      },
-     "ahead_next": -2.2,
-     "chance_faster_next": 0.41
+     "ahead_next": -4.9,
+     "chance_faster_next": 0.31
     }
    },
    "Racecraft": {
-    "value": 78.41,
+    "value": 78.4,
     "se": 4.4,
     "certainty": "Medium",
     "status": "measured",
@@ -1364,7 +1410,7 @@
     "evidence": "2 accidents, spins and collisions in 26 starts, and experience"
    },
    "WetWeather": {
-    "value": 78.29,
+    "value": 78.26,
     "se": 3.5,
     "certainty": "Low",
     "status": "not proven",
@@ -1390,12 +1436,14 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 76.58,
+    "value": 76.23,
     "se": 7.4,
     "certainty": "Low",
     "status": "measured",
     "evidence": "against team-mates: dry qualifying 18 times, finishes of 19 starts",
     "season": 2011,
+    "from_team_mates_alone": 77.62,
+    "from_all_races_alone": 72.05,
     "team_mate": {
      "name": "Adrian Sutil",
      "measured_in_season_alone": {
@@ -1410,7 +1458,7 @@
     }
    },
    "Racecraft": {
-    "value": 78.9,
+    "value": 78.92,
     "se": 3.9,
     "certainty": "Medium",
     "status": "measured",
@@ -1450,12 +1498,14 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 70.76,
+    "value": 65.0,
     "se": 7.5,
     "certainty": "Low",
     "status": "measured",
     "evidence": "against team-mates: dry qualifying 18 times, finishes of 19 starts",
     "season": 2011,
+    "from_team_mates_alone": 69.3,
+    "from_all_races_alone": 52.09,
     "team_mate": {
      "name": "Timo Glock",
      "measured_in_season_alone": {
@@ -1465,12 +1515,12 @@
       "points_error": 7.0,
       "from": "qualifying and places"
      },
-     "ahead_next": -7.3,
-     "chance_faster_next": 0.2
+     "ahead_next": -7.7,
+     "chance_faster_next": 0.18
     }
    },
    "Racecraft": {
-    "value": 79.82,
+    "value": 79.87,
     "se": 4.0,
     "certainty": "Medium",
     "status": "measured",
@@ -1484,7 +1534,7 @@
     "evidence": "0 accidents, spins and collisions in 19 starts, and experience"
    },
    "WetWeather": {
-    "value": 78.92,
+    "value": 78.94,
     "se": 3.5,
     "certainty": "Low",
     "status": "not proven",
@@ -1510,12 +1560,14 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 77.84,
+    "value": 77.15,
     "se": 7.5,
     "certainty": "Low",
     "status": "measured",
     "evidence": "against team-mates: dry qualifying 17 times, finishes of 19 starts",
     "season": 2011,
+    "from_team_mates_alone": 78.44,
+    "from_all_races_alone": 73.28,
     "team_mate": {
      "name": "Rubens Barrichello",
      "measured_in_season_alone": {
@@ -1525,12 +1577,12 @@
       "points_error": 6.2,
       "from": "qualifying and places"
      },
-     "ahead_next": 2.4,
-     "chance_faster_next": 0.61
+     "ahead_next": 1.8,
+     "chance_faster_next": 0.58
     }
    },
    "Racecraft": {
-    "value": 78.63,
+    "value": 78.65,
     "se": 4.0,
     "certainty": "Medium",
     "status": "measured",
@@ -1570,12 +1622,14 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 81.13,
+    "value": 80.62,
     "se": 7.6,
     "certainty": "Low",
     "status": "measured",
     "evidence": "against team-mates: dry qualifying 16 times, finishes of 17 starts",
     "season": 2011,
+    "from_team_mates_alone": 81.32,
+    "from_all_races_alone": 78.49,
     "team_mate": {
      "name": "Kamui Kobayashi",
      "measured_in_season_alone": {
@@ -1585,12 +1639,12 @@
       "points_error": 6.0,
       "from": "qualifying and places"
      },
-     "ahead_next": 5.2,
-     "chance_faster_next": 0.72
+     "ahead_next": 3.2,
+     "chance_faster_next": 0.64
     }
    },
    "Racecraft": {
-    "value": 78.73,
+    "value": 78.78,
     "se": 4.0,
     "certainty": "Medium",
     "status": "measured",
@@ -1604,7 +1658,7 @@
     "evidence": "0 accidents, spins and collisions in 17 starts, and experience"
    },
    "WetWeather": {
-    "value": 78.49,
+    "value": 78.5,
     "se": 3.6,
     "certainty": "Low",
     "status": "not proven",
@@ -1630,12 +1684,14 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 75.84,
+    "value": 71.48,
     "se": 7.7,
     "certainty": "Low",
     "status": "measured",
     "evidence": "against team-mates: dry qualifying 8 times, finishes of 11 starts",
     "season": 2011,
+    "from_team_mates_alone": 75.43,
+    "from_all_races_alone": 59.62,
     "team_mate": {
      "name": "Vitantonio Liuzzi",
      "measured_in_season_alone": {
@@ -1645,12 +1701,12 @@
       "points_error": 7.0,
       "from": "qualifying and places"
      },
-     "ahead_next": 9.3,
-     "chance_faster_next": 0.85
+     "ahead_next": 8.2,
+     "chance_faster_next": 0.82
     }
    },
    "Racecraft": {
-    "value": 79.63,
+    "value": 79.67,
     "se": 4.0,
     "certainty": "Medium",
     "status": "measured",
@@ -1664,7 +1720,7 @@
     "evidence": "0 accidents, spins and collisions in 11 starts, and experience"
    },
    "WetWeather": {
-    "value": 78.66,
+    "value": 78.69,
     "se": 3.6,
     "certainty": "Low",
     "status": "not proven",

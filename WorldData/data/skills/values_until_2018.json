@@ -10,12 +10,14 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 72.19,
+    "value": 79.12,
     "se": 6.1,
     "certainty": "Medium",
     "status": "measured",
     "evidence": "against team-mates: dry qualifying 269 times, finishes of 291 starts",
     "season": 2018,
+    "from_team_mates_alone": 71.84,
+    "from_all_races_alone": 100.98,
     "team_mate": {
      "name": "Sebastian Vettel",
      "measured_in_season_alone": {
@@ -25,12 +27,12 @@
       "points_error": 4.6,
       "from": "qualifying and places"
      },
-     "ahead_next": -11.1,
-     "chance_faster_next": 0.03
+     "ahead_next": -10.1,
+     "chance_faster_next": 0.05
     }
    },
    "Racecraft": {
-    "value": 80.52,
+    "value": 80.48,
     "se": 6.2,
     "certainty": "Medium",
     "status": "measured",
@@ -44,7 +46,7 @@
     "evidence": "23 accidents, spins and collisions in 291 starts, and experience"
    },
    "WetWeather": {
-    "value": 76.02,
+    "value": 76.01,
     "se": 3.1,
     "certainty": "Low",
     "status": "not proven",
@@ -70,12 +72,14 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 88.48,
+    "value": 84.93,
     "se": 5.9,
     "certainty": "Medium",
     "status": "measured",
     "evidence": "against team-mates: dry qualifying 282 times, finishes of 311 starts",
     "season": 2018,
+    "from_team_mates_alone": 87.98,
+    "from_all_races_alone": 75.78,
     "team_mate": {
      "name": "Stoffel Vandoorne",
      "measured_in_season_alone": {
@@ -85,12 +89,12 @@
       "points_error": 3.8,
       "from": "qualifying and places"
      },
-     "ahead_next": 14.7,
+     "ahead_next": 13.9,
      "chance_faster_next": 0.99
     }
    },
    "Racecraft": {
-    "value": 92.22,
+    "value": 91.96,
     "se": 6.0,
     "certainty": "Medium",
     "status": "measured",
@@ -104,7 +108,7 @@
     "evidence": "22 accidents, spins and collisions in 311 starts, and experience"
    },
    "WetWeather": {
-    "value": 81.05,
+    "value": 81.03,
     "se": 3.0,
     "certainty": "Low",
     "status": "not proven",
@@ -130,12 +134,14 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 83.32,
+    "value": 89.19,
     "se": 5.9,
     "certainty": "Medium",
     "status": "measured",
     "evidence": "against team-mates: dry qualifying 198 times, finishes of 219 starts",
     "season": 2018,
+    "from_team_mates_alone": 82.78,
+    "from_all_races_alone": 108.43,
     "team_mate": {
      "name": "Kimi Räikkönen",
      "measured_in_season_alone": {
@@ -145,8 +151,8 @@
       "points_error": 4.6,
       "from": "qualifying and places"
      },
-     "ahead_next": 11.1,
-     "chance_faster_next": 0.97
+     "ahead_next": 10.1,
+     "chance_faster_next": 0.95
     }
    },
    "Racecraft": {
@@ -164,7 +170,7 @@
     "evidence": "13 accidents, spins and collisions in 219 starts, and experience"
    },
    "WetWeather": {
-    "value": 79.46,
+    "value": 79.49,
     "se": 3.1,
     "certainty": "Low",
     "status": "not proven",
@@ -190,12 +196,14 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 89.39,
+    "value": 94.21,
     "se": 5.7,
     "certainty": "Medium",
     "status": "measured",
     "evidence": "against team-mates: dry qualifying 205 times, finishes of 229 starts",
     "season": 2018,
+    "from_team_mates_alone": 88.82,
+    "from_all_races_alone": 110.37,
     "team_mate": {
      "name": "Valtteri Bottas",
      "measured_in_season_alone": {
@@ -205,12 +213,12 @@
       "points_error": 3.7,
       "from": "qualifying and places"
      },
-     "ahead_next": 9.5,
-     "chance_faster_next": 0.95
+     "ahead_next": 9.9,
+     "chance_faster_next": 0.96
     }
    },
    "Racecraft": {
-    "value": 88.26,
+    "value": 88.32,
     "se": 5.7,
     "certainty": "Medium",
     "status": "measured",
@@ -224,7 +232,7 @@
     "evidence": "12 accidents, spins and collisions in 229 starts, and experience"
    },
    "WetWeather": {
-    "value": 80.96,
+    "value": 81.01,
     "se": 3.0,
     "certainty": "Low",
     "status": "not proven",
@@ -250,12 +258,14 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 79.35,
+    "value": 77.55,
     "se": 5.8,
     "certainty": "Medium",
     "status": "measured",
     "evidence": "against team-mates: dry qualifying 125 times, finishes of 143 starts",
     "season": 2018,
+    "from_team_mates_alone": 79.58,
+    "from_all_races_alone": 71.47,
     "team_mate": {
      "name": "Kevin Magnussen",
      "measured_in_season_alone": {
@@ -265,8 +275,8 @@
       "points_error": 5.3,
       "from": "qualifying and places"
      },
-     "ahead_next": 5.1,
-     "chance_faster_next": 0.79
+     "ahead_next": 3.9,
+     "chance_faster_next": 0.73
     }
    },
    "Racecraft": {
@@ -310,12 +320,14 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 85.88,
+    "value": 84.61,
     "se": 5.2,
     "certainty": "Medium",
     "status": "measured",
     "evidence": "against team-mates: dry qualifying 139 times, finishes of 156 starts",
     "season": 2018,
+    "from_team_mates_alone": 86.08,
+    "from_all_races_alone": 80.22,
     "team_mate": {
      "name": "Carlos Sainz Jr.",
      "measured_in_season_alone": {
@@ -325,12 +337,12 @@
       "points_error": 3.9,
       "from": "qualifying and places"
      },
-     "ahead_next": 2.6,
-     "chance_faster_next": 0.66
+     "ahead_next": 1.7,
+     "chance_faster_next": 0.61
     }
    },
    "Racecraft": {
-    "value": 78.08,
+    "value": 78.13,
     "se": 5.6,
     "certainty": "Medium",
     "status": "measured",
@@ -344,7 +356,7 @@
     "evidence": "19 accidents, spins and collisions in 156 starts, and experience"
    },
    "WetWeather": {
-    "value": 81.85,
+    "value": 81.88,
     "se": 3.2,
     "certainty": "Low",
     "status": "not proven",
@@ -370,12 +382,14 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 78.52,
+    "value": 76.85,
     "se": 5.6,
     "certainty": "Medium",
     "status": "measured",
     "evidence": "against team-mates: dry qualifying 138 times, finishes of 155 starts",
     "season": 2018,
+    "from_team_mates_alone": 78.48,
+    "from_all_races_alone": 71.95,
     "team_mate": {
      "name": "Esteban Ocon",
      "measured_in_season_alone": {
@@ -385,12 +399,12 @@
       "points_error": 4.4,
       "from": "qualifying and places"
      },
-     "ahead_next": -7.3,
-     "chance_faster_next": 0.12
+     "ahead_next": -6.3,
+     "chance_faster_next": 0.15
     }
    },
    "Racecraft": {
-    "value": 77.89,
+    "value": 77.87,
     "se": 5.4,
     "certainty": "Medium",
     "status": "measured",
@@ -404,7 +418,7 @@
     "evidence": "9 accidents, spins and collisions in 155 starts, and experience"
    },
    "WetWeather": {
-    "value": 76.52,
+    "value": 76.51,
     "se": 3.2,
     "certainty": "Low",
     "status": "not proven",
@@ -430,12 +444,14 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 80.9,
+    "value": 84.16,
     "se": 5.8,
     "certainty": "Medium",
     "status": "measured",
     "evidence": "against team-mates: dry qualifying 129 times, finishes of 150 starts",
     "season": 2018,
+    "from_team_mates_alone": 80.59,
+    "from_all_races_alone": 94.86,
     "team_mate": {
      "name": "Max Verstappen",
      "measured_in_season_alone": {
@@ -445,12 +461,12 @@
       "points_error": 3.9,
       "from": "qualifying and places"
      },
-     "ahead_next": -9.6,
+     "ahead_next": -9.2,
      "chance_faster_next": 0.06
     }
    },
    "Racecraft": {
-    "value": 78.95,
+    "value": 78.93,
     "se": 5.6,
     "certainty": "Medium",
     "status": "measured",
@@ -464,7 +480,7 @@
     "evidence": "4 accidents, spins and collisions in 150 starts, and experience"
    },
    "WetWeather": {
-    "value": 74.96,
+    "value": 74.95,
     "se": 3.2,
     "certainty": "Low",
     "status": "not proven",
@@ -490,12 +506,14 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 79.9,
+    "value": 84.3,
     "se": 5.7,
     "certainty": "Medium",
     "status": "measured",
     "evidence": "against team-mates: dry qualifying 104 times, finishes of 118 starts",
     "season": 2018,
+    "from_team_mates_alone": 79.42,
+    "from_all_races_alone": 98.92,
     "team_mate": {
      "name": "Lewis Hamilton",
      "measured_in_season_alone": {
@@ -505,12 +523,12 @@
       "points_error": 3.7,
       "from": "qualifying and places"
      },
-     "ahead_next": -9.5,
-     "chance_faster_next": 0.05
+     "ahead_next": -9.9,
+     "chance_faster_next": 0.04
     }
    },
    "Racecraft": {
-    "value": 73.9,
+    "value": 73.84,
     "se": 5.3,
     "certainty": "Medium",
     "status": "measured",
@@ -524,7 +542,7 @@
     "evidence": "1 accidents, spins and collisions in 118 starts, and experience"
    },
    "WetWeather": {
-    "value": 76.14,
+    "value": 76.11,
     "se": 3.3,
     "certainty": "Low",
     "status": "not proven",
@@ -550,12 +568,14 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 70.39,
+    "value": 69.18,
     "se": 6.1,
     "certainty": "Medium",
     "status": "measured",
     "evidence": "against team-mates: dry qualifying 83 times, finishes of 97 starts",
     "season": 2018,
+    "from_team_mates_alone": 70.93,
+    "from_all_races_alone": 63.93,
     "team_mate": {
      "name": "Charles Leclerc",
      "measured_in_season_alone": {
@@ -565,12 +585,12 @@
       "points_error": 5.7,
       "from": "qualifying and places"
      },
-     "ahead_next": -19.0,
-     "chance_faster_next": 0.01
+     "ahead_next": -16.9,
+     "chance_faster_next": 0.02
     }
    },
    "Racecraft": {
-    "value": 82.65,
+    "value": 82.54,
     "se": 5.1,
     "certainty": "Medium",
     "status": "measured",
@@ -584,7 +604,7 @@
     "evidence": "10 accidents, spins and collisions in 97 starts, and experience"
    },
    "WetWeather": {
-    "value": 81.73,
+    "value": 81.62,
     "se": 3.4,
     "certainty": "Low",
     "status": "not proven",
@@ -610,12 +630,14 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 74.24,
+    "value": 73.69,
     "se": 5.9,
     "certainty": "Medium",
     "status": "measured",
     "evidence": "against team-mates: dry qualifying 68 times, finishes of 81 starts",
     "season": 2018,
+    "from_team_mates_alone": 74.59,
+    "from_all_races_alone": 71.0,
     "team_mate": {
      "name": "Romain Grosjean",
      "measured_in_season_alone": {
@@ -625,12 +647,12 @@
       "points_error": 5.3,
       "from": "qualifying and places"
      },
-     "ahead_next": -5.1,
-     "chance_faster_next": 0.21
+     "ahead_next": -3.9,
+     "chance_faster_next": 0.27
     }
    },
    "Racecraft": {
-    "value": 80.19,
+    "value": 80.23,
     "se": 5.2,
     "certainty": "Medium",
     "status": "measured",
@@ -670,12 +692,14 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 85.82,
+    "value": 83.19,
     "se": 6.2,
     "certainty": "Medium",
     "status": "measured",
     "evidence": "against team-mates: dry qualifying 46 times, finishes of 50 starts",
     "season": 2018,
+    "from_team_mates_alone": 85.89,
+    "from_all_races_alone": 75.11,
     "team_mate": {
      "name": "Sergio Pérez",
      "measured_in_season_alone": {
@@ -685,12 +709,12 @@
       "points_error": 4.4,
       "from": "qualifying and places"
      },
-     "ahead_next": 7.3,
-     "chance_faster_next": 0.88
+     "ahead_next": 6.3,
+     "chance_faster_next": 0.85
     }
    },
    "Racecraft": {
-    "value": 80.0,
+    "value": 80.05,
     "se": 4.7,
     "certainty": "Medium",
     "status": "measured",
@@ -704,7 +728,7 @@
     "evidence": "4 accidents, spins and collisions in 50 starts, and experience"
    },
    "WetWeather": {
-    "value": 78.74,
+    "value": 78.75,
     "se": 3.5,
     "certainty": "Low",
     "status": "not proven",
@@ -730,12 +754,14 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 76.76,
+    "value": 72.18,
     "se": 7.4,
     "certainty": "Low",
     "status": "measured",
     "evidence": "against team-mates: dry qualifying 20 times, finishes of 21 starts",
     "season": 2018,
+    "from_team_mates_alone": 76.58,
+    "from_all_races_alone": 59.0,
     "team_mate": {
      "name": "Lance Stroll",
      "measured_in_season_alone": {
@@ -745,12 +771,12 @@
       "points_error": 4.4,
       "from": "qualifying and places"
      },
-     "ahead_next": 3.1,
-     "chance_faster_next": 0.63
+     "ahead_next": 1.1,
+     "chance_faster_next": 0.55
     }
    },
    "Racecraft": {
-    "value": 77.87,
+    "value": 77.86,
     "se": 3.9,
     "certainty": "Medium",
     "status": "measured",
@@ -764,7 +790,7 @@
     "evidence": "1 accidents, spins and collisions in 21 starts, and experience"
    },
    "WetWeather": {
-    "value": 78.61,
+    "value": 78.6,
     "se": 3.6,
     "certainty": "Low",
     "status": "not proven",
@@ -790,12 +816,14 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 90.47,
+    "value": 93.34,
     "se": 6.1,
     "certainty": "Medium",
     "status": "measured",
     "evidence": "against team-mates: dry qualifying 72 times, finishes of 81 starts",
     "season": 2018,
+    "from_team_mates_alone": 90.3,
+    "from_all_races_alone": 102.44,
     "team_mate": {
      "name": "Daniel Ricciardo",
      "measured_in_season_alone": {
@@ -805,12 +833,12 @@
       "points_error": 3.9,
       "from": "qualifying and places"
      },
-     "ahead_next": 9.6,
+     "ahead_next": 9.2,
      "chance_faster_next": 0.94
     }
    },
    "Racecraft": {
-    "value": 76.9,
+    "value": 76.97,
     "se": 5.0,
     "certainty": "Medium",
     "status": "measured",
@@ -824,7 +852,7 @@
     "evidence": "7 accidents, spins and collisions in 81 starts, and experience"
    },
    "WetWeather": {
-    "value": 81.27,
+    "value": 81.28,
     "se": 3.5,
     "certainty": "Low",
     "status": "not proven",
@@ -850,12 +878,14 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 83.31,
+    "value": 82.88,
     "se": 5.4,
     "certainty": "Medium",
     "status": "measured",
     "evidence": "against team-mates: dry qualifying 75 times, finishes of 81 starts",
     "season": 2018,
+    "from_team_mates_alone": 83.82,
+    "from_all_races_alone": 80.06,
     "team_mate": {
      "name": "Nico Hülkenberg",
      "measured_in_season_alone": {
@@ -865,12 +895,12 @@
       "points_error": 3.9,
       "from": "qualifying and places"
      },
-     "ahead_next": -2.6,
-     "chance_faster_next": 0.34
+     "ahead_next": -1.7,
+     "chance_faster_next": 0.39
     }
    },
    "Racecraft": {
-    "value": 78.7,
+    "value": 78.66,
     "se": 5.0,
     "certainty": "Medium",
     "status": "measured",
@@ -884,7 +914,7 @@
     "evidence": "7 accidents, spins and collisions in 81 starts, and experience"
    },
    "WetWeather": {
-    "value": 79.46,
+    "value": 79.44,
     "se": 3.5,
     "certainty": "Low",
     "status": "not proven",
@@ -910,12 +940,14 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 73.78,
+    "value": 71.01,
     "se": 6.3,
     "certainty": "Medium",
     "status": "measured",
     "evidence": "against team-mates: dry qualifying 41 times, finishes of 41 starts",
     "season": 2018,
+    "from_team_mates_alone": 73.11,
+    "from_all_races_alone": 64.73,
     "team_mate": {
      "name": "Fernando Alonso",
      "measured_in_season_alone": {
@@ -925,12 +957,12 @@
       "points_error": 3.8,
       "from": "qualifying and places"
      },
-     "ahead_next": -14.7,
+     "ahead_next": -13.9,
      "chance_faster_next": 0.01
     }
    },
    "Racecraft": {
-    "value": 79.99,
+    "value": 80.04,
     "se": 4.8,
     "certainty": "Medium",
     "status": "measured",
@@ -944,7 +976,7 @@
     "evidence": "3 accidents, spins and collisions in 41 starts, and experience"
    },
    "WetWeather": {
-    "value": 80.03,
+    "value": 80.04,
     "se": 3.6,
     "certainty": "Low",
     "status": "not proven",
@@ -970,12 +1002,14 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 89.36,
+    "value": 86.09,
     "se": 7.3,
     "certainty": "Low",
     "status": "measured",
     "evidence": "against team-mates: dry qualifying 21 times, finishes of 21 starts",
     "season": 2018,
+    "from_team_mates_alone": 89.43,
+    "from_all_races_alone": 76.06,
     "team_mate": {
      "name": "Marcus Ericsson",
      "measured_in_season_alone": {
@@ -985,12 +1019,12 @@
       "points_error": 5.7,
       "from": "qualifying and places"
      },
-     "ahead_next": 19.0,
-     "chance_faster_next": 0.99
+     "ahead_next": 16.9,
+     "chance_faster_next": 0.98
     }
    },
    "Racecraft": {
-    "value": 77.85,
+    "value": 77.87,
     "se": 3.9,
     "certainty": "Medium",
     "status": "measured",
@@ -1030,12 +1064,14 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 77.85,
+    "value": 76.79,
     "se": 8.0,
     "certainty": "Low",
     "status": "measured",
     "evidence": "against team-mates: dry qualifying 21 times, finishes of 26 starts",
     "season": 2018,
+    "from_team_mates_alone": 79.11,
+    "from_all_races_alone": 69.83,
     "team_mate": {
      "name": "Brendon Hartley",
      "measured_in_season_alone": {
@@ -1045,12 +1081,12 @@
       "points_error": 4.6,
       "from": "qualifying and places"
      },
-     "ahead_next": 11.4,
-     "chance_faster_next": 0.9
+     "ahead_next": 11.2,
+     "chance_faster_next": 0.89
     }
    },
    "Racecraft": {
-    "value": 80.36,
+    "value": 80.41,
     "se": 4.4,
     "certainty": "Medium",
     "status": "measured",
@@ -1090,12 +1126,14 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 66.4,
+    "value": 65.61,
     "se": 8.0,
     "certainty": "Low",
     "status": "measured",
     "evidence": "against team-mates: dry qualifying 20 times, finishes of 25 starts",
     "season": 2018,
+    "from_team_mates_alone": 67.96,
+    "from_all_races_alone": 58.55,
     "team_mate": {
      "name": "Pierre Gasly",
      "measured_in_season_alone": {
@@ -1105,12 +1143,12 @@
       "points_error": 4.6,
       "from": "qualifying and places"
      },
-     "ahead_next": -11.4,
-     "chance_faster_next": 0.1
+     "ahead_next": -11.2,
+     "chance_faster_next": 0.11
     }
    },
    "Racecraft": {
-    "value": 77.08,
+    "value": 77.06,
     "se": 4.4,
     "certainty": "Medium",
     "status": "measured",
@@ -1124,7 +1162,7 @@
     "evidence": "2 accidents, spins and collisions in 25 starts, and experience"
    },
    "WetWeather": {
-    "value": 78.8,
+    "value": 78.78,
     "se": 3.6,
     "certainty": "Low",
     "status": "not proven",
@@ -1150,12 +1188,14 @@
   "value_is": "average of the season",
   "skills": {
    "Pace": {
-    "value": 73.69,
+    "value": 71.13,
     "se": 7.7,
     "certainty": "Low",
     "status": "measured",
     "evidence": "against team-mates: dry qualifying 38 times, finishes of 41 starts",
     "season": 2018,
+    "from_team_mates_alone": 72.73,
+    "from_all_races_alone": 66.32,
     "team_mate": {
      "name": "Sergey Sirotkin",
      "measured_in_season_alone": {
@@ -1165,12 +1205,12 @@
       "points_error": 4.4,
       "from": "qualifying and places"
      },
-     "ahead_next": -3.1,
-     "chance_faster_next": 0.37
+     "ahead_next": -1.1,
+     "chance_faster_next": 0.45
     }
    },
    "Racecraft": {
-    "value": 79.46,
+    "value": 79.66,
     "se": 4.3,
     "certainty": "Medium",
     "status": "measured",
@@ -1184,7 +1224,7 @@
     "evidence": "3 accidents, spins and collisions in 41 starts, and experience"
    },
    "WetWeather": {
-    "value": 80.12,
+    "value": 80.24,
     "se": 3.6,
     "certainty": "Low",
     "status": "not proven",

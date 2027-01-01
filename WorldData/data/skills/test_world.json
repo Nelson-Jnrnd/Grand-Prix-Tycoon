@@ -1,0 +1,183 @@
+{
+ "race, all": {
+  "method": {
+   "duels": 2373,
+   "accuracy": 0.6207,
+   "log_loss": 0.6424,
+   "gain": [
+    0.0,
+    0.0
+   ]
+  },
+  "world": {
+   "duels": 2373,
+   "accuracy": 0.6384,
+   "log_loss": 0.6527,
+   "gain": [
+    -0.0103,
+    0.009
+   ]
+  },
+  "world start": {
+   "duels": 2373,
+   "accuracy": 0.6106,
+   "log_loss": 0.644,
+   "gain": [
+    -0.0017,
+    0.0012
+   ]
+  },
+  "both": {
+   "duels": 2373,
+   "accuracy": 0.6262,
+   "log_loss": 0.6383,
+   "gain": [
+    0.0041,
+    0.0053
+   ]
+  }
+ },
+ "race, newcomers": {
+  "method": {
+   "duels": 435,
+   "accuracy": 0.646,
+   "log_loss": 0.6261,
+   "gain": [
+    0.0,
+    0.0
+   ]
+  },
+  "world": {
+   "duels": 435,
+   "accuracy": 0.6414,
+   "log_loss": 0.6372,
+   "gain": [
+    -0.0111,
+    0.0105
+   ]
+  },
+  "world start": {
+   "duels": 435,
+   "accuracy": 0.6437,
+   "log_loss": 0.6312,
+   "gain": [
+    -0.0051,
+    0.0051
+   ]
+  },
+  "both": {
+   "duels": 435,
+   "accuracy": 0.6437,
+   "log_loss": 0.6238,
+   "gain": [
+    0.0023,
+    0.0066
+   ]
+  }
+ },
+ "qualifying, all": {
+  "method": {
+   "duels": 3136,
+   "accuracy": 0.6384,
+   "log_loss": 0.6364,
+   "gain": [
+    0.0,
+    0.0
+   ]
+  },
+  "world": {
+   "duels": 3136,
+   "accuracy": 0.6323,
+   "log_loss": 0.658,
+   "gain": [
+    -0.0216,
+    0.0094
+   ]
+  },
+  "world start": {
+   "duels": 3136,
+   "accuracy": 0.6387,
+   "log_loss": 0.6372,
+   "gain": [
+    -0.0008,
+    0.0017
+   ]
+  },
+  "both": {
+   "duels": 3136,
+   "accuracy": 0.639,
+   "log_loss": 0.6361,
+   "gain": [
+    0.0003,
+    0.005
+   ]
+  }
+ },
+ "qualifying, newcomers": {
+  "method": {
+   "duels": 597,
+   "accuracy": 0.6415,
+   "log_loss": 0.6285,
+   "gain": [
+    0.0,
+    0.0
+   ]
+  },
+  "world": {
+   "duels": 597,
+   "accuracy": 0.5762,
+   "log_loss": 0.6663,
+   "gain": [
+    -0.0378,
+    0.025
+   ]
+  },
+  "world start": {
+   "duels": 597,
+   "accuracy": 0.6566,
+   "log_loss": 0.6304,
+   "gain": [
+    -0.0019,
+    0.0077
+   ]
+  },
+  "both": {
+   "duels": 597,
+   "accuracy": 0.6097,
+   "log_loss": 0.6389,
+   "gain": [
+    -0.0104,
+    0.0126
+   ]
+  }
+ },
+ "other championships, all": {
+  "method": {
+   "duels": 75525,
+   "accuracy": 0.6799,
+   "log_loss": 0.5967,
+   "gain": [
+    0.0,
+    0.0
+   ]
+  },
+  "world": {
+   "duels": 75525,
+   "accuracy": 0.6839,
+   "log_loss": 0.5911,
+   "gain": [
+    0.0055,
+    0.0006
+   ]
+  },
+  "without F1": {
+   "duels": 75525,
+   "accuracy": 0.684,
+   "log_loss": 0.591,
+   "gain": [
+    0.0056,
+    0.0006
+   ]
+  }
+ }
+}

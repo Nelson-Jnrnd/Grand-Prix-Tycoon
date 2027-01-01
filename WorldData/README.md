@@ -105,6 +105,6 @@ python3 -m skills --game PATH/content/people-starting-data-276
 ```
 
 These values use no lap times. The option `--laps` adds them, from OpenF1 and Jolpica: for non-commercial use only, so neither the laps nor the values made with them belong in this repository.
-Read `skills/METHOD.md` for the method and its tests. `skills/VALIDATION.md` describes the first version of the method. `skills/THEORY.md` says how each skill should ideally be measured, and `skills/EVALUATION.md` is the verdict of the evaluator.
+Read `skills/METHOD.md` for the method and its tests. `skills/METHOD_WORLD.md` describes the use of every race of every championship, and the level of 8,714 drivers by championship and by circuit (`python3 -m skills.everywhere`, `data/skills/everywhere.json`). `skills/VALIDATION.md` describes the first version of the method. `skills/THEORY.md` says how each skill should ideally be measured, and `skills/EVALUATION.md` is the verdict of the evaluator.
 
 Pace is also split into Slow corners, Fast corners and Street circuits, so that speed depends on the circuit. These are estimates, not measurements: read `skills/METHOD_FACTORS.md`. The game uses the version `game` of `data/skills/factors20.json`.
